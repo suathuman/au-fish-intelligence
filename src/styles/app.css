@@ -193,3 +193,4 @@ details.sources{font-size:12px;color:var(--mut);padding:4px 2px}details.sources 
 .leaflet-tooltip-top:before{border-top-color:#0c1c2d}
 .big{font-size:34px;font-weight:800;line-height:1.1}.big small{font-size:14px;color:var(--mut)}
 @media (min-width:700px){.content{padding-left:24px;padding-right:24px}}
+.slot.past{opacity:.55}

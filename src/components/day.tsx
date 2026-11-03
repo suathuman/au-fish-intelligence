@@ -155,14 +155,15 @@ export function SlotCard({ slot, onOpen }: { slot: Slot; onOpen?: (t: number) =>
   const wx = slotWeather(slot.hours);
   const ok = slot.best.filter((b) => !b.blocked);
   const top = ok.length ? ok.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+  const past = slot.hours.every((h) => h.t + 3600e3 < Date.now());
   const lvl: Level = top ? scoreLevel(top.score, false) : 'yok';
   const rw = rateWind(wx.wAvg), rg = rateGust(wx.gMax), rr = rateRain(wx.maxRain);
   const side = wx.dir != null && app.geo?.shoreFacing != null ? (Math.abs(((wx.dir - app.geo.shoreFacing + 540) % 360) - 180) <= 60 ? 'göl tarafından kıyıya' : Math.abs(((wx.dir - app.geo.shoreFacing + 540) % 360) - 180) >= 120 ? 'karadan göle' : 'kıyıya yandan') : null;
   return (
-    <button className={`slot s-${lvl}`} onClick={() => top && onOpen?.(top.t)}>
+    <button className={`slot s-${past ? 'yok' : lvl} ${past ? 'past' : ''}`} onClick={() => top && onOpen?.(top.t)}>
       <div className="slot-h">
         <span className="slot-t">{slot.icon} {slot.label}</span>
-        <span className={`badge b-${lvl}`}>{top ? `${SCORE_TR(top.score, false)} · ${top.score}` : 'Uygun değil'}</span>
+        <span className={`badge b-${lvl}`}>{past ? 'Geçti' : top ? `${SCORE_TR(top.score, false)} · ${top.score}` : 'Uygun değil'}</span>
       </div>
       {top && <div className="slot-best">En iyi: {SPECIES_TR[top.species]}, {fmtTime(top.t)}</div>}
       <div className="slot-wind">
