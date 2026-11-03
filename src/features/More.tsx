@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { listCatches, putCatch, deleteCatch, compressPhoto, stats, type Catch } from '../services/journal';
 import { compassShort } from '../lib/wind';
+import { RULES } from '../lib/ratings';
+import { TEMP_PREF, SPECIES_TR } from '../fishing/engine';
+import { pushSupported, isStandalone, currentSub, enablePush, disablePush, savePrefs, testPush, type Prefs } from '../services/push';
 import { Card, SourceLine, fmt } from '../components/ui';
 import { LEGAL_RULES, FISHING_HOURS, SHORE_RODS_NOTE, PATENT_INFO } from '../fishing/rules';
 import { RODS } from '../fishing/tackle';
@@ -9,9 +12,9 @@ import { MODELS } from '../services/openmeteo';
 import type { VerifyRow } from '../services/verify';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 
-type Sec = 'gunluk' | 'kurallar' | 'ekipman' | 'guvenilirlik' | 'kaynaklar';
+type Sec = 'gunluk' | 'bildirim' | 'rehber' | 'kurallar' | 'ekipman' | 'guvenilirlik' | 'kaynaklar';
 const SECS: { id: Sec; label: string }[] = [
-  { id: 'gunluk', label: 'Günlük' }, { id: 'kurallar', label: 'Kurallar' }, { id: 'ekipman', label: 'Ekipman' },
+  { id: 'gunluk', label: 'Kayıtlar' }, { id: 'bildirim', label: 'Bildirim' }, { id: 'rehber', label: 'Değerler' }, { id: 'kurallar', label: 'Kurallar' }, { id: 'ekipman', label: 'Ekipman' },
   { id: 'guvenilirlik', label: 'Güvenilirlik' }, { id: 'kaynaklar', label: 'Kaynaklar' },
 ];
 
@@ -21,6 +24,8 @@ export default function More() {
     <div className="stack">
       <div className="chips">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{x.label}</button>)}</div>
       {s === 'gunluk' && <Journal />}
+      {s === 'bildirim' && <Notify />}
+      {s === 'rehber' && <Guide />}
       {s === 'kurallar' && <Rules />}
       {s === 'ekipman' && <Tackle />}
       {s === 'guvenilirlik' && <Reliability />}
@@ -37,7 +42,7 @@ function Journal() {
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [form, setForm] = useState({ species: 'Egli', count: '1', lengthCm: '', weightG: '', technique: '', bait: '', note: '', released: true, when: '' });
   const [filter, setFilter] = useState('');
-  const reload = () => listCatches().then(setList).catch((e) => setErr(String(e)));
+  const reload = () => { app.reloadCatches(); return listCatches().then(setList).catch((e) => setErr(String(e))); };
   useEffect(() => { reload(); }, []);
 
   const add = async () => {
@@ -267,6 +272,64 @@ function Sources() {
       <Card title="Etiketler">
         <p className="small">Ölçüm · Tahmin · Model · Hesaplanan · Sezgisel · Geçmiş · Veri yok — her değer kaynağıyla etiketlenir; eksik veri uydurulmaz.</p>
         <p className="note">Sürüm {__APP_VERSION__} · derleme {fmtLong(Date.parse(__BUILD_TIME__))}</p>
+      </Card>
+    </>
+  );
+}
+
+function Notify() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [prefs, setPrefs] = useState<Prefs>(() => { try { return JSON.parse(localStorage.getItem('aufish:push-prefs') ?? '') as Prefs; } catch { return { storm: true, daily: true }; } });
+  const [msg, setMsg] = useState('');
+  useEffect(() => { currentSub().then((s) => setOn(!!s)).catch(() => setOn(false)); }, []);
+  const store = (p: Prefs) => { setPrefs(p); try { localStorage.setItem('aufish:push-prefs', JSON.stringify(p)); } catch { /* ignore */ } savePrefs(p).catch(() => undefined); };
+  const supported = pushSupported();
+  const standalone = isStandalone();
+  return (
+    <Card title="Bildirimler">
+      {!standalone && <p className="alert alert-dikkat small">iPhone’da bildirim için önce Safari → Paylaş → <b>Ana Ekrana Ekle</b>, sonra uygulamayı ana ekrandan aç.</p>}
+      {!supported && standalone && <p className="muted small">Bu cihaz Web Push desteklemiyor (iOS 16.4+ gerekli).</p>}
+      <label className="row line"><span>⚠ Fırtına / tehlikeli hamle uyarısı (12 saat önceden)</span><input type="checkbox" checked={prefs.storm} onChange={(e) => store({ ...prefs, storm: e.target.checked })} /></label>
+      <label className="row line"><span>🎣 Her akşam 19:00 “yarının en iyi saati”</span><input type="checkbox" checked={prefs.daily} onChange={(e) => store({ ...prefs, daily: e.target.checked })} /></label>
+      <div className="row" style={{ marginTop: 10, gap: 8 }}>
+        {on ? (
+          <>
+            <button className="btn-ghost" onClick={async () => setMsg((await testPush()) ? 'Test bildirimi gönderildi ✓' : 'Test başarısız')}>Test gönder</button>
+            <button className="btn-ghost danger" onClick={async () => { await disablePush(); setOn(false); setMsg('Kapatıldı.'); }}>Kapat</button>
+          </>
+        ) : (
+          <button className="btn" disabled={!supported} onClick={async () => { try { await enablePush(prefs); setOn(true); setMsg('Açıldı ✓'); } catch (e) { setMsg(e instanceof Error ? e.message : String(e)); } }}>Bildirimleri aç</button>
+        )}
+      </div>
+      {msg && <p className="small">{msg}</p>}
+      <p className="note">Uyarılar ana nokta Au için hesaplanır. Fırtına uyarısı uygulama kuralıdır, resmi uyarı değildir.</p>
+    </Card>
+  );
+}
+
+function Guide() {
+  const row = (k: string, g: string, o: string, b: string) => (
+    <div className="gr"><b>{k}</b><span className="chip c-iyi">{g}</span><span className="chip c-orta">{o}</span><span className="chip c-kotu">{b}</span></div>
+  );
+  return (
+    <>
+      <Card title="Değerler ne demek?" kind="HEURISTIC">
+        <div className="gr th"><b /><span>İyi</span><span>Orta</span><span>Kötü</span></div>
+        {row('Rüzgar', `${RULES.wind.iyi[0]}–${RULES.wind.iyi[1]} km/s`, `0–4 / ${RULES.wind.orta[0]}–${RULES.wind.orta[1]}`, `${RULES.wind.orta[1]}+`)}
+        {row('Hamle', `< ${RULES.gust.iyi}`, `${RULES.gust.iyi}–${RULES.gust.orta}`, `${RULES.gust.orta}+ (55+ tehlike)`)}
+        {row('Yağış', `< ${RULES.rain.iyi} mm/sa`, `${RULES.rain.iyi}–${RULES.rain.orta}`, `${RULES.rain.orta}+`)}
+        {row('Basınç', 'sabit / düşüyor', '—', 'hızlı yükseliyor')}
+        <p className="small">💨 {RULES.wind.note}</p>
+        <p className="small">🌬 {RULES.gust.note}</p>
+        <p className="small">🧭 Yön = rüzgarın <b>geldiği</b> taraf. Ok rüzgarın gittiği yönü gösterir. “Gölden kıyıya” esen rüzgar yem balığını iskeleye iter — genelde iyi.</p>
+        <p className="small">📉 {RULES.pressure.note}</p>
+        <p className="note">Bu sınırlar uygulamanın kendi kurallarıdır (resmî değer değil).</p>
+      </Card>
+      <Card title="Su sıcaklığı (tür tercihi)" kind="HEURISTIC">
+        {(Object.keys(TEMP_PREF) as (keyof typeof TEMP_PREF)[]).map((k) => <div key={k} className="row line"><span>{SPECIES_TR[k]}</span><span className="chip c-iyi">{TEMP_PREF[k][0]}–{TEMP_PREF[k][1]} °C</span></div>)}
+      </Card>
+      <Card title="Puan renkleri">
+        <div className="legend big"><i className="l-iyi" />70+ iyi · 80+ çok iyi <i className="l-orta" />55–69 orta <i className="l-kotu" />55 altı zayıf <i className="l-yok" />uygun değil (gece/yasak saat, fırtına)</div>
       </Card>
     </>
   );

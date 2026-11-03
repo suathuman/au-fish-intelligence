@@ -1,69 +1,74 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { Card, SourceLine, WindArrow, fmt } from '../components/ui';
-import { fmtDay, fmtTime, groupByZurichDay } from '../lib/time';
-import { MODELS, modelLabel, weatherTextTr } from '../services/openmeteo';
-import { compassShort, gustSafety } from '../lib/wind';
+import { fmtTime } from '../lib/time';
+import { MODELS, modelLabel } from '../services/openmeteo';
+import { fromTr, rateGust, rateRain, rateWind } from '../lib/ratings';
+import { useBestByHour, groupDays, dayName, dayShort, daySlots, slotWeather, Chip } from '../components/day';
 
+/** Weather-first view: each day split into four plain-language slots; numbers on demand. */
 export default function Forecast() {
   const app = useApp();
   const f = app.forecast.data;
-  const days = useMemo(() => (f ? groupByZurichDay(f.hours.filter((h) => h.t >= Date.now() - 3600e3)) : []), [f]);
-  const [d, setD] = useState(0);
-  const [cmp, setCmp] = useState(false);
-  if (!f) return <Card title="7 günlük tahmin" kind="UNAVAILABLE"><SourceLine name="Open-Meteo" {...app.forecast} /></Card>;
-  const day = days[Math.min(d, days.length - 1)];
-  const summary = (items: typeof f.hours) => {
-    const w = items.map((h) => h.windSpeed ?? 0), g = items.map((h) => h.windGust ?? 0), t = items.map((h) => h.temperature ?? NaN).filter(Number.isFinite);
-    return { wMax: Math.max(...w), gMax: Math.max(...g), tMin: Math.min(...t), tMax: Math.max(...t), rain: items.reduce((a, h) => a + (h.precip ?? 0), 0) };
-  };
+  const best = useBestByHour();
+  const days = useMemo(() => groupDays((f?.hours ?? []).filter((h) => h.t >= Date.now() - 3600e3)), [f]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [models, setModels] = useState(false);
+  if (!f) return <Card title="Hava tahmini" kind="UNAVAILABLE"><SourceLine name="Open-Meteo" {...app.forecast} /></Card>;
 
   return (
     <div className="stack">
-      <div className="daygrid">
-        {days.map((x, k) => {
-          const s = summary(x.items);
-          return (
-            <button key={x.date} className={`dcell g-${gustSafety(s.gMax)} ${k === d ? 'on' : ''}`} onClick={() => setD(k)}>
-              <b>{fmtDay(x.items[0].t)}</b>
-              <span>{s.tMin.toFixed(0)}–{s.tMax.toFixed(0)}°</span>
-              <span>💨 {s.wMax.toFixed(0)}/{s.gMax.toFixed(0)}</span>
-              <span>☂ {s.rain.toFixed(1)}</span>
-            </button>
-          );
-        })}
-      </div>
-      <Card title={day ? fmtDay(day.items[0].t) : 'Saatlik'} kind="FORECAST" right={<button className="btn-ghost small" onClick={() => setCmp(!cmp)}>{cmp ? 'Özet' : 'Modeller'}</button>}>
-        <div className="table">
-          <div className={`tr th ${cmp ? 'm4' : ''}`}>
-            <span>Saat</span>
-            {cmp ? MODELS.map((m) => <span key={m.id}>{m.label}</span>) : <><span>Rüzgar</span><span>Hamle</span><span>°C</span><span>Yağış</span><span>Kaynak</span></>}
-          </div>
-          {day?.items.map((h) => (
-            <button key={h.t} className={`tr trbtn g-${gustSafety(h.windGust)} ${cmp ? 'm4' : ''}`} onClick={() => app.setSelT(h.t)}>
-              <span>{fmtTime(h.t)}</span>
-              {cmp ? MODELS.map((m) => (
-                <span key={m.id}>{h.perModelWind[m.id] != null ? <><WindArrow dir={h.perModelDir[m.id] ?? null} size={13} /> {fmt(h.perModelWind[m.id], 0)}/{fmt(h.perModelGust[m.id], 0)}</> : <span className="muted">—</span>}</span>
-              )) : (
-                <>
-                  <span><WindArrow dir={h.windDir} size={14} /> {fmt(h.windSpeed, 0)} {h.windDir != null ? compassShort(h.windDir) : ''}</span>
-                  <span>{fmt(h.windGust, 0)}</span>
-                  <span>{fmt(h.temperature, 0)}</span>
-                  <span title={weatherTextTr(h.weatherCode).text}>{fmt(h.precip, 1)}</span>
-                  <span className="muted small">{modelLabel(h.source)}</span>
-                </>
-              )}
-            </button>
-          ))}
-        </div>
-        <p className="note">km/s · yön = rüzgarın geldiği yön, ok esiş yönünü gösterir. Satıra dokun → Panel o saati gösterir. ECMWF 90 sa sonrası 3-saatlik.</p>
-      </Card>
-      <Card title="Model durumu" kind="FORECAST">
-        {f.models.map((m) => (
-          <div key={m.model} className="row"><span>{modelLabel(m.model)}</span><span className={m.available ? '' : 'muted'}>{m.available ? `${m.coverageH} saat veri` : 'Veri yok'}</span></div>
-        ))}
-        <p className="note">Her saat: ICON-CH1 (1 km) → ICON-CH2 (2 km) → ECMWF (9 km). Hız, yön ve hamle aynı modelden. Tahmin isabeti: Kayıt+ → Güvenilirlik.</p>
-      </Card>
+      {days.slice(0, 7).map((d) => {
+        const slots = daySlots(d.date, d.items, best);
+        const all = slotWeather(d.items);
+        return (
+          <section key={d.date} className="fday">
+            <div className="fday-h">
+              <div><b>{dayName(d.date)}</b> <span className="muted">{dayShort(d.date)}</span></div>
+              <div className="muted small">{all.sky.text} · {all.tMin?.toFixed(0)}–{all.tMax?.toFixed(0)}°</div>
+            </div>
+            {slots.map((s) => {
+              const wx = slotWeather(s.hours);
+              const rw = rateWind(wx.wAvg), rg = rateGust(wx.gMax), rr = rateRain(wx.maxRain);
+              return (
+                <div key={s.id} className="frow">
+                  <span className="frow-t">{s.icon} {s.label.split(' ')[0]}{s.label.includes('sonra') ? ' sonra' : ''}</span>
+                  <span className="frow-w"><WindArrow dir={wx.dir} size={16} />{wx.dir != null ? fromTr(wx.dir) : 'Değişken'}</span>
+                  <span className="frow-c">
+                    <Chip level={rw.level}>{rw.label}</Chip>
+                    {rg.level !== 'iyi' && <Chip level={rg.level}>{rg.label}</Chip>}
+                    {rr.level !== 'iyi' && <Chip level={rr.level}>{rr.label}</Chip>}
+                  </span>
+                </div>
+              );
+            })}
+            <button className="linkbtn small" onClick={() => setOpen(open === d.date ? null : d.date)}>{open === d.date ? 'Rakamları gizle ▲' : 'Saatlik rakamlar ▼'}</button>
+            {open === d.date && (
+              <div className="hgrid">
+                <div className="hg th"><span>Saat</span><span>Rüzgar</span><span>Hamle</span><span>Yağış</span><span>°C</span></div>
+                {d.items.map((h) => (
+                  <button key={h.t} className="hg" onClick={() => app.setSelT(h.t)}>
+                    <span>{fmtTime(h.t)}</span>
+                    <span className={`v-${rateWind(h.windSpeed).level}`}><WindArrow dir={h.windDir} size={12} /> {fmt(h.windSpeed, 0)}</span>
+                    <span className={`v-${rateGust(h.windGust).level}`}>{fmt(h.windGust, 0)}</span>
+                    <span className={`v-${rateRain(h.precip).level}`}>{fmt(h.precip, 1)}</span>
+                    <span>{fmt(h.temperature, 0)}</span>
+                  </button>
+                ))}
+                <p className="note">Renk: yeşil iyi, sarı orta, kırmızı kötü. Rüzgar/hamle km/s, yağış mm/saat. Satıra dokun → o saatin detayı.</p>
+              </div>
+            )}
+          </section>
+        );
+      })}
+
+      <button className="linkbtn small" onClick={() => setModels(!models)}>{models ? 'Model bilgisini gizle' : 'Hangi model kullanılıyor?'}</button>
+      {models && (
+        <Card title="Tahmin modelleri" kind="FORECAST">
+          {f.models.map((m) => <div key={m.model} className="row"><span>{modelLabel(m.model)}</span><span className="muted">{m.available ? `${m.coverageH} saat` : 'veri yok'}</span></div>)}
+          <p className="note">Her saat için en hassas mevcut model: {MODELS.map((m) => `${m.label} (${m.res})`).join(' → ')}.</p>
+        </Card>
+      )}
       <SourceLine name="Open-Meteo" {...app.forecast} />
     </div>
   );

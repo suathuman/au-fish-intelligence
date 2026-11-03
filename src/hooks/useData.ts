@@ -8,7 +8,9 @@ import { loadBathy, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } f
 import { scoreHour, type Score } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
 import { sunTimes } from '../lib/sun';
-import { currentHourIndex } from '../lib/time';
+import { currentHourIndex, zurichDateKey } from '../lib/time';
+import { listCatches, type Catch } from '../services/journal';
+import { learn, type Personal, type SpeciesKey } from '../fishing/learn';
 
 export interface Level { level: number; time: string | null; stationName: string | null }
 
@@ -34,6 +36,13 @@ export interface AppData {
   levelValue: number; // live level or nominal
   levelIsLive: boolean;
   waterTempAt: (t: number) => number | null;
+  /** true when t is past the lake model horizon and the value is the last modelled one */
+  waterIsExtrapolated: (t: number) => boolean;
+  selDay: string;
+  setSelDay: (d: string) => void;
+  catches: Catch[];
+  reloadCatches: () => void;
+  personal: Personal;
   waterTrend: number | null;
   scores: Record<SpeciesId, Score[]>;
   refresh: () => void;
@@ -56,6 +65,11 @@ export function useAppDataProvider(): AppData {
   const [spotId, setSpotId] = useState<string>(loadSelected);
   const spot = spots.find((s) => s.id === spotId) ?? MAIN_SPOT;
   const [selT, setSelT] = useState<number | null>(null);
+  const [selDay, setSelDay] = useState<string>(() => zurichDateKey(Date.now()));
+  const [catches, setCatches] = useState<Catch[]>([]);
+  const reloadCatches = useCallback(() => { listCatches().then(setCatches).catch(() => undefined); }, []);
+  useEffect(() => { reloadCatches(); }, [reloadCatches]);
+  const personal = useMemo(() => learn(catches), [catches]);
 
   const fk = `forecast-${spot.id}`, lk = `lake-${spot.id}`;
   const cached = <T,>(k: string): Loaded<T> => {
@@ -136,9 +150,10 @@ export function useAppDataProvider(): AppData {
         return a.temp + ((b.temp - a.temp) * (t - a.t)) / (b.t - a.t);
       }
     }
-    // beyond model horizon: no extrapolation
-    return t - lakePts[lakePts.length - 1].t < 6 * 3600e3 ? lakePts[lakePts.length - 1].temp : null;
+    // beyond the model horizon (~5 days): hold the last modelled value, flagged via waterIsExtrapolated
+    return t - lakePts[lakePts.length - 1].t < 4 * 86400e3 ? lakePts[lakePts.length - 1].temp : null;
   }, [lakePts]);
+  const waterIsExtrapolated = useCallback((t: number) => lakePts.length > 0 && t > lakePts[lakePts.length - 1].t + 3 * 3600e3, [lakePts]);
   const waterTrend = useMemo(() => {
     const now = Date.now();
     const a = waterTempAt(now - 24 * 3600e3), b = waterTempAt(now);
@@ -170,11 +185,12 @@ export function useAppDataProvider(): AppData {
         out[sp].push(scoreHour(sp, {
           hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null,
           sunrise: s.sunrise, sunset: s.sunset, waterTemp: wt, waterTrendPerDay: waterTrend, spot: spotCtx,
+          extra: personal.factor((sp[0].toUpperCase() + sp.slice(1)) as SpeciesKey, h),
         }));
       }
     });
     return out;
-  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend]);
+  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend, personal]);
 
   const hourIdx = useMemo(() => {
     const f = forecast.data;
@@ -192,7 +208,8 @@ export function useAppDataProvider(): AppData {
     removeSpot: (id) => { persist(spots.filter((s) => s.id !== id || s.builtin)); if (id === spotId) { setSpotId(MAIN_SPOT.id); saveSelected(MAIN_SPOT.id); } },
     renameSpot: (id, name) => persist(spots.map((s) => (s.id === id ? { ...s, name } : s))),
     selT, setSelT, hourIdx,
-    forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterTrend, scores,
+    forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterIsExtrapolated, waterTrend, scores,
+    selDay, setSelDay, catches, reloadCatches, personal,
     refresh, refreshing, lastRefresh,
   };
 }

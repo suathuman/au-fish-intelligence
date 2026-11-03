@@ -31,24 +31,10 @@ export default defineConfig({
           { src: '/icons/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
-        // App shell offline; API data is NEVER served silently from SW cache — the app manages staleness itself.
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
-        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png'],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/bathy/'),
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'bathy', expiration: { maxEntries: 10 } },
-          },
-          {
-            urlPattern: ({ url }) => url.hostname === 'wmts.geo.admin.ch',
-            handler: 'CacheFirst',
-            options: { cacheName: 'map-tiles', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 } },
-          },
-        ],
-      },
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'bathy/*'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
     }),
   ],
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },

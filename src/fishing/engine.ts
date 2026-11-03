@@ -39,6 +39,8 @@ export interface ScoreInput {
   waterTemp: number | null;
   waterTrendPerDay: number | null;
   spot?: SpotContext;
+  /** optional personal factor learned from the user's own log */
+  extra?: Factor | null;
 }
 
 export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
@@ -132,6 +134,8 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
     else if (species === 'hecht') add('depth', 'Derinlik', d <= 12 ? 4 : 1, `Atış mesafesinde ~${d.toFixed(0)} m — Hecht kenar/sığ bölgeyi de kullanır.`);
     else add('depth', 'Derinlik', d >= 8 ? 7 : 3, `Atış mesafesinde ~${d.toFixed(0)} m derinlik — drop-off avantajı.`);
   }
+
+  if (inp.extra) f.push(inp.extra);
 
   // Sum of factors is damped (×0.7) so only genuinely aligned conditions reach the top band.
   const raw = 50 + 0.7 * f.reduce((a, x) => a + (x.delta > -100 ? x.delta : 0), 0);

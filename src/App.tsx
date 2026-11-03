@@ -3,7 +3,8 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { DataCtx, useAppDataProvider } from './hooks/useData';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import SpotBar from './components/SpotBar';
-import TimeBar from './components/TimeBar';
+import { HourSheet } from './components/sheets';
+import QuickCatch from './components/QuickCatch';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
 import Fishing from './features/Fishing';
@@ -26,7 +27,6 @@ export default function App() {
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
   });
-  const showTime = tab === 'panel' || tab === 'balik';
 
   return (
     <DataCtx.Provider value={data}>
@@ -44,7 +44,6 @@ export default function App() {
           <div className="banner">Yeni sürüm hazır. <button onClick={() => updateServiceWorker(true)}>Güncelle</button></div>
         )}
         {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
-        {showTime && <TimeBar />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>
             {tab === 'panel' && <Dashboard goFish={() => setTab('balik')} />}
@@ -54,6 +53,8 @@ export default function App() {
             {tab === 'diger' && <More />}
           </ErrorBoundary>
         </main>
+        <HourSheet />
+        {tab !== 'diger' && <QuickCatch />}
         <nav className="tabs">
           {TABS.map((t) => (
             <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
