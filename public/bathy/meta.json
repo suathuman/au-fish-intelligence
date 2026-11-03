@@ -1,0 +1,53 @@
+{
+ "source": "swisstopo swissBATHY3D Z\u00fcrichsee (Datenstand 2014), LV95/LN02",
+ "licence": "Open Government Data, Quelle: swisstopo",
+ "encoding": "H_cm = R*256+G + 25000; A=0 no data",
+ "coverage_note": "Nur Hauptsee, nur Tiefen ab ca. 5 m",
+ "points": 60722645,
+ "grids": {
+  "au": {
+   "file": "au.png",
+   "w": 2079,
+   "h": 1837,
+   "x0": 959574.0106380181,
+   "y1": 5985437.2694067,
+   "px": 2.9462892798134392,
+   "ground_m": 2.0,
+   "bounds": [
+    [
+     47.232,
+     8.62
+    ],
+    [
+     47.26500410073676,
+     8.675024824216157
+    ]
+   ],
+   "cells": 2004722,
+   "h_min": 277.25275,
+   "h_max": 404.569
+  },
+  "lake": {
+   "file": "lake.png",
+   "w": 2417,
+   "h": 2027,
+   "x0": 947885.4641047246,
+   "y1": 6003021.219334891,
+   "px": 14.740493476336278,
+   "ground_m": 10.0,
+   "bounds": [
+    [
+     47.19,
+     8.515
+    ],
+    [
+     47.37208810011132,
+     8.835049727845663
+    ]
+   ],
+   "cells": 611140,
+   "h_min": 270.3847878787879,
+   "h_max": 404.349875
+  }
+ }
+}
