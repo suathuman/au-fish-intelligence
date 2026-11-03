@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Open-Meteo forecast client (pure parsing logic shared by the app and server jobs).
  * Docs verified 2026-11-03: https://open-meteo.com/en/docs/meteoswiss-api , /ecmwf-api
  *  - meteoswiss_icon_ch1: ~1 km, 33 h horizon, updated every 3 h
- *  - meteoswiss_icon_ch2: ~2 km, 120 h horizon, updated every 6 h (identifier inferred from docs pattern;
+ *  - meteoswiss_icon_ch2: ~2 km, 120 h horizon, updated every 6 h (identifier verified live 2026-11-03;
  *    if the API rejects/omits it the model is reported UNAVAILABLE at runtime, never invented)
  *  - ecmwf_ifs: IFS HRES 9 km, 15 days; 3-hourly after 90 h; gusts = max over preceding 3 h
  */
