@@ -133,7 +133,8 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
     else add('depth', 'Derinlik', d >= 8 ? 7 : 3, `Atış mesafesinde ~${d.toFixed(0)} m derinlik — drop-off avantajı.`);
   }
 
-  const raw = 50 + f.reduce((a, x) => a + (x.delta > -100 ? x.delta : 0), 0);
+  // Sum of factors is damped (×0.7) so only genuinely aligned conditions reach the top band.
+  const raw = 50 + 0.7 * f.reduce((a, x) => a + (x.delta > -100 ? x.delta : 0), 0);
   return { species, t: h.t, score: blocked ? 0 : Math.max(0, Math.min(100, Math.round(raw))), blocked, factors: f };
 }
 

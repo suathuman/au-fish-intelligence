@@ -33,7 +33,7 @@ export default function Fishing() {
               <span><b>{x.labelTr}</b> · {x.detail}</span>
             </div>
           ))}
-          <p className="note">Başlangıç 50. Sezgisel model: genel balıkçılık bilgisi + gösterilen veriler; gerçek av verisiyle kalibre edilmedi. Kendi kayıtların arttıkça kıyasla.</p>
+          <p className="note">Puan = 50 + 0.7 × faktör toplamı. Sezgisel model: genel balıkçılık bilgisi + gösterilen veriler; gerçek av verisiyle kalibre edilmedi. Kendi kayıtların arttıkça kıyasla.</p>
         </Card>
       )}
 
