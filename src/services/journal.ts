@@ -1,0 +1,112 @@
+/** Catch journal stored on-device in IndexedDB (photos as Blobs). Migrates the v1 localStorage list once. */
+export interface Catch {
+  id: string;
+  t: number;
+  species: string;
+  count: number;
+  lengthCm: number | null;
+  weightG: number | null;
+  technique: string;
+  bait: string;
+  note: string;
+  released: boolean;
+  spotId: string;
+  spotName: string;
+  lat: number | null;
+  lng: number | null;
+  wind: number | null;
+  windDir: number | null;
+  airTemp: number | null;
+  waterTemp: number | null;
+  pressure: number | null;
+  photo?: Blob | null;
+}
+
+const DB = 'aufish', STORE = 'catches';
+
+function open(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE, { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await open();
+  return new Promise((res, rej) => {
+    const t = db.transaction(STORE, mode);
+    const q = fn(t.objectStore(STORE));
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+
+export async function listCatches(): Promise<Catch[]> {
+  await migrate();
+  const all = (await tx<Catch[]>('readonly', (s) => s.getAll() as IDBRequest<Catch[]>)) ?? [];
+  return all.sort((a, b) => b.t - a.t);
+}
+export const putCatch = (c: Catch) => tx('readwrite', (s) => s.put(c));
+export const deleteCatch = (id: string) => tx('readwrite', (s) => s.delete(id));
+
+let migrated = false;
+async function migrate() {
+  if (migrated) return;
+  migrated = true;
+  try {
+    const raw = localStorage.getItem('aufish:journal');
+    if (!raw) return;
+    const old = JSON.parse(raw) as { id: string; t: number; species: string; lengthCm: number | null; technique: string; note: string; released: boolean; wind: number | null; dir: number | null }[];
+    for (const o of old) {
+      await putCatch({ id: o.id, t: o.t, species: o.species, count: 1, lengthCm: o.lengthCm, weightG: null, technique: o.technique, bait: '', note: o.note, released: o.released,
+        spotId: 'au-schiffstation', spotName: 'Halbinsel Au', lat: null, lng: null, wind: o.wind, windDir: o.dir, airTemp: null, waterTemp: null, pressure: null });
+    }
+    localStorage.removeItem('aufish:journal');
+  } catch { /* keep old data if anything fails */ migrated = false; }
+}
+
+/** Downscale a photo to max 1600 px JPEG so storage stays small. */
+export async function compressPhoto(file: File, max = 1600): Promise<Blob> {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Foto dönüştürülemedi'))), 'image/jpeg', 0.82));
+}
+
+export interface Stats {
+  total: number;
+  sessions: number;
+  bySpecies: { species: string; count: number; maxLen: number | null }[];
+  byMonth: { month: string; count: number }[];
+  byDay: { date: string; count: number; items: Catch[] }[];
+  biggest: Catch | null;
+}
+
+export function stats(list: Catch[], dateKey: (t: number) => string): Stats {
+  const bySp = new Map<string, { count: number; maxLen: number | null }>();
+  const byM = new Map<string, number>();
+  const byD = new Map<string, Catch[]>();
+  let biggest: Catch | null = null;
+  for (const c of list) {
+    const n = c.count || 1;
+    const s = bySp.get(c.species) ?? { count: 0, maxLen: null };
+    s.count += n;
+    if (c.lengthCm != null) s.maxLen = Math.max(s.maxLen ?? 0, c.lengthCm);
+    bySp.set(c.species, s);
+    const d = dateKey(c.t);
+    byM.set(d.slice(0, 7), (byM.get(d.slice(0, 7)) ?? 0) + n);
+    byD.set(d, [...(byD.get(d) ?? []), c]);
+    if (c.lengthCm != null && (!biggest || c.lengthCm > (biggest.lengthCm ?? 0))) biggest = c;
+  }
+  return {
+    total: list.reduce((a, c) => a + (c.count || 1), 0),
+    sessions: byD.size,
+    bySpecies: [...bySp.entries()].map(([species, v]) => ({ species, ...v })).sort((a, b) => b.count - a.count),
+    byMonth: [...byM.entries()].map(([month, count]) => ({ month, count })).sort((a, b) => b.month.localeCompare(a.month)),
+    byDay: [...byD.entries()].map(([date, items]) => ({ date, items, count: items.reduce((a, c) => a + (c.count || 1), 0) })).sort((a, b) => b.date.localeCompare(a.date)),
+    biggest,
+  };
+}

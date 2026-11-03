@@ -9,7 +9,7 @@ const hour = (o: Partial<MergedHour>): MergedHour => ({
   pressure: 1015, windSpeed: 8, windDir: 240, windGust: 15, source: 'ecmwf_ifs', windSpread: 2, modelsWithData: 2,
   perModelWind: {}, perModelGust: {}, perModelDir: {}, ...o,
 });
-const base = { prevPressure: 1015, sunrise: null, sunset: null, waterTemp: 14 };
+const base = { prevPressure3h: 1015, prevPressure24h: 1015, sunrise: null, sunset: null, waterTemp: 14, waterTrendPerDay: null };
 
 describe('fishing engine', () => {
   it('blocks thunderstorms and dangerous gusts', () => {
@@ -43,5 +43,26 @@ describe('rules & tackle', () => {
   });
   it('every technique fits its rod casting range', () => {
     for (const t of TECHNIQUES) expect(techniqueFitsRod(t), t.id).toBe(true);
+  });
+});
+
+import { dayScore, windWindows } from '../src/fishing/engine';
+describe('engine v2', () => {
+  it('onshore wind scores higher than offshore', () => {
+    const spot = { maxDepthNear: 12, shoreFacing: 0 }; // shore faces north (deep water to the north)
+    const on = scoreHour('zander', { ...base, spot, hour: hour({ windDir: 10, windSpeed: 12 }) });
+    const off = scoreHour('zander', { ...base, spot, hour: hour({ windDir: 190, windSpeed: 12 }) });
+    expect(on.score).toBeGreaterThan(off.score);
+  });
+  it('dayScore averages best 3 unblocked hours', () => {
+    const mk = (score: number, blocked = false) => ({ species: 'egli' as const, t: score, score, blocked, factors: [] });
+    expect(dayScore([mk(80), mk(70), mk(60), mk(10), mk(99, true)]).score).toBe(70);
+  });
+  it('windWindows finds contiguous comfortable hours', () => {
+    const t0 = Date.UTC(2026, 10, 3, 8);
+    const hs = [8, 10, 12, 30, 9, 9].map((w, i) => hour({ t: t0 + i * 3600e3, windSpeed: w, windGust: w * 1.5, weatherCode: 3 }));
+    const ws = windWindows(hs);
+    expect(ws.length).toBe(2);
+    expect(ws[0].hours).toBe(3);
   });
 });

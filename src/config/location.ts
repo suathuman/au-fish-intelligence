@@ -11,15 +11,21 @@ export interface GeoPoint {
   note: string;
 }
 
-/** Halbinsel Au / Au Hafen, Zürichsee. Approximate reference only (owner-supplied 47.242 N / 8.642 E). */
+/**
+ * Main spot: ZSG ship landing "Halbinsel Au" (Wädenswil). Coordinates of the official public-transport stop
+ * (didok 8503671) from transport.opendata.ch, checked 2026-11-03; identical to the owner's Google Maps pin.
+ */
 export const AU_HARBOR: GeoPoint = {
-  id: 'au-hafen',
-  nameTr: 'Au Limanı · Halbinsel Au',
-  lat: 47.2465,
-  lng: 8.6445,
-  verified: false,
-  note: 'Yaklaşık referans noktası. Liman ve kıyı geometrisi resmi haritayla henüz doğrulanmadı.',
+  id: 'au-schiffstation',
+  nameTr: 'Halbinsel Au · Schiffstation',
+  lat: 47.250419,
+  lng: 8.648656,
+  verified: true,
+  note: 'Resmi durak koordinatı (ZSG “Halbinsel Au”, opendata.ch). İskele kenarı birkaç metre farklı olabilir.',
 };
+
+/** Approximate bounding box of Kanton Zürich — only used as offline fallback; real check uses swissBOUNDARIES3D. */
+export const ZH_BBOX = { latMin: 47.159, latMax: 47.695, lngMin: 8.357, lngMax: 8.985 };
 
 /**
  * Lake model query point (open water just north of Halbinsel Au). Alplakes returned the nearest

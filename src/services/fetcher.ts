@@ -21,7 +21,7 @@ export async function fetchWithTimeout(url: string, timeoutMs = 12000, retries =
     } catch (e) {
       clearTimeout(timer);
       lastErr = e;
-      if (attempt < retries) await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      if (attempt < retries) await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
     }
   }
   throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
@@ -47,9 +47,9 @@ export function writeCache<T>(key: string, data: T, fetchedAt = Date.now()) {
 }
 
 /** Fetch → parse → cache; on failure return last cached copy marked 'cached' with the error. */
-export async function loadSource<T>(key: string, url: string, parse: (json: unknown) => T, asText = false): Promise<Loaded<T>> {
+export async function loadSource<T>(key: string, url: string, parse: (json: unknown) => T, asText = false, retries = 2): Promise<Loaded<T>> {
   try {
-    const res = await fetchWithTimeout(url);
+    const res = await fetchWithTimeout(url, 15000, retries);
     const body = asText ? await res.text() : await res.json();
     const data = parse(body);
     const fetchedAt = Date.now();

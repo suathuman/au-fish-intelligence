@@ -1,50 +1,198 @@
-import { useCallback, useEffect, useState } from 'react';
-import { loadSource, type Loaded } from '../services/fetcher';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { loadSource, readCache, type Loaded } from '../services/fetcher';
 import { buildForecastUrl, parseForecast, type ParsedForecast } from '../services/openmeteo';
 import { parseLakePoint, type LakeSeries } from '../services/alplakes';
 import type { Observation } from '../services/meteoswiss';
-import { AU_HARBOR } from '../config/location';
+import { loadSpots, saveSpots, loadSelected, saveSelected, MAIN_SPOT, type Spot } from '../services/spots';
+import { loadBathy, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } from '../services/bathy';
+import { scoreHour, type Score } from '../fishing/engine';
+import type { SpeciesId } from '../fishing/rules';
+import { sunTimes } from '../lib/sun';
+import { currentHourIndex } from '../lib/time';
+
+export interface Level { level: number; time: string | null; stationName: string | null }
 
 export interface AppData {
+  spots: Spot[];
+  spot: Spot;
+  selectSpot: (id: string) => void;
+  addSpot: (s: Spot) => void;
+  removeSpot: (id: string) => void;
+  renameSpot: (id: string, name: string) => void;
+  /** selected hour (epoch ms) or null = now */
+  selT: number | null;
+  setSelT: (t: number | null) => void;
+  /** index into forecast hours for the selected time */
+  hourIdx: number;
   forecast: Loaded<ParsedForecast>;
   obs: Loaded<Observation[]>;
   lake: Loaded<LakeSeries>;
+  level: Loaded<Level>;
+  bathy: Bathy | null;
+  bathyState: 'loading' | 'ok' | 'none';
+  geo: SpotGeo | null;
+  levelValue: number; // live level or nominal
+  levelIsLive: boolean;
+  waterTempAt: (t: number) => number | null;
+  waterTrend: number | null;
+  scores: Record<SpeciesId, Score[]>;
   refresh: () => void;
   refreshing: boolean;
+  lastRefresh: number | null;
 }
 
 const init = { data: null, fetchedAt: null, status: 'loading' as const };
+export const DataCtx = createContext<AppData | null>(null);
+export const useApp = () => {
+  const v = useContext(DataCtx);
+  if (!v) throw new Error('DataCtx missing');
+  return v;
+};
 
-export function useAppData(): AppData {
-  const [forecast, setF] = useState<Loaded<ParsedForecast>>(init);
-  const [obs, setO] = useState<Loaded<Observation[]>>(init);
-  const [lake, setL] = useState<Loaded<LakeSeries>>(init);
+const REFRESH_MS = 10 * 60e3;
+
+export function useAppDataProvider(): AppData {
+  const [spots, setSpots] = useState<Spot[]>(loadSpots);
+  const [spotId, setSpotId] = useState<string>(loadSelected);
+  const spot = spots.find((s) => s.id === spotId) ?? MAIN_SPOT;
+  const [selT, setSelT] = useState<number | null>(null);
+
+  const fk = `forecast-${spot.id}`, lk = `lake-${spot.id}`;
+  const cached = <T,>(k: string): Loaded<T> => {
+    const c = readCache<T>(k);
+    return c ? { data: c.data, fetchedAt: c.fetchedAt, status: 'cached' } : init;
+  };
+  const [forecast, setF] = useState<Loaded<ParsedForecast>>(() => cached(fk));
+  const [obs, setO] = useState<Loaded<Observation[]>>(() => cached('obs'));
+  const [lake, setL] = useState<Loaded<LakeSeries>>(() => cached(lk));
+  const [level, setLv] = useState<Loaded<Level>>(() => cached('level'));
   const [refreshing, setR] = useState(false);
+  const [lastRefresh, setLast] = useState<number | null>(null);
+  const [bathy, setBathy] = useState<Bathy | null>(null);
+  const [bathyState, setBState] = useState<'loading' | 'ok' | 'none'>('loading');
+  const busy = useRef(false);
+
+  useEffect(() => {
+    setF(cached(fk));
+    setL(cached(lk));
+  }, [fk, lk]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
     setR(true);
+    const s = spot;
     await Promise.all([
-      loadSource('forecast', buildForecastUrl(AU_HARBOR.lat, AU_HARBOR.lng, 7), (j) => parseForecast(j)).then(setF),
+      loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, 7), (j) => parseForecast(j), false, 3).then(setF),
       loadSource('obs', '/api/observations', (j) => {
         const o = (j as { observations?: Observation[] }).observations;
-        if (!Array.isArray(o)) throw new Error('Geçersiz gözlem yanıtı');
+        if (!Array.isArray(o) || !o.length) throw new Error('Geçersiz gözlem yanıtı');
         return o;
-      }).then(setO),
-      loadSource('lake', '/api/lake?depth=1', (j) => parseLakePoint((j as { raw: unknown }).raw)).then(setL),
+      }, false, 2).then(setO),
+      loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}`, (j) => {
+        const r = parseLakePoint((j as { raw: unknown }).raw);
+        if (r.distanceM != null && r.distanceM > 1500) throw new Error('Göl modeli bu noktayı kapsamıyor');
+        return r;
+      }, false, 2).then(setL),
+      loadSource('level', '/api/level', (j) => {
+        const r = j as { level?: number; time?: string; stationName?: string };
+        if (typeof r.level !== 'number') throw new Error('Seviye yok');
+        return { level: r.level, time: r.time ?? null, stationName: r.stationName ?? null };
+      }, false, 1).then(setLv),
     ]);
+    setLast(Date.now());
     setR(false);
-  }, []);
+    busy.current = false;
+  }, [spot]);
 
   useEffect(() => {
     refresh();
-    const id = setInterval(refresh, 15 * 60e3);
+    const id = setInterval(refresh, REFRESH_MS);
     const vis = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', vis);
+    window.addEventListener('online', refresh);
     return () => {
       clearInterval(id);
       document.removeEventListener('visibilitychange', vis);
+      window.removeEventListener('online', refresh);
     };
   }, [refresh]);
 
-  return { forecast, obs, lake, refresh, refreshing };
+  useEffect(() => {
+    loadBathy().then((b) => { setBathy(b); setBState(b ? 'ok' : 'none'); });
+  }, []);
+
+  const levelValue = level.data?.level ?? NOMINAL_LEVEL;
+  const levelIsLive = level.data != null;
+  const geo = useMemo(() => (bathy ? spotGeo(bathy, spot.lat, spot.lng, levelValue) : null), [bathy, spot, levelValue]);
+
+  const lakePts = useMemo(() => (lake.data?.points ?? []).filter((p) => p.temp != null) as { t: number; temp: number }[], [lake.data]);
+  const waterTempAt = useCallback((t: number) => {
+    if (!lakePts.length) return null;
+    if (t <= lakePts[0].t) return lakePts[0].temp;
+    for (let i = 1; i < lakePts.length; i++) {
+      if (t <= lakePts[i].t) {
+        const a = lakePts[i - 1], b = lakePts[i];
+        return a.temp + ((b.temp - a.temp) * (t - a.t)) / (b.t - a.t);
+      }
+    }
+    // beyond model horizon: no extrapolation
+    return t - lakePts[lakePts.length - 1].t < 6 * 3600e3 ? lakePts[lakePts.length - 1].temp : null;
+  }, [lakePts]);
+  const waterTrend = useMemo(() => {
+    const now = Date.now();
+    const a = waterTempAt(now - 24 * 3600e3), b = waterTempAt(now);
+    return a != null && b != null ? b - a : null;
+  }, [waterTempAt]);
+
+  const scores = useMemo(() => {
+    const out = { egli: [], zander: [], hecht: [] } as Record<SpeciesId, Score[]>;
+    const f = forecast.data;
+    if (!f) return out;
+    const fetchCache = new Map<number, number>();
+    const spotCtx = geo ? {
+      maxDepthNear: geo.maxDepthNear,
+      shoreFacing: geo.shoreFacing,
+      fetchFor: (d: number) => {
+        const k = Math.round(d / 22.5) % 16;
+        if (!fetchCache.has(k)) fetchCache.set(k, bathy ? fetchM(bathy, spot.lat, spot.lng, k * 22.5) : 0);
+        return fetchCache.get(k)!;
+      },
+    } : undefined;
+    const sunByDay = new Map<string, { sunrise: number | null; sunset: number | null }>();
+    f.hours.forEach((h, i) => {
+      if (h.t < Date.now() - 2 * 3600e3) return;
+      const dk = new Date(h.t).toISOString().slice(0, 10);
+      if (!sunByDay.has(dk)) sunByDay.set(dk, sunTimes(h.t, spot.lat, spot.lng));
+      const s = sunByDay.get(dk)!;
+      const wt = waterTempAt(h.t);
+      for (const sp of ['egli', 'zander', 'hecht'] as SpeciesId[]) {
+        out[sp].push(scoreHour(sp, {
+          hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null,
+          sunrise: s.sunrise, sunset: s.sunset, waterTemp: wt, waterTrendPerDay: waterTrend, spot: spotCtx,
+        }));
+      }
+    });
+    return out;
+  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend]);
+
+  const hourIdx = useMemo(() => {
+    const f = forecast.data;
+    if (!f) return -1;
+    if (selT == null) return currentHourIndex(f.times);
+    const i = f.times.findIndex((t) => t === selT);
+    return i >= 0 ? i : currentHourIndex(f.times);
+  }, [forecast.data, selT]);
+
+  const persist = (next: Spot[]) => { setSpots(next); saveSpots(next); };
+  return {
+    spots, spot,
+    selectSpot: (id) => { setSpotId(id); saveSelected(id); setSelT(null); },
+    addSpot: (s) => persist([...spots, s]),
+    removeSpot: (id) => { persist(spots.filter((s) => s.id !== id || s.builtin)); if (id === spotId) { setSpotId(MAIN_SPOT.id); saveSelected(MAIN_SPOT.id); } },
+    renameSpot: (id, name) => persist(spots.map((s) => (s.id === id ? { ...s, name } : s))),
+    selT, setSelT, hourIdx,
+    forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterTrend, scores,
+    refresh, refreshing, lastRefresh,
+  };
 }

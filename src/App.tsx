@@ -1,57 +1,68 @@
 import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
-import { useAppData } from './hooks/useData';
+import { DataCtx, useAppDataProvider } from './hooks/useData';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import SpotBar from './components/SpotBar';
+import TimeBar from './components/TimeBar';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
 import Fishing from './features/Fishing';
 import MapView from './features/MapView';
 import More from './features/More';
+import { ageTr } from './lib/time';
 
 const TABS = [
   { id: 'panel', label: 'Panel', icon: '◉' },
   { id: 'tahmin', label: 'Tahmin', icon: '≋' },
   { id: 'balik', label: 'Balık', icon: '➶' },
   { id: 'harita', label: 'Harita', icon: '⌖' },
-  { id: 'diger', label: 'Diğer', icon: '☰' },
+  { id: 'diger', label: 'Kayıt+', icon: '☰' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('panel');
-  const data = useAppData();
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW();
+  const data = useAppDataProvider();
+  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
+    onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
+  });
+  const showTime = tab === 'panel' || tab === 'balik';
 
   return (
-    <div className="app">
-      <header className="top">
-        <div>
-          <div className="brand">AU Fish</div>
-          <div className="sub">Au Limanı · Zürichsee</div>
-        </div>
-        <button className="btn-ghost" onClick={data.refresh} disabled={data.refreshing} aria-label="Yenile">
-          {data.refreshing ? '…' : '↻'}
-        </button>
-      </header>
-      {needRefresh && (
-        <div className="banner">
-          Yeni sürüm hazır. <button onClick={() => updateServiceWorker(true)}>Güncelle</button>
-        </div>
-      )}
-      <main className="content">
-        {tab === 'panel' && <Dashboard data={data} />}
-        {tab === 'tahmin' && <Forecast data={data} />}
-        {tab === 'balik' && <Fishing data={data} />}
-        {tab === 'harita' && <MapView />}
-        {tab === 'diger' && <More data={data} />}
-      </main>
-      <nav className="tabs">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-            <span className="ti">{t.icon}</span>
-            <span>{t.label}</span>
+    <DataCtx.Provider value={data}>
+      <div className="app">
+        <header className="top">
+          <div className="top-l">
+            <div className="brand">AU Fish</div>
+            <div className="sub">{data.lastRefresh ? `Güncellendi ${ageTr(data.lastRefresh)}` : 'Yükleniyor…'} · oto 10 dk</div>
+          </div>
+          <button className="btn-ghost" onClick={data.refresh} disabled={data.refreshing} aria-label="Yenile">
+            <span className={data.refreshing ? 'spin' : ''}>↻</span>
           </button>
-        ))}
-      </nav>
-    </div>
+        </header>
+        {needRefresh && (
+          <div className="banner">Yeni sürüm hazır. <button onClick={() => updateServiceWorker(true)}>Güncelle</button></div>
+        )}
+        {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
+        {showTime && <TimeBar />}
+        <main className="content">
+          <ErrorBoundary name={tab} key={tab}>
+            {tab === 'panel' && <Dashboard goFish={() => setTab('balik')} />}
+            {tab === 'tahmin' && <Forecast />}
+            {tab === 'balik' && <Fishing />}
+            {tab === 'harita' && <MapView />}
+            {tab === 'diger' && <More />}
+          </ErrorBoundary>
+        </main>
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+              <span className="ti">{t.icon}</span>
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+    </DataCtx.Provider>
   );
 }

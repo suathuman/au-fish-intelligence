@@ -23,6 +23,7 @@ class PrependReader:
         return line
 
 OUT = sys.argv[1]
+import os; os.makedirs(OUT, exist_ok=True)
 tf = Transformer.from_crs(2056, 3857, always_xy=True)
 to_ll = Transformer.from_crs(3857, 4326, always_xy=True)
 fr_ll = Transformer.from_crs(4326, 3857, always_xy=True)
