@@ -89,7 +89,7 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
     const near = Math.min(Math.abs(h.t - inp.sunrise), Math.abs(h.t - inp.sunset)) / 60000;
     const night = h.t < inp.sunrise - 30 * 60e3 || h.t > inp.sunset + 30 * 60e3;
     if (near <= 90) add('light', 'Işık', species === 'zander' ? 16 : 12, 'Şafak / alacakaranlık penceresi — en aktif zaman.');
-    else if (night) add('light', 'Işık', species === 'zander' ? 8 : species === 'egli' ? -12 : -8, species === 'zander' ? 'Karanlık — Zander avlanır.' : 'Karanlık — bu tür gözle avlanır, aktivite düşük.');
+    else if (night) add('light', 'Işık', species === 'zander' ? 8 : species === 'egli' ? -20 : -15, species === 'zander' ? 'Karanlık — Zander avlanır.' : 'Karanlık — bu tür gözle avlanır, aktivite düşük.');
     else {
       const bright = (h.cloud ?? 50) < 30;
       add('light', 'Işık', bright ? (species === 'zander' ? -8 : -2) : 2, bright ? 'Parlak öğle güneşi — Zander derine çekilir.' : 'Kapalı gündüz — ışık yumuşak.');

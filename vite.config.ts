@@ -35,8 +35,13 @@ export default defineConfig({
         // App shell offline; API data is NEVER served silently from SW cache — the app manages staleness itself.
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png'],
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/bathy/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'bathy', expiration: { maxEntries: 10 } },
+          },
           {
             urlPattern: ({ url }) => url.hostname === 'wmts.geo.admin.ch',
             handler: 'CacheFirst',

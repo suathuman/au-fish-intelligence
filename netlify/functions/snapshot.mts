@@ -3,6 +3,8 @@ import { buildForecastUrl, parseForecast } from '../../src/services/openmeteo';
 import { SMN_URL, parseSmnCsv } from '../../src/services/meteoswiss';
 import { AU_HARBOR } from '../../src/config/location';
 import { upstream } from '../lib/http';
+import { withLastGood } from '../lib/cache';
+import { lakePointUrl } from '../../src/services/alplakes';
 
 /**
  * Scheduled hourly: stores (1) a compact forecast snapshot for verification and (2) the WAE observations.
@@ -28,6 +30,16 @@ export default async () => {
     }
   } catch (e) {
     out.obsError = String(e);
+  }
+  // warm the lake-model cache for the main spot so the app never waits on the slow upstream
+  try {
+    const lat = AU_HARBOR.lat, lng = AU_HARBOR.lng;
+    await withLastGood(`lake-${lat.toFixed(3)}-${lng.toFixed(3)}-1`, 50 * 60e3, async () => {
+      const start = Math.floor((issuedAt - 24 * 3600e3) / 10800e3) * 10800e3;
+      return (await upstream(lakePointUrl(start, start + 6 * 86400e3, 1, +lat.toFixed(4), +lng.toFixed(4)), 25000)).json();
+    });
+  } catch (e) {
+    out.lakeError = String(e);
   }
   await store.setJSON(`fc/${key}`, out);
   return new Response('ok');
