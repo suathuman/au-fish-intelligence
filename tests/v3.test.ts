@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { rateWind, rateGust, rateRain, rateWindSide, scoreLevel, fromTr } from '../src/lib/ratings';
-import { moonPhaseTr } from '../src/lib/moon';
+import { rateWind, rateGust, rateRain, windSide, scoreLevel, dirKey } from '../src/lib/ratings';
+import { moonPhaseIndex } from '../src/lib/moon';
 import { learn, MIN } from '../src/fishing/learn';
 import type { Catch } from '../src/services/journal';
 import type { MergedHour } from '../src/services/openmeteo';
@@ -8,16 +8,19 @@ import type { MergedHour } from '../src/services/openmeteo';
 describe('ratings', () => {
   it('wind/gust/rain bands', () => {
     expect(rateWind(10).level).toBe('iyi');
-    expect(rateWind(2).level).toBe('orta');
+    expect(rateWind(2).level).toBe('iyi'); // owner preference: calm is good
+    expect(rateWind(2).label).toBe('r.wind.calm');
+    expect(rateWind(18).level).toBe('orta');
     expect(rateWind(30).level).toBe('kotu');
     expect(rateGust(45).level).toBe('kotu');
     expect(rateRain(0).level).toBe('iyi');
     expect(rateWind(null).level).toBe('yok');
   });
   it('onshore detection and plain directions', () => {
-    expect(rateWindSide(10, 0).label).toBe('Gölden kıyıya');
-    expect(rateWindSide(180, 0).label).toBe('Kıyıdan göle');
-    expect(fromTr(315)).toBe('Kuzeybatıdan');
+    expect(windSide(10, 0, 10)).toBe('r.side.on');
+    expect(windSide(180, 0, 10)).toBe('r.side.off');
+    expect(windSide(180, 0, 2)).toBeNull();
+    expect(dirKey(315)).toBe('dir.14');
     expect(scoreLevel(72, false)).toBe('iyi');
     expect(scoreLevel(99, true)).toBe('yok');
   });
@@ -25,8 +28,8 @@ describe('ratings', () => {
 
 describe('moon', () => {
   it('known full moon 2026-10-26 (±1 day)', () => {
-    const names = [25, 26, 27].map((d) => moonPhaseTr(Date.UTC(2026, 9, d, 12)).name);
-    expect(names).toContain('Dolunay');
+    const idx = [25, 26, 27].map((d) => moonPhaseIndex(Date.UTC(2026, 9, d, 12)));
+    expect(idx).toContain(4);
   });
 });
 
@@ -44,6 +47,6 @@ describe('personal learning', () => {
     const bad = p.factor('Egli', hour(Date.UTC(2026, 10, 5, 13), 22));
     expect(good.delta).toBeGreaterThan(0);
     expect((bad?.delta ?? 0)).toBeLessThan(good.delta);
-    expect(p.insights[0]).toContain('Egli');
+    expect(p.insights[0].species).toBe('Egli');
   });
 });

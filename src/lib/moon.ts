@@ -18,3 +18,8 @@ export function moonPhaseTr(ms: number): { name: string; icon: string } {
   const hit = p.find(([lim]) => a < lim)!;
   return { name: hit[1], icon: hit[2] };
 }
+
+/** Phase index 0–7 (new, waxing crescent, first quarter, waxing gibbous, full, waning gibbous, last quarter, waning crescent). */
+export function moonPhaseIndex(ms: number): number {
+  return Math.round((moonAge(ms) / SYNODIC) * 8) % 8;
+}

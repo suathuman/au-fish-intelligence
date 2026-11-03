@@ -1,0 +1,27 @@
+/** Minimal 1.6px line icons (24×24), currentColor. */
+const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+type I = { size?: number; className?: string };
+const S = ({ size = 20, className, children }: I & { children: React.ReactNode }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...P}>{children}</svg>
+);
+export const IcOverview = (p: I) => <S {...p}><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></S>;
+export const IcWind = (p: I) => <S {...p}><path d="M3 8h11a3 3 0 1 0-3-3" /><path d="M3 12h16a3 3 0 1 1-3 3" /><path d="M3 16h7" /></S>;
+export const IcFish = (p: I) => <S {...p}><path d="M3 12c3-4.5 8-6 12-3.5L20 6v12l-5-2.5C11 18 6 16.5 3 12Z" /><circle cx="14" cy="11" r=".6" fill="currentColor" /></S>;
+export const IcMap = (p: I) => <S {...p}><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" /><path d="M9 4v14M15 6v14" /></S>;
+export const IcBook = (p: I) => <S {...p}><path d="M5 4.5h10a4 4 0 0 1 4 4v11H9a4 4 0 0 1-4-4v-11Z" /><path d="M9 9h6M9 13h4" /></S>;
+export const IcRefresh = (p: I) => <S {...p}><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></S>;
+export const IcSunrise = (p: I) => <S {...p}><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 4v4M5.6 7.6l1.4 1.4M18.4 7.6 17 9" /></S>;
+export const IcSunset = (p: I) => <S {...p}><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 8V4M10 6l2 2 2-2" /></S>;
+export const IcMoon = (p: I) => <S {...p}><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" /></S>;
+export const IcDrop = (p: I) => <S {...p}><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z" /></S>;
+export const IcTarget = (p: I) => <S {...p}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r=".8" fill="currentColor" /></S>;
+export const IcStar = (p: I) => <S {...p}><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8L12 4Z" /></S>;
+export const IcPin = (p: I) => <S {...p}><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></S>;
+export const IcPlus = (p: I) => <S {...p}><path d="M12 5v14M5 12h14" /></S>;
+export const IcClose = (p: I) => <S {...p}><path d="M6 6l12 12M18 6 6 18" /></S>;
+export const IcChevron = (p: I) => <S {...p}><path d="m9 6 6 6-6 6" /></S>;
+export const IcAlert = (p: I) => <S {...p}><path d="M12 4 2.8 19.5h18.4L12 4Z" /><path d="M12 10v4M12 17v.2" /></S>;
+export const IcCamera = (p: I) => <S {...p}><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z" /><circle cx="12" cy="13.5" r="3.3" /></S>;
+export const IcBell = (p: I) => <S {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></S>;
+export const IcGlobe = (p: I) => <S {...p}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" /></S>;
+export const IcCheck = (p: I) => <S {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></S>;

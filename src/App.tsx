@@ -1,27 +1,31 @@
 import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { DataCtx, useAppDataProvider } from './hooks/useData';
+import { I18nProvider, useI18n } from './i18n';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import SpotBar from './components/SpotBar';
 import { HourSheet } from './components/sheets';
 import QuickCatch from './components/QuickCatch';
+import { useAge } from './components/ui';
+import { IcBook, IcFish, IcMap, IcOverview, IcRefresh, IcWind } from './components/icons';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
 import Fishing from './features/Fishing';
 import MapView from './features/MapView';
 import More from './features/More';
-import { ageTr } from './lib/time';
 
 const TABS = [
-  { id: 'panel', label: 'Panel', icon: '◉' },
-  { id: 'tahmin', label: 'Tahmin', icon: '≋' },
-  { id: 'balik', label: 'Balık', icon: '➶' },
-  { id: 'harita', label: 'Harita', icon: '⌖' },
-  { id: 'diger', label: 'Kayıt+', icon: '☰' },
+  { id: 'panel', key: 'tab.panel', Icon: IcOverview },
+  { id: 'tahmin', key: 'tab.forecast', Icon: IcWind },
+  { id: 'balik', key: 'tab.fish', Icon: IcFish },
+  { id: 'harita', key: 'tab.map', Icon: IcMap },
+  { id: 'diger', key: 'tab.more', Icon: IcBook },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
-export default function App() {
+function Shell() {
+  const { t } = useI18n();
+  const age = useAge();
   const [tab, setTab] = useState<Tab>('panel');
   const data = useAppDataProvider();
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
@@ -34,15 +38,13 @@ export default function App() {
         <header className="top">
           <div className="top-l">
             <div className="brand">AU Fish</div>
-            <div className="sub">{data.lastRefresh ? `Güncellendi ${ageTr(data.lastRefresh)}` : 'Yükleniyor…'} · oto 10 dk</div>
+            <div className="sub">{data.lastRefresh ? t('app.updated', { age: age(data.lastRefresh) }) : t('app.loading')} · {t('app.auto')}</div>
           </div>
-          <button className="btn-ghost" onClick={data.refresh} disabled={data.refreshing} aria-label="Yenile">
-            <span className={data.refreshing ? 'spin' : ''}>↻</span>
+          <button className="icon-btn" onClick={data.refresh} disabled={data.refreshing} aria-label={t('app.refresh')}>
+            <span className={data.refreshing ? 'spin' : ''}><IcRefresh /></span>
           </button>
         </header>
-        {needRefresh && (
-          <div className="banner">Yeni sürüm hazır. <button onClick={() => updateServiceWorker(true)}>Güncelle</button></div>
-        )}
+        {needRefresh && <div className="banner">{t('app.newVersion')} <button onClick={() => updateServiceWorker(true)}>{t('app.update')}</button></div>}
         {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>
@@ -56,14 +58,18 @@ export default function App() {
         <HourSheet />
         {tab !== 'diger' && <QuickCatch />}
         <nav className="tabs">
-          {TABS.map((t) => (
-            <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
-              <span className="ti">{t.icon}</span>
-              <span>{t.label}</span>
+          {TABS.map(({ id, key, Icon }) => (
+            <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+              <Icon size={22} />
+              <span>{t(key)}</span>
             </button>
           ))}
         </nav>
       </div>
     </DataCtx.Provider>
   );
+}
+
+export default function App() {
+  return <I18nProvider><Shell /></I18nProvider>;
 }

@@ -100,12 +100,12 @@ export function useAppDataProvider(): AppData {
       loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, 7), (j) => parseForecast(j), false, 3).then(setF),
       loadSource('obs', '/api/observations', (j) => {
         const o = (j as { observations?: Observation[] }).observations;
-        if (!Array.isArray(o) || !o.length) throw new Error('Geçersiz gözlem yanıtı');
+        if (!Array.isArray(o) || !o.length) throw new Error('invalid response');
         return o;
       }, false, 2).then(setO),
       loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}`, (j) => {
         const r = parseLakePoint((j as { raw: unknown }).raw);
-        if (r.distanceM != null && r.distanceM > 1500) throw new Error('Göl modeli bu noktayı kapsamıyor');
+        if (r.distanceM != null && r.distanceM > 1500) throw new Error('outside lake model');
         return r;
       }, false, 2).then(setL),
       loadSource('level', '/api/level', (j) => {

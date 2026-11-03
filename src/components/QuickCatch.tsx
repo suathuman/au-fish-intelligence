@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
+import { useI18n } from '../i18n';
 import { putCatch } from '../services/journal';
 import { currentHourIndex } from '../lib/time';
+import { spNameKey } from './day';
+import { IcClose, IcFish } from './icons';
 
 const SPECIES = ['Egli', 'Zander', 'Hecht', 'Forelle', 'Felchen', 'Diğer'];
 const LAST = 'aufish:last-species';
 
-/** One-tap "Balık tuttum": saves time, spot and weather now; details can be added later in Kayıt+. */
+/** One-tap catch: time, spot and weather are filled in automatically; details can be added later. */
 export default function QuickCatch() {
   const app = useApp();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState('');
   const last = (() => { try { return localStorage.getItem(LAST) ?? 'Egli'; } catch { return 'Egli'; } })();
@@ -17,32 +21,35 @@ export default function QuickCatch() {
     try {
       const f = app.forecast.data;
       const h = f ? f.hours[currentHourIndex(f.times)] : null;
-      const t = Date.now();
+      const now = Date.now();
       await putCatch({
-        id: crypto.randomUUID(), t, species, count: 1, lengthCm: null, weightG: null, technique: '', bait: '', note: '', released: true,
-        spotId: app.spot.id, spotName: app.spot.name, lat: app.spot.lat, lng: app.spot.lng,
-        wind: h?.windSpeed ?? null, windDir: h?.windDir ?? null, airTemp: h?.temperature ?? null, waterTemp: app.waterTempAt(t), pressure: h?.pressure ?? null,
+        id: crypto.randomUUID(), t: now, species, count: 1, lengthCm: null, weightG: null, technique: '', bait: '', note: '', released: true,
+        spotId: app.spot.id, spotName: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng,
+        wind: h?.windSpeed ?? null, windDir: h?.windDir ?? null, airTemp: h?.temperature ?? null, waterTemp: app.waterTempAt(now), pressure: h?.pressure ?? null,
       });
       try { localStorage.setItem(LAST, species); } catch { /* ignore */ }
-      navigator.vibrate?.(30);
+      navigator.vibrate?.(25);
       app.reloadCatches();
-      setToast(`✓ ${species} kaydedildi — fotoğraf/boy için Kayıt+ › Geçmiş`);
-      setTimeout(() => setToast(''), 3500);
+      setToast(t('qc.saved', { species: t(spNameKey(species)) }));
     } catch (e) {
-      setToast(`Kaydedilemedi: ${e instanceof Error ? e.message : e}`);
+      setToast(t('qc.failed', { e: e instanceof Error ? e.message : String(e) }));
     }
+    setTimeout(() => setToast(''), 3500);
     setOpen(false);
   };
 
   return (
     <>
+      {open && <div className="qc-scrim" onClick={() => setOpen(false)} />}
       {open && (
         <div className="qc-menu">
-          {SPECIES.map((s) => <button key={s} className={s === last ? 'on' : ''} onClick={() => save(s)}>{s}</button>)}
+          {SPECIES.map((s) => <button key={s} className={s === last ? 'on' : ''} onClick={() => save(s)}>{t(spNameKey(s))}</button>)}
         </div>
       )}
-      <button className="qc-fab" onClick={() => setOpen(!open)} aria-label="Balık tuttum">{open ? '✕' : '🐟'}<span>Tuttum</span></button>
-      {toast && <div className="toast">{toast}</div>}
+      <button className="qc-fab" onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
+        {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
+      </button>
+      {toast && <div className="toast" role="status">{toast}</div>}
     </>
   );
 }

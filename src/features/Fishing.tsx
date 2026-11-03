@@ -1,52 +1,59 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
+import { useI18n } from '../i18n';
+import type { TKey } from '../i18n/tr';
 import { Card } from '../components/ui';
 import { SPECIES_TR, ALL_SPECIES, dayScore } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
 import { TECHNIQUES, rodById } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
-import { scoreLevel, SCORE_TR } from '../lib/ratings';
-import { useBestByHour, groupDays, dayName, dayShort, DayTimeline, ranges, rangeTxt } from '../components/day';
+import { scoreLevel, scoreKey } from '../lib/ratings';
+import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey } from '../components/day';
 
 export default function Fishing() {
   const app = useApp();
+  const { t } = useI18n();
+  const dayName = useDayName();
   const [sp, setSp] = useState<SpeciesId>('egli');
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, 7), [list]);
-  const techs = TECHNIQUES.filter((t) => t.species.includes(sp));
+  const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
 
   return (
     <div className="stack">
-      <div className="seg">
-        {ALL_SPECIES.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{SPECIES_TR[s]}</button>)}
-      </div>
+      <div className="seg">{ALL_SPECIES.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{t(spKey(s))}</button>)}</div>
 
       {days.map((d) => {
         const s = dayScore(d.items.map((b) => b.s));
-        const great = ranges(d.items, (h) => !h.blocked && h.score >= 70);
+        const good = ranges(d.items, (h) => !h.blocked && h.score >= 70);
         return (
           <section key={d.date} className="fishday">
             <div className="fd-h">
               <div><b>{dayName(d.date)}</b> <span className="muted">{dayShort(d.date)}</span></div>
-              <span className={`badge b-${scoreLevel(s.score, false)}`}>{SCORE_TR(s.score, false)} · {s.score}</span>
+              <span className={`badge b-${scoreLevel(s.score, false)}`}>{t(scoreKey(s.score, false))} · {s.score}</span>
             </div>
             <DayTimeline date={d.date} items={d.items} onHour={app.setSelT} />
-            <div className="small">{great.length ? <>🎯 İyi saatler: <b>{great.map(rangeTxt).join(', ')}</b></> : <span className="muted">Bu tür için belirgin iyi saat yok.</span>}{s.bestT && <span className="muted"> · zirve {fmtTime(s.bestT)}</span>}</div>
+            <div className="small">
+              {good.length ? <>{t('fi.goodHours', { ranges: good.map(rangeTxt).join(', ') })}</> : <span className="muted">{t('fi.noGood')}</span>}
+              {s.bestT && <span className="muted"> · {t('fi.peak', { time: fmtTime(s.bestT) })}</span>}
+            </div>
           </section>
         );
       })}
-      <p className="note">Renkli çubuğa dokun → o saatin “neden?” açıklaması. Puan sezgiseldir; {app.personal.n[SPECIES_TR[sp]] ?? 0} kaydın var{(app.personal.n[SPECIES_TR[sp]] ?? 0) >= 20 ? ' — puan artık senin kayıtlarına göre de ayarlanıyor.' : ' — 20 kayıttan sonra puan seni de öğrenmeye başlar.'}</p>
+      <p className="note">{t('fi.note', { n })} {n >= 20 ? t('fi.learnOn') : t('fi.learnOff')}</p>
 
       {app.personal.insights.length > 0 && (
-        <Card title="Senin kayıtlarından" kind="HISTORICAL">{app.personal.insights.map((x) => <p key={x} className="small">• {x}</p>)}</Card>
+        <Card title={t('fi.mine')} kind="HISTORICAL">
+          {app.personal.insights.map((x) => <p key={x.species} className="small">{t('fi.insight', { species: t(spNameKey(x.species)), wind: x.wind, slot: t(x.slot), n: x.n })}</p>)}
+        </Card>
       )}
 
-      <Card title={`${SPECIES_TR[sp]} için teknikler`} kind="HEURISTIC">
-        {techs.map((t) => (
-          <div key={t.id} className="tech">
-            <div className="row"><b>{t.nameTr}</b><span className="pill">{rodById(t.rodId).name.split(' ').slice(0, 2).join(' ')}</span></div>
-            <div className="small">{t.weightG[0]}–{t.weightG[1]} g · {t.setup}</div>
-            <div className="muted small">{t.retrieve}</div>
+      <Card title={t('fi.techniques', { species: t(spKey(sp)) })} kind="HEURISTIC">
+        {TECHNIQUES.filter((x) => x.species.includes(sp)).map((x) => (
+          <div key={x.id} className="tech">
+            <div className="row"><b>{t(`tech.${x.id}` as TKey)}</b><span className="pill">{rodById(x.rodId).name.split(' ').slice(0, 2).join(' ')} · {x.weightG[0]}–{x.weightG[1]} g</span></div>
+            <div className="small">{t(`techS.${x.id}` as TKey)}</div>
+            <div className="muted small">{t(`techR.${x.id}` as TKey)}</div>
           </div>
         ))}
       </Card>

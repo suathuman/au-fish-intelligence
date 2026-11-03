@@ -16,7 +16,7 @@ button{cursor:pointer}
 
 /* header */
 .top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;background:rgba(3,11,20,.72);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid var(--line)}
-.brand{font-weight:800;font-size:21px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#9fe3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.025em;color:#fff}
 .sub{color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-l{min-width:0}
 .content{flex:1;padding:12px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;width:100%;margin:0 auto}
 .banner{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#021;padding:9px 18px;font-size:13px;font-weight:600}
@@ -25,7 +25,7 @@ button{cursor:pointer}
 /* tab bar */
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;background:rgba(6,16,28,.82);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{flex:1;background:none;border:0;padding:9px 0 7px;color:var(--mut);display:flex;flex-direction:column;align-items:center;font-size:10.5px;gap:2px;font-weight:600}
-.tabs .ti{font-size:20px;line-height:1.1}.tabs .on{color:var(--acc)}
+.tabs .on{color:#fff}.tabs button svg{opacity:.55}.tabs .on svg{opacity:1;color:var(--acc)}
 
 /* layout */
 .stack{display:flex;flex-direction:column;gap:14px}
@@ -46,11 +46,11 @@ button{cursor:pointer}
 .pill{font-size:11.5px;padding:3px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--fg2)}
 
 /* hero */
-.hero-card{position:relative;overflow:hidden;border-radius:24px;padding:18px;border:1px solid var(--line2);background:linear-gradient(160deg,rgba(26,62,98,.85),rgba(10,24,40,.9) 55%,rgba(18,22,52,.9));box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.hero-card{position:relative;overflow:hidden;border-radius:24px;padding:20px 18px 16px;border:1px solid var(--line2);background:linear-gradient(165deg,#12304d 0%,#0b1a2c 60%,#0a1626 100%);box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .hero-card::after{content:"";position:absolute;inset:auto -40% -60% auto;width:300px;height:300px;background:radial-gradient(circle,rgba(67,198,255,.18),transparent 70%);pointer-events:none}
 .hero-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px}
-.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#9fd8ff;font-weight:700}
-.hero-title{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--mut);font-weight:600}
+.hero-title{font-size:27px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
 .hero-sub{color:var(--fg2);font-size:13.5px;margin-top:4px}
 .hero-meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--fg2);margin-top:10px;flex-wrap:wrap}
 .ring{border-radius:50%;display:grid;place-items:center;font-weight:800;border:3px solid var(--none)}
@@ -194,3 +194,38 @@ details.sources{font-size:12px;color:var(--mut);padding:4px 2px}details.sources 
 .big{font-size:34px;font-weight:800;line-height:1.1}.big small{font-size:14px;color:var(--mut)}
 @media (min-width:700px){.content{padding-left:24px;padding-right:24px}}
 .slot.past{opacity:.55}
+
+/* v4 — minimal modern refinements */
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--fg)}
+.icon-btn:disabled{opacity:.6}
+.spotbar{align-items:center}
+.spotsel{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:0 12px;color:var(--acc)}
+.spotsel select{flex:1;min-width:0;border:0;background:transparent;padding:11px 0;color:var(--fg);font-weight:600;appearance:none;-webkit-appearance:none;background-image:none}
+.langsw{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px;color:var(--mut)}
+.langsw button{flex:1;border:0;background:none;color:var(--fg2);padding:8px 0;border-radius:10px;font-weight:600;font-size:13px}
+.langsw .on{background:rgba(67,198,255,.14);color:#fff}
+.slot-r{margin-left:6px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;font-size:12.5px}
+.frow-t .slot-r{display:block;margin:1px 0 0}
+.hero-chips{margin-top:12px}
+.hero-meta span,.tl-sunrow span{display:inline-flex;align-items:center;gap:5px}
+.rv{display:inline-flex;align-items:center;gap:8px}
+.depthfacts{display:flex;flex-direction:column;gap:3px}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+.rtab{display:flex;flex-direction:column;font-size:13px}
+.rt{display:grid;grid-template-columns:1.1fr .8fr 1.2fr .6fr;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rt.r5{grid-template-columns:1fr .8fr 1fr .6fr .7fr}.rt.th{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+.qc-scrim{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.35)}
+.qc-fab{background:#fff;color:#04101c;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:15px;padding:0 18px 0 15px}
+.qc-fab span{font-size:14px;font-weight:700}
+.mk span{display:block;width:16px;height:16px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);margin:2px}
+.mk-main span{background:var(--acc)}.mk-spot span{background:#a7b4ff}.mk-pick span{background:#fff}.mk-me span{background:var(--good)}
+.mk-sel span{width:20px;height:20px;margin:0;box-shadow:0 0 0 4px rgba(67,198,255,.3)}
+.arrow{color:var(--acc);flex:none}.arrow-none{display:inline-block;flex:none}
+.alert{display:flex;gap:10px;align-items:flex-start}
+.dr-s i{position:absolute;top:-2px;right:-8px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.fday-rain{margin:-2px 0 4px}
+.chip svg{vertical-align:-2px}
+.hg small{color:var(--mut);font-size:10.5px}
+.sheet h2{text-transform:none}
+.slot{transition:transform .12s}.slot:active{transform:scale(.99)}
+.dayrow{transition:background .15s}

@@ -1,6 +1,6 @@
 import type { MergedHour } from '../services/openmeteo';
 import { isThunder } from '../services/openmeteo';
-import { circularAbsDiff, compassLong, gustSafety } from '../lib/wind';
+import { circularAbsDiff, gustSafety } from '../lib/wind';
 import { zurichParts, isZurichSummerTime } from '../lib/time';
 import { withinFishingHours, type SpeciesId } from './rules';
 
@@ -8,7 +8,9 @@ import { withinFishingHours, type SpeciesId } from './rules';
  * HEURISTIC fishing score 0–100 per species and hour. Not a catch prediction and not calibrated against
  * catch data: it combines general angling knowledge with the data shown. Every factor is listed with its weight.
  */
-export interface Factor { key: string; labelTr: string; delta: number; detail: string }
+import type { TKey } from '../i18n/tr';
+/** A scoring factor. Text is a translation key + variables so the UI can render it in any language. */
+export interface Factor { key: string; label: TKey; delta: number; detail: TKey; vars?: Record<string, string | number> }
 export interface Score { species: SpeciesId; t: number; score: number; blocked: boolean; factors: Factor[] }
 
 export const SPECIES_TR: Record<SpeciesId, string> = { egli: 'Egli', hecht: 'Hecht', zander: 'Zander' };
@@ -47,92 +49,90 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   const h = inp.hour;
   const f: Factor[] = [];
   let blocked = false;
-  const add = (key: string, labelTr: string, delta: number, detail: string) => f.push({ key, labelTr, delta, detail });
+  const add = (key: string, label: TKey, delta: number, detail: TKey, vars?: Factor['vars']) => f.push({ key, label, delta, detail, vars });
   const lp = zurichParts(h.t);
+  const n0 = (x: number) => x.toFixed(0), n1 = (x: number) => x.toFixed(1);
 
-  // ── Hard gates ─────────────────────────────────────────────
-  if (isThunder(h.weatherCode)) { blocked = true; add('storm', 'Güvenlik', -100, 'Gök gürültüsü tahmini — karbon olta yıldırım çeker, kıyıdan uzak dur.'); }
+  // Hard gates
+  if (isThunder(h.weatherCode)) { blocked = true; add('storm', 'fx.safety', -100, 'fd.storm'); }
   const gs = gustSafety(h.windGust);
-  if (gs === 'tehlike') { blocked = true; add('gust', 'Güvenlik', -100, `Hamle ${h.windGust?.toFixed(0)} km/s — tehlikeli.`); }
-  else if (gs === 'dikkat') add('gust', 'Hamle', -12, `Hamle ${h.windGust?.toFixed(0)} km/s — atış ve kontrol zor, dikkat.`);
-  if (!withinFishingHours(lp.hour, isZurichSummerTime(h.t))) { blocked = true; add('hours', 'Yasal saat', -100, 'Avlanma saatleri dışında (2019 kaynağı, 2026 için doğrulanmadı).'); }
+  if (gs === 'tehlike') { blocked = true; add('gust', 'fx.safety', -100, 'fd.gustDanger', { v: n0(h.windGust!) }); }
+  else if (gs === 'dikkat') add('gust', 'fx.gust', -12, 'fd.gustCare', { v: n0(h.windGust!) });
+  if (!withinFishingHours(lp.hour, isZurichSummerTime(h.t))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
 
-  // ── Season ─────────────────────────────────────────────────
+  // Season
   const month = Number(lp.date.slice(5, 7));
   const se = SEASON[species];
-  add('season', 'Mevsim', se.d[month - 1], se.spawn.includes(month) ? 'Yumurtlama dönemi olabilir — balığı yorma, bırakmayı düşün.' : seasonText(se.d[month - 1]));
+  const sd = se.d[month - 1];
+  add('season', 'fx.season', sd, se.spawn.includes(month) ? 'fd.spawn' : sd >= 8 ? 'fd.season.top' : sd >= 3 ? 'fd.season.good' : sd <= -4 ? 'fd.season.weak' : 'fd.season.mid');
 
-  // ── Wind speed (per species sweet spot) ─────────────────────
+  // Wind speed — owner preference: calm and light wind are best for shore fishing at Au.
   const w = h.windSpeed;
-  if (w == null) add('wind', 'Rüzgar', 0, 'Rüzgar verisi yok.');
-  else {
-    const [lo, hi] = species === 'zander' ? [8, 24] : species === 'egli' ? [5, 18] : [5, 20];
-    if (w < 3.6) add('wind', 'Rüzgar', species === 'zander' ? -6 : species === 'hecht' ? -3 : 0, `Neredeyse durgun (${w.toFixed(0)} km/s) — berrak, sakin suda balık temkinli.`);
-    else if (w >= lo && w <= hi) add('wind', 'Rüzgar', 8, `${w.toFixed(0)} km/s — bu tür için iyi aralık (${lo}–${hi}).`);
-    else if (w < lo) add('wind', 'Rüzgar', 2, `Hafif (${w.toFixed(0)} km/s).`);
-    else if (w <= 30) add('wind', 'Rüzgar', -6, `Kuvvetli (${w.toFixed(0)} km/s) — hafif yemlerde dip teması zor.`);
-    else add('wind', 'Rüzgar', -14, `Çok kuvvetli (${w.toFixed(0)} km/s).`);
-  }
+  if (w == null) add('wind', 'fx.wind', 0, 'fd.wind.none');
+  else if (w < 4) add('wind', 'fx.wind', 8, 'fd.wind.calm', { v: n0(w) });
+  else if (w <= 15) add('wind', 'fx.wind', 7, 'fd.wind.light', { v: n0(w) });
+  else if (w <= 22) add('wind', 'fx.wind', -4, 'fd.wind.fresh', { v: n0(w) });
+  else add('wind', 'fx.wind', -14, 'fd.wind.strong', { v: n0(w) });
 
-  // ── Wind direction vs. shore (needs bathymetry) ─────────────
-  if (inp.spot?.shoreFacing != null && h.windDir != null && w != null && w >= 3.6) {
+  // Wind direction vs. shore (from bathymetry)
+  if (inp.spot?.shoreFacing != null && h.windDir != null && w != null && w >= 4) {
     const diff = circularAbsDiff(h.windDir, inp.spot.shoreFacing);
-    if (diff <= 60) add('onshore', 'Kıyıya rüzgar', w <= 25 ? (species === 'hecht' ? 3 : 7) : -3, `Rüzgar gölden kıyıya esiyor (${compassLong(h.windDir)}): yem balığı ve bulanık su kıyıya itilir.`);
-    else if (diff >= 120) add('onshore', 'Kıyıdan rüzgar', -3, 'Rüzgar kıyıdan göle esiyor: kıyı suyu durgun, yem uzağa sürüklenir.');
-    else add('onshore', 'Yan rüzgar', 2, 'Yan rüzgar: hafif akıntı, kontrol edilebilir.');
+    if (diff <= 60) w <= 22 ? add('onshore', 'fx.onshore', species === 'hecht' ? 3 : 6, 'fd.onshore') : add('onshore', 'fx.onshore', -4, 'fd.onshoreStrong');
+    else if (diff >= 120) add('onshore', 'fx.offshore', -2, 'fd.offshore');
+    else add('onshore', 'fx.cross', 1, 'fd.cross');
     if (inp.spot.fetchFor) {
       const fetch = inp.spot.fetchFor(h.windDir);
-      if (fetch > 1500 && w >= 12 && diff <= 60) add('waves', 'Dalga', species === 'zander' ? 4 : 0, `Rüzgarın göl üzerinde aldığı yol ~${(fetch / 1000).toFixed(1)} km — kıyıda dalga, bulanık kenar.`);
+      if (fetch > 1500 && w >= 12 && diff <= 60) add('waves', 'fx.waves', species === 'zander' ? 3 : 0, 'fd.waves', { km: n1(fetch / 1000) });
     }
-  } else add('onshore', 'Kıyı yönü', 0, 'Kıyı yönü bilinmiyor (derinlik verisi yok) veya rüzgar sakin.');
+  }
 
-  // ── Light ───────────────────────────────────────────────────
+  // Light
   if (inp.sunrise && inp.sunset) {
     const near = Math.min(Math.abs(h.t - inp.sunrise), Math.abs(h.t - inp.sunset)) / 60000;
     const night = h.t < inp.sunrise - 30 * 60e3 || h.t > inp.sunset + 30 * 60e3;
-    if (near <= 90) add('light', 'Işık', species === 'zander' ? 16 : 12, 'Şafak / alacakaranlık penceresi — en aktif zaman.');
-    else if (night) add('light', 'Işık', species === 'zander' ? 8 : species === 'egli' ? -20 : -15, species === 'zander' ? 'Karanlık — Zander avlanır.' : 'Karanlık — bu tür gözle avlanır, aktivite düşük.');
+    if (near <= 90) add('light', 'fx.light', species === 'zander' ? 16 : 12, 'fd.light.twilight');
+    else if (night) species === 'zander' ? add('light', 'fx.light', 8, 'fd.light.nightZander') : add('light', 'fx.light', species === 'egli' ? -20 : -15, 'fd.light.night');
     else {
       const bright = (h.cloud ?? 50) < 30;
-      add('light', 'Işık', bright ? (species === 'zander' ? -8 : -2) : 2, bright ? 'Parlak öğle güneşi — Zander derine çekilir.' : 'Kapalı gündüz — ışık yumuşak.');
+      bright ? add('light', 'fx.light', species === 'zander' ? -8 : -2, 'fd.light.bright') : add('light', 'fx.light', 2, 'fd.light.soft');
     }
   }
 
-  // ── Pressure trend ──────────────────────────────────────────
+  // Pressure trend
   if (h.pressure != null && inp.prevPressure3h != null) {
     const d3 = h.pressure - inp.prevPressure3h;
     const d24 = inp.prevPressure24h != null ? h.pressure - inp.prevPressure24h : null;
-    if (d3 <= -1.5) add('pressure', 'Basınç', 7, `Düşüyor (${d3.toFixed(1)} hPa/3 sa) — cephe öncesi beslenme.`);
-    else if (d3 >= 2) add('pressure', 'Basınç', -7, `Hızlı yükseliyor (+${d3.toFixed(1)} hPa/3 sa) — cephe sonrası durgunluk.`);
-    else if (d24 != null && d24 >= 6) add('pressure', 'Basınç', -5, `Son 24 sa +${d24.toFixed(0)} hPa — cephe sonrası.`);
-    else if (d24 != null && Math.abs(d24) < 3) add('pressure', 'Basınç', 3, 'Stabil basınç.');
+    if (d3 <= -1.5) add('pressure', 'fx.pressure', 7, 'fd.press.falling', { v: n1(d3) });
+    else if (d3 >= 2) add('pressure', 'fx.pressure', -7, 'fd.press.rising', { v: n1(d3) });
+    else if (d24 != null && d24 >= 6) add('pressure', 'fx.pressure', -5, 'fd.press.post', { v: n0(d24) });
+    else if (d24 != null && Math.abs(d24) < 3) add('pressure', 'fx.pressure', 3, 'fd.press.steady');
   }
 
-  // ── Water temperature (MODELLED) ────────────────────────────
+  // Water temperature (MODELLED)
   if (inp.waterTemp != null) {
     const [lo, hi] = TEMP_PREF[species];
     const t = inp.waterTemp;
-    if (t >= lo && t <= hi) add('water', 'Su sıcaklığı', 6, `${t.toFixed(1)} °C (model) — uygun.`);
-    else add('water', 'Su sıcaklığı', t < lo ? -6 : -8, `${t.toFixed(1)} °C (model) — tercih aralığı ${lo}–${hi} °C dışında.`);
+    if (t >= lo && t <= hi) add('water', 'fx.water', 6, 'fd.water.ok', { v: n1(t) });
+    else add('water', 'fx.water', t < lo ? -6 : -8, 'fd.water.out', { v: n1(t), lo, hi });
     if (inp.waterTrendPerDay != null && Math.abs(inp.waterTrendPerDay) >= 0.3) {
       const falling = inp.waterTrendPerDay < 0;
-      add('wtrend', 'Su eğilimi', falling && month >= 9 ? (species === 'egli' ? 2 : 4) : falling ? -2 : 2, `${falling ? 'Soğuyor' : 'Isınıyor'} ${inp.waterTrendPerDay.toFixed(1)} °C/gün.`);
+      add('wtrend', 'fx.wtrend', falling && month >= 9 ? (species === 'egli' ? 2 : 4) : falling ? -2 : 2, falling ? 'fd.wtrend.cool' : 'fd.wtrend.warm', { v: n1(inp.waterTrendPerDay) });
     }
-  } else add('water', 'Su sıcaklığı', 0, 'Su sıcaklığı verisi yok (göl modeli bu noktayı kapsamıyor olabilir).');
+  } else add('water', 'fx.water', 0, 'fd.water.none');
 
-  // ── Clouds / rain ───────────────────────────────────────────
-  if (h.cloud != null && h.cloud >= 70) add('cloud', 'Bulut', species === 'hecht' ? 2 : 5, `Kapalı (%${h.cloud.toFixed(0)}).`);
+  // Clouds / rain
+  if (h.cloud != null && h.cloud >= 70) add('cloud', 'fx.cloud', species === 'hecht' ? 2 : 5, 'fd.cloud', { v: n0(h.cloud) });
   if (h.precip != null) {
-    if (h.precip >= 3) add('rain', 'Yağış', -7, `Yoğun yağış ${h.precip.toFixed(1)} mm/sa.`);
-    else if (h.precip >= 0.2) add('rain', 'Yağış', 2, `Hafif yağmur ${h.precip.toFixed(1)} mm/sa — yüzey kırılır.`);
+    if (h.precip >= 3) add('rain', 'fx.rain', -7, 'fd.rain.heavy', { v: n1(h.precip) });
+    else if (h.precip >= 0.2) add('rain', 'fx.rain', 2, 'fd.rain.light', { v: n1(h.precip) });
   }
 
-  // ── Structure: depth reachable from shore ───────────────────
+  // Structure: depth reachable from shore
   if (inp.spot) {
     const d = inp.spot.maxDepthNear;
-    if (d == null) add('depth', 'Derinlik', species === 'hecht' ? 2 : -2, 'Atış mesafesinde ≥5 m ölçülmüş su yok (sığ kıyı veya veri yok).');
-    else if (species === 'hecht') add('depth', 'Derinlik', d <= 12 ? 4 : 1, `Atış mesafesinde ~${d.toFixed(0)} m — Hecht kenar/sığ bölgeyi de kullanır.`);
-    else add('depth', 'Derinlik', d >= 8 ? 7 : 3, `Atış mesafesinde ~${d.toFixed(0)} m derinlik — drop-off avantajı.`);
+    if (d == null) add('depth', 'fx.depth', species === 'hecht' ? 2 : -2, 'fd.depth.none');
+    else if (species === 'hecht') add('depth', 'fx.depth', d <= 12 ? 4 : 1, 'fd.depth.pike', { v: n0(d) });
+    else add('depth', 'fx.depth', d >= 8 ? 7 : 3, 'fd.depth.drop', { v: n0(d) });
   }
 
   if (inp.extra) f.push(inp.extra);
@@ -140,13 +140,6 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   // Sum of factors is damped (×0.7) so only genuinely aligned conditions reach the top band.
   const raw = 50 + 0.7 * f.reduce((a, x) => a + (x.delta > -100 ? x.delta : 0), 0);
   return { species, t: h.t, score: blocked ? 0 : Math.max(0, Math.min(100, Math.round(raw))), blocked, factors: f };
-}
-
-function seasonText(d: number) {
-  if (d >= 8) return 'Mevsim çok iyi (sonbahar beslenmesi).';
-  if (d >= 3) return 'Mevsim iyi.';
-  if (d <= -4) return 'Mevsim zayıf — balık derin ve yavaş.';
-  return 'Mevsim orta.';
 }
 
 export function scoreLabelTr(s: number, blocked: boolean): string {
@@ -167,11 +160,11 @@ export function dayScore(scores: Score[]): { score: number; bestT: number | null
 
 export interface WindWindow { start: number; end: number; avgWind: number; maxGust: number; dir: number | null; hours: number }
 
-/** Contiguous comfortable shore-fishing wind windows: 4–20 km/h, gust < 35, no thunder, no heavy rain, legal hour. */
+/** Contiguous comfortable shore-fishing wind windows: 0–15 km/h, gust < 30, no thunder, no heavy rain, legal hour. */
 export function windWindows(hours: MergedHour[], minHours = 2): WindWindow[] {
   const ok = (h: MergedHour) => {
     const lp = zurichParts(h.t);
-    return h.windSpeed != null && h.windSpeed >= 4 && h.windSpeed <= 20 && (h.windGust ?? 0) < 35 && !isThunder(h.weatherCode) &&
+    return h.windSpeed != null && h.windSpeed <= 15 && (h.windGust ?? 0) < 30 && !isThunder(h.weatherCode) &&
       (h.precip ?? 0) < 2 && withinFishingHours(lp.hour, isZurichSummerTime(h.t));
   };
   const out: WindWindow[] = [];

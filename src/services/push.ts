@@ -15,17 +15,17 @@ export async function currentSub(): Promise<PushSubscription | null> {
   return reg.pushManager.getSubscription();
 }
 
-export interface Prefs { storm: boolean; daily: boolean }
+export interface Prefs { storm: boolean; daily: boolean; lang?: 'tr' | 'de' | 'en' }
 
 export async function enablePush(prefs: Prefs): Promise<void> {
-  if (!pushSupported()) throw new Error('Bu cihaz/tarayıcı bildirim desteklemiyor.');
+  if (!pushSupported()) throw new Error('unsupported');
   const perm = await Notification.requestPermission();
-  if (perm !== 'granted') throw new Error('Bildirim izni verilmedi (Ayarlar → Bildirimler → AU Fish).');
+  if (perm !== 'granted') throw new Error('denied');
   const { publicKey } = (await (await fetch('/api/push')).json()) as { publicKey: string };
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) }));
   const r = await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), prefs }) });
-  if (!r.ok) throw new Error(`Sunucu kaydı başarısız (HTTP ${r.status})`);
+  if (!r.ok) throw new Error(`server:${r.status}`);
 }
 
 export async function savePrefs(prefs: Prefs) {

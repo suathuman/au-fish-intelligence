@@ -73,7 +73,7 @@ export async function compressPhoto(file: File, max = 1600): Promise<Blob> {
   const c = document.createElement('canvas');
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Foto dönüştürülemedi'))), 'image/jpeg', 0.82));
+  return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('photo conversion failed'))), 'image/jpeg', 0.82));
 }
 
 export interface Stats {

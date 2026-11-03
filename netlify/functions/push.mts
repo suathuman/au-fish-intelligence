@@ -1,6 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import { json } from '../lib/http';
 import { vapid, subKey, send, type Sub } from '../lib/push';
+import { translate } from '../../src/i18n/core';
 
 /**
  * GET  /api/push            → { publicKey }
@@ -24,7 +25,7 @@ export default async (req: Request) => {
     const sub: Sub = { subscription: body.subscription, prefs: body.prefs ?? prev?.prefs ?? { storm: true, daily: true }, createdAt: prev?.createdAt ?? Date.now(), lastStorm: prev?.lastStorm, lastDaily: prev?.lastDaily };
     await store.setJSON(key, sub);
     if (new URL(req.url).searchParams.get('test')) {
-      const ok = await send(key, sub, { title: 'AU Fish', body: 'Bildirimler çalışıyor ✓', tag: 'test' });
+      const ok = await send(key, sub, { title: 'AU Fish', body: translate(sub.prefs.lang ?? 'tr', 'push.test'), tag: 'test' });
       return json({ ok });
     }
     return json({ ok: true });

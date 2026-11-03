@@ -194,3 +194,19 @@ export function weatherTextTr(code: number | null): { text: string; icon: string
 }
 
 export const isThunder = (code: number | null) => code != null && code >= 95;
+
+/** WMO weather code → translation key. */
+export function weatherKey(code: number | null): 'wx.unknown' | 'wx.clear' | 'wx.partly' | 'wx.cloud' | 'wx.fog' | 'wx.drizzle' | 'wx.rain' | 'wx.snow' | 'wx.showers' | 'wx.snowShowers' | 'wx.storm' | 'wx.variable' {
+  if (code == null) return 'wx.unknown';
+  if (code === 0) return 'wx.clear';
+  if (code <= 2) return 'wx.partly';
+  if (code === 3) return 'wx.cloud';
+  if (code === 45 || code === 48) return 'wx.fog';
+  if (code >= 51 && code <= 57) return 'wx.drizzle';
+  if (code >= 61 && code <= 67) return 'wx.rain';
+  if (code >= 71 && code <= 77) return 'wx.snow';
+  if (code >= 80 && code <= 82) return 'wx.showers';
+  if (code === 85 || code === 86) return 'wx.snowShowers';
+  if (code >= 95) return 'wx.storm';
+  return 'wx.variable';
+}

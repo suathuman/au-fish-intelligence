@@ -14,10 +14,11 @@ const windBin = (w: number) => (w < 5 ? 0 : w < 10 ? 1 : w < 15 ? 2 : w < 20 ? 3
 const hourBin = (h: number) => (h < 8 ? 0 : h < 11 ? 1 : h < 15 ? 2 : h < 18 ? 3 : 4);
 const dirBin = (d: number) => Math.round(((d % 360) + 360) % 360 / 45) % 8;
 const WIND_TR = ['0–5', '5–10', '10–15', '15–20', '20+'];
-const HOUR_TR = ['sabah erken', 'sabah', 'öğle', 'öğleden sonra', 'akşam'];
+const HOUR_KEYS = ['hb.early', 'hb.morning', 'hb.noon', 'hb.afternoon', 'hb.evening'] as const;
 
 export type SpeciesKey = 'Egli' | 'Zander' | 'Hecht';
-export interface Personal { n: Record<string, number>; factor: (species: SpeciesKey, h: MergedHour) => Factor | null; insights: string[] }
+export interface Insight { species: string; wind: string; slot: 'hb.early' | 'hb.morning' | 'hb.noon' | 'hb.afternoon' | 'hb.evening'; n: number }
+export interface Personal { n: Record<string, number>; factor: (species: SpeciesKey, h: MergedHour) => Factor | null; insights: Insight[] }
 
 function shares(values: number[], bins: number) {
   const c = new Array(bins).fill(0);
@@ -30,7 +31,7 @@ export function learn(catches: Catch[]): Personal {
   const by: Record<string, Catch[]> = {};
   for (const c of catches) (by[c.species] ??= []).push(...Array(Math.min(c.count || 1, 5)).fill(c));
   const models: Record<string, { w: number[]; h: number[]; d: number[]; weight: number }> = {};
-  const insights: string[] = [];
+  const insights: Insight[] = [];
   const n: Record<string, number> = {};
   for (const [sp, list] of Object.entries(by)) {
     n[sp] = list.length;
@@ -40,7 +41,7 @@ export function learn(catches: Catch[]): Personal {
     const d = shares(list.filter((c) => c.windDir != null && (c.wind ?? 0) >= 4).map((c) => dirBin(c.windDir!)), 8);
     models[sp] = { w, h, d, weight: Math.min(1, list.length / FULL) };
     const bw = w.indexOf(Math.max(...w)), bh = h.indexOf(Math.max(...h));
-    insights.push(`${sp}: avlarının çoğu ${WIND_TR[bw]} km/s rüzgarda ve ${HOUR_TR[bh]} saatlerinde (${list.length} kayıt).`);
+    insights.push({ species: sp, wind: WIND_TR[bw], slot: HOUR_KEYS[bh], n: list.length });
   }
   return {
     n,
@@ -51,7 +52,7 @@ export function learn(catches: Catch[]): Personal {
       const s = m.w[windBin(hour.windSpeed)] + m.h[hourBin(zurichParts(hour.t).hour)] + (hour.windDir != null ? m.d[dirBin(hour.windDir)] : 0);
       const pts = Math.round(Math.max(-MAXPTS, Math.min(MAXPTS, s * 20)) * m.weight);
       if (!pts) return null;
-      return { key: 'personal', labelTr: 'Senin kayıtların', delta: pts, detail: pts > 0 ? 'Benzer koşullarda daha önce sık tuttun.' : 'Bu koşullarda kayıtların az.' };
+      return { key: 'personal', label: 'fx.personal', delta: pts, detail: pts > 0 ? 'fd.personal.pos' : 'fd.personal.neg' };
     },
   };
 }

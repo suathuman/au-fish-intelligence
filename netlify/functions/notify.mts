@@ -6,9 +6,10 @@ import { sunTimes } from '../../src/lib/sun';
 import { zurichParts } from '../../src/lib/time';
 import { upstream } from '../lib/http';
 import { allSubs, send } from '../lib/push';
+import { translate } from '../../src/i18n/core';
 
 const SP = ['egli', 'zander', 'hecht'] as const;
-const NAME = { egli: 'Egli', zander: 'Zander', hecht: 'Hecht' };
+const NAME = { egli: 'Egli', zander: 'Zander', hecht: 'Hecht' } as const;
 
 /**
  * Hourly: (1) storm / dangerous-gust warning for the next 12 h at Au (max once per 6 h),
@@ -23,7 +24,7 @@ export default async () => {
   const danger = next.find((h) => isThunder(h.weatherCode) || (h.windGust ?? 0) >= 55);
 
   const local = zurichParts(now);
-  let daily: string | null = null;
+  let daily: { hour: string; sp: 'Egli' | 'Zander' | 'Hecht'; score: number } | null = null;
   if (local.hour === 19) {
     const tomorrow = zurichParts(now + 86400e3).date;
     const hours = f.hours.map((h, i) => ({ h, i })).filter(({ h }) => zurichParts(h.t).date === tomorrow);
@@ -33,24 +34,24 @@ export default async () => {
       const s = scoreHour(sp, { hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null, sunrise: sun.sunrise, sunset: sun.sunset, waterTemp: null, waterTrendPerDay: null });
       if (!s.blocked && (!best || s.score > best.score)) best = { t: h.t, score: s.score, sp: NAME[sp] };
     }
-    if (best) {
-      const hr = zurichParts(best.t).hour;
-      const lbl = best.score >= 80 ? 'çok iyi' : best.score >= 70 ? 'iyi' : best.score >= 55 ? 'orta' : 'zayıf';
-      daily = `Yarın en iyi: ${String(hr).padStart(2, '0')}:00 civarı, ${best.sp} — ${lbl} (${best.score}).`;
-    }
+    if (best) daily = { hour: String(zurichParts(best.t).hour).padStart(2, '0'), sp: best.sp as 'Egli' | 'Zander' | 'Hecht', score: best.score };
   }
 
   const store = getStore('push');
   let sent = 0;
   for (const { key, sub } of subs) {
     let changed = false;
+    const L = sub.prefs.lang ?? 'tr';
     if (danger && sub.prefs.storm && (!sub.lastStorm || now - sub.lastStorm > 6 * 3600e3)) {
-      const hr = zurichParts(danger.t);
-      const what = isThunder(danger.weatherCode) ? 'Gök gürültülü fırtına' : `Tehlikeli hamle ${danger.windGust?.toFixed(0)} km/s`;
-      if (await send(key, sub, { title: '⚠ Au: fırtına uyarısı', body: `${what}, ${String(hr.hour).padStart(2, '0')}:00 civarı.`, tag: 'storm' })) { sub.lastStorm = now; changed = true; sent++; }
+      const what = isThunder(danger.weatherCode) ? translate(L, 'push.thunder') : translate(L, 'push.gust', { v: danger.windGust?.toFixed(0) ?? '' });
+      const body = translate(L, 'push.storm', { what, hour: String(zurichParts(danger.t).hour).padStart(2, '0') });
+      if (await send(key, sub, { title: translate(L, 'push.stormTitle'), body, tag: 'storm' })) { sub.lastStorm = now; changed = true; sent++; }
     }
     if (daily && sub.prefs.daily && sub.lastDaily !== local.date) {
-      if (await send(key, sub, { title: '🎣 Yarın Au', body: daily, tag: 'daily' })) { sub.lastDaily = local.date; changed = true; sent++; }
+      const s = daily.score;
+      const label = translate(L, s >= 80 ? 'score.veryGood' : s >= 70 ? 'score.good' : s >= 55 ? 'score.ok' : 'score.weak');
+      const body = translate(L, 'push.daily', { hour: daily.hour, species: translate(L, `sp.${daily.sp}`), label, score: s });
+      if (await send(key, sub, { title: translate(L, 'push.dailyTitle'), body, tag: 'daily' })) { sub.lastDaily = local.date; changed = true; sent++; }
     }
     if (changed) await store.setJSON(key, sub);
   }
