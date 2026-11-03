@@ -32,7 +32,7 @@ export default function MapView() {
     const img = L.tileLayer(WMTS('ch.swisstopo.swissimage', 'jpeg'), { maxZoom: 19, attribution: '© swisstopo' });
     const hill = L.tileLayer(WMTS('ch.swisstopo.swissbathy3d-reliefschattierung', 'png'), { maxZoom: 19, opacity: 0.7, attribution: '© swisstopo swissBATHY3D' });
     depthLayer.current = L.layerGroup().addTo(m);
-    L.control.layers({ Harita: base, Uydu: img }, { 'Derinlik (renk + 5 m eğriler)': depthLayer.current, 'Göl tabanı gölgeleme': hill }, { position: 'topright' }).addTo(m);
+    L.control.layers({ Harita: base, Uydu: img }, { 'Derinlik (renk + 10 m eğriler)': depthLayer.current, 'Göl tabanı gölgeleme': hill }, { position: 'topright' }).addTo(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);
     L.control.scale({ imperial: false }).addTo(m);
     spotLayer.current = L.layerGroup().addTo(m);
@@ -47,7 +47,7 @@ export default function MapView() {
     if (!g || !app.bathy) return;
     g.clearLayers();
     for (const grid of [app.bathy.lake, app.bathy.au]) {
-      const c = renderGrid(grid, app.levelValue, 5);
+      const c = renderGrid(grid, app.levelValue, 10);
       L.imageOverlay(c.toDataURL('image/png'), grid.meta.bounds as L.LatLngBoundsExpression, { opacity: 0.85, interactive: false }).addTo(g);
     }
   }, [app.bathy, app.levelValue]);
