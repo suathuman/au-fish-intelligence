@@ -1,18 +1,22 @@
 import { useMemo } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
-import { Card, SourceLine, WindArrow, fmt, useAge } from '../components/ui';
+import { SourceLine, WindArrow, fmt, useAge } from '../components/ui';
 import { gustSafety } from '../lib/wind';
 import { fmtTime, zurichDateKey } from '../lib/time';
 import { latestValid, maxGustSince } from '../services/meteoswiss';
 import { moonPhaseIndex } from '../lib/moon';
-import { dayScore, windWindows } from '../fishing/engine';
-import { dirKey, faceKey, rateGust, rateWind, scoreLevel, dayTitleKey } from '../lib/ratings';
-import { useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, SlotCard, Chip, spKey, slotWeather, RainChip } from '../components/day';
+import { dayScore } from '../fishing/engine';
+import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
+import { useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey } from '../components/day';
 import { DepthProfile } from '../components/sheets';
-import { IcAlert, IcMoon, IcTarget, IcChevron } from '../components/icons';
+import { IcAlert, IcChevron } from '../components/icons';
 import type { TKey } from '../i18n/tr';
 
+/**
+ * Panel — one calm column, Apple-Weather style: a verdict sentence first, then "now", then the day,
+ * then the week. Details live one tap away in the hour sheet.
+ */
 export default function Dashboard({ goFish }: { goFish: () => void }) {
   const app = useApp();
   const { t } = useI18n();
@@ -26,112 +30,127 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const selHours = hoursByDay.find((d) => d.date === sel?.date)?.items ?? [];
   const ds = sel ? dayScore(sel.items.map((b) => b.s)) : null;
   const top = sel ? [...sel.items].filter((b) => !b.blocked).sort((a, b) => b.score - a.score)[0] : null;
-  const dayScores = days.map((d) => ({ date: d.date, score: dayScore(d.items.map((b) => b.s)).score }));
-  const bestDay = dayScores.reduce<(typeof dayScores)[number] | null>((a, d) => (!a || d.score > a.score ? d : a), null);
+  const dayScores = days.map((d) => dayScore(d.items.map((b) => b.s)).score);
+  const bestIdx = dayScores.indexOf(Math.max(...dayScores, -1));
   const o = app.obs.data ? latestValid(app.obs.data) : null;
   const gust1h = app.obs.data ? maxGustSince(app.obs.data, 3600e3) : null;
   const moon = moonPhaseIndex(Date.parse((sel?.date ?? zurichDateKey(Date.now())) + 'T22:00:00Z'));
-  const next12 = (f?.hours ?? []).filter((h) => h.t >= Date.now() - 3600e3 && h.t < Date.now() + 12 * 3600e3);
-  const danger = next12.find((h) => gustSafety(h.windGust) === 'tehlike' || (h.weatherCode ?? 0) >= 95);
-  const windows = useMemo(() => (f ? windWindows(f.hours.filter((x) => x.t >= Date.now() - 3600e3)).slice(0, 4) : []), [f]);
-  const dayWx = slotWeather(selHours.filter((h) => h.t >= Date.now() - 3600e3).length ? selHours.filter((h) => h.t >= Date.now() - 3600e3) : selHours);
-  const kmh = t('u.kmh');
+  const danger = (f?.hours ?? []).find((h) => h.t >= Date.now() - 3600e3 && h.t < Date.now() + 12 * 3600e3 && (gustSafety(h.windGust) === 'tehlike' || (h.weatherCode ?? 0) >= 95));
+  const upcoming = selHours.filter((h) => h.t >= Date.now() - 3600e3);
+  const wx = slotWeather(upcoming.length ? upcoming : selHours);
+  const isToday = sel?.date === zurichDateKey(Date.now());
+
+  // "Now" strip: measured wind if today, else the day's forecast summary.
+  const nowWind = isToday && o ? o.windSpeed : wx.wAvg;
+  const nowDir = isToday && o ? o.windDir : wx.dir;
+  const nowGust = isToday && o ? Math.max(o.windGust ?? 0, gust1h ?? 0) : wx.gMax;
+  const water = app.waterTempAt(isToday ? Date.now() : Date.parse((sel?.date ?? '') + 'T12:00:00Z'));
 
   return (
-    <div className="stack">
+    <div className="pn">
       {danger && (
-        <div className="alert alert-tehlike">
+        <div className="pn-alert">
           <IcAlert size={18} />
-          <div>
-            {t('d.danger', { time: fmtTime(danger.t), what: (danger.weatherCode ?? 0) >= 95 ? t('d.dangerStorm') : t('d.dangerGust', { v: danger.windGust?.toFixed(0) ?? '' }) })}
-            <div className="small">{t('d.dangerNote')}</div>
-          </div>
+          <span>{t('d.danger', { time: fmtTime(danger.t), what: (danger.weatherCode ?? 0) >= 95 ? t('d.dangerStorm') : t('d.dangerGust', { v: danger.windGust?.toFixed(0) ?? '' }) })}</span>
         </div>
       )}
 
       {sel && ds && (
-        <section className="hero-card">
-          <div className="hero-top">
-            <div>
-              <div className="eyebrow">{dayName(sel.date)} · {dayShort(sel.date)}</div>
-              <div className="hero-title">{t(dayTitleKey(ds.score))}</div>
-              <div className="hero-sub">{daySummary(t, sel.items, selHours)}</div>
+        <section className="pn-hero">
+          <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
+          <div className="pn-verdict">
+            <h1 className={`v-${scoreLevel(ds.score, false)}`}>{t(dayTitleKey(ds.score))}</h1>
+            <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ds.score}</span>
+          </div>
+          <p className="pn-sum">{daySummary(t, sel.items, selHours)}{top ? `. ${t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}` : ''}</p>
+
+          <div className="pn-tl"><DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} /></div>
+
+          <div className="pn-now">
+            <div className="pn-stat">
+              <span className="k">{t('d.statWind')}</span>
+              <span className={`v t-${rateWind(nowWind).level}`}><WindArrow dir={nowDir} size={15} />{fmt(nowWind, 0)}</span>
+              <span className="s">{t(rateWind(nowWind).label)}</span>
             </div>
-            <div className={`ring xl r-${scoreLevel(ds.score, false)}`}><b>{ds.score}</b><small>/100</small></div>
+            <div className="pn-stat">
+              <span className="k">{t('d.statGust')}</span>
+              <span className={`v t-${rateGust(nowGust).level}`}>{fmt(nowGust, 0)}</span>
+              <span className="s">{t(rateGust(nowGust).label)}</span>
+            </div>
+            <div className="pn-stat">
+              <span className="k">{t('q.rain')}</span>
+              <span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
+              <span className="s">{wx.rain.toFixed(1)} mm</span>
+            </div>
+            <div className="pn-stat">
+              <span className="k">{t('q.water')}</span>
+              <span className="v">{fmt(water, 1)}<small>°C</small></span>
+              <span className="s">{t(`moon.${moon}` as TKey)}</span>
+            </div>
           </div>
-          <DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} />
-          <div className="hero-meta">
-            <span>{top ? <><IcTarget size={14} /> {t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}</> : '—'}</span>
-            <span><IcMoon size={14} /> {t(`moon.${moon}` as TKey)}</span>
-          </div>
-          <div className="hero-chips chips2">
-            <RainChip wx={dayWx} />
-            <Chip level={rateWind(dayWx.wMax).level}>{t('q.wind')} {dayWx.wMin?.toFixed(0)}–{dayWx.wMax?.toFixed(0)} {kmh}</Chip>
-            <Chip level="yok">{t(dayWx.sky)} · {dayWx.tMin?.toFixed(0)}–{dayWx.tMax?.toFixed(0)}°</Chip>
-          </div>
-          <div className="legend"><i className="l-iyi" />{t('d.legend.good')} <i className="l-orta" />{t('d.legend.ok')} <i className="l-kotu" />{t('d.legend.weak')} <i className="l-yok" />{t('d.legend.none')}</div>
+          {isToday && o && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t) })}</p>}
         </section>
       )}
-
-      <section className="days">
-        <div className="sec-h"><h3>{t('d.week')}</h3>{bestDay && <span className="pill">{t('d.bestDay', { day: dayName(bestDay.date) })}</span>}</div>
-        {days.map((d, k) => (
-          <button key={d.date} className={`dayrow ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
-            <div className="dr-l"><b>{dayName(d.date)}</b><span>{dayShort(d.date)}</span></div>
-            <div className="dr-m"><DayTimeline date={d.date} items={d.items} compact /></div>
-            <div className={`dr-s t-${scoreLevel(dayScores[k].score, false)}`}>{dayScores[k].score}{bestDay?.date === d.date && <i />}</div>
-          </button>
-        ))}
-      </section>
 
       {sel && (
-        <section>
-          <div className="sec-h"><h3>{t('d.hourly', { day: dayName(sel.date) })}</h3><button className="btn-ghost small" onClick={goFish}>{t('d.bySpecies')} <IcChevron size={14} /></button></div>
-          <div className="slots">{daySlots(sel.date, selHours, sel.items).map((s) => <SlotCard key={s.id} slot={s} onOpen={app.setSelT} />)}</div>
+        <section className="pn-sec">
+          <div className="pn-h"><h2>{t('d.hourly')}</h2><button className="pn-link" onClick={goFish}>{t('d.bySpecies')}<IcChevron size={14} /></button></div>
+          <ul className="pn-list">
+            {daySlots(sel.date, selHours, sel.items).map((s) => {
+              const w = slotWeather(s.hours);
+              const past = s.hours.every((h) => h.t + 3600e3 < Date.now());
+              const ok = s.best.filter((b) => !b.blocked);
+              const tp = ok.length ? ok.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+              const lvl = past || !tp ? 'yok' : scoreLevel(tp.score, false);
+              return (
+                <li key={s.id}>
+                  <button className={`pn-row ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
+                    <span className={`dot l-${lvl}`} />
+                    <span className="pn-row-main">
+                      <b>{t(s.key)}</b>
+                      <span>{s.range}{tp && !past ? `, ${t('slot.bestAt', { species: t(spKey(tp.species)), time: fmtTime(tp.t) })}` : ''}</span>
+                    </span>
+                    <span className="pn-row-wx">
+                      <span className={`t-${rateWind(w.wAvg).level}`}><WindArrow dir={w.dir} size={13} />{w.wMax?.toFixed(0)}</span>
+                      <span className={`t-${rateRain(w.maxRain).level}`}>{w.prob != null ? `${w.prob.toFixed(0)}%` : '—'}</span>
+                    </span>
+                    <span className={`pn-badge b-${lvl}`}>{past ? t('slot.past') : tp ? tp.score : '—'}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
 
-      <Card title={t('d.now')} kind={o ? 'MEASURED' : 'UNAVAILABLE'}>
-        {o ? (
-          <div className="now">
-            <WindArrow dir={o.windDir} size={40} />
-            <div>
-              <div className="val">{o.windDir != null && (o.windSpeed ?? 0) >= 4 ? t(dirKey(o.windDir)) : t('dir.variable')} · {fmt(o.windSpeed, 0)} {kmh}</div>
-              <div className="chips2">
-                <Chip level={rateWind(o.windSpeed).level}>{t('q.wind')} {t(rateWind(o.windSpeed).label)}</Chip>
-                <Chip level={rateGust(Math.max(o.windGust ?? 0, gust1h ?? 0)).level}>{t('q.gust')} {fmt(Math.max(o.windGust ?? 0, gust1h ?? 0), 0)}</Chip>
-                <Chip level="yok">{t('q.air')} {fmt(o.temperature, 1)} °C</Chip>
-                <Chip level="yok">{t('q.water')} {fmt(app.waterTempAt(Date.now()), 1, ' °C')}</Chip>
-              </div>
-              <div className="muted small">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t) })}</div>
-            </div>
-          </div>
-        ) : <p className="muted">{t('d.noObs')}</p>}
-      </Card>
-
-      <Card title={t('d.depth')} kind={app.geo ? 'MEASURED' : 'UNAVAILABLE'}>
-        <DepthProfile />
-        <p className="note">{t('d.depthNote', { level: app.levelValue.toFixed(2), src: app.levelIsLive ? t('d.levelLive') : t('d.levelNominal'), dir: app.geo?.shoreFacing != null ? t(faceKey(app.geo.shoreFacing)) : '—' })}</p>
-      </Card>
-
-      {windows.length > 0 && (
-        <Card title={t('d.windows')} kind="FORECAST">
-          {windows.map((w) => (
-            <button key={w.start} className="row rowbtn" onClick={() => { app.setSelDay(zurichDateKey(w.start)); app.setSelT(w.start); }}>
-              <span>{dayName(zurichDateKey(w.start))} · {fmtTime(w.start)}–{fmtTime(w.end)}</span>
-              <span className="muted"><WindArrow dir={w.dir} size={13} /> {w.avgWind.toFixed(0)} {kmh}</span>
-            </button>
+      <section className="pn-sec">
+        <div className="pn-h"><h2>{t('d.week')}</h2></div>
+        <ul className="pn-list">
+          {days.map((d, k) => (
+            <li key={d.date}>
+              <button className={`pn-week ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
+                <span className="pn-wd"><b>{dayName(d.date)}</b>{k === bestIdx && <i>{t('d.bestTag')}</i>}</span>
+                <span className="pn-wt"><DayTimeline date={d.date} items={d.items} compact /></span>
+                <span className={`pn-ws t-${scoreLevel(dayScores[k], false)}`}>{dayScores[k]}</span>
+              </button>
+            </li>
           ))}
-          <p className="note">{t('d.windowsNote')}</p>
-        </Card>
-      )}
+        </ul>
+        <p className="pn-legend"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
+      </section>
 
-      <details className="sources">
+      <section className="pn-sec">
+        <div className="pn-h"><h2>{t('d.depth')}</h2></div>
+        <div className="pn-panel"><DepthProfile /></div>
+      </section>
+
+      <details className="pn-src">
         <summary>{t('d.sources')}</summary>
         <SourceLine name="Open-Meteo" {...app.forecast} />
         <SourceLine name="MeteoSwiss WAE" {...app.obs} />
         <SourceLine name="Alplakes" {...app.lake} />
         <SourceLine name="BAFU" {...app.level} />
+        <p className="small muted">{t('kind.HEURISTIC')}: {t(scoreKey(ds?.score ?? 0, false))} · {t('g.ownRules')}</p>
       </details>
     </div>
   );
