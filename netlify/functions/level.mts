@@ -1,3 +1,4 @@
+import { LEVEL_STATIONS } from '../../src/data/levelStations';
 import { json } from '../lib/http';
 import { withLastGood } from '../lib/cache';
 
@@ -8,7 +9,7 @@ import { withLastGood } from '../lib/cache';
 const Q = (st: string) => `SELECT ?p ?o WHERE { <https://environment.ld.admin.ch/foen/hydro/lake/observation/${st}> ?p ?o }`;
 const Q2 = (st: string) => `SELECT ?p ?o WHERE { <https://environment.ld.admin.ch/foen/hydro/station/${st}> ?p ?o }`;
 /** Whitelisted BAFU lake stations: 2209 Zürichsee–Zürich (verified via station name). Others are checked by name at runtime. */
-const ALLOWED = ['2209', '2017']; // 2209 Zürich (Zürichsee), 2017 Zug (Zugersee) — names checked 2026-11-04
+const ALLOWED = LEVEL_STATIONS.map((s) => s.id); // all BAFU lake stations listed on LINDAS (2026-11-04)
 
 async function sparql(q: string) {
   const ctl = new AbortController();

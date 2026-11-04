@@ -1,79 +1,86 @@
 import type { LegalRule } from './rules';
-import { LEGAL_RULES } from './rules';
 import { zurichParts, isZurichSummerTime } from '../lib/time';
+import { sunTimes } from '../lib/sun';
+import DB from '../data/rulesCH.json';
 
 /**
- * Supported lakes with their own, source-checked angling rules.
- * - Zürichsee: Kanton Zürich, Merkblatt Fischerei Zürichsee (Stand Januar 2026).
- * - Obersee: SG 854.351.3 Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee (Stand 1.2.2019) — older text.
- * - Zugersee: Kanton Zug, Infoblatt Angelfischerei (Stand November 2025).
+ * Angling rules for Swiss lakes, built from src/data/rulesCH.json (scripts/build_rules.py).
+ * Every rule row carries the official source URL, document date and a verbatim quote.
+ * Lakes not in the file have NO rules in the app: the UI says so and points to the canton.
  */
-export type LakeId = 'zurichsee' | 'obersee' | 'zugersee';
+export type LakeId = string;
 
-export interface Lake {
-  id: LakeId;
-  nameKey: 'lake.zurichsee' | 'lake.obersee' | 'lake.zugersee';
-  /** rough bounding boxes used only to decide which lake a spot is on */
-  boxes: [number, number, number, number][]; // latMin, latMax, lngMin, lngMax
-  alplakes: { model: 'delft3d-flow' | 'mitgcm'; key: string };
+type HoursSpec =
+  | { kind: 'window'; summer: [number, number]; winter: [number, number] }
+  | { kind: 'ban'; periods: { from: string; to: string; ban: [number, number] }[] }
+  | { kind: 'sun'; before: number; after: number }
+  | { kind: 'any' };
+
+interface DbRule { species: string; label: string; minSizeCm: number | null; closed: { from: string; to: string } | null; dailyLimit: number | null; protectedAllYear: boolean; conflict: boolean; note: string | null; quote: string | null; sourceUrl: string | null; sourceDate: string | null }
+interface DbLake {
+  id: string; gkz: number[]; pos: { lngMin?: number; lngMax?: number } | null; name: string; part: string; cantons: string[]; authority: string | null;
+  hoursText: string | null; hours: HoursSpec | null; free: { allowed: boolean | null; detail: string | null }; patent: string | null; buyUrl: string | null;
+  sana: boolean | null; gear: string | null; rules: DbRule[]; sources: { url: string; title: string; date: string }[]; unverified: string[]; limitsStated: boolean; stand: string;
+}
+export interface Presence { de: string; latin: string | null; survey: boolean | null; n: number | null; abundance: string | null }
+const LAKES_DB = (DB as unknown as { lakes: DbLake[] }).lakes;
+export const PRESENCE = (DB as unknown as { presence: Record<string, { source: { url: string; title: string; year: number; where: string }; species: Presence[]; notes: string[]; unverified: string[] }> }).presence;
+
+export interface Lake extends Omit<DbLake, 'rules' | 'hours'> {
   rules: LegalRule[];
-  /** is angling allowed at this instant? */
+  /** is angling allowed at this instant at (lat,lng)? true when the text sets no hours */
   allowed: (ms: number) => boolean;
-  hoursKey: 'lh.zurich' | 'lh.obersee' | 'lh.zug';
-  sourceKey: 'ls.zurich' | 'ls.obersee' | 'ls.zug';
-  stand: string;
-  hoursVerified: boolean;
-  noteKey?: 'ln.zugPfas';
-  /** false when the source document does not state daily limits at all */
-  limitsStated: boolean;
+  hoursKnown: boolean;
 }
 
-const zhHours = (ms: number) => {
-  const h = zurichParts(ms).hour;
-  return isZurichSummerTime(ms) ? h >= 4 && h < 23 : h >= 5 && h < 22;
-};
+const inRange = (md: string, from: string, to: string) => (from <= to ? md >= from && md <= to : md >= from || md <= to);
 
-export const LAKES: Lake[] = [
-  {
-    id: 'zurichsee', nameKey: 'lake.zurichsee', boxes: [[47.21, 47.37, 8.53, 8.82]], alplakes: { model: 'delft3d-flow', key: 'zurich' },
-    rules: LEGAL_RULES, allowed: zhHours, hoursKey: 'lh.zurich', sourceKey: 'ls.zurich', stand: '01.2026', hoursVerified: false, limitsStated: true,
-  },
-  {
-    id: 'obersee', nameKey: 'lake.obersee', boxes: [[47.17, 47.25, 8.82, 9.02]], alplakes: { model: 'delft3d-flow', key: 'zurich' },
-    rules: [
-      { species: 'Egli', nameTr: 'Egli', minSizeCm: null, closed: null, dailyLimit: 50, verified: true },
-      { species: 'Hecht', nameTr: 'Hecht', minSizeCm: null, closed: null, dailyLimit: 5, verified: true },
-      { species: 'Zander', nameTr: 'Zander', minSizeCm: null, closed: null, dailyLimit: null, verified: true },
-      { species: 'Forelle', nameTr: 'Forelle', minSizeCm: 40, closed: { from: '10-01', to: '12-25' }, dailyLimit: 4, verified: true },
-      { species: 'Felchen', nameTr: 'Felchen', minSizeCm: 25, closed: { from: '11-20', to: '12-31' }, dailyLimit: 10, verified: true },
-      { species: 'Seesaibling', nameTr: 'Seesaibling', minSizeCm: 25, closed: { from: '10-01', to: '12-25' }, dailyLimit: 10, verified: true },
-      { species: 'Äsche', nameTr: 'Äsche', minSizeCm: 32, closed: { from: '01-01', to: '04-30' }, dailyLimit: null, verified: true },
-    ],
-    allowed: zhHours, hoursKey: 'lh.obersee', sourceKey: 'ls.obersee', stand: '02.2019', hoursVerified: true, limitsStated: true,
-  },
-  {
-    id: 'zugersee', nameKey: 'lake.zugersee', boxes: [[47.03, 47.20, 8.42, 8.56]], alplakes: { model: 'mitgcm', key: 'zug' },
-    rules: [
-      { species: 'Egli', nameTr: 'Egli', minSizeCm: 15, closed: null, dailyLimit: null, verified: true },
-      { species: 'Hecht', nameTr: 'Hecht', minSizeCm: 50, closed: { from: '03-01', to: '04-30' }, dailyLimit: null, verified: true },
-      { species: 'Felchen', nameTr: 'Felchen', minSizeCm: 28, closed: { from: '11-15', to: '01-31' }, dailyLimit: null, verified: true },
-      { species: 'Forelle', nameTr: 'Forelle', minSizeCm: 40, closed: { from: '10-01', to: '12-25' }, dailyLimit: null, verified: true },
-      { species: 'Seesaibling', nameTr: 'Seesaibling', minSizeCm: 22, closed: { from: '10-15', to: '01-15' }, dailyLimit: null, verified: true },
-      { species: 'Äsche', nameTr: 'Äsche', minSizeCm: 30, closed: { from: '02-01', to: '04-30' }, dailyLimit: null, verified: true },
-    ],
-    // Forbidden 1 Mar–31 Oct 23:00–03:00, 1 Nov–end Feb 20:00–05:00.
-    allowed: (ms) => {
-      const p = zurichParts(ms), m = Number(p.date.slice(5, 7));
-      return m >= 3 && m <= 10 ? !(p.hour >= 23 || p.hour < 3) : !(p.hour >= 20 || p.hour < 5);
-    },
-    hoursKey: 'lh.zug', sourceKey: 'ls.zug', stand: '11.2025', hoursVerified: true, noteKey: 'ln.zugPfas', limitsStated: false,
-  },
-];
+function hoursFn(h: HoursSpec | null, lat: number, lng: number): (ms: number) => boolean {
+  if (!h || h.kind === 'any') return () => true;
+  if (h.kind === 'window') return (ms) => { const hr = zurichParts(ms).hour; const [a, b] = isZurichSummerTime(ms) ? h.summer : h.winter; return hr >= a && hr < b; };
+  if (h.kind === 'ban') return (ms) => {
+    const p = zurichParts(ms), md = p.date.slice(5);
+    const per = h.periods.find((x) => inRange(md, x.from, x.to));
+    if (!per) return true;
+    const [a, b] = per.ban;
+    return a < b ? !(p.hour >= a && p.hour < b) : !(p.hour >= a || p.hour < b);
+  };
+  return (ms) => {
+    const s = sunTimes(ms, lat, lng);
+    if (!s.sunrise || !s.sunset) return true;
+    return ms >= s.sunrise - h.before * 60e3 && ms <= s.sunset + h.after * 60e3;
+  };
+}
 
+function build(d: DbLake, lat: number, lng: number): Lake {
+  return {
+    ...d,
+    rules: d.rules.map((r) => ({ species: r.species, nameTr: r.label, label: r.label, minSizeCm: r.minSizeCm, closed: r.closed, dailyLimit: r.dailyLimit, protectedAllYear: r.protectedAllYear,
+      conflict: r.conflict, note: r.note, quote: r.quote, sourceUrl: r.sourceUrl, sourceDate: r.sourceDate, verified: true })),
+    allowed: hoursFn(d.hours, lat, lng),
+    hoursKnown: d.hours != null,
+  };
+}
+
+/** All lakes with rules, for selectors (sun-based hours use the lake's first gkz centre only for display). */
+export const LAKES: Lake[] = LAKES_DB.map((d) => build(d, 47, 8.3));
+export const lakeById = (id: LakeId) => LAKES.find((l) => l.id === id) ?? LAKES[0];
+
+function byGkz(gkz: number, _lat: number, lng: number): DbLake | null {
+  return LAKES_DB.find((d) => d.gkz.includes(gkz) && (!d.pos || ((d.pos.lngMin == null || lng >= d.pos.lngMin) && (d.pos.lngMax == null || lng < d.pos.lngMax)))) ?? null;
+}
+
+/** Zürichsee main spot fallback before the region has resolved. */
 export function lakeOf(lat: number, lng: number): Lake | null {
-  return LAKES.find((l) => l.boxes.some(([a, b, c, d]) => lat >= a && lat <= b && lng >= c && lng <= d)) ?? null;
+  if (lat > 47.15 && lat < 47.38 && lng > 8.5 && lng < 9.02) { const d = byGkz(9050, lat, lng); return d ? build(d, lat, lng) : null; }
+  if (lat > 47.03 && lat < 47.2 && lng > 8.42 && lng < 8.56) { const d = byGkz(9175, lat, lng); return d ? build(d, lat, lng) : null; }
+  return null;
 }
-export const lakeById = (id: LakeId) => LAKES.find((l) => l.id === id)!;
 
-/** Cantons whose waters touch the supported lakes; spots elsewhere are not accepted yet. */
-export const ALLOWED_CANTONS = ['ZH', 'SZ', 'SG', 'ZG'];
+/** Rule set for a resolved region; null = no source-checked rules in the app for this water. */
+export function rulesForRegion(region: { lake: { gkz: number } | null } | null, lat: number, lng: number): Lake | null {
+  const gkz = region?.lake?.gkz;
+  if (gkz == null) return region ? null : lakeOf(lat, lng);
+  const d = byGkz(gkz, lat, lng);
+  return d ? build(d, lat, lng) : null;
+}

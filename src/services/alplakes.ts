@@ -22,18 +22,18 @@ const VarSchema = z.object({ data: z.array(z.number().nullable()), unit: z.strin
 const NumOrObj = z.union([z.number(), z.object({ data: z.number() }).passthrough()]).transform((v) => (typeof v === 'number' ? v : v.data));
 export const LakePointSchema = z.object({
   time: z.array(z.string()),
-  lat: z.number(),
-  lng: z.number(),
+  lat: z.number().optional(), // absent for Simstrat 1D (lake-wide)
+  lng: z.number().optional(),
   // Alplakes returned plain numbers until Nov 2026, now { data, unit, description } objects — accept both.
   depth: NumOrObj,
   distance: NumOrObj.optional(),
-  variables: z.object({ temperature: VarSchema }).passthrough(),
+  variables: z.object({ temperature: VarSchema.optional(), T: VarSchema.optional() }).passthrough(), // 3D: temperature, Simstrat 1D: T
 });
 
 export interface LakeSeries {
   model: string;
-  gridLat: number;
-  gridLng: number;
+  gridLat: number | null;
+  gridLng: number | null;
   depthM: number;
   distanceM: number | null;
   points: { t: number; temp: number | null }[];
@@ -41,11 +41,13 @@ export interface LakeSeries {
 
 export function parseLakePoint(json: unknown): LakeSeries {
   const r = LakePointSchema.parse(json);
-  const temps = r.variables.temperature.data;
+  const v = r.variables.temperature ?? r.variables.T;
+  if (!v) throw new Error('Alplakes: no temperature variable');
+  const temps = v.data;
   return {
-    model: 'delft3d-flow',
-    gridLat: r.lat,
-    gridLng: r.lng,
+    model: r.variables.temperature ? '3d' : 'simstrat',
+    gridLat: r.lat ?? null,
+    gridLng: r.lng ?? null,
     depthM: r.depth,
     distanceM: r.distance ?? null,
     points: r.time.map((s, i) => ({ t: Date.parse(s), temp: temps[i] ?? null })).filter((p) => Number.isFinite(p.t)),

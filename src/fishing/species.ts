@@ -1,4 +1,4 @@
-import type { LakeId } from './lakes';
+import { PRESENCE, lakeById, LAKES, type LakeId } from './lakes';
 
 /**
  * Angling-relevant fish species per lake.
@@ -14,43 +14,66 @@ export interface Species {
   rule: string;         // name used in lake rule tables
   latin: string;
   rigs: RigId[];
-  lakes: LakeId[];
   scored?: 'egli' | 'zander' | 'hecht';
 }
 
-const ZH: LakeId[] = ['zurichsee', 'obersee'];
-const ALL: LakeId[] = ['zurichsee', 'obersee', 'zugersee'];
 
 export const SPECIES: Species[] = [
-  { id: 'egli', rule: 'Egli', latin: 'Perca fluviatilis', rigs: ['jig', 'dropshot', 'spinner', 'pose'], lakes: ALL, scored: 'egli' },
-  { id: 'hecht', rule: 'Hecht', latin: 'Esox lucius', rigs: ['spinner', 'wobbler', 'jig', 'koederfisch'], lakes: ALL, scored: 'hecht' },
-  { id: 'zander', rule: 'Zander', latin: 'Sander lucioperca', rigs: ['jig', 'dropshot', 'koederfisch'], lakes: ZH, scored: 'zander' },
-  { id: 'felchen', rule: 'Felchen', latin: 'Coregonus spp.', rigs: ['hegene'], lakes: ALL },
-  { id: 'forelle', rule: 'Forelle', latin: 'Salmo trutta', rigs: ['spinner', 'wobbler'], lakes: ALL },
-  { id: 'seesaibling', rule: 'Seesaibling', latin: 'Salvelinus umbla', rigs: ['hegene', 'spinner'], lakes: ALL },
-  { id: 'aesche', rule: 'Äsche', latin: 'Thymallus thymallus', rigs: [], lakes: ZH },
-  { id: 'truesche', rule: 'Trüsche', latin: 'Lota lota', rigs: ['grund'], lakes: ALL },
-  { id: 'rotauge', rule: 'Rotauge', latin: 'Rutilus rutilus', rigs: ['pose', 'grund'], lakes: ALL },
-  { id: 'rotfeder', rule: 'Rotfeder', latin: 'Scardinius erythrophthalmus', rigs: ['pose'], lakes: ALL },
-  { id: 'brachsmen', rule: 'Brachsmen', latin: 'Abramis brama', rigs: ['grund', 'pose'], lakes: ALL },
-  { id: 'schleie', rule: 'Schleie', latin: 'Tinca tinca', rigs: ['pose', 'grund'], lakes: ALL },
-  { id: 'karpfen', rule: 'Karpfen', latin: 'Cyprinus carpio', rigs: ['grund'], lakes: ALL },
-  { id: 'alet', rule: 'Alet', latin: 'Squalius cephalus', rigs: ['pose', 'spinner'], lakes: ALL },
-  { id: 'hasel', rule: 'Hasel', latin: 'Leuciscus leuciscus', rigs: ['pose'], lakes: ALL },
-  { id: 'laube', rule: 'Laube', latin: 'Alburnus alburnus', rigs: ['pose'], lakes: ALL },
-  { id: 'kaulbarsch', rule: 'Kaulbarsch', latin: 'Gymnocephalus cernua', rigs: ['dropshot', 'pose'], lakes: ALL },
-  { id: 'wels', rule: 'Wels', latin: 'Silurus glanis', rigs: ['koederfisch', 'grund'], lakes: ZH },
-  { id: 'barbe', rule: 'Barbe', latin: 'Barbus barbus', rigs: ['grund'], lakes: ZH },
-  { id: 'sonnenbarsch', rule: 'Sonnenbarsch', latin: 'Lepomis gibbosus', rigs: ['pose'], lakes: ALL },
+  { id: 'egli', rule: 'Egli', latin: 'Perca fluviatilis', rigs: ['jig', 'dropshot', 'spinner', 'pose'], scored: 'egli' },
+  { id: 'hecht', rule: 'Hecht', latin: 'Esox lucius', rigs: ['spinner', 'wobbler', 'jig', 'koederfisch'], scored: 'hecht' },
+  { id: 'zander', rule: 'Zander', latin: 'Sander lucioperca', rigs: ['jig', 'dropshot', 'koederfisch'], scored: 'zander' },
+  { id: 'felchen', rule: 'Felchen', latin: 'Coregonus spp.', rigs: ['hegene'] },
+  { id: 'forelle', rule: 'Forelle', latin: 'Salmo trutta', rigs: ['spinner', 'wobbler'] },
+  { id: 'seesaibling', rule: 'Seesaibling', latin: 'Salvelinus umbla', rigs: ['hegene', 'spinner'] },
+  { id: 'aesche', rule: 'Äsche', latin: 'Thymallus thymallus', rigs: [] },
+  { id: 'truesche', rule: 'Trüsche', latin: 'Lota lota', rigs: ['grund'] },
+  { id: 'rotauge', rule: 'Rotauge', latin: 'Rutilus rutilus', rigs: ['pose', 'grund'] },
+  { id: 'rotfeder', rule: 'Rotfeder', latin: 'Scardinius erythrophthalmus', rigs: ['pose'] },
+  { id: 'brachsmen', rule: 'Brachsmen', latin: 'Abramis brama', rigs: ['grund', 'pose'] },
+  { id: 'schleie', rule: 'Schleie', latin: 'Tinca tinca', rigs: ['pose', 'grund'] },
+  { id: 'karpfen', rule: 'Karpfen', latin: 'Cyprinus carpio', rigs: ['grund'] },
+  { id: 'alet', rule: 'Alet', latin: 'Squalius cephalus', rigs: ['pose', 'spinner'] },
+  { id: 'hasel', rule: 'Hasel', latin: 'Leuciscus leuciscus', rigs: ['pose'] },
+  { id: 'laube', rule: 'Laube', latin: 'Alburnus alburnus', rigs: ['pose'] },
+  { id: 'kaulbarsch', rule: 'Kaulbarsch', latin: 'Gymnocephalus cernua', rigs: ['dropshot', 'pose'] },
+  { id: 'wels', rule: 'Wels', latin: 'Silurus glanis', rigs: ['koederfisch', 'grund'] },
+  { id: 'barbe', rule: 'Barbe', latin: 'Barbus barbus', rigs: ['grund'] },
+  { id: 'sonnenbarsch', rule: 'Sonnenbarsch', latin: 'Lepomis gibbosus', rigs: ['pose'] },
 ];
 
-export const MINOR: Record<LakeId, string[]> = {
-  zurichsee: ['Groppe', 'Gründling', 'Elritze', 'Bartgrundel', 'Dreistachliger Stichling', 'Bachneunauge', 'Aal'],
-  obersee: ['Groppe', 'Gründling', 'Elritze', 'Bartgrundel', 'Dreistachliger Stichling', 'Bachneunauge', 'Aal'],
-  zugersee: ['Gründling', 'Bartgrundel'],
-};
+/** Survey names → our species ids (Projet Lac uses e.g. "Egli (Flussbarsch)", "Brachse", "Coregonen"). */
+const ALIAS: Record<string, string> = { Brachse: 'Brachsmen', Coregonen: 'Felchen', Brienzlig: 'Felchen', Balchen: 'Felchen', 'Felchen/Albeli': 'Felchen', Flussbarsch: 'Egli' };
+const norm = (de: string) => { const w = de.split(/[\s(,]/)[0]; return ALIAS[w] ?? w; };
 
-export const PRESENCE_SRC: Record<LakeId, 'pr.zh' | 'pr.zg'> = { zurichsee: 'pr.zh', obersee: 'pr.zh', zugersee: 'pr.zg' };
+export type PresenceStatus = 'caught' | 'listed' | 'rules';
+export interface LakeSpecies extends Species { status: PresenceStatus; n: number | null }
+
+/**
+ * Species for a lake:
+ * - lakes with an Eawag Projet Lac report in the app: exactly the species the report lists ("caught" in the survey or only "listed");
+ * - other lakes with rules: species that the cantonal rules regulate (presence NOT verified);
+ * - otherwise empty.
+ */
+export function speciesInLake(lakeId: LakeId | null): { list: LakeSpecies[]; verified: boolean; minor: string[] } {
+  if (!lakeId) return { list: [], verified: false, minor: [] };
+  const pr = PRESENCE[lakeId];
+  if (pr) {
+    const list: LakeSpecies[] = [], used = new Set<string>(), minor: string[] = [];
+    for (const p of pr.species) {
+      const sp = SPECIES.find((x) => x.rule === norm(p.de));
+      if (!sp) { if (!minor.includes(p.de)) minor.push(p.de.replace(/\s*\(.*\)/, '')); continue; }
+      const status: PresenceStatus = p.survey === false ? 'listed' : 'caught';
+      const prev = list.find((x) => x.id === sp.id);
+      if (prev) { if (status === 'caught') prev.status = 'caught'; prev.n = (prev.n ?? 0) + (p.n ?? 0) || prev.n; continue; }
+      used.add(sp.id);
+      list.push({ ...sp, status, n: p.n });
+    }
+    return { list, verified: true, minor };
+  }
+  if (!LAKES.some((l) => l.id === lakeId)) return { list: [], verified: false, minor: [] };
+  const rules = lakeById(lakeId).rules;
+  return { list: SPECIES.filter((s) => rules.some((r) => r.species === s.rule && !r.protectedAllYear)).map((s) => ({ ...s, status: 'rules' as const, n: null })), verified: false, minor: [] };
+}
 
 export const RIGS: RigId[] = ['jig', 'dropshot', 'carolina', 'texas', 'spinner', 'wobbler', 'pose', 'grund', 'hegene', 'koederfisch'];
-export const speciesForRig = (r: RigId, lake: LakeId) => SPECIES.filter((s) => s.rigs.includes(r) && s.lakes.includes(lake));
+export const speciesForRig = (r: RigId, lake: LakeId | null) => { const { list } = speciesInLake(lake); return (list.length ? list : SPECIES).filter((s) => s.rigs.includes(r)); };

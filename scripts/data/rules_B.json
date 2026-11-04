@@ -1,0 +1,1379 @@
+{
+ "generated": "2026-11-04",
+ "lakes": [
+  {
+   "lake": "Thunersee",
+   "part": "",
+   "cantons": [
+    "BE"
+   ],
+   "authority": "Kanton Bern, Fischereiinspektorat (WEU/LANAT); FiG/FiV/FiDV",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Freiangelei (FiDV Art. 12): fishing without patent from the shore on Brienzer-, Thuner- und Bielersee with ONE rod and ONE single barbless hook; baitfish (live or dead) prohibited. Quote: 'Das Fischen ist ohne Patent vom Ufer aus am Brienzer-, Thuner- und Bielersee' ... 'mit einer einzigen Angelrute und einem einfachen Angelhaken ohne Widerhaken gestattet.' General minimum sizes, closed seasons, Schongebiete apply (flyer).",
+    "patent": "Angelfischerpatent Kanton Bern (Jahrespatent CHF 250, inkl. Köderfischfang CHF 280, 30-Tage CHF 180, 7-Tage CHF 100, 1-Tag CHF 32, Gastpatent CHF 85; Jugendkarte; non-residents double for annual/30d/7d; Hegebeitrag CHF 50/yr) — FiG Art. 38, FiV Art. 9b",
+    "buyUrl": "https://www.be.ch/fischerei",
+    "sana": null,
+    "gear": "Patent: 2 rods with max 2 baits each, or Hegene with 5 single-hook baits; trolling max 6 baits per patent (max 10 per boat); or 6 Schäubli + 1 rod (FiDV Art. 20). Barbed hooks only for professionals and SaNa holders. Live baitfish prohibited: 'Das Fischen mit lebenden Köderfischen ist verboten.' (FiDV Art. 18 Abs. 4). Freiangler: 1 rod, 1 single barbless hook, no baitfish. SaNa: FiDV Art. 10a/Anhang VI — permits valid ≥30 days require proof ('Inhaberinnen und Inhaber von Fischereibewilligungen mit einer Gültigkeit von 30 Tagen oder mehr müssen nachweisen'); Freiangler, guests and short permits must only inform themselves via an official information sheet before fishing ('müssen sich vor Angelbeginn anhand einer offiziellen Informationsschrift'). Hence sana=null (depends on permit)."
+   },
+   "hours": "Night ban (FiV Art. 13): angling prohibited 24:00–05:00 during summer time and 20:00–06:00 during winter time. Quote: 'Die Ausübung der Angelfischerei ist während der Dauer der Sommerzeit von 24.00 Uhr bis 05.00 Uhr' / 'während der Dauer der Winterzeit von 20.00 Uhr bis 06.00 Uhr untersagt.'",
+   "species": [
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 45 01.03.– 30.04 | Art. 14: 5 Hechte,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 100,
+     "protected": false,
+     "quote": "g Flussbarsch (Egli) 15 --- | Art. 14: 100 Flussbarsche (Egli),",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No closed season in BE (dash in table)."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": null,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "i Zander --- 01.04.– 31.05. | Art. 14: 5 Zander,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No minimum size (dash)."
+    },
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "01.09",
+     "closedTo": "31.01",
+     "dailyLimit": 3,
+     "protected": false,
+     "quote": "10. Brienzer-, Thuner- und Bielersee 45 01.09.– 31.01. | Art. 14: Insgesamt 6 Forellen und Saiblinge, wovon höchstens 3 Forellen aus",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Row is Bach-/Seeforelle in Brienzer-, Thuner- und Bielersee. Daily: max 6 trout+char combined, of which max 3 trout from these three lakes. Year: max 150 trout+char (further annual sub-limits per FiDV Art. 14, paraphrased: max 30 trout from the three lakes)."
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 22,
+     "closedFrom": "01.10",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "e Seesaibling, gefangen in: 1. Thunersee 22 01.10.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Counts toward 6 trout+char per day combined (Art. 14)."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "01.10",
+     "closedTo": "31.12",
+     "dailyLimit": 15,
+     "protected": false,
+     "quote": "3. Thunersee 25 01.10.– 31.12. | Art. 14: 25 Felchen ... und max. 15 aus Thunersee",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Daily limit 25 Felchen overall, of which max 15 from Thunersee (latter part of Art. 14 quote paraphrased by extraction tool)."
+    },
+    {
+     "name": "Kanadische Seeforelle",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "d Kanadische Seeforelle 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 1,
+     "protected": false,
+     "quote": "3. allen übrigen Patentgewässern --- ganzjährig | Art. 14: pro Tag höchstens 1 Äsche",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "In lakes ('übrige Patentgewässer') Äsche closed all year; Äsche catch only with special permit (Art. 14a)."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "und Aalen ist während des ganzen Jahres untersagt.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Fishing for Aal (and Nase, Strömer, Bitterling, Bachneunauge, Schlammpeitzger, crayfish species) prohibited all year (FiDV Anhang I)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "title": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "date": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Freiangelei-2024-DE.pdf",
+     "title": "Fischen ohne Patent im Brienzer-, Thuner- und Bielersee (Auszug aus dem Reglement über die Fischerei), Fischereiinspektorat Kanton Bern",
+     "date": "undated (file name 2024)"
+    }
+   ],
+   "unverified": [
+    "Quotes from the BE Reglement were obtained via a text-extraction tool (direct PDF download blocked by network proxy); table rows were copied verbatim by that tool but not checked against the rendered PDF by eye.",
+    "Official online patent shop URL not stated in the Reglement (it says 'Direktbezug im Internet' and authorized agencies, list on Fischereiinspektorat homepage); only www.be.ch/fischerei is given (Freiangelei flyer).",
+    "Wels, Karpfen, Regenbogenforelle, Trüsche: no minimum size / closed season found in FiDV Anhang I (Trüsche fishing explicitly stays allowed year-round inside some Schongebiete).",
+    "Freiangelei flyer (Freiangelei-2024-DE.pdf) has no visible date; title references 2024 in file name.",
+    "Thunersee has several Schongebiete (Aare/canal mouth, Spiez power-plant canal mouth, Kander mouth, mostly 01.09–31.12) — FiDV Anhang II, paraphrased only; exact boundaries not extracted."
+   ]
+  },
+  {
+   "lake": "Brienzersee",
+   "part": "",
+   "cantons": [
+    "BE"
+   ],
+   "authority": "Kanton Bern, Fischereiinspektorat (WEU/LANAT); FiG/FiV/FiDV",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Freiangelei (FiDV Art. 12): fishing without patent from the shore on Brienzer-, Thuner- und Bielersee with ONE rod and ONE single barbless hook; baitfish (live or dead) prohibited. Quote: 'Das Fischen ist ohne Patent vom Ufer aus am Brienzer-, Thuner- und Bielersee' ... 'mit einer einzigen Angelrute und einem einfachen Angelhaken ohne Widerhaken gestattet.' General minimum sizes, closed seasons, Schongebiete apply (flyer).",
+    "patent": "Angelfischerpatent Kanton Bern (Jahrespatent CHF 250, inkl. Köderfischfang CHF 280, 30-Tage CHF 180, 7-Tage CHF 100, 1-Tag CHF 32, Gastpatent CHF 85; Jugendkarte; non-residents double for annual/30d/7d; Hegebeitrag CHF 50/yr) — FiG Art. 38, FiV Art. 9b",
+    "buyUrl": "https://www.be.ch/fischerei",
+    "sana": null,
+    "gear": "Patent: 2 rods with max 2 baits each, or Hegene with 5 single-hook baits; trolling max 6 baits per patent (max 10 per boat); or 6 Schäubli + 1 rod (FiDV Art. 20). Barbed hooks only for professionals and SaNa holders. Live baitfish prohibited: 'Das Fischen mit lebenden Köderfischen ist verboten.' (FiDV Art. 18 Abs. 4). Freiangler: 1 rod, 1 single barbless hook, no baitfish. SaNa: FiDV Art. 10a/Anhang VI — permits valid ≥30 days require proof ('Inhaberinnen und Inhaber von Fischereibewilligungen mit einer Gültigkeit von 30 Tagen oder mehr müssen nachweisen'); Freiangler, guests and short permits must only inform themselves via an official information sheet before fishing ('müssen sich vor Angelbeginn anhand einer offiziellen Informationsschrift'). Hence sana=null (depends on permit)."
+   },
+   "hours": "Night ban (FiV Art. 13): angling prohibited 24:00–05:00 during summer time and 20:00–06:00 during winter time. Quote: 'Die Ausübung der Angelfischerei ist während der Dauer der Sommerzeit von 24.00 Uhr bis 05.00 Uhr' / 'während der Dauer der Winterzeit von 20.00 Uhr bis 06.00 Uhr untersagt.'",
+   "species": [
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 45 01.03.– 30.04 | Art. 14: 5 Hechte,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 100,
+     "protected": false,
+     "quote": "g Flussbarsch (Egli) 15 --- | Art. 14: 100 Flussbarsche (Egli),",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No closed season in BE (dash in table)."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": null,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "i Zander --- 01.04.– 31.05. | Art. 14: 5 Zander,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No minimum size (dash)."
+    },
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "01.09",
+     "closedTo": "31.01",
+     "dailyLimit": 3,
+     "protected": false,
+     "quote": "10. Brienzer-, Thuner- und Bielersee 45 01.09.– 31.01. | Art. 14: Insgesamt 6 Forellen und Saiblinge, wovon höchstens 3 Forellen aus",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Row is Bach-/Seeforelle in Brienzer-, Thuner- und Bielersee. Daily: max 6 trout+char combined, of which max 3 trout from these three lakes. Year: max 150 trout+char (further annual sub-limits per FiDV Art. 14, paraphrased: max 30 trout from the three lakes)."
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Counts toward 6 trout+char per day combined (Art. 14)."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 18,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": 25,
+     "protected": false,
+     "quote": "1. Brienzersee (mit der Angelrute) 18 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Rod-caught Felchen. Daily 25 Felchen (Art. 14)."
+    },
+    {
+     "name": "Kanadische Seeforelle",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "d Kanadische Seeforelle 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 1,
+     "protected": false,
+     "quote": "3. allen übrigen Patentgewässern --- ganzjährig | Art. 14: pro Tag höchstens 1 Äsche",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "In lakes ('übrige Patentgewässer') Äsche closed all year; Äsche catch only with special permit (Art. 14a)."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "und Aalen ist während des ganzen Jahres untersagt.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Fishing for Aal (and Nase, Strömer, Bitterling, Bachneunauge, Schlammpeitzger, crayfish species) prohibited all year (FiDV Anhang I)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "title": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "date": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Freiangelei-2024-DE.pdf",
+     "title": "Fischen ohne Patent im Brienzer-, Thuner- und Bielersee (Auszug aus dem Reglement über die Fischerei), Fischereiinspektorat Kanton Bern",
+     "date": "undated (file name 2024)"
+    }
+   ],
+   "unverified": [
+    "Quotes from the BE Reglement were obtained via a text-extraction tool (direct PDF download blocked by network proxy); table rows were copied verbatim by that tool but not checked against the rendered PDF by eye.",
+    "Official online patent shop URL not stated in the Reglement (it says 'Direktbezug im Internet' and authorized agencies, list on Fischereiinspektorat homepage); only www.be.ch/fischerei is given (Freiangelei flyer).",
+    "Wels, Karpfen, Regenbogenforelle, Trüsche: no minimum size / closed season found in FiDV Anhang I (Trüsche fishing explicitly stays allowed year-round inside some Schongebiete).",
+    "Freiangelei flyer (Freiangelei-2024-DE.pdf) has no visible date; title references 2024 in file name.",
+    "Brienzersee Schongebiet: closed 01.09–31.12 within 200 m of Aare and Lütschine mouths (Trüsche fishing remains allowed) — FiDV Anhang II, paraphrased only."
+   ]
+  },
+  {
+   "lake": "Bielersee",
+   "part": "",
+   "cantons": [
+    "BE",
+    "NE"
+   ],
+   "authority": "Kanton Bern, Fischereiinspektorat (WEU/LANAT); FiG/FiV/FiDV",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Freiangelei (FiDV Art. 12): fishing without patent from the shore on Brienzer-, Thuner- und Bielersee with ONE rod and ONE single barbless hook; baitfish (live or dead) prohibited. Quote: 'Das Fischen ist ohne Patent vom Ufer aus am Brienzer-, Thuner- und Bielersee' ... 'mit einer einzigen Angelrute und einem einfachen Angelhaken ohne Widerhaken gestattet.' General minimum sizes, closed seasons, Schongebiete apply (flyer).",
+    "patent": "Angelfischerpatent Kanton Bern (Jahrespatent CHF 250, inkl. Köderfischfang CHF 280, 30-Tage CHF 180, 7-Tage CHF 100, 1-Tag CHF 32, Gastpatent CHF 85; Jugendkarte; non-residents double for annual/30d/7d; Hegebeitrag CHF 50/yr) — FiG Art. 38, FiV Art. 9b",
+    "buyUrl": "https://www.be.ch/fischerei",
+    "sana": null,
+    "gear": "Patent: 2 rods with max 2 baits each, or Hegene with 5 single-hook baits; trolling max 6 baits per patent (max 10 per boat); or 6 Schäubli + 1 rod (FiDV Art. 20). Barbed hooks only for professionals and SaNa holders. Live baitfish prohibited: 'Das Fischen mit lebenden Köderfischen ist verboten.' (FiDV Art. 18 Abs. 4). Freiangler: 1 rod, 1 single barbless hook, no baitfish. SaNa: FiDV Art. 10a/Anhang VI — permits valid ≥30 days require proof ('Inhaberinnen und Inhaber von Fischereibewilligungen mit einer Gültigkeit von 30 Tagen oder mehr müssen nachweisen'); Freiangler, guests and short permits must only inform themselves via an official information sheet before fishing ('müssen sich vor Angelbeginn anhand einer offiziellen Informationsschrift'). Hence sana=null (depends on permit)."
+   },
+   "hours": "Night ban (FiV Art. 13): angling prohibited 24:00–05:00 during summer time and 20:00–06:00 during winter time. Quote: 'Die Ausübung der Angelfischerei ist während der Dauer der Sommerzeit von 24.00 Uhr bis 05.00 Uhr' / 'während der Dauer der Winterzeit von 20.00 Uhr bis 06.00 Uhr untersagt.'",
+   "species": [
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 45 01.03.– 30.04 | Art. 14: 5 Hechte,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 100,
+     "protected": false,
+     "quote": "g Flussbarsch (Egli) 15 --- | Art. 14: 100 Flussbarsche (Egli),",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No closed season in BE (dash in table)."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": null,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "i Zander --- 01.04.– 31.05. | Art. 14: 5 Zander,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No minimum size (dash)."
+    },
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "01.09",
+     "closedTo": "31.01",
+     "dailyLimit": 3,
+     "protected": false,
+     "quote": "10. Brienzer-, Thuner- und Bielersee 45 01.09.– 31.01. | Art. 14: Insgesamt 6 Forellen und Saiblinge, wovon höchstens 3 Forellen aus",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Row is Bach-/Seeforelle in Brienzer-, Thuner- und Bielersee. Daily: max 6 trout+char combined, of which max 3 trout from these three lakes. Year: max 150 trout+char (further annual sub-limits per FiDV Art. 14, paraphrased: max 30 trout from the three lakes)."
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Counts toward 6 trout+char per day combined (Art. 14)."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 23,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": 20,
+     "protected": false,
+     "quote": "4. Bielersee 23 01.11.– 31.12. | Art. 14: 25 Felchen, wovon höchstens 20 Felchen aus dem Bielersee",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Kanadische Seeforelle",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "d Kanadische Seeforelle 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 1,
+     "protected": false,
+     "quote": "3. allen übrigen Patentgewässern --- ganzjährig | Art. 14: pro Tag höchstens 1 Äsche",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "In lakes ('übrige Patentgewässer') Äsche closed all year; Äsche catch only with special permit (Art. 14a)."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "und Aalen ist während des ganzen Jahres untersagt.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Fishing for Aal (and Nase, Strömer, Bitterling, Bachneunauge, Schlammpeitzger, crayfish species) prohibited all year (FiDV Anhang I)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "title": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "date": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Freiangelei-2024-DE.pdf",
+     "title": "Fischen ohne Patent im Brienzer-, Thuner- und Bielersee (Auszug aus dem Reglement über die Fischerei), Fischereiinspektorat Kanton Bern",
+     "date": "undated (file name 2024)"
+    }
+   ],
+   "unverified": [
+    "Quotes from the BE Reglement were obtained via a text-extraction tool (direct PDF download blocked by network proxy); table rows were copied verbatim by that tool but not checked against the rendered PDF by eye.",
+    "Official online patent shop URL not stated in the Reglement (it says 'Direktbezug im Internet' and authorized agencies, list on Fischereiinspektorat homepage); only www.be.ch/fischerei is given (Freiangelei flyer).",
+    "Wels, Karpfen, Regenbogenforelle, Trüsche: no minimum size / closed season found in FiDV Anhang I (Trüsche fishing explicitly stays allowed year-round inside some Schongebiete).",
+    "Freiangelei flyer (Freiangelei-2024-DE.pdf) has no visible date; title references 2024 in file name.",
+    "Bielersee: BE rules (FiDV) cover the lake; the Reglement mentions a BE–NE agreement only for the Zihlkanal. Whether a small Neuchâtel shore section (Le Landeron area) is subject to NE rules was NOT verified.",
+    "Bielersee Schongebiet around Twannbach (signposted) — paraphrased only."
+   ]
+  },
+  {
+   "lake": "Wohlensee",
+   "part": "Neubrücke bis Kraftwerk Mühleberg",
+   "cantons": [
+    "BE"
+   ],
+   "authority": "Kanton Bern, Fischereiinspektorat (WEU/LANAT)",
+   "licence": {
+    "freeShoreAngling": false,
+    "freeShoreDetail": "Freiangelei (FiDV Art. 12) only applies to Brienzer-, Thuner- und Bielersee; Wohlensee is a Stausee under FiDV Art. 22 — patent required.",
+    "patent": "Angelfischerpatent Kanton Bern (see Thunersee entry for categories/prices, FiG Art. 38)",
+    "buyUrl": "https://www.be.ch/fischerei",
+    "sana": null,
+    "gear": "FiDV Art. 22 (Stauseen, Zihlkanal): 2 rods (max 2 baits each) or trolling with max 2 baits ('Das Patent berechtigt in Stauseen und im Zihlkanal zur Verwendung von'). Barbed hooks only for SaNa holders. Live baitfish prohibited (FiDV Art. 18 Abs. 4). SaNa: FiDV Art. 10a/Anhang VI — permits valid ≥30 days require proof ('Inhaberinnen und Inhaber von Fischereibewilligungen mit einer Gültigkeit von 30 Tagen oder mehr müssen nachweisen'); Freiangler, guests and short permits must only inform themselves via an official information sheet before fishing ('müssen sich vor Angelbeginn anhand einer offiziellen Informationsschrift'). Hence sana=null (depends on permit)."
+   },
+   "hours": "Night ban (FiV Art. 13): angling prohibited 24:00–05:00 during summer time and 20:00–06:00 during winter time. Quote: 'Die Ausübung der Angelfischerei ist während der Dauer der Sommerzeit von 24.00 Uhr bis 05.00 Uhr' / 'während der Dauer der Winterzeit von 20.00 Uhr bis 06.00 Uhr untersagt.' The night-time exemption of FiDV Art. 22 Abs. 3 covers only the Aarestauseen between Bielersee and Murgenthal, not the Wohlensee.",
+   "species": [
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 45 01.03.– 30.04 | Art. 14: 5 Hechte,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 100,
+     "protected": false,
+     "quote": "g Flussbarsch (Egli) 15 --- | Art. 14: 100 Flussbarsche (Egli),",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No closed season in BE (dash in table)."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": null,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "i Zander --- 01.04.– 31.05. | Art. 14: 5 Zander,",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "No minimum size (dash)."
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "2. allen übrigen Gewässern 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Counts toward 6 trout+char per day combined (Art. 14)."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": 25,
+     "protected": false,
+     "quote": "5. allen übrigen Gewässern 25 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Wohlensee not named; falls under 'allen übrigen Gewässern'."
+    },
+    {
+     "name": "Kanadische Seeforelle",
+     "minSizeCm": 22,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "d Kanadische Seeforelle 22 01.11.– 31.12.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 1,
+     "protected": false,
+     "quote": "3. allen übrigen Patentgewässern --- ganzjährig | Art. 14: pro Tag höchstens 1 Äsche",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "In lakes ('übrige Patentgewässer') Äsche closed all year; Äsche catch only with special permit (Art. 14a)."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "und Aalen ist während des ganzen Jahres untersagt.",
+     "sourceUrl": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "sourceTitle": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "sourceDate": "Ausgabe 2026; FiDV Stand 01.01.2026",
+     "note": "Fishing for Aal (and Nase, Strömer, Bitterling, Bachneunauge, Schlammpeitzger, crayfish species) prohibited all year (FiDV Anhang I)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Reglement-Fischerei-DE-2026.pdf",
+     "title": "Reglement über die Fischerei (FiR), Kanton Bern, Ausgabe 2026 (compiles FiG Stand 01.12.2021, FiV Stand 01.01.2020, FiDV Stand 01.01.2026)",
+     "date": "Ausgabe 2026; FiDV Stand 01.01.2026"
+    },
+    {
+     "url": "https://www.weu.be.ch/content/dam/weu/dokumente/lanat/de/fischerei/wie-wo-fischen/Freiangelei-2024-DE.pdf",
+     "title": "Fischen ohne Patent im Brienzer-, Thuner- und Bielersee (Auszug aus dem Reglement über die Fischerei), Fischereiinspektorat Kanton Bern",
+     "date": "undated (file name 2024)"
+    }
+   ],
+   "unverified": [
+    "Quotes from the BE Reglement were obtained via a text-extraction tool (direct PDF download blocked by network proxy); table rows were copied verbatim by that tool but not checked against the rendered PDF by eye.",
+    "Official online patent shop URL not stated in the Reglement (it says 'Direktbezug im Internet' and authorized agencies, list on Fischereiinspektorat homepage); only www.be.ch/fischerei is given (Freiangelei flyer).",
+    "Wels, Karpfen, Regenbogenforelle, Trüsche: no minimum size / closed season found in FiDV Anhang I (Trüsche fishing explicitly stays allowed year-round inside some Schongebiete).",
+    "Freiangelei flyer (Freiangelei-2024-DE.pdf) has no visible date; title references 2024 in file name.",
+    "Wohlensee is not named in FiDV Anhang I; values assigned from 'allen übrigen Gewässern' rows. FiV Art. 1 Abs. 3 defines 'Wohlensee, von der Neubrücke bis zum Kraftwerk Mühleberg', and the Hecht river row ends at Neubrücke, so Hecht 45 cm applies — reasonable but inferred.",
+    "Forelle in Wohlensee: no explicit row. Candidate row 'allen übrigen Gewässern und Gewässerabschnitten mit staatlichem oder privatem Fischereirecht 24 01.10.– 15.03.' — applicability to Wohlensee not confirmed, so Forelle omitted."
+   ]
+  },
+  {
+   "lake": "Lac de Neuchâtel",
+   "part": "",
+   "cantons": [
+    "NE",
+    "VD",
+    "FR"
+   ],
+   "authority": "Commission intercantonale de la pêche dans le lac de Neuchâtel (Concordat NE/VD/FR du 19 mai 2003)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Pêche libre (art. 8 al. 1 a): 'la pêche avec 3 lignes flottantes au maximum, munies chacune d'un flotteur fixe et d'un hameçon simple' — from shore or boat. Under-14s may use gambe or lancer from shore (art. 8 al. 1 c). Not for persons barred from fishing.",
+    "patent": "Permis de pêche de loisir sans traîne (permis D) for shore; permis C (avec traîne); permis additionnel « hôte »; permis journalier (art. 9). Photo ID mandatory.",
+    "buyUrl": "https://www.vd.ch/prestation/commander-un-permis-de-peche-de-loisir-courte-duree",
+    "sana": null,
+    "gear": "SaNa required for permit holders (art. 14 al. 1–2) except day-permit holders and pêche libre: 'sont exemptés de cette attestation de compétence.' (art. 14 al. 3). Max 3 lines (art. 16 al. 4), each line within 10 m of the angler (art. 16 al. 2). Barbed hooks only for SaNa holders (art. 27 al. 2). Live fish as bait prohibited: 'Il est interdit d'utiliser comme appâts: a) des poissons vivants;' (art. 28 al. 1). Banned: within 30 m of marked bathing zones; 300 m radius of tributary mouths 01.10–31.01; casting inside/at entrance of ports (art. 7). Groundbaiting prohibited (art. 6)."
+   },
+   "hours": "From the shore fishing allowed at any hour: 'Exercée de terre, même en pénétrant dans l'eau, la pêche peut se pratiquer à toute heure.' (art. 5 al. 1)",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 40,
+     "closedFrom": "26.10",
+     "closedTo": "17.01",
+     "dailyLimit": 3,
+     "protected": false,
+     "quote": "du 18 janvier au 25 octobre 2026 ... 40 cm | art. 31: 3 truites",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Table gives OPEN periods: 2025 12.01–19.10; 2026 18.01–25.10; 2027 17.01–24.10. Closed derived: 2026 = 01.01–17.01 and 26.10.2026–16.01.2027. Year limit 30."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "15.10",
+     "closedTo": "28.02",
+     "dailyLimit": 8,
+     "protected": false,
+     "quote": "Pour l'exercice de la pêche de loisir: du 1er mars au 14 octobre 25 cm | art. 31: 8 corégones (palées et bondelles)",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Open 01.03–14.10 for recreational anglers; closed derived 15.10–end of February."
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.04",
+     "closedTo": "20.04",
+     "dailyLimit": 7,
+     "protected": false,
+     "quote": "du 1er janvier au 31 mars, du 21 avril au 31 décembre 45 cm | art. 31: 7 brochets",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Year limit 100."
+    },
+    {
+     "name": "Wels",
+     "minSizeCm": 50,
+     "closedFrom": "15.05",
+     "closedTo": "15.06",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "du 1er janvier au 14 mai, du 16 juin au 31 décembre 50 cm",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "No daily limit stated."
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": null,
+     "closedFrom": "15.04",
+     "closedTo": "31.05",
+     "dailyLimit": 80,
+     "protected": false,
+     "quote": "du 1er janvier au 14 avril, du 1er juin au 31 décembre – | art. 31: 80 perches",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "No minimum size (dash) in 2025–2027 rules (the 2022–2024 rules had 15 cm). Year limit 1800."
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "La pêche de l'anguille, de la bouvière, du nase, de l'omble chevalier et de l'ombre de rivière est interdite.",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "art. 4 al. 3 — omble chevalier newly prohibited in 2025–2027."
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "La pêche de l'anguille, de la bouvière, du nase, de l'omble chevalier et de l'ombre de rivière est interdite.",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "La pêche de l'anguille, de la bouvière, du nase, de l'omble chevalier et de l'ombre de rivière est interdite.",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Les espèces de poissons listées à l'annexe 4 sont considérées comme indésirables.",
+     "sourceUrl": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "sourceTitle": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Sandre listed in annexe 4 (non-native/undesirable) — no size/season; must be killed when caught (art. 30, paraphrased)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://bdlf.fr.ch/frontend/change_document_file_dictionaries/10755/download_pdf_file?locale=fr",
+     "title": "Règlement d'exécution du concordat sur la pêche dans le lac de Neuchâtel en 2025, 2026 et 2027 (RSF 923.51 / BLV-VD 923.99.1; ROF 2024_077)",
+     "date": "adopted 21.06.2024, in force 01.01.2025"
+    },
+    {
+     "url": "https://www.lexfind.ch/tolv/248103/fr",
+     "title": "Règlement d'exécution ... lac de Neuchâtel en 2022, 2023 et 2024 (superseded, for comparison only)",
+     "date": "valid 01.01.2022–31.12.2024"
+    },
+    {
+     "url": "https://www.vd.ch/environnement/biodiversite-et-paysage/peche",
+     "title": "Pêche — État de Vaud (links to concordats and permit shop)",
+     "date": "accessed 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "Rules derived from text extraction of the FR BDLF PDF; values match across two extraction passes.",
+    "Federal approval of the 2025–2027 règlement noted as required (art. 26 LFSP) — approval status not checked.",
+    "Karpfen: no specific rule found.",
+    "Permit purchase: VD shop URL given; NE and FR sale points/URLs not verified for this lake.",
+    "Waterfowl reserves where shore fishing is banned (art. 33) not extracted in detail (from 2022–24 text)."
+   ]
+  },
+  {
+   "lake": "Murtensee",
+   "part": "Lac de Morat",
+   "cantons": [
+    "FR",
+    "VD"
+   ],
+   "authority": "Commission intercantonale de la pêche dans le lac de Morat (Concordat FR/VD du 19 mai 2003)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Pêche sans permis (art. 8 al. 1 a): 'la pêche avec une ligne flottante, munie d'un flotteur fixe et d'un hameçon simple,' from shore or boat. Under-14s may use gambe or lancer from shore.",
+    "patent": "Permis de pêche de loisir sans traîne (permis D), avec traîne (permis C), permis additionnel « hôte »; day permits (art. 9, art. 14)",
+    "buyUrl": "https://egov.fr.ch",
+    "sana": null,
+    "gear": "SaNa required for permit holders except day permits and pêche sans permis (art. 14 al. 3). Max 3 lines besides gambe/lancer/traîne (art. 16 al. 4); lines from land within 10 m (art. 16 al. 2). Barbed hooks only with SaNa: 'permise uniquement aux pêcheurs de loisir titulaires d'une attestation de compétence (SaNa)' (art. 27 al. 2). Live fish as bait prohibited for recreational anglers (art. 28 al. 1 a). Banned: Broye mouth perimeters; 300 m from mouths of Broye, Chandon, Löwenberg during trout closure; 30 m from marked bathing zones; casting in ports (art. 7). Every perch caught must be kept (art. 4 al. 2)."
+   },
+   "hours": "Art. 5 al. 1: 'a. durant l'heure d'été : de 4 à 22 heures ;' 'b. durant l'heure d'hiver : de 6 à 19 heures.'",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "26.10",
+     "closedTo": "17.01",
+     "dailyLimit": 2,
+     "protected": false,
+     "quote": "du 18 janvier au 25 octobre 2026 ... 45 cm | art. 31: 2 truites.",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Open periods: 2025 12.01–19.10; 2026 18.01–25.10; 2027 17.01–24.10; closed derived. Year 20."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 30,
+     "closedFrom": "15.10",
+     "closedTo": "31.12",
+     "dailyLimit": 8,
+     "protected": false,
+     "quote": "– du 1er janvier au 14 octobre 30 cm | art. 31: 8 corégones ;",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Year 100."
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "15.03",
+     "closedTo": "15.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "– du 1er janvier au 14 mars – du 16 avril au 31 décembre 45 cm | art. 31: 5 brochets ;",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Year 100."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": null,
+     "closedFrom": "15.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "– du 1er janvier au 14 avril – du 1er juin au 31 décembre – | art. 31: 5 sandres ;",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "No minimum size. Year 50."
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": null,
+     "closedFrom": "15.04",
+     "closedTo": "31.05",
+     "dailyLimit": 70,
+     "protected": false,
+     "quote": "Perche: 1 Jan–14 Apr and 1 Jun–31 Dec, minimum '–' | art. 31: - 70 perches",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "No minimum size; 'Toute perche capturée doit être conservée et ne peut en aucun cas être remise à l'eau.' Year 1500. Perch row quote paraphrased by extractor (dates), limit verbatim."
+    },
+    {
+     "name": "Wels",
+     "minSizeCm": 50,
+     "closedFrom": "15.05",
+     "closedTo": "15.06",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Silure: du 1er janvier au 14 mai et du 16 juin au 31 décembre, 50 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025",
+     "note": "Silure row content from extraction (not character-checked). No daily limit stated."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "La pêche de l'anguille, de la bouvière et du nase est interdite.",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249863/fr",
+     "sourceTitle": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "sourceDate": "adopted 21.06.2024, in force 01.01.2025"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.lexfind.ch/tolv/249863/fr",
+     "title": "Règlement 923.97.1 d'exécution du concordat sur la pêche dans le lac de Morat en 2025, 2026 et 2027 (RC-Pêche-Morat)",
+     "date": "adopted 21.06.2024, in force 01.01.2025"
+    },
+    {
+     "url": "https://www.vd.ch/environnement/biodiversite-et-paysage/peche",
+     "title": "Pêche — État de Vaud",
+     "date": "accessed 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "BDLF PDF (versions/8111) failed to load; text read via lexfind.ch (official-law aggregator mirroring FR/VD collections).",
+    "Omble chevalier, Karpfen, Äsche: not in art. 4 table — no rule found.",
+    "buyUrl: egov.fr.ch is FR's virtual counter (from FR OPêche art. 3); not confirmed that Morat concordat permits are sold there — VD also sells: https://www.vd.ch/prestation/commander-un-permis-de-peche-de-loisir-courte-duree"
+   ]
+  },
+  {
+   "lake": "Lac de la Gruyère",
+   "part": "Greyerzersee",
+   "cantons": [
+    "FR"
+   ],
+   "authority": "Canton de Fribourg, Section faune, chasse et pêche (OPêche 2025–2027, section 9 art. 50–55)",
+   "licence": {
+    "freeShoreAngling": false,
+    "freeShoreDetail": "No free fishing except minors under 14 with own gear under supervision of an adult permit holder (art. 7 al. 1).",
+    "patent": "Permis A or C (lakes listed art. 27 al. 1: lac de la Gruyère (300), lac de Schiffenen (301)); day/weekly permits; boat fishing needs additional permis D (art. 53).",
+    "buyUrl": "https://egov.fr.ch",
+    "sana": null,
+    "gear": "SaNa: required for annual and semi-annual permits (art. 8 al. 1); weekly/day permits, guests and accompanied minors need it only for barbed hooks (art. 8 al. 2). Lines: 'trois lignes simples (à l'exclusion de la gambe),' up to 3 hooks each, or 1 gambe (≤5 hooks) + 2 lines (art. 54 al. 2). Live bait: 'L'utilisation de poissons d'appât vivants est interdite.' (art. 15 al. 1). No fishing from bridges, footbridges, the dam, pontoons/marinas, or within 30 m of marked artificial spawning areas (art. 55). Daily/weekly e-permits must be printed (art. 3 al. 3)."
+   },
+   "hours": "Art. 51 al. 1: 'a) durant la période de l'heure d'été: de 05 h 00 à 00 h 00 heures;' 'b) durant la période de l'heure d'hiver: de 06 h 00 à 20 h 00 heures.'",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Truite du 16 janvier au 14 mars et du 1er juin au premier dimanche du mois d'octobre | Truite plus de 45 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Second closed period: from Monday after the first Sunday of October to 15.01 (2026: 05.10.2026–15.01.2027). Daily limit: max 6 of brochet/ombre/sandre/truite combined (art. 19)."
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 60,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "autres espèces autorisées (art. 20) du 1er juin au 14 mars | Brochet plus de 60 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "'plus de 60 cm'. Combined daily limit 6 (brochet, ombre, sandre, truite) — art. 19: 'Une personne ne peut capturer par jour plus de 6 poissons des espèces suivantes:'"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "autres espèces autorisées (art. 20) du 1er juin au 14 mars | Sandre plus de 40 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Combined daily limit 6 (art. 19). Sandre from these two lakes may be released (art. 12 al. 5)."
+    },
+    {
+     "name": "Karpfen",
+     "minSizeCm": 40,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Carpe plus de 40 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": null,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "autres espèces autorisées (art. 20) pas de taille limite",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Other species: no size limit; closed 15.03–31.05 except float/natural-bait single-hook and dry-fly fishing allowed then (art. 50 al. 2)."
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "la capture de l'ombre est uniquement autorisée dans la Sarine ainsi que les cours d'eau limitrophes",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Not allowed in these lakes."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "la capture des espèces telles que anguille, bouvière, cobite italiano, nase et petite lamproie est interdite (art. 2a OLFP);",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.lexfind.ch/tolv/249132/fr",
+     "title": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "date": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)"
+    }
+   ],
+   "unverified": [
+    "Text read via lexfind.ch (mirror of FR BDLF); not cross-checked against bdlf.fr.ch PDF.",
+    "Perch daily limit: extraction mentioned 70 perch / 50 small species combined, not copied verbatim — set null.",
+    "Seesaibling, Felchen, Wels: no specific rule; fall under 'autres espèces autorisées' (no size limit, closed 15.03–31.05).",
+    "Permit prices (Annex 3) not extracted."
+   ]
+  },
+  {
+   "lake": "Schiffenensee",
+   "part": "Lac de Schiffenen",
+   "cantons": [
+    "FR"
+   ],
+   "authority": "Canton de Fribourg, Section faune, chasse et pêche (OPêche 2025–2027, section 9 art. 50–55)",
+   "licence": {
+    "freeShoreAngling": false,
+    "freeShoreDetail": "No free fishing except minors under 14 with own gear under supervision of an adult permit holder (art. 7 al. 1).",
+    "patent": "Permis A or C (lakes listed art. 27 al. 1: lac de la Gruyère (300), lac de Schiffenen (301)); day/weekly permits; boat fishing needs additional permis D (art. 53).",
+    "buyUrl": "https://egov.fr.ch",
+    "sana": null,
+    "gear": "SaNa: required for annual and semi-annual permits (art. 8 al. 1); weekly/day permits, guests and accompanied minors need it only for barbed hooks (art. 8 al. 2). Lines: 'trois lignes simples (à l'exclusion de la gambe),' up to 3 hooks each, or 1 gambe (≤5 hooks) + 2 lines (art. 54 al. 2). Live bait: 'L'utilisation de poissons d'appât vivants est interdite.' (art. 15 al. 1). No fishing from bridges, footbridges, the dam, pontoons/marinas, or within 30 m of marked artificial spawning areas (art. 55). Daily/weekly e-permits must be printed (art. 3 al. 3)."
+   },
+   "hours": "Art. 51 al. 1: 'a) durant la période de l'heure d'été: de 05 h 00 à 00 h 00 heures;' 'b) durant la période de l'heure d'hiver: de 06 h 00 à 20 h 00 heures.'",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Truite du 16 janvier au 14 mars et du 1er juin au premier dimanche du mois d'octobre | Truite plus de 45 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Second closed period: from Monday after the first Sunday of October to 15.01 (2026: 05.10.2026–15.01.2027). Daily limit: max 6 of brochet/ombre/sandre/truite combined (art. 19)."
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 60,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "autres espèces autorisées (art. 20) du 1er juin au 14 mars | Brochet plus de 60 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "'plus de 60 cm'. Combined daily limit 6 (brochet, ombre, sandre, truite) — art. 19: 'Une personne ne peut capturer par jour plus de 6 poissons des espèces suivantes:'"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "autres espèces autorisées (art. 20) du 1er juin au 14 mars | Sandre plus de 40 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Combined daily limit 6 (art. 19). Sandre from these two lakes may be released (art. 12 al. 5)."
+    },
+    {
+     "name": "Karpfen",
+     "minSizeCm": 40,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Carpe plus de 40 cm",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": null,
+     "closedFrom": "15.03",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "autres espèces autorisées (art. 20) pas de taille limite",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Other species: no size limit; closed 15.03–31.05 except float/natural-bait single-hook and dry-fly fishing allowed then (art. 50 al. 2)."
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "la capture de l'ombre est uniquement autorisée dans la Sarine ainsi que les cours d'eau limitrophes",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)",
+     "note": "Not allowed in these lakes."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "la capture des espèces telles que anguille, bouvière, cobite italiano, nase et petite lamproie est interdite (art. 2a OLFP);",
+     "sourceUrl": "https://www.lexfind.ch/tolv/249132/fr",
+     "sourceTitle": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "sourceDate": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.lexfind.ch/tolv/249132/fr",
+     "title": "Ordonnance sur l'exercice de la pêche à permis en 2025, 2026 et 2027 (OPêche), RSF 923.12, Canton de Fribourg",
+     "date": "adopted 01.10.2024, in force 01.01.2025 (amended 29.10.2024)"
+    }
+   ],
+   "unverified": [
+    "Text read via lexfind.ch (mirror of FR BDLF); not cross-checked against bdlf.fr.ch PDF.",
+    "Perch daily limit: extraction mentioned 70 perch / 50 small species combined, not copied verbatim — set null.",
+    "Seesaibling, Felchen, Wels: no specific rule; fall under 'autres espèces autorisées' (no size limit, closed 15.03–31.05).",
+    "Permit prices (Annex 3) not extracted."
+   ]
+  },
+  {
+   "lake": "Lac Léman",
+   "part": "Genfersee (Swiss side)",
+   "cantons": [
+    "VD",
+    "VS",
+    "GE"
+   ],
+   "authority": "Accord franco-suisse du 20.11.1980 (RS 923.21) + Règlement d'application (RS 923.211, in force 01.01.2026); cantonal rules VD/VS/GE (Concordat VD/VS/GE 923.95)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "VD extract 2026: 'PÊCHE LIBRE (SANS PERMIS - VALABLE QUE POUR LA SUISSE)' — 'La pêche sans permis est autorisée avec 1 ligne flottante, munie d'un flotteur fixe et d'un hameçon simple.' Under-14s: gambe or ligne plongeante/dormante.",
+    "patent": "Permis de pêche de loisir Léman (cantonal VD/GE/VS); only one Léman permit per person (Règlement art. 2 al. 1).",
+    "buyUrl": "https://www.vd.ch/prestation/commander-un-permis-de-peche-de-loisir-courte-duree",
+    "sana": null,
+    "gear": "Up to 3 lines (max 18 hooks total) from list of types, from shore or stationary boat (art. 33). Hooks 'avec ou sans ardillon' (art. 32 al. 2); VD extract: 'L'utilisation d'hameçons munis d'un ardillon est autorisée.' Live bait allowed from shore/non-motorised boat with certain lines, attached by the mouth only (art. 42 al. 2); SaNa holders may store live bait (VD extract). Gambe banned 01.05–25.05. Trout, perch and char caught must be kept. No fishing in reed beds/nature reserves; casting banned in Swiss ports; protected river-mouth perimeters (Rhône 300 m) (art. 43–44)."
+   },
+   "hours": "Recreational anglers: from half an hour before sunrise to half an hour after sunset — 'Les pêcheurs de loisirs ne peuvent pêcher plus d'une demi-heure avant le lever du soleil' 'ni plus d'une demi-heure après le coucher du soleil' (Règlement art. 47; VD extract 2026). Night fishing not allowed.",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 35,
+     "closedFrom": "05.10",
+     "closedTo": "17.01",
+     "dailyLimit": 4,
+     "protected": false,
+     "quote": "Truite 18 janvier - 4 octobre 35** 4 (100/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Leman_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lac Léman, Extrait de la législation, Édition 2026",
+     "sourceDate": "Édition 2026",
+     "note": "2026 closure per Règlement art. 39: 01.01–17.01.2026 and 'du 5 octobre 2026 au 16 janvier 2027'. Dates shift yearly (schedule to 2030). Must be kept."
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 30,
+     "closedFrom": "05.10",
+     "closedTo": "17.01",
+     "dailyLimit": 8,
+     "protected": false,
+     "quote": "Omble-ch. 30** 8 (200/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Leman_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lac Léman, Extrait de la législation, Édition 2026",
+     "sourceDate": "Édition 2026",
+     "note": "Salmonid closure (art. 39 al. 1 a) per extraction; the VD extract row shows no dates. Must be kept."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 37,
+     "closedFrom": "05.10",
+     "closedTo": "17.01",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Corégone 37 10 (200/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Leman_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lac Léman, Extrait de la législation, Édition 2026",
+     "sourceDate": "Édition 2026",
+     "note": "Salmonid closure per Règlement art. 39 (extraction); VD extract row shows no dates — see unverified."
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "20.03",
+     "closedTo": "20.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Brochet 1er janvier - 19 mars 21 avril - 31 décembre 50 5",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Leman_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lac Léman, Extrait de la législation, Édition 2026",
+     "sourceDate": "Édition 2026"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": 15,
+     "closedFrom": "01.05",
+     "closedTo": "25.05",
+     "dailyLimit": 100,
+     "protected": false,
+     "quote": "Perche 1er janvier - 30 avril 26 mai - 31 décembre (15)** 100",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Leman_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lac Léman, Extrait de la législation, Édition 2026",
+     "sourceDate": "Édition 2026",
+     "note": "Size shown in parentheses; every perch caught must be kept ('Toute truite, perche et tout omble-chevalier capturés doivent être conservés.') — so 15 cm effectively does not allow release."
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "Ombre commun: closed all year (Règlement art. 39 al. 1 b)",
+     "sourceUrl": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/oc/2025/738/fr/pdf-a/fedlex-data-admin-ch-eli-oc-2025-738-fr-pdf-a.pdf",
+     "sourceTitle": "Règlement d'application de l'Accord entre le Conseil fédéral suisse et le Gouvernement de la République française concernant la pêche dans le lac Léman (RS 923.211, RO 2025 738)",
+     "sourceDate": "adopted 19.12.2024; in force 01.01.2026",
+     "note": "Quote is a paraphrase from extraction — verbatim not obtained."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.fedlex.admin.ch/filestore/fedlex.data.admin.ch/eli/oc/2025/738/fr/pdf-a/fedlex-data-admin-ch-eli-oc-2025-738-fr-pdf-a.pdf",
+     "title": "Règlement d'application de l'Accord entre le Conseil fédéral suisse et le Gouvernement de la République française concernant la pêche dans le lac Léman (RS 923.211, RO 2025 738)",
+     "date": "adopted 19.12.2024; in force 01.01.2026"
+    },
+    {
+     "url": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Leman_Def.pdf",
+     "title": "Découvrez la pêche dans le canton de Vaud — Lac Léman, Extrait de la législation, Édition 2026",
+     "date": "Édition 2026"
+    },
+    {
+     "url": "https://www.ge.ch/document/1365/telecharger",
+     "title": "Périodes de pêche, taille minimale de capture et limitations de capture à Genève",
+     "date": "Version Novembre 2025"
+    }
+   ],
+   "unverified": [
+    "Omble chevalier and Corégone closed periods: Règlement art. 39 (via extraction) lists salmonid closure incl. char/whitefish, but the VD 2026 extract row shows no dates for them; GE Nov 2025 table says 'De mi-janvier à mi-octobre (dates exactes fixées annuellement)'. Treat as likely but confirm.",
+    "CONFLICT/AMBIGUITY: GE table (Nov 2025, pre-dates 2026 règlement) appears to show omble 'Taille minimale aucune' and double values (truite 35/25, brochet 50/45, perche aucune/15) — extraction garbled; Geneva-specific values unverified.",
+    "Zander, Wels, Karpfen: no size/season in Règlement; silure listed as introduced species that must be killed (art. 48 al. 2, paraphrase). Aal: listed as native, no specific rule found in Règlement; cantonal ban (as in FR/BE) not verified for VD/GE/VS.",
+    "VD extract layout credit reads 'oikom.ch, 12/23' while titled Édition 2026.",
+    "SaNa requirement for Léman permits (VD: 'exigée pour les nouveaux pêcheurs depuis le 1er janvier 2009') — per-permit details not verified; GE/VS permit purchase not verified (GE digital permit page: https://www.ge.ch/permis-peche/permis-peche-entierement-numerique).",
+    "Cantonal weekend/holiday bans (art. 48 al. 1 allows states to set them) not checked."
+   ]
+  },
+  {
+   "lake": "Lac de Joux",
+   "part": "incl. Lac Brenet, Lac Ter",
+   "cantons": [
+    "VD"
+   ],
+   "authority": "Canton de Vaud, DGE — Loi sur la pêche 1978, RLPêche 2007, Directives du 8.11.2023 (lacs de Joux, Brenet et Ter)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'La pêche sans permis est autorisée avec 1 ligne flottante, munie d'un flotteur fixe et d'un hameçon simple.'",
+    "patent": "Permis de pêche de loisir VD (types not named in extract)",
+    "buyUrl": "https://www.vd.ch/prestation/commander-un-permis-de-peche-de-loisir-courte-duree",
+    "sana": null,
+    "gear": "Permit holders: up to 3 lines (flottante, plongeante, dormante, lancer), 1 hook each; one gambe (≤6 single hooks; banned for perch 15.04–31.05, for corégone 01.11–15.12); trolling max 5 lines/5 lures. Barbed hooks and live baitfish (attached by mouth) only with SaNa: 'L'usage de poissons d'appât vivants est autorisé – avec SaNa – pour la pêche à la ligne flottante'. Several no-fishing zones (Orbe mouth sector, 45 m around Lionne mouth footbridge, sluice); Lac Ter closed 01.01–10.05."
+   },
+   "hours": "'Heure d'hiver 7h-19h' / 'Heure d'été 5h-22h'",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "15.10",
+     "closedTo": "15.01",
+     "dailyLimit": 2,
+     "protected": false,
+     "quote": "Truite 16 janvier - 14 octobre 45 2 (5/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Joux_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lacs de Joux, Brenet et Ter, Extrait de la législation, Édition 2026 (based on Directives du 8 novembre 2023)",
+     "sourceDate": "Édition 2026"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "10.04",
+     "closedTo": "10.05",
+     "dailyLimit": 3,
+     "protected": false,
+     "quote": "Brochet 1er janvier - 9 avril 11 mai - 31 décembre 50 3(50/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Joux_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lacs de Joux, Brenet et Ter, Extrait de la législation, Édition 2026 (based on Directives du 8 novembre 2023)",
+     "sourceDate": "Édition 2026"
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 30,
+     "closedFrom": "01.11",
+     "closedTo": "15.12",
+     "dailyLimit": 8,
+     "protected": false,
+     "quote": "Corégone 1er janvier - 31 octobre 16 - 31 décembre 30 8(50/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Joux_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lacs de Joux, Brenet et Ter, Extrait de la législation, Édition 2026 (based on Directives du 8 novembre 2023)",
+     "sourceDate": "Édition 2026"
+    },
+    {
+     "name": "Egli",
+     "minSizeCm": 15,
+     "closedFrom": "15.04",
+     "closedTo": "31.05",
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Perche 1er janvier - 14 avril 1er juin - 31 décembre 15 50(600/an)",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Joux_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lacs de Joux, Brenet et Ter, Extrait de la législation, Édition 2026 (based on Directives du 8 novembre 2023)",
+     "sourceDate": "Édition 2026"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": 0,
+     "protected": true,
+     "quote": "L'ombre de rivière est protégé toute l'année.",
+     "sourceUrl": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Joux_Def.pdf",
+     "sourceTitle": "Découvrez la pêche dans le canton de Vaud — Lacs de Joux, Brenet et Ter, Extrait de la législation, Édition 2026 (based on Directives du 8 novembre 2023)",
+     "sourceDate": "Édition 2026"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/D%C3%A9couvrez_la_p%C3%AAche_dans_le_canton_de_Vaud__/DGE_Reglement_2026_Joux_Def.pdf",
+     "title": "Découvrez la pêche dans le canton de Vaud — Lacs de Joux, Brenet et Ter, Extrait de la législation, Édition 2026 (based on Directives du 8 novembre 2023)",
+     "date": "Édition 2026"
+    },
+    {
+     "url": "https://www.vd.ch/fileadmin/user_upload/themes/environnement/biodiversite/fichiers_pdf/P%C3%AAche/L%C3%A9gislation/DIRECTIVES_JOUX_2023.pdf",
+     "title": "Directives du 8 novembre 2023 sur l'exercice de la pêche dans les lacs de Joux, Brenet et Ter",
+     "date": "08.11.2023 (older than 2024)"
+    }
+   ],
+   "unverified": [
+    "Values from VD 2026 extract (which says only legal texts are authoritative); the underlying Directives of 8.11.2023 (older than 2024) were not read directly.",
+    "Table appears under heading for all three lakes (Joux, Brenet, Ter).",
+    "Omble chevalier, Zander, Karpfen, Aal: not mentioned."
+   ]
+  },
+  {
+   "lake": "Solothurn / Basel / Jura lakes",
+   "part": "",
+   "cantons": [
+    "SO",
+    "BS",
+    "BL",
+    "JU"
+   ],
+   "authority": "n/a",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": "",
+    "patent": "",
+    "buyUrl": "",
+    "sana": null,
+    "gear": ""
+   },
+   "hours": "",
+   "species": [],
+   "sources": [],
+   "unverified": [
+    "No major lakes in these cantons; small waters (e.g. Burgäschisee SO/BE, Étang de la Gruère JU) were not researched."
+   ]
+  }
+ ]
+}

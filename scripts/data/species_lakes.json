@@ -1,0 +1,1404 @@
+{
+ "generated": "2026-11-04",
+ "primary_source_index": "https://www.eawag.ch/en/department/fishec/projects/projet-lac",
+ "lakes": [
+  {
+   "lake": "Zürichsee (Untersee + Obersee)",
+   "species": [
+    {
+     "de": "Egli (Flussbarsch)",
+     "latin": "Perca fluviatilis",
+     "survey": true,
+     "abundance": "dominant (most frequent species in both basins, p. 23)",
+     "n_caught": {
+      "Obersee": 762,
+      "Untersee": 690
+     }
+    },
+    {
+     "de": "Kaulbarsch",
+     "latin": "Gymnocephalus cernua",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 692,
+      "Untersee": 276
+     },
+     "remark": "gebietsfremd (Tab. 4-4)"
+    },
+    {
+     "de": "Rotauge",
+     "latin": "Rutilus rutilus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 149,
+      "Untersee": 282
+     }
+    },
+    {
+     "de": "Laube",
+     "latin": "Alburnus alburnus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 35,
+      "Untersee": 91
+     }
+    },
+    {
+     "de": "Felchen (alle Arten)",
+     "latin": "Coregonus spp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 63,
+      "Untersee": 67
+     },
+     "remark": "3 Felchenarten im Obersee; im Untersee nur Schweber und Sandfelchen (p. 2)"
+    },
+    {
+     "de": "Gründling",
+     "latin": "Gobio gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 18,
+      "Untersee": 44
+     }
+    },
+    {
+     "de": "Sonnenbarsch",
+     "latin": "Lepomis gibbosus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 0,
+      "Untersee": 43
+     },
+     "remark": "gebietsfremd"
+    },
+    {
+     "de": "Hasel",
+     "latin": "Leuciscus leuciscus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 14,
+      "Untersee": 17
+     }
+    },
+    {
+     "de": "Brachse",
+     "latin": "Abramis brama",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 7,
+      "Untersee": 15
+     }
+    },
+    {
+     "de": "Rotfeder/Schwarzfeder",
+     "latin": "Scardinius spp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 0,
+      "Untersee": 15
+     },
+     "remark": "Rotfeder einheimisch, Schwarzfeder gebietsfremd (Tab. 4-4)"
+    },
+    {
+     "de": "Groppe",
+     "latin": "Cottus gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 26,
+      "Untersee": 13
+     }
+    },
+    {
+     "de": "Alet",
+     "latin": "Squalius cephalus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 45,
+      "Untersee": 11
+     }
+    },
+    {
+     "de": "Bartgrundel",
+     "latin": "Barbatula barbatula",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 59,
+      "Untersee": 10
+     }
+    },
+    {
+     "de": "Hecht",
+     "latin": "Esox lucius",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 4,
+      "Untersee": 9
+     }
+    },
+    {
+     "de": "Schleie",
+     "latin": "Tinca tinca",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 3,
+      "Untersee": 6
+     }
+    },
+    {
+     "de": "Trüsche",
+     "latin": "Lota lota",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 26,
+      "Untersee": 5
+     }
+    },
+    {
+     "de": "Forelle",
+     "latin": "Salmo trutta",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 0,
+      "Untersee": 5
+     }
+    },
+    {
+     "de": "Karpfen",
+     "latin": "Cyprinus carpio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 0,
+      "Untersee": 1
+     },
+     "remark": "gebietsfremd"
+    },
+    {
+     "de": "Barbe",
+     "latin": "Barbus barbus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": {
+      "Obersee": 5,
+      "Untersee": 0
+     }
+    },
+    {
+     "de": "Seesaibling",
+     "latin": "Salvelinus umbla",
+     "survey": true,
+     "abundance": "rare (1 individual)",
+     "n_caught": {
+      "Obersee": 1,
+      "Untersee": 0
+     }
+    },
+    {
+     "de": "Zander",
+     "latin": "Sander lucioperca",
+     "survey": false,
+     "abundance": null,
+     "remark": "only in species list Tab. 4-4 (p. 27) as gebietsfremd; not in catch table"
+    },
+    {
+     "de": "Wels",
+     "latin": "Silurus glanis",
+     "survey": false,
+     "abundance": null,
+     "remark": "explicitly listed as not found (pp. 26, 28); gebietsfremd per Tab. 4-4"
+    }
+   ],
+   "angler_species": [
+    "Egli",
+    "Hecht",
+    "Felchen",
+    "Seesaibling",
+    "Forelle",
+    "Trüsche",
+    "Zander (listed, not caught)"
+   ],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lac_Zuerichsee.pdf",
+    "title": "Projet Lac – Zürichsee (Eawag Projet Lac lake report; title as given on Eawag reports page)",
+    "year": 2017,
+    "where": "Tab. 4-1, S. 22 (catch per basin); Tab. 4-4, S. 27 (status/species list); text S. 23, 26, 28-29"
+   },
+   "notes": [
+    "Obersee/Untersee here = Zürich Obersee and Zürichsee proper (Untersee), surveyed separately in 2014 per extraction.",
+    "Totals: 1909 fish/18 species Obersee, 1600 fish/20 species Untersee (text p. 22-23); Tab. 4-1 'Anzahl Arten' row says 16 and 18 — discrepancy in report.",
+    "Zander: listed as gebietsfremd in Tab. 4-4 but NOT caught in the survey.",
+    "Wels, Katzenwels, Kanadische Seeforelle, Bachsaibling, Regenbogenforelle: not caught (pp. 26, 28).",
+    "Seesaibling: 1 caught in Obersee; text says it was detected in the Untersee in recent years (p. 28).",
+    "Hecht caught in both basins (4 + 9)."
+   ],
+   "unverified": [
+    "Full content of Tab. 4-4 (complete historical/status species list) was not extracted; only the species above.",
+    "Latin name Silurus glanis for Wels added by me (report text named only 'Wels')."
+   ],
+   "method": "Extracted via WebFetch text extraction of the original PDF (no local download possible: egress proxy blocked eawag.ch). Counts/pages are as read from the PDF text layer; abundance classes are only set where the report text states dominance/rarity, otherwise null (reports give counts, not classes)."
+  },
+  {
+   "lake": "Walensee",
+   "species": [
+    {
+     "de": "Felchen/Albeli (Coregoniden)",
+     "latin": "Coregonus sp.",
+     "survey": true,
+     "abundance": "dominant in pelagial (summary p. 2)",
+     "n_caught": 838,
+     "remark": "2 Arten genetisch/morphologisch unterscheidbar (p. 26)"
+    },
+    {
+     "de": "Egli (Flussbarsch)",
+     "latin": "Perca fluviatilis",
+     "survey": true,
+     "abundance": "dominant in littoral (summary p. 2)",
+     "n_caught": 175
+    },
+    {
+     "de": "Laube",
+     "latin": "Alburnus alburnus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 64
+    },
+    {
+     "de": "Hasel",
+     "latin": "Leuciscus leuciscus",
+     "survey": true,
+     "abundance": "dominant in littoral (summary p. 2)",
+     "n_caught": 59
+    },
+    {
+     "de": "Groppe",
+     "latin": "Cottus gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 51
+    },
+    {
+     "de": "Elritze",
+     "latin": "Phoxinus phoxinus",
+     "survey": true,
+     "abundance": "dominant in littoral (summary p. 2)",
+     "n_caught": 47
+    },
+    {
+     "de": "Rotauge",
+     "latin": "Rutilus rutilus",
+     "survey": true,
+     "abundance": "dominant in littoral (summary p. 2)",
+     "n_caught": 33
+    },
+    {
+     "de": "Trüsche",
+     "latin": "Lota lota",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 32
+    },
+    {
+     "de": "Forelle",
+     "latin": "Salmo trutta",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 29
+    },
+    {
+     "de": "Seesaibling",
+     "latin": "Salvelinus sp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 24,
+     "remark": "possibly several Seesaibling species (p. 14)"
+    },
+    {
+     "de": "Hecht",
+     "latin": "Esox lucius",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 11
+    },
+    {
+     "de": "Gründling",
+     "latin": "Gobio gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 9
+    },
+    {
+     "de": "Alet",
+     "latin": "Squalius cephalus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 7
+    },
+    {
+     "de": "Bartgrundel",
+     "latin": "Barbatula barbatula",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Äsche",
+     "latin": "Thymallus thymallus",
+     "survey": false,
+     "abundance": null,
+     "remark": "'heute noch mit Sicherheit vorhanden', not caught (Abschn. 4.3.4, S. 13)"
+    },
+    {
+     "de": "Brachse",
+     "latin": "Abramis brama",
+     "survey": false,
+     "abundance": "rare (now rarely found)",
+     "remark": "present, not caught (S. 13)"
+    },
+    {
+     "de": "Barbe",
+     "latin": "Barbus barbus",
+     "survey": false,
+     "abundance": null,
+     "remark": "present, not caught (S. 13)"
+    }
+   ],
+   "angler_species": [
+    "Felchen",
+    "Seesaibling",
+    "Forelle",
+    "Egli",
+    "Hecht",
+    "Trüsche"
+   ],
+   "source": {
+    "url": "https://www.gl.ch/public/upload/assets/3028/Projet_Lacs_-_Walensee_Schlussbericht_def.pdf?fp=1",
+    "title": "Projet Lacs – Walensee Schlussbericht (copy hosted by Kanton Glarus; Eawag lists the same report, 2014)",
+    "year": 2014,
+    "where": "Tabelle 4-1, S. 11; Abschn. 4.3.4, S. 13; S. 14, S. 26"
+   },
+   "notes": [
+    "1382 individuals, 14 species in table; report says 15 species caught overall.",
+    "Several Seesaibling forms possibly present (p. 14).",
+    "Zander and Wels: not mentioned in the report.",
+    "Karpfen and Nase: common before the Linth correction, now rarely found (S. 13)."
+   ],
+   "unverified": [
+    "Eawag-hosted copy (Projet_Lacs_-_Walensee_Schlussbericht.pdf.pdf) could not be opened (permission timeout); the gl.ch copy was used — assumed identical, not checked.",
+    "Latin names for Äsche/Brachse/Barbe (not-caught list) added by me; report extraction gave German names only.",
+    "Which 15th species was caught (not in Tab. 4-1) is not known."
+   ],
+   "method": "Extracted via WebFetch text extraction of the original PDF (no local download possible: egress proxy blocked eawag.ch). Counts/pages are as read from the PDF text layer; abundance classes are only set where the report text states dominance/rarity, otherwise null (reports give counts, not classes)."
+  },
+  {
+   "lake": "Zugersee",
+   "species": [
+    {
+     "de": "Egli (Flussbarsch)",
+     "latin": "Perca fluviatilis",
+     "survey": true,
+     "abundance": "dominant (pelagial 'klar von den Flussbarschen dominiert', p. 33)",
+     "n_caught": 6601
+    },
+    {
+     "de": "Kaulbarsch",
+     "latin": "Gymnocephalus cernuus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 1272
+    },
+    {
+     "de": "Rotauge",
+     "latin": "Rutilus rutilus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 756
+    },
+    {
+     "de": "Laube",
+     "latin": "Alburnus alburnus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 204
+    },
+    {
+     "de": "Hasel",
+     "latin": "Leuciscus leuciscus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 162
+    },
+    {
+     "de": "Sonnenbarsch",
+     "latin": "Lepomis gibbosus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 80
+    },
+    {
+     "de": "Alet",
+     "latin": "Squalius cephalus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 64
+    },
+    {
+     "de": "Rotfeder",
+     "latin": "Scardinius erythrophthalmus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 30
+    },
+    {
+     "de": "Trüsche",
+     "latin": "Lota lota",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 29
+    },
+    {
+     "de": "Schleie",
+     "latin": "Tinca tinca",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 28
+    },
+    {
+     "de": "Gründling",
+     "latin": "Gobio gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 27
+    },
+    {
+     "de": "Karpfen",
+     "latin": "Cyprinus carpio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 26
+    },
+    {
+     "de": "Felchen (Coregoniden)",
+     "latin": "Coregonus sp.",
+     "survey": true,
+     "abundance": "rare ('heute im See vergleichsweise selten', p. 33)",
+     "n_caught": 23,
+     "remark": "maintenance depends on stocking (p. 35)"
+    },
+    {
+     "de": "Forelle",
+     "latin": "Salmo trutta",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 22
+    },
+    {
+     "de": "Brachse",
+     "latin": "Abramis brama",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 7
+    },
+    {
+     "de": "Hecht",
+     "latin": "Esox lucius",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 5,
+     "remark": "text p. 33 says 'Flussbarsche und Hechte sind tendenziell häufig' despite low catch"
+    },
+    {
+     "de": "Bartgrundel",
+     "latin": "Barbatula barbatula",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 4
+    },
+    {
+     "de": "Seesaibling",
+     "latin": "Salvelinus umbla",
+     "survey": true,
+     "abundance": "rare",
+     "n_caught": 3,
+     "remark": "unlikely to persist without stocking (p. 2, p. 33)"
+    },
+    {
+     "de": "Aal",
+     "latin": "Anguilla anguilla",
+     "survey": false,
+     "abundance": "rare (low density)",
+     "remark": "present, not caught (p. 18)"
+    },
+    {
+     "de": "Blicke",
+     "latin": "Blicca bjoerkna",
+     "survey": false,
+     "abundance": "rare (low density)",
+     "remark": "present, not caught (p. 18)"
+    }
+   ],
+   "angler_species": [
+    "Egli",
+    "Hecht",
+    "Felchen",
+    "Seesaibling",
+    "Forelle",
+    "Trüsche"
+   ],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lac_Zugersee.pdf",
+    "title": "Projet Lac – Zugersee (Eawag Projet Lac lake report; title as given on Eawag reports page)",
+    "year": 2015,
+    "where": "Tab. 4-1, S. 15 (catch); Tab. 4-3, S. 18 (historical list, 28 species); text S. 2, 25, 33, 35"
+   },
+   "notes": [
+    "Survey 2013 per report; 18 species / 9343 fish in text (p. 14) vs table total 9419.",
+    "Seesaibling and Felchen: stocking needed for their maintenance (p. 35).",
+    "Seeforelle: report notes 'positive Entwicklung der Seeforellenfänge' (p. 25).",
+    "Zander: appears only in historical Tab. 4-3 (single mark); not caught; no statement on introduction.",
+    "Wels: not mentioned in the report.",
+    "Kamberkrebs (Orconectes limosus, crayfish) also in catch table (76) — not a fish.",
+    "Schneider, Groppe, Barbe, Stichling not caught, possibly present near tributaries; Nase and Zuger Albeli most likely extinct (p. 18).",
+    "23 native species and 5 neozoa in historical list (p. 2); the 5 neozoa are not named in the extract."
+   ],
+   "unverified": [
+    "Tab. 4-3 Projet-Lac markings (red outlines) could not be read from the text layer.",
+    "Latin names for Aal and Blicke added by me.",
+    "Zander, Regenbogenforelle, Zugerbalchen, Zugeralbeli appear in Tab. 4-3 but current status unclear."
+   ],
+   "method": "Extracted via WebFetch text extraction of the original PDF (no local download possible: egress proxy blocked eawag.ch). Counts/pages are as read from the PDF text layer; abundance classes are only set where the report text states dominance/rarity, otherwise null (reports give counts, not classes)."
+  },
+  {
+   "lake": "Vierwaldstättersee",
+   "species": [
+    {
+     "de": "Egli (Flussbarsch)",
+     "latin": "Perca fluviatilis",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 1549
+    },
+    {
+     "de": "Laube",
+     "latin": "Alburnus alburnus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 203
+    },
+    {
+     "de": "Rotauge",
+     "latin": "Rutilus rutilus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 185
+    },
+    {
+     "de": "Felchen (alle Arten)",
+     "latin": "Coregonus spp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 146,
+     "remark": "underrepresented compared with other oligotrophic lakes (p. 2)"
+    },
+    {
+     "de": "Seesaibling",
+     "latin": "Salvelinus umbla",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 115,
+     "remark": "'beeindruckende Vielfalt von Formen' (p. 20); numerous (p. 2)"
+    },
+    {
+     "de": "Kaulbarsch",
+     "latin": "Gymnocephalus cernua",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 109
+    },
+    {
+     "de": "Groppe",
+     "latin": "Cottus gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 47
+    },
+    {
+     "de": "Elritze",
+     "latin": "Phoxinus phoxinus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 33
+    },
+    {
+     "de": "Trüsche",
+     "latin": "Lota lota",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 31
+    },
+    {
+     "de": "Forelle",
+     "latin": "Salmo trutta",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 17
+    },
+    {
+     "de": "Hecht",
+     "latin": "Esox lucius",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 12,
+     "remark": "with Trüsche contributes much of the fish biomass (p. 25)"
+    },
+    {
+     "de": "Hasel",
+     "latin": "Leuciscus leuciscus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 11
+    },
+    {
+     "de": "Zander",
+     "latin": "Sander lucioperca",
+     "survey": true,
+     "abundance": "rare (only at one site, p. 20)",
+     "n_caught": 5
+    },
+    {
+     "de": "Bartgrundel",
+     "latin": "Barbatula barbatula",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 4
+    },
+    {
+     "de": "Gründling",
+     "latin": "Gobio gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Alet",
+     "latin": "Squalius cephalus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Schleie",
+     "latin": "Tinca tinca",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Stichling",
+     "latin": "Gasterosteus aculeatus",
+     "survey": true,
+     "abundance": "rare (only at one site, p. 20)",
+     "n_caught": 2
+    },
+    {
+     "de": "Brachse",
+     "latin": "Abramis brama",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 1
+    },
+    {
+     "de": "Barbe",
+     "latin": "Barbus barbus",
+     "survey": true,
+     "abundance": null,
+     "remark": "caught only in 70 mm net unit, excluded from Tab. 4-1"
+    },
+    {
+     "de": "Aal",
+     "latin": "Anguilla anguilla",
+     "survey": false,
+     "abundance": "rare",
+     "remark": "detected in recent years but rare (p. 20)"
+    },
+    {
+     "de": "Karpfen",
+     "latin": "Cyprinus carpio",
+     "survey": false,
+     "abundance": "rare",
+     "remark": "detected in recent years but rare (p. 20)"
+    },
+    {
+     "de": "Rotfeder",
+     "latin": "Scardinius erythrophthalmus",
+     "survey": false,
+     "abundance": "rare",
+     "remark": "detected in recent years but rare (p. 20)"
+    },
+    {
+     "de": "Blicke",
+     "latin": "Blicca bjoerkna",
+     "survey": false,
+     "abundance": "rare",
+     "remark": "detected in recent years but rare (p. 20)"
+    }
+   ],
+   "angler_species": [
+    "Egli",
+    "Felchen",
+    "Seesaibling",
+    "Hecht",
+    "Forelle/Seeforelle",
+    "Trüsche",
+    "Zander (present, rare)"
+   ],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lac__Vierwaldstaettersee.pdf",
+    "title": "Projet Lac – Vierwaldstättersee (Eawag Projet Lac lake report; title as given on Eawag reports page)",
+    "year": 2017,
+    "where": "Tabelle 4-1, S. 18; text S. 2, 20, 25, 33, 37"
+   },
+   "notes": [
+    "2479 individuals; at least 21 species per text.",
+    "Zander present (5 caught, one site only).",
+    "Seesaibling numerous, many forms; Felchen underrepresented.",
+    "Seeforelle named with Seesaibling and Hecht as relevant for commercial fishery (p. 37).",
+    "Wels: not mentioned.",
+    "Missing historical species: Lachs, Nase, Strömer, Schneider, Äsche, Bachneunauge (p. 20)."
+   ],
+   "unverified": [
+    "Latin names for Aal/Karpfen/Rotfeder/Blicke/Barbe added by me (report extract gave German names).",
+    "Which further species make up 'at least 21' beyond the 19 + Barbe not determined."
+   ],
+   "method": "Extracted via WebFetch text extraction of the original PDF (no local download possible: egress proxy blocked eawag.ch). Counts/pages are as read from the PDF text layer; abundance classes are only set where the report text states dominance/rarity, otherwise null (reports give counts, not classes)."
+  },
+  {
+   "lake": "Brienzersee",
+   "species": [
+    {
+     "de": "Coregonen, nicht zugeordnet",
+     "latin": "Coregonus sp.",
+     "survey": true,
+     "abundance": "dominant in pelagial (Coregonen, p. I)",
+     "n_caught": 466,
+     "remark": "Brienzlig/Felchen/Balchen counts below are genetic assignments of a subset; total coregonids 726"
+    },
+    {
+     "de": "Brienzlig",
+     "latin": "Coregonus albellus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 231
+    },
+    {
+     "de": "Felchen",
+     "latin": "Coregonus sp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 24
+    },
+    {
+     "de": "Balchen",
+     "latin": "Coregonus sp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 5
+    },
+    {
+     "de": "Egli (Flussbarsch)",
+     "latin": "Perca fluviatilis",
+     "survey": true,
+     "abundance": "dominant in littoral (p. I)",
+     "n_caught": 284
+    },
+    {
+     "de": "Rotauge",
+     "latin": "Rutilus rutilus",
+     "survey": true,
+     "abundance": "dominant in littoral (p. I)",
+     "n_caught": 253
+    },
+    {
+     "de": "Laube",
+     "latin": "Alburnus alburnus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 176
+    },
+    {
+     "de": "Hasel",
+     "latin": "Leuciscus leuciscus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 25
+    },
+    {
+     "de": "Groppe",
+     "latin": "Cottus gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 12
+    },
+    {
+     "de": "Trüsche",
+     "latin": "Lota lota",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 12
+    },
+    {
+     "de": "Forelle",
+     "latin": "Salmo trutta",
+     "survey": true,
+     "abundance": "underrepresented (Seeforellen, p. I)",
+     "n_caught": 5
+    },
+    {
+     "de": "Elritze",
+     "latin": "Phoxinus phoxinus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Hecht",
+     "latin": "Esox lucius",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 2
+    },
+    {
+     "de": "Seesaibling",
+     "latin": "Salvelinus umbla",
+     "survey": true,
+     "abundance": "underrepresented (p. I, p. 31)",
+     "n_caught": 1
+    },
+    {
+     "de": "Alet",
+     "latin": "Squalius cephalus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 1
+    }
+   ],
+   "angler_species": [
+    "Felchen/Brienzlig",
+    "Seeforelle",
+    "Seesaibling",
+    "Egli",
+    "Hecht",
+    "Trüsche"
+   ],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lacs_-_Brienzersee.pdf",
+    "title": "Projet Lacs – Brienzersee (Eawag Projet Lac lake report; title as given on Eawag reports page)",
+    "year": 2013,
+    "where": "Tabelle 3-2, S. 13 (catch); Tabelle 3-1, S. 12 (historical); Abschn. 4.1.3, S. 31"
+   },
+   "notes": [
+    "1500 individuals, 14 species; no invasive species found (p. I, p. 11).",
+    "Not caught although historically present: Äsche, Gründling, Barbe, Karpfen, Brachsen, Kanadische Seeforelle, Regenbogenforelle, Bachsaibling (p. 31).",
+    "Seeforellen and Seesaiblinge underrepresented in catches (p. I).",
+    "Zander and Wels: not mentioned."
+   ],
+   "unverified": [
+    "Tabelle 3-1 (historical species list) could not be read reliably."
+   ],
+   "method": "Extracted via WebFetch text extraction of the original PDF (no local download possible: egress proxy blocked eawag.ch). Counts/pages are as read from the PDF text layer; abundance classes are only set where the report text states dominance/rarity, otherwise null (reports give counts, not classes)."
+  },
+  {
+   "lake": "Sarnersee",
+   "species": [
+    {
+     "de": "Egli (Flussbarsch)",
+     "latin": "Perca fluviatilis",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 1159
+    },
+    {
+     "de": "Rotauge",
+     "latin": "Rutilus rutilus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 444
+    },
+    {
+     "de": "Kaulbarsch",
+     "latin": "Gymnocephalus cernua",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 259,
+     "remark": "standortfremd (p. 21/22)"
+    },
+    {
+     "de": "Felchen",
+     "latin": "Coregonus sp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 93,
+     "remark": "2 ecotypes: Albeli (C. zugensis), Balchen (C. suidteri) (Kap. 4.3.6, S. 22); catch 'mässig' (S. 18)"
+    },
+    {
+     "de": "Laube",
+     "latin": "Alburnus alburnus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 56
+    },
+    {
+     "de": "Hasel",
+     "latin": "Leuciscus leuciscus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 56
+    },
+    {
+     "de": "Alet",
+     "latin": "Squalius cephalus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 34
+    },
+    {
+     "de": "Forelle (Atlantische Forelle)",
+     "latin": "Salmo trutta",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 30
+    },
+    {
+     "de": "Trüsche",
+     "latin": "Lota lota",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 25
+    },
+    {
+     "de": "Rotfeder",
+     "latin": "Scardinius sp.",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 18
+    },
+    {
+     "de": "Groppe",
+     "latin": "Cottus gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 15
+    },
+    {
+     "de": "Hecht",
+     "latin": "Esox lucius",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 14,
+     "remark": "good pike stock, attractive for fishing (S. 35)"
+    },
+    {
+     "de": "Gründling",
+     "latin": "Gobio gobio",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 11
+    },
+    {
+     "de": "Brachse",
+     "latin": "Abramis brama",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 6
+    },
+    {
+     "de": "Barbe",
+     "latin": "Barbus barbus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Zander",
+     "latin": "Sander lucioperca",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3,
+     "remark": "standortfremd/eingeführt (S. 21/22)"
+    },
+    {
+     "de": "Schleie",
+     "latin": "Tinca tinca",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 3
+    },
+    {
+     "de": "Nase",
+     "latin": "Chondrostoma nasus",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 2
+    },
+    {
+     "de": "Blicke",
+     "latin": "Blicca bjoerkna",
+     "survey": true,
+     "abundance": null,
+     "n_caught": 1
+    },
+    {
+     "de": "Seesaibling",
+     "latin": "Salvelinus sp.",
+     "survey": true,
+     "abundance": "rare",
+     "n_caught": 1,
+     "remark": "standortfremd; likely from 2013 stocking (S. 35)"
+    }
+   ],
+   "angler_species": [
+    "Seeforelle",
+    "Hecht",
+    "Felchen",
+    "Zander",
+    "Egli (Flussbarsch)"
+   ],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/2018_Schlussbericht_Sarnersee.pdf",
+    "title": "2018 Schlussbericht Sarnersee (Projet Lac / standardisierte Befischung, survey Sept 2017)",
+    "year": 2018,
+    "where": "Tabelle 4-2, S. 19; Kap. 4.3.5-4.3.6, S. 22; S. 35"
+   },
+   "notes": [
+    "2233 fish, 20 species.",
+    "Report: 'Die Angler fischen gezielt auf Seeforellen, Hecht, Felchen, Zander und Flussbarsche' (S. 35).",
+    "Zander introduced (eingeführt), 3 caught.",
+    "Only Aal and Bachneunauge missing from historical list (S. 22).",
+    "Wels: not mentioned."
+   ],
+   "unverified": [],
+   "method": "Extracted via WebFetch text extraction of the original PDF (no local download possible: egress proxy blocked eawag.ch). Counts/pages are as read from the PDF text layer; abundance classes are only set where the report text states dominance/rarity, otherwise null (reports give counts, not classes)."
+  },
+  {
+   "lake": "Thunersee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lacs_Thunersee_final.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Sempachersee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Aquabios_2019_-_Standardisierte_Befischung_des_Sempachersee_2018_-_Schlussbericht.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Hallwilersee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Aquabios_2023_-_Standardisierte_Befischung_des_Hallwilersees_2022_-_Schlussbericht_vdef.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Baldeggersee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Aquabios_2024_-_Standardisierte_Befischung_des_Baldeggersee_2023_vfinale.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Bielersee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/2018_Befischung_Bielersee.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Ägerisee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Aquabios_2019_-_Standardisierte_Befischung_AEgerisee_-_Resultate_de.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Murtensee (Lac de Morat)",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Rapport_Lac_Morat.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Lac de Neuchâtel",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Rapport_LacNeuchatel_def.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Lac Léman",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Rapport_LacLeman_def_26_08_14.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Lac de Joux (et Brenet)",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Rapport_Lac_Joux_Brenet.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Lago di Lugano (Ceresio)",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Rapport_Lago_Ceresio.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Bodensee",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lac_Bodensee.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Silsersee + Lago di Poschiavo",
+   "species": [],
+   "source": {
+    "url": "https://www.eawag.ch/fileadmin/Domain1/Abteilungen/fishec/projekte/Projet_Lac/Projet_Lac_Poschiavo___Sils_Schlussbericht_v02docx.pdf",
+    "title": null,
+    "year": null,
+    "where": null
+   },
+   "notes": [
+    "Report exists (linked on Eawag Projet Lac reports page) but could NOT be opened in this session (web-fetch permission timeout; direct download blocked by egress proxy). No species filled in."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "not_opened"
+  },
+  {
+   "lake": "Lungernsee",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  },
+  {
+   "lake": "Greifensee",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  },
+  {
+   "lake": "Pfäffikersee",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  },
+  {
+   "lake": "Lago Maggiore",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  },
+  {
+   "lake": "Silvaplanersee",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  },
+  {
+   "lake": "Klöntalersee",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  },
+  {
+   "lake": "Sihlsee",
+   "species": [],
+   "source": null,
+   "notes": [
+    "No Projet Lac report for this lake found on the Eawag reports page; no other source checked."
+   ],
+   "unverified": [
+    "all"
+   ],
+   "status": "no_report_found"
+  }
+ ]
+}

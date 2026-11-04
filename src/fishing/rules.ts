@@ -15,6 +15,14 @@ export interface LegalRule {
   dailyLimit: number | null;
   protectedAllYear?: boolean;
   verified: boolean;
+  /** original row label from the source (e.g. "Forelle (See-/Bachforelle)") */
+  label?: string;
+  /** sources disagree (e.g. cantonal minimum size vs federal catch ban) — show both, decide nothing */
+  conflict?: boolean;
+  note?: string | null;
+  quote?: string | null;
+  sourceUrl?: string | null;
+  sourceDate?: string | null;
 }
 
 export const LEGAL_RULES: LegalRule[] = [

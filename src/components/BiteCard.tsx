@@ -83,7 +83,7 @@ export default function BiteCard({ t0 }: { t0: number }) {
           {others.map((r) => { const l = legalText(r.species); return <div key={r.species} className="row small"><span className="oth"><FishPhoto id={r.species} credits={credits} className="xs" />{t(spNameKey(r.species))}</span><span className={`chip ${l.cls}`}>{l.txt}</span></div>; })}
         </div>
       </div>
-      <p className="pn-legend">{lake ? t('leg.noteLake', { lake: t(lake.nameKey), stand: lake.stand }) : t('leg.lakeNone')}{lake?.noteKey ? ` ${t(lake.noteKey)}` : ''}</p>
+      <p className="pn-legend">{lake ? t('leg.noteLake', { lake: lake.name, stand: lake.stand }) : t('leg.lakeNoneCH')}</p>
     </section>
   );
 }

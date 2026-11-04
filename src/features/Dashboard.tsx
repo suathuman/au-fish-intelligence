@@ -127,7 +127,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
               <span className="s">{t(`moon.${moon}` as TKey)}</span><span className="r">{tgt ? t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] }) : '—'}</span>
             </div>
           </div>
-          {isToday && o && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t) })}</p>}
+          {isToday && o && app.region?.station && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t), station: app.region.station.name, km: app.region.station.distKm.toFixed(0) })}</p>}
         </section>
       )}
 
@@ -192,9 +192,9 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         <summary>{t('d.sources')}</summary>
         <HealthLine />
         <SourceLine name="Open-Meteo" {...app.forecast} />
-        <SourceLine name="MeteoSwiss WAE" {...app.obs} />
-        <SourceLine name="Alplakes" {...app.lake} />
-        <SourceLine name="BAFU" {...app.level} />
+        {app.region?.station && <SourceLine name={`MeteoSwiss ${app.region.station.abbr}`} {...app.obs} />}
+        {app.region?.waterModel && <SourceLine name="Alplakes" {...app.lake} />}
+        {app.region?.level && <SourceLine name={`BAFU ${app.region.level.name}`} {...app.level} />}
         <p className="small muted">{t('kind.HEURISTIC')}: {t(scoreKey(ds?.score ?? 0, false))} · {t('g.ownRules')}</p>
       </details>
     </div>

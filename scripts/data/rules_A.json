@@ -1,0 +1,2683 @@
+{
+ "federal": {
+  "authority": "Bund (BAFU); Kantone vollziehen",
+  "closedSeasonsMinWeeks": [
+   {
+    "name": "Forelle (stehende Gewässer)",
+    "minClosedWeeks": 12,
+    "quote": "Forellen ... in stehenden Gewässern 12",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 1 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Forelle (Fliessgewässer/Stauhaltungen)",
+    "minClosedWeeks": 16,
+    "quote": "in fliessenden Gewässern und in Stauhaltungen 16",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 1 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Seesaibling",
+    "minClosedWeeks": 8,
+    "quote": "Seesaibling (Salvelinus umbla) 8",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 1 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Felchen",
+    "minClosedWeeks": 6,
+    "quote": "Felchen (Coregonus spp.) 6",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 1 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Äsche",
+    "minClosedWeeks": 10,
+    "quote": "Äsche (Thymallus thymallus) 10",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 1 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "einheimische Krebse",
+    "minClosedWeeks": 40,
+    "quote": "einheimische Krebse (Reptantia) 40",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 1 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   }
+  ],
+  "closedSeasonNote": "Federal law sets only minimum DURATIONS (weeks); cantons fix the dates: 'Die Kantone legen Beginn und Ende der Schonzeit so fest, dass diese jeweils die Fortpflanzungsperiode umfassen.' (Art. 1 Abs. 2). Cantons may extend (Art. 1 Abs. 3).",
+  "species": [
+   {
+    "name": "Forelle (grössere stehende Gewässer < 800 m ü.M.)",
+    "minSizeCm": 35,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "in grösseren stehenden Gewässern unter 800 m Meereshöhe 35",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Forelle (übrige Gewässer)",
+    "minSizeCm": 22,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "in den übrigen Gewässern 22",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Seesaibling",
+    "minSizeCm": 22,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "Seesaibling (Salvelinus umbla) 22",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Felchen",
+    "minSizeCm": 25,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "Felchen (Coregonus spp.) 25",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Äsche",
+    "minSizeCm": 28,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "Äsche (Thymallus thymallus) 28",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2 Abs. 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "name": "Aal",
+    "minSizeCm": null,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": true,
+    "quote": "Fische, die in Anhang 1 mit dem Gefährdungsstatus 0, 1 oder 2 bezeichnet sind und für die keine Schonzeiten oder Fangmindestmasse ... bestehen, dürfen nicht gefangen werden",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2a Abs. 1 + Anhang 1 (Aal: Gefährdungsstatus 1)",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+    "note": "Anhang 1 lists 'Aal | Anguilla anguilla | ... | 1'. Federal catch ban (Art. 2a)."
+   },
+   {
+    "name": "Nase",
+    "minSizeCm": null,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": true,
+    "quote": "Nase | Chondrostoma nasus | Rhein | 1, E",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Anhang 1 + Art. 2a",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+    "note": "Status 1 -> federal catch ban per Art. 2a."
+   },
+   {
+    "name": "Seeforelle (Gefährdungsstatus)",
+    "minSizeCm": null,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "Seeforelle | Salmo trutta | seespezifisch | 2",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Anhang 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+    "note": "Status 2 but Forelle has federal Schonzeit/Mindestmass, so Art. 2a ban does not apply; cantonal rules apply."
+   },
+   {
+    "name": "Äsche (Gefährdungsstatus)",
+    "minSizeCm": null,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": false,
+    "quote": "Äsche | Thymallus thymallus | Rhein, Rhone, Doubs, Inn | 2, E",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Anhang 1",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+    "note": "Status 2; federal Schonzeit/Mindestmass exist, so no automatic federal ban."
+   },
+   {
+    "name": "Lachs",
+    "minSizeCm": null,
+    "closedFrom": null,
+    "closedTo": null,
+    "dailyLimit": null,
+    "protected": null,
+    "quote": "Zurückversetzte oder beim Angeln festgestellte Lachse (Salmo salar) sind der kantonalen Fischereifachstelle unverzüglich zu melden.",
+    "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 2a Abs. 2",
+    "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   }
+  ],
+  "minSizeMeasure": "Fische werden von der Kopfspitze bis zu den Spitzen der natürlich ausgebreiteten Schwanzflossen gemessen (Art. 2 Abs. 2).",
+  "sana": {
+   "required": true,
+   "quote": "Wer eine Berechtigung zum Fang von Fischen oder Krebsen erwerben will, muss nachweisen, dass er oder sie ausreichende Kenntnisse über Fische und Krebse ... hat.",
+   "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+   "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 5a (Anforderungen an die Fangberechtigung)",
+   "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+   "note": "Federal principle; cantons implement exemptions (typically free angling, day/short-term permits) — see each lake."
+  },
+  "liveBait": {
+   "quote": "können die Kantone das Verwenden von lebenden einheimischen Köderfischen ... durch ... Anglerinnen und Angler, welche über einen Sachkundenachweis nach Artikel 5a verfügen, ... zulassen",
+   "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+   "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 5b Abs. 3 (Abweichung von Art. 23 Abs. 1 Bst. b TSchV)",
+   "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+   "note": "Live bait fish are banned by TSchV unless a canton allows them under Art. 5b Abs. 3 VBGF. All lakes in this file that state a rule ban live bait fish."
+  },
+  "barbedHooks": {
+   "quote": "können die Kantone für Seen und Stauhaltungen zulassen, dass ... Anglerinnen und Angler, die über einen Sachkundenachweis nach Artikel 5a verfügen, Angeln mit Widerhaken verwenden",
+   "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+   "sourceTitle": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01 Art. 5b Abs. 4",
+   "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+  },
+  "sources": [
+   {
+    "url": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+    "title": "Verordnung zum Bundesgesetz über die Fischerei (VBGF), SR 923.01",
+    "date": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)"
+   },
+   {
+    "url": "https://www.fedlex.admin.ch/eli/cc/1991/2259_2259_2259/de",
+    "title": "Bundesgesetz über die Fischerei (BGF), SR 923.0",
+    "date": "not read in detail (only VBGF read)"
+   }
+  ],
+  "unverified": [
+   "BGF SR 923.0 text itself not read; only VBGF read.",
+   "TSchV SR 455.1 Art. 23/97/100 (live bait, barbless hooks, SaNa exceptions) not read directly; referenced only as cited inside VBGF Art. 5b.",
+   "Fedlex shows 'Alle Fassungen' newest = 01.01.2021; no newer consolidated version seen as of 2026-11-04."
+  ]
+ },
+ "lakes": [
+  {
+   "lake": "Zürichsee",
+   "part": "Kanton ZH (unterer See, zürcherischer Teil)",
+   "cantons": [
+    "ZH"
+   ],
+   "authority": "Fischereikommission für den Zürichsee, Linthkanal und Walensee (Übereinkunft ZH/SZ/GL/SG vom 10.09.1993); Vollzug ZH: Baudirektion, Amt für Landschaft und Natur (ALN), Fischerei- und Jagdverwaltung (FJV)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Vom Ufer aus darf ohne Patent mit einer Angelrute oder einer Schnur mit einem einzigen Köder mit einfachem Haken ohne Widerhaken gefischt werden.' (§10 Ausführungsbestimmungen Zürichsee/Obersee 16.06.2025). Natürliche Köder, Lebensmittel, Fliegen (max. Hakengrösse 8); keine Köderfische.",
+    "patent": "Seenpatent (Zürichsee inkl. Obersee SZ/SG-Teil, Greifensee, Pfäffikersee; Ufer; Jahr CHF 160 / Jugendliche 60), Patent für einen See (nur zürcherischer Teil; Jahr CHF 100 / 35), Tagespatent See (Ufer+Boot; CHF 30 / 12); Zusatz Boot / Zusatz Gast.",
+    "buyUrl": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/wie-und-wo-fischen-im-kanton-zuerich/fischereipatente-beziehen-2026.html",
+    "sana": true,
+    "sanaDetail": "'Fischereiberechtigungen mit einer Gültigkeitsdauer von mindestens einem Monat dürfen nur an Personen mit einem Sachkundeausweis ausgegeben werden.' (§1 Fischereireglement 18.12.2025). Tagespatent and Freiangel: no SaNa required by this rule; barbed single hooks only with SaNa.",
+    "gear": "Patent: max. 2 Ruten/Schnüre vom Ufer ('Für die Uferfischerei: Zwei Ruten oder Schnüre (keine zusätzliche Freiangel)', §13); bis 5 Köder pro Schnur, max. 3 Haken pro Köder; Mehrfachhaken ohne Widerhaken, Einfachhaken mit Widerhaken nur mit SaNa (§12); 'Die Verwendung lebender Köderfische ist verboten' (§8); tote Köderfische nur aus Zürichsee/Obersee. Freiangel: 1 Rute, 1 Köder, einfacher Haken ohne Widerhaken, natürliche Köder/Lebensmittel/Fliegen bis Hakengrösse 8, keine Köderfische (§10). Hälterung verboten (§15). Fischereiverbot 100 m um bestimmte Bachmündungen 16.11.–31.01. (Anhang V). Stadt Zürich: kein Fischfang von der Quaibrücke; Uferfischerei Bürkliplatz/Utoquai nur 04/05–09 Uhr (Verfügung 25.01.2019)."
+   },
+   "hours": "'Die Angelfischerei ist erlaubt: während der Sommerzeit von 04.00 – 23.00 während der übrigen Zeit von 05.00 – 22.00.' (§16). Night fishing outside these hours not allowed.",
+   "species": [
+    {
+     "name": "Forelle (See-/Bachforelle)",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 4,
+     "protected": false,
+     "quote": "Forellen 1. Oktober – 25. Dezember ... Forellen 40 cm ... Forellen 4 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 25,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Seesaibling 1. Oktober – 25. Dezember ... Seesaibling 25 cm ... Seesaibling 5 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 32,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Äsche ganzjährig geschützt",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "§5 still lists a 32 cm minimum, but §4 makes Äsche protected all year."
+    },
+    {
+     "name": "Felchen (Felchenartige)",
+     "minSizeCm": 25,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Felchenartige 20. November – 31. Dezember ... Felchenartige 25 cm ... Felchenartige 10 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 5 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "No Schonzeit/Mindestmass for Hecht in the Zürichsee/Obersee Ausführungsbestimmungen."
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Egli 50 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "§14 Fischereireglement ZH (cantonal, all waters) + federal VBGF Art. 2a."
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "title": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "date": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "url": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/wie-und-wo-fischen-im-kanton-zuerich/fischereipatente-beziehen-2026.html",
+     "title": "Fischereipatente 2026 beziehen (zh.ch)",
+     "date": "2026 (not opened; link from zh.ch Fischerei page)"
+    },
+    {
+     "url": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei.html",
+     "title": "Fischerei | Kanton Zürich",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "No closed season or minimum size for Hecht, Zander or Egli is set in the Zürichsee/Obersee Ausführungsbestimmungen 16.06.2025 extract (§4/§5 list only Forellen, Seesaibling, Äsche, Felchenartige). Hecht/Egli have only daily limits. Not verified whether the full legal text contains more.",
+    "Anhang I/II maps (Schon- und Sperrgebiete) not transcribed.",
+    "Patent buy page itself not opened (URL taken from link on zh.ch Fischerei page)."
+   ]
+  },
+  {
+   "lake": "Zürichsee",
+   "part": "Obersee / Kantone SZ und SG (inkl. schwyzerischer Teil unterer See)",
+   "cantons": [
+    "SZ",
+    "SG"
+   ],
+   "authority": "Fischereikommission für den Zürichsee, Linthkanal und Walensee (Konkordat ZH/SZ/GL/SG); Vollzug Kantone SZ (Amt für Gewässer, Abt. Fischerei) und SG",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Same Konkordat rule §10 (Ausführungsbestimmungen 16.06.2025) applies to Zürichsee and Obersee: one rod, one bait, single barbless hook, no bait fish.",
+    "patent": "ZH Seenpatent covers SZ/SG part for shore fishing: 'Das Seenpatent berechtigt zur Ausübung der patentpflichtigen Uferfischerei am Greifen-, Pfäffiker- und Zürichsee (inkl. st. gallischer und schwyzerischer Teil des Zürichsees).' SZ also issues lake patents (Ia Ufer / Ib Boot) for the schwyzerischen Teil.",
+    "buyUrl": "https://www.sz.ch/verwaltung/umweltdepartement/amt-fuer-gewaesser/fischerei/fischerpatente.html/8756-8758-8802-9447-9450-10713-10826",
+    "sana": true,
+    "sanaDetail": "SZ: 'Der Angelnde muss den Nachweis über ausreichende Kenntnisse der tierschutzgerechten Ausübung der Fischerei (SaNa) vorweisen können.' (sz.ch Fischerpatente, Seefischerei). ZH Zusatz Gast/Mithilfe only for boat fishing in SZ/SG territory.",
+    "gear": "Patent: max. 2 Ruten/Schnüre vom Ufer ('Für die Uferfischerei: Zwei Ruten oder Schnüre (keine zusätzliche Freiangel)', §13); bis 5 Köder pro Schnur, max. 3 Haken pro Köder; Mehrfachhaken ohne Widerhaken, Einfachhaken mit Widerhaken nur mit SaNa (§12); 'Die Verwendung lebender Köderfische ist verboten' (§8); tote Köderfische nur aus Zürichsee/Obersee. Freiangel: 1 Rute, 1 Köder, einfacher Haken ohne Widerhaken, natürliche Köder/Lebensmittel/Fliegen bis Hakengrösse 8, keine Köderfische (§10). Hälterung verboten (§15). Fischereiverbot 100 m um bestimmte Bachmündungen 16.11.–31.01. (Anhang V)."
+   },
+   "hours": "'während der Sommerzeit von 04.00 – 23.00 während der übrigen Zeit von 05.00 – 22.00' (§16 Ausführungsbestimmungen Zürichsee und Obersee 16.06.2025).",
+   "species": [
+    {
+     "name": "Forelle (See-/Bachforelle)",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 4,
+     "protected": false,
+     "quote": "Forellen 1. Oktober – 25. Dezember ... Forellen 40 cm ... Forellen 4 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 25,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Seesaibling 1. Oktober – 25. Dezember ... Seesaibling 25 cm ... Seesaibling 5 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 32,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Äsche ganzjährig geschützt",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "§5 still lists a 32 cm minimum, but §4 makes Äsche protected all year."
+    },
+    {
+     "name": "Felchen (Felchenartige)",
+     "minSizeCm": 25,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Felchenartige 20. November – 31. Dezember ... Felchenartige 25 cm ... Felchenartige 10 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 5 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "No Schonzeit/Mindestmass for Hecht in the Zürichsee/Obersee Ausführungsbestimmungen."
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Egli 50 Stück",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Äsche (SZ-Sammlung, veraltet)",
+     "minSizeCm": 32,
+     "closedFrom": "01.01",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche 1. Januar bis 30. April ... Äsche 32 cm",
+     "sourceUrl": "https://sz.ch/public/upload/assets/32456/772_422.pdf?fp=3",
+     "sourceTitle": "SRSZ 772.422 Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee (vom 13. Juli 2007)",
+     "sourceDate": "SRSZ 1.2.2018 (Fassung vom 16. Juni 2017) — OLDER than 2024 and apparently superseded by the version of 16.06.2025",
+     "note": "CONFLICT: SZ law collection still shows 2017/2018 text (Äsche Schonzeit 1.1.–30.4.; Seesaibling 10 Stück/Tag) while ZH-published 16.06.2025 version says Äsche ganzjährig geschützt and Seesaibling 5 Stück. Use the 2025 version."
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Fische, die in Anhang 1 mit dem Gefährdungsstatus 0, 1 oder 2 bezeichnet sind ... dürfen nicht gefangen werden",
+     "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+     "sourceTitle": "VBGF Art. 2a",
+     "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+     "note": "Federal ban (no specific SZ/SG text read)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "title": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "date": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "url": "https://sz.ch/public/upload/assets/32456/772_422.pdf?fp=3",
+     "title": "SRSZ 772.422 Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee (vom 13. Juli 2007)",
+     "date": "SRSZ 1.2.2018 (Fassung vom 16. Juni 2017) — OLDER than 2024 and apparently superseded by the version of 16.06.2025"
+    },
+    {
+     "url": "https://www.sz.ch/verwaltung/umweltdepartement/amt-fuer-gewaesser/fischerei/fischerpatente.html/8756-8758-8802-9447-9450-10713-10826",
+     "title": "Fischerpatente – Kanton Schwyz",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "No closed season or minimum size for Hecht, Zander or Egli is set in the Zürichsee/Obersee Ausführungsbestimmungen 16.06.2025 extract (§4/§5 list only Forellen, Seesaibling, Äsche, Felchenartige). Hecht/Egli have only daily limits. Not verified whether the full legal text contains more.",
+    "Anhang I/II maps (Schon- und Sperrgebiete) not transcribed.",
+    "SG cantonal patent/buy page for the St. Galler Obersee not read.",
+    "2025 Ausführungsbestimmungen read via the ZH-published extract; SG/SZ official publication of the 2025 version not found (SZ collection shows the 2007 text, Stand 2018)."
+   ]
+  },
+  {
+   "lake": "Walensee",
+   "part": "ganzer See (GL/SG)",
+   "cantons": [
+    "GL",
+    "SG"
+   ],
+   "authority": "Fischereikommission für den Zürichsee, Linthkanal und Walensee; Patente durch Kantone Glarus und St. Gallen",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Vom Ufer aus darf ohne Patent mit einer Angelrute oder einer Schnur mit einem einzigen Köder mit einfachem Haken ohne Widerhaken gefischt werden.' Natürliche Köder, Lebensmittel, künstliche Fliegen; keine Köderfische (Art. 12).",
+    "patent": "Ufer- oder Bootspatent für den ganzen Walensee, erteilt durch GL und SG (Art. 13); Wohnsitz ausserhalb SG/GL/SZ/ZH: doppelte Taxe.",
+    "buyUrl": null,
+    "sana": null,
+    "sanaDetail": "Barbed hooks only with SaNa: 'Wer über einen Sachkundenachweis nach der eidgenössischen Verordnung ... verfügt, darf Widerhaken für die Hegene und in der Schleppangelfischerei am Einerhaken verwenden.' (Art. 15). Patent SaNa requirement depends on GL/SG cantonal rules, not read.",
+    "gear": "Ufer: 'zwei Ruten oder Schnüre (keine zusätzliche Freiangel)' (Art. 16); ein Köder pro Schnur (Ausnahme Hegene max. 5 Köder Einfachhaken), max. 3 Haken pro Köder (Art. 14); Widerhaken grundsätzlich verboten (Art. 15); 'Die Verwendung lebender Köderfische ist verboten.' Tote Köderfische nur aus dem Walensee (Art. 8). Schleppangeln 1.10.–25.12. verboten."
+   },
+   "hours": "Uferangeln Sommerzeit 4.00–23.00, Winterzeit 5.00–22.00 Uhr; 'Der Trüschenfang (Grundfischerei) vom Ufer ist ohne zeitliche Einschränkung gestattet.' Boot: ½ h vor Sonnenaufgang bis ½ h nach Sonnenuntergang (Art. 7).",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 4,
+     "protected": false,
+     "quote": "Forellen: 1. Oktober bis 25. Dezember ... Forellen: 40 cm ... Forellen: 4 Stück",
+     "sourceUrl": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "sourceTitle": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "sourceDate": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": null,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Seesaibling: 1. Oktober bis 25. Dezember ... Das Schonmass für Seesaibling und Albeli (Kleinfelchen) wird aufgehoben.",
+     "sourceUrl": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "sourceTitle": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "sourceDate": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 32,
+     "closedFrom": "01.02",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche: 1. Februar bis 31. Mai ... Äsche: 32 cm",
+     "sourceUrl": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "sourceTitle": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "sourceDate": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "name": "Blalig (Grossfelchen)",
+     "minSizeCm": 28,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Blalig (Grossfelchen): 20. November bis 31. Dezember ... 28 cm ... Blalig (Grossfelchen): 5 Stück",
+     "sourceUrl": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "sourceTitle": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "sourceDate": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "name": "Albeli (Kleinfelchen)",
+     "minSizeCm": null,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Albeli (Kleinfelchen): 20. November bis 31. Dezember",
+     "sourceUrl": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "sourceTitle": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "sourceDate": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht: 1. April bis 31. Mai ... Hecht: 45 cm ... Hecht: 5 Stück",
+     "sourceUrl": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "sourceTitle": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "sourceDate": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Fische, die in Anhang 1 mit dem Gefährdungsstatus 0, 1 oder 2 bezeichnet sind ... dürfen nicht gefangen werden",
+     "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+     "sourceTitle": "VBGF Art. 2a",
+     "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+     "note": "Federal ban."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://gl.lexwork.naz.ch/de/dta/VI-E.331.4.pdf",
+     "title": "GS GL VI E/331/4 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010 (Fischereikommission Zürichsee, Linthkanal und Walensee)",
+     "date": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sGS 854.351.1 also Stand 1.1.2011"
+    },
+    {
+     "url": "https://sg.lexwork.naz.ch/de/dta/854.351.1.pdf",
+     "title": "sGS 854.351.1 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010",
+     "date": "Stand 1. Januar 2011"
+    }
+   ],
+   "unverified": [
+    "Text is Stand 1.1.2011 (older than 2024). The sister text for Zürichsee/Obersee was revised on 16.06.2025; a revised Walensee text may exist but was not found in the GL or SG law collections.",
+    "Patent buy URL (GL/SG) not found/verified.",
+    "Whether GL/SG require SaNa for all Walensee patents not verified."
+   ]
+  },
+  {
+   "lake": "Greifensee",
+   "part": "ganzer See",
+   "cantons": [
+    "ZH"
+   ],
+   "authority": "Kanton Zürich, Baudirektion / ALN, Fischerei- und Jagdverwaltung (Fischereireglement vom 18.12.2025)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Das Freiangelrecht im Greifen-, Pfäffiker- und Türlersee berechtigt alle Personen zur Fischereiausübung ohne Patent mit einer einzigen Rute oder Schnur vom trockenen Ufer aus.' (§15 Fischereireglement 18.12.2025); ein Köder, einfacher Haken ohne Widerhaken, keine Köderfische.",
+    "patent": "Seenpatent (CHF 160/Jahr) oder Patent für einen See (Greifensee; CHF 100/Jahr; Tag CHF 30)",
+    "buyUrl": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/wie-und-wo-fischen-im-kanton-zuerich/fischereipatente-beziehen-2026.html",
+    "sana": true,
+    "sanaDetail": "'Fischereiberechtigungen mit einer Gültigkeitsdauer von mindestens einem Monat dürfen nur an Personen mit einem Sachkundeausweis ausgegeben werden.' Freiangel and day permits not covered by this requirement. Barbed single hooks only with SaNa (§19).",
+    "gear": "Ufer mit Berechtigung: 'höchstens zwei Ruten oder Handschnüre ... (keine zusätzliche Freiangel in den Seen mit Freiangelrecht)'; nur vom trockenen Ufer (§16). Allgemein: bis 5 Köder pro Schnur, max. 3 Haken pro Köder, Angelhaken ohne Widerhaken (§9; Widerhaken-Einzelhaken nur mit SaNa §19). 'Es dürfen nur tote Köderfische verwendet werden' aus dem gleichen Gewässer (§12). Hälterung verboten (§11). Freiangel: 1 Rute, 1 Köder, Einzelhaken ohne Widerhaken, keine Köderfische, Fliegen bis Grösse 8 (§15)."
+   },
+   "hours": null,
+   "species": [
+    {
+     "name": "Forelle (Bach-/Seeforelle)",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 2,
+     "protected": false,
+     "quote": "Bach-/Seeforelle 40 cm 1. Okt. – 25. Dez. ... Forellen 2",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Felchen 25 cm 20. Nov. – 31. Dez. ... Felchen 10",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 45 cm 1. März – 30. April ... Hechte 5",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander 40 cm 1. April – 31. Mai",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Egli 50",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Edelkrebs",
+     "minSizeCm": 12,
+     "closedFrom": "01.10",
+     "closedTo": "15.07",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Edelkrebs 12 cm 1. Oktober – 15. Juli",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "Krebsfang only with permit (§6)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "title": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "date": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "url": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/wie-und-wo-fischen-im-kanton-zuerich/fischereipatente-beziehen-2026.html",
+     "title": "Fischereipatente 2026 beziehen (zh.ch)",
+     "date": "2026"
+    }
+   ],
+   "unverified": [
+    "No legal fishing hours / night-fishing rule found for this lake in the ZH 2026 extract (the 04/05–22/23 Uhr rule is specific to Zürichsee/Obersee). hours=null.",
+    "Schutzverordnungen (Greifensee 1994 / Pfäffikersee 1999) restrict camping etc. in protected zones; shore-access restrictions not transcribed."
+   ]
+  },
+  {
+   "lake": "Pfäffikersee",
+   "part": "ganzer See",
+   "cantons": [
+    "ZH"
+   ],
+   "authority": "Kanton Zürich, Baudirektion / ALN, Fischerei- und Jagdverwaltung (Fischereireglement vom 18.12.2025)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Das Freiangelrecht im Greifen-, Pfäffiker- und Türlersee berechtigt alle Personen zur Fischereiausübung ohne Patent mit einer einzigen Rute oder Schnur vom trockenen Ufer aus.' (§15 Fischereireglement 18.12.2025); ein Köder, einfacher Haken ohne Widerhaken, keine Köderfische.",
+    "patent": "Seenpatent (CHF 160/Jahr) oder Patent für einen See (Pfäffikersee; CHF 100/Jahr; Tag CHF 30)",
+    "buyUrl": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/wie-und-wo-fischen-im-kanton-zuerich/fischereipatente-beziehen-2026.html",
+    "sana": true,
+    "sanaDetail": "'Fischereiberechtigungen mit einer Gültigkeitsdauer von mindestens einem Monat dürfen nur an Personen mit einem Sachkundeausweis ausgegeben werden.' Freiangel and day permits not covered by this requirement. Barbed single hooks only with SaNa (§19).",
+    "gear": "Ufer mit Berechtigung: 'höchstens zwei Ruten oder Handschnüre ... (keine zusätzliche Freiangel in den Seen mit Freiangelrecht)'; nur vom trockenen Ufer (§16). Allgemein: bis 5 Köder pro Schnur, max. 3 Haken pro Köder, Angelhaken ohne Widerhaken (§9; Widerhaken-Einzelhaken nur mit SaNa §19). 'Es dürfen nur tote Köderfische verwendet werden' aus dem gleichen Gewässer (§12). Hälterung verboten (§11). Freiangel: 1 Rute, 1 Köder, Einzelhaken ohne Widerhaken, keine Köderfische, Fliegen bis Grösse 8 (§15)."
+   },
+   "hours": null,
+   "species": [
+    {
+     "name": "Forelle (Bach-/Seeforelle)",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 2,
+     "protected": false,
+     "quote": "Bach-/Seeforelle 40 cm 1. Okt. – 25. Dez. ... Forellen 2",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Felchen 25 cm 20. Nov. – 31. Dez. ... Felchen 10",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 45 cm 1. März – 30. April ... Hechte 5",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander 40 cm 1. April – 31. Mai",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Egli 50",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Edelkrebs",
+     "minSizeCm": 12,
+     "closedFrom": "01.10",
+     "closedTo": "15.07",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Edelkrebs 12 cm 1. Oktober – 15. Juli",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "Krebsfang only with permit (§6)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "title": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "date": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "url": "https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/wie-und-wo-fischen-im-kanton-zuerich/fischereipatente-beziehen-2026.html",
+     "title": "Fischereipatente 2026 beziehen (zh.ch)",
+     "date": "2026"
+    }
+   ],
+   "unverified": [
+    "No legal fishing hours / night-fishing rule found for this lake in the ZH 2026 extract (the 04/05–22/23 Uhr rule is specific to Zürichsee/Obersee). hours=null.",
+    "Schutzverordnungen (Greifensee 1994 / Pfäffikersee 1999) restrict camping etc. in protected zones; shore-access restrictions not transcribed."
+   ]
+  },
+  {
+   "lake": "Türlersee",
+   "part": "ganzer See",
+   "cantons": [
+    "ZH"
+   ],
+   "authority": "Kanton Zürich, Baudirektion / ALN, Fischerei- und Jagdverwaltung (Fischereireglement vom 18.12.2025)",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Das Freiangelrecht im Greifen-, Pfäffiker- und Türlersee berechtigt alle Personen zur Fischereiausübung ohne Patent mit einer einzigen Rute oder Schnur vom trockenen Ufer aus.' (§15 Fischereireglement 18.12.2025); ein Köder, einfacher Haken ohne Widerhaken, keine Köderfische.",
+    "patent": "Türlersee is a Pacht-/Privatgewässer: beyond the Freiangelrecht, a Fischereikarte (Anglerkarte, Gästekarte, Jugendkarte, Tageskarte CHF 30) from the Pachtgesellschaft is required (§2 Fischereireglement); Tagespatente für Pachtreviere also via FJV.",
+    "buyUrl": null,
+    "sana": true,
+    "sanaDetail": "'Fischereiberechtigungen mit einer Gültigkeitsdauer von mindestens einem Monat dürfen nur an Personen mit einem Sachkundeausweis ausgegeben werden.' Freiangel and day permits not covered by this requirement. Barbed single hooks only with SaNa (§19).",
+    "gear": "Ufer mit Berechtigung: 'höchstens zwei Ruten oder Handschnüre ... (keine zusätzliche Freiangel in den Seen mit Freiangelrecht)'; nur vom trockenen Ufer (§16). Allgemein: bis 5 Köder pro Schnur, max. 3 Haken pro Köder, Angelhaken ohne Widerhaken (§9; Widerhaken-Einzelhaken nur mit SaNa §19). 'Es dürfen nur tote Köderfische verwendet werden' aus dem gleichen Gewässer (§12). Hälterung verboten (§11). Freiangel: 1 Rute, 1 Köder, Einzelhaken ohne Widerhaken, keine Köderfische, Fliegen bis Grösse 8 (§15). Boot (stehend): max. 3 Ruten im Türlersee (§17)."
+   },
+   "hours": null,
+   "species": [
+    {
+     "name": "Forelle (Bach-/Seeforelle)",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 2,
+     "protected": false,
+     "quote": "Bach-/Seeforelle 40 cm 1. Okt. – 25. Dez. ... Forellen 2",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "20.11",
+     "closedTo": "31.12",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Felchen 25 cm 20. Nov. – 31. Dez. ... Felchen 10",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 45,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 45 cm 1. März – 30. April ... Hechte 5",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander 40 cm 1. April – 31. Mai",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Egli 50",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "In allen Gewässern sind Fischarten (Aal, Nase, Bitterling,…) ... ganzjährig geschont.",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "name": "Edelkrebs",
+     "minSizeCm": 12,
+     "closedFrom": "01.10",
+     "closedTo": "15.07",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Edelkrebs 12 cm 1. Oktober – 15. Juli",
+     "sourceUrl": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "sourceTitle": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "sourceDate": "gültig ab 1.1.2026 (file name 202603)",
+     "note": "Krebsfang only with permit (§6)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/umwelt-tiere/tiere/fischerei-und-jagd/fischerei/verf%C3%BCgungen/fischereivorschriften_auszug_fuer_die_angelfischerei_202603.pdf",
+     "title": "Kanton Zürich, Baudirektion/ALN: Fischereivorschriften gültig ab 1.1.2026 (Auszug für die Angelfischerei) — incl. Fischereireglement vom 18.12.2025 and Ausführungsbestimmungen über die Fischerei im Zürichsee und Obersee vom 16.06.2025",
+     "date": "gültig ab 1.1.2026 (file name 202603)"
+    },
+    {
+     "url": null,
+     "title": "Fischereipatente 2026 beziehen (zh.ch)",
+     "date": "2026"
+    }
+   ],
+   "unverified": [
+    "No legal fishing hours / night-fishing rule found for this lake in the ZH 2026 extract (the 04/05–22/23 Uhr rule is specific to Zürichsee/Obersee). hours=null.",
+    "Schutzverordnungen (Greifensee 1994 / Pfäffikersee 1999) restrict camping etc. in protected zones; shore-access restrictions not transcribed.",
+    "Türlersee Pachtgesellschaft / where to buy a Fischereikarte not found (buyUrl=null)."
+   ]
+  },
+  {
+   "lake": "Zugersee",
+   "part": "ganzer See (ZG/SZ/LU; Konkordat)",
+   "cantons": [
+    "ZG",
+    "SZ",
+    "LU"
+   ],
+   "authority": "Konkordatskommission Zugersee (Konkordat LU/SZ/ZG vom 1.4.1970); Geschäftsstelle: Amt für Wald und Wild Zug",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Patentfrei ist der Fischfang vom Ufer aus mit einer Angelrute und mit einem einzigen, einfachen Angel ohne Widerhaken mit Schwimmer und einem natürlichen Köder' — ohne Köderfisch, Löffel, Spinner (§13 BGS 933.111).",
+    "patent": "Ufer- oder Bootspatent für den im Patent bezeichneten (kantonalen) Seeteil (§2). ZG: Uferpatent CHF 60/Jahr, 25/Monat; Bootspatent 140/Jahr, 50/Monat, 40/14 Tage, 20/Tag (§20 BGS 933.211; reduced until end 2028 because of PFAS per zg.ch). SZ and LU issue patents for their parts.",
+    "buyUrl": "https://zug-webshop.fishven.com/",
+    "sana": true,
+    "sanaDetail": "'Ausser für Tageskarten und für Gastkarten müssen die Angelnden einen Sachkunde-Nachweis aufgrund einer abgelegten Prüfung erworben haben' (zg.ch). Freiangel exempt.",
+    "gear": "Patent: max. 2 Gerätschaften (§14 Abs. 2): Grund-/Zapfenfischerei bis 5 einfache Haken oder 1 mehrendiger; Spinnfischerei bis 3 mehrendige Haken; Hegene max. 6 Seitenschnüre; Schleppangel max. 10 Anbissstellen pro Boot. 'Es ist verboten, lebende Köderfische zu verwenden.' (§13a). Widerhaken nur mit SaNa (§14 Abs. 5). Fische sofort töten oder fachgerecht hältern (§16). PFAS: 'Im Zugersee überschreiten Hecht und Egli die vom Bund festgelegten PFAS-Höchstwerte. Diese Fischarten dürfen daher ab sofort nicht mehr weitergegeben werden.' Eigenverzehr erlaubt (zg.ch)."
+   },
+   "hours": "'Die Ausübung des Fisch- und Krebsfanges ist verboten: a) vom 1. März bis 31. Oktober in der Zeit von 23.00 bis 03.00 Uhr; b) vom 1. November bis Ende Februar ... 20.00 bis 05.00 Uhr.' (§6). Also banned when light is insufficient to watch gear.",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Forelle: 1. Oktober bis 25. Dezember ... Forelle: 40 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "sourceTitle": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "sourceDate": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)"
+    },
+    {
+     "name": "Seesaibling (Rötel)",
+     "minSizeCm": 22,
+     "closedFrom": "15.10",
+     "closedTo": "15.01",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Rötel: 15. Oktober bis 15. Januar ... Rötel: 22 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "sourceTitle": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "sourceDate": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)"
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 28,
+     "closedFrom": "15.11",
+     "closedTo": "31.01",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Felchen: 15. November bis 31. Januar ... Felchen: 28 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "sourceTitle": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "sourceDate": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Hecht: 1. März bis 30. April ... Hecht: 50 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "sourceTitle": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "sourceDate": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)",
+     "note": "PFAS: may not be given away; own consumption allowed (zg.ch)."
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Egli (Barsch): 15 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "sourceTitle": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "sourceDate": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)",
+     "note": "PFAS: may not be given away; own consumption allowed (zg.ch)."
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 30,
+     "closedFrom": "01.02",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche 30 cm 01.02. bis 30.04.",
+     "sourceUrl": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "sourceTitle": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "sourceDate": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)",
+     "note": "Not in the Konkordat text (§7/§8); stated in the zg.ch table for Zugersee/Ägerisee and in ZG Verordnung §5/§6 (cantonal part)."
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Krebse: ganzjährig",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "sourceTitle": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "sourceDate": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Ganzjähriges Fangverbot: Aal, Bachneunauge, Bitterling, Nase, Schneider, Steinbeisser, alle Krebsarten",
+     "sourceUrl": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "sourceTitle": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "sourceDate": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Ganzjähriges Fangverbot: Aal, Bachneunauge, Bitterling, Nase, Schneider, Steinbeisser, alle Krebsarten",
+     "sourceUrl": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "sourceTitle": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "sourceDate": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://bgs.zg.ch/app/de/texts_of_law/933.111",
+     "title": "BGS 933.111 Ausführungsbestimmungen zum Konkordat über die Fischerei im Zugersee (vom 23. Mai 1996)",
+     "date": "Stand 1. November 2021 (aktuelle Version in Kraft seit 01.11.2021)"
+    },
+    {
+     "url": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "title": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "date": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "url": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "title": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "date": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)"
+    },
+    {
+     "url": "https://cdn.zg.ch/dam/jcr:9cf16a7e-9935-4578-b3e7-d649532151b9/2025%20Infoblatt%20Angelfischerei.pdf",
+     "title": "Infoblatt Angel-Fischerei (Amt für Wald und Wild Zug)",
+     "date": "November 2025 (read via summarising fetch, not verbatim)"
+    },
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/723a.pdf",
+     "title": "SRL 723a (LU copy of the Zugersee Ausführungsbestimmungen)",
+     "date": "Stand 13. Juni 2015 (older; ZG copy Stand 2021 is newer)"
+    }
+   ],
+   "unverified": [
+    "No daily catch limit found in the Konkordat Ausführungsbestimmungen (dailyLimit=null).",
+    "SZ/LU patent conditions for their Zugersee parts not read.",
+    "Infoblatt Nov 2025 read only through a summarising fetch tool (not verbatim); its values matched the zg.ch page and BGS texts."
+   ]
+  },
+  {
+   "lake": "Ägerisee",
+   "part": "ganzer See",
+   "cantons": [
+    "ZG"
+   ],
+   "authority": "Kanton Zug, Amt für Wald und Wild (Verordnung über die Fischerei BGS 933.211); intergemeindliche Fischereikommission Ägerisee",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": "zg.ch: 'Jugendliche bis zum 14. Geburtstag benötigen für die Fischerei vom Ufer aus, mit einer Gerätschaft mit dem Zapfen und der einfachen Angel ohne Widerhaken, jedoch ohne [Köderfisch], kein Patent.' No general adult free-angling right found for Ägerisee.",
+    "patent": "'Fischereipatente für den Ägerisee können bei den Ausgabestellen im Ägerital und im Webshop erworben werden.' (zg.ch)",
+    "buyUrl": "https://zug-webshop.fishven.com/",
+    "sana": true,
+    "sanaDetail": "'Im Kanton Zug ist für das Fischen mit Angel ein Sachkundeausweis Fischerei (SANA) vorgeschrieben. Davon ausgenommen sind das Freiangelrecht und das Tagespatent.' (zg.ch)",
+    "gear": "Stehende Gewässer: max. 2 Gerätschaften (§13 Abs. 4 BGS 933.211); Grund-/Zapfen bis 5 einfache Haken; Spinn bis 3 mehrendige Haken; Hegene max. 6 Seitenschnüre; Schlepp max. 10 Anbissstellen/Boot. 'Die Verwendung lebender Köderfische ist verboten.' (§12a). Widerhaken nur in Seen und nur mit SaNa (§13 Abs. 2)."
+   },
+   "hours": "'vom 1. März bis 31. Oktober in der Zeit von 23.00 bis 03.00 Uhr; b) vom 1. November bis Ende Februar in der Zeit von 20.00 bis 05.00 Uhr' Fangverbot (§4 BGS 933.211).",
+   "species": [
+    {
+     "name": "Forelle (stehende Gewässer)",
+     "minSizeCm": 40,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Forelle in stehenden Gewässern: 1. Oktober bis 25. Dezember ... 40 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Seesaibling (Rötel)",
+     "minSizeCm": 22,
+     "closedFrom": "15.10",
+     "closedTo": "15.01",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Rötel: 15. Oktober bis 15. Januar ... Rötel: 22 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 26,
+     "closedFrom": "15.11",
+     "closedTo": "31.01",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Felchen: 15. November bis 31. Januar ... Felchen im Ägerisee: 26 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 30,
+     "closedFrom": "01.02",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche: 1. Februar bis 30. April ... Äsche: 30 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "01.03",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Hecht: 1. März bis 30. April ... Hecht: 50 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Egli: 15 cm",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Krebsarten: ganzjährig",
+     "sourceUrl": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "sourceTitle": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "sourceDate": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Ganzjähriges Fangverbot: Aal, Bachneunauge, Bitterling, Nase, Schneider, Steinbeisser, alle Krebsarten",
+     "sourceUrl": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "sourceTitle": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "sourceDate": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Ganzjähriges Fangverbot: Aal, Bachneunauge, Bitterling, Nase, ...",
+     "sourceUrl": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "sourceTitle": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "sourceDate": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://bgs.zg.ch/app/de/texts_of_law/933.211",
+     "title": "BGS 933.211 Verordnung über die Fischerei (Kanton Zug, vom 12.12.1995)",
+     "date": "aktuelle Version in Kraft seit 29.10.2022"
+    },
+    {
+     "url": "https://zg.ch/de/natur-umwelt-tiere/wasser-und-gewaesser/fischen",
+     "title": "Wie und Wo Fischen im Kanton Zug (Amt für Wald und Wild)",
+     "date": "read 2026-11-04 (mentions Kantonsratsbeschluss 26.03.2026)"
+    }
+   ],
+   "unverified": [
+    "Ägerisee patent types/prices not found in BGS 933.211 (§18/§20 cover the Zugersee); details are on zg.ch/webshop only.",
+    "No daily catch limit found.",
+    "Adult free angling: not found -> null."
+   ]
+  },
+  {
+   "lake": "Vierwaldstättersee",
+   "part": "ganzer See (LU/UR/SZ/OW/NW)",
+   "cantons": [
+    "LU",
+    "UR",
+    "SZ",
+    "OW",
+    "NW"
+   ],
+   "authority": "Fischereikommission Vierwaldstättersee (Interkantonale Vereinbarung vom 29.9.1978); Patente durch die Uferkantone",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Von öffentlich zugänglichen Ufern, Brücken und Stegen aus darf jedermann ohne Bewilligung und Gebühren mit einer Angelrute die Fischerei ausüben' (§14); nur eine Rute, einfacher Haken ohne Widerhaken, natürlicher Köder, keine Köderfische. SZ requires a free Freiangelkarte for its waters (sz.ch) — see unverified.",
+    "patent": "Cantonal patents (LU: Tages-/Wochen-/Monats-/Jahrespatent; SZ: Patent Ia Ufer / Ib Boot; etc.).",
+    "buyUrl": "https://lawa.lu.ch/fischerei/fischereipatente",
+    "sana": true,
+    "sanaDetail": "'Wer ein Patent mit einer Gültigkeitsdauer von über einem Monat erwirbt, hat den Nachweis zu erbringen, dass er ausreichende Kenntnisse ... hat.' (§2). LU: Tages-, Wochen-, Monatspatente ohne SaNa.",
+    "gear": "'Es dürfen höchstens zwei Angelruten gleichzeitig verwendet werden.' (§15a); Hegene: 2 Ruten mit je max. 6 Seitenschnüren; Schlepp 10 Anbissstellen/Boot. 'Es ist verboten, lebende Köderfische zu verwenden.' Tote nur aus dem See (§12). Widerhaken nur mit SaNa (§15 Abs. 3). Live-Sonar verboten (§13 Abs. 2)."
+   },
+   "hours": "'Die Ausübung der Fischerei ist verboten: a. vom 1. März bis 31. Oktober in der Zeit von 22.00 Uhr bis 04.00 Uhr; b. vom 1. November bis Ende Februar ... 20.00 Uhr bis 06.00 Uhr.' Nachtfischerei auf Aale und Trüschen vom öffentlichen Ufer erlaubt (§20).",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 35,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Forellen 1. Oktober bis 25. Dezember ... Forellen 35 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Seesaibling (Rötel)",
+     "minSizeCm": 22,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Rötel (Seesaibling) 1. Oktober bis 25. Dezember ... Rötel 22 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Albeli",
+     "minSizeCm": 22,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Albeli 1. Oktober bis 25. Dezember ... Albeli 22 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Balchen/Felchen",
+     "minSizeCm": 30,
+     "closedFrom": "15.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Balchen/Felchen 15. Oktober bis 25. Dezember ... Balchen/Felchen 30 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)",
+     "note": "Alpnachersee: Mindestmass 25 cm."
+    },
+    {
+     "name": "Edelfisch (sommerlaichender Felchen)",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Edelfisch (sommerlaichender Felchen) 1. Januar bis 31. Dezember",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 30,
+     "closedFrom": "15.02",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche 15. Februar bis 30. April ... Äsche 30 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "15.03",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Hecht 15. März bis 30. April ... Hecht 50 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)",
+     "note": "Alpnachersee: 'Hecht Alpnachersee keine' (no Schonzeit, no Mindestmass)."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "15.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander 15. April bis 31. Mai ... Zander 40 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Egli (Barsch) 15 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Nase 1. Januar bis 31. Dezember",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": 50,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": null,
+     "quote": "Aal 50 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)",
+     "note": "CONFLICT: this source sets a 50 cm minimum size for Aal, while federal VBGF Art. 2a + Anhang 1 (Aal Gefährdungsstatus 1, no federal Schonzeit/Mindestmass) states such fish 'dürfen nicht gefangen werden'. Treat as protected unless the cantonal fishery office confirms otherwise."
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Alle Krebsarten 1. Januar bis 31. Dezember",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "sourceTitle": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "sourceDate": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/724b.pdf",
+     "title": "SRL 724b Ausführungsbestimmungen zur Vereinbarung über die Fischerei im Vierwaldstättersee vom 4. Juni 2008 (Fischereikommission)",
+     "date": "Stand 1. September 2023 — older than 2024 (also published as OW GDB 651.311, Stand 1.9.2023)"
+    },
+    {
+     "url": "https://lawa.lu.ch/fischerei/fischereipatente",
+     "title": "Fischereipatent lösen - Kanton Luzern",
+     "date": "read 2026-11-04"
+    },
+    {
+     "url": "https://www.sz.ch/verwaltung/umweltdepartement/amt-fuer-gewaesser/fischerei/fischerpatente.html/8756-8758-8802-9447-9450-10713-10826",
+     "title": "Fischerpatente – Kanton Schwyz",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "No daily catch limit in the Konkordat text.",
+    "Version Stand 1.9.2023 (older than 2024); newer amendments not checked on srl.lu.ch.",
+    "SZ page says Seefischerei (incl. schwyz. Vierwaldstättersee) needs 'ein Patent oder eine Freiangelkarte' and SZ Freiangel requires SaNa — possible conflict with Konkordat §14 'ohne Bewilligung und Gebühren' for the SZ shore; not resolved.",
+    "UR/OW/NW patent pages not read."
+   ]
+  },
+  {
+   "lake": "Sempachersee",
+   "part": "ganzer See",
+   "cantons": [
+    "LU"
+   ],
+   "authority": "Kanton Luzern, Dienststelle Landwirtschaft und Wald (lawa), Abteilung Natur, Jagd und Fischerei",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Im luzernischen Teil des Vierwaldstättersees und im Sempachersee ist das Fischen mit der einfachen Angel von öffentlich zugänglichen Ufern, Brücken und Stegen aus ohne Bewilligung und Gebühren gestattet' (§18 FiG). One rod, single hook, natural bait, no bait fish; no barbs (§18 FiV).",
+    "patent": "Sempachersee: Jahrespatent CHF 110, Monatspatent 60, Wochenpatent 30, Tagespatent 25; Schleppfischerei-Jahrespatent 170 (§ FiV, Stand 2021 — current prices on lawa.lu.ch).",
+    "buyUrl": "https://lawa.lu.ch/fischerei/fischereipatente",
+    "sana": true,
+    "sanaDetail": "'Für den Bezug eines Jahrespatentes, braucht es zusätzlich einen gültigen Sachkundenachweis (SaNa). Der Bezug von Tages-, Wochen-, Monatspatente ist ohne SaNa möglich.' (lawa.lu.ch)",
+    "gear": "Flug-, Spinn-, Grund-, Zapfenfischerei mit 'höchstens zwei Angelruten'; Hegene 2 Ruten je max. 6 Seitenschnüre; Schlepp 6 Anbissstellen/Boot (§18 FiV). Widerhaken nur mit SaNa und nur in stehenden Gewässern. Live bait: not explicitly addressed for Sempachersee in FiV (federal TSchV ban applies)."
+   },
+   "hours": "'Das Fischen ist, ausgenommen die Berufsfischerei auf Seen, zur Nachtzeit verboten. Als Nachtzeit gilt die Zeit von einer Stunde nach kalendarischem Sonnenuntergang bis eine Stunde vor kalendarischem Sonnenaufgang.' (§14 FiV)",
+   "species": [
+    {
+     "name": "Forelle (stehende Gewässer)",
+     "minSizeCm": 35,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "in stehenden Gewässern 1. Oktober bis 25. Dezember ... Forellen 1. in stehenden Gewässern 35 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 22,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Seesaiblinge 1. Oktober bis 25. Dezember ... Seesaiblinge 22 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 35,
+     "closedFrom": "01.01",
+     "closedTo": "30.09",
+     "dailyLimit": 2,
+     "protected": false,
+     "quote": "Aeschen 1. Januar bis 30. September ... Aeschen 35 cm ... höchstens 2 Aeschen pro Tag",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Also max. 12 Äschen pro Jahr (§13b)."
+    },
+    {
+     "name": "Felchen/Balchen",
+     "minSizeCm": 25,
+     "closedFrom": "15.11",
+     "closedTo": "25.12",
+     "dailyLimit": 15,
+     "protected": false,
+     "quote": "Felchenarten 15. November bis 25. Dezember ... Felchen/Balchen 25 cm ... im Sempachersee pro Tag höchstens 15 Balchen",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Hecht (stehende Gewässer)",
+     "minSizeCm": 45,
+     "closedFrom": "15.03",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Hechte in stehenden Gewässern 15. März bis 30. April ... 45 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander 1. April bis 31. Mai ... Zander in stehenden Gewässern 40 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Flussbarsche, Egli 15 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Nasen 1. Januar bis 31. Dezember",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": 50,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": null,
+     "quote": "Aale 50 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "CONFLICT: this source sets a 50 cm minimum size for Aal, while federal VBGF Art. 2a + Anhang 1 (Aal Gefährdungsstatus 1, no federal Schonzeit/Mindestmass) states such fish 'dürfen nicht gefangen werden'. Treat as protected unless the cantonal fishery office confirms otherwise."
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": "01.10",
+     "closedTo": "15.07",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Krebse 1. Oktober bis 15. Juli",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Fang von Krebsen bewilligungspflichtig (§13a)."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "title": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "date": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/720.pdf",
+     "title": "SRL 720 Fischereigesetz (FiG) Kanton Luzern vom 30. Juni 1997",
+     "date": "Stand 1. Januar 2020 — older than 2024"
+    },
+    {
+     "url": "https://lawa.lu.ch/fischerei/fischereipatente",
+     "title": "Fischereipatent lösen - Kanton Luzern",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "FiV Stand 1.1.2021 / FiG Stand 1.1.2020 (older than 2024); newer amendments on srl.lu.ch not checked.",
+    "Over 'Balchenberg' fishing banned 15.11.–15.01. (§16 Abs. 2 FiV) — location not mapped.",
+    "Live-bait rule for Sempachersee not explicitly found in LU texts."
+   ]
+  },
+  {
+   "lake": "Baldeggersee",
+   "part": "ganzer See",
+   "cantons": [
+    "LU"
+   ],
+   "authority": "Kanton Luzern (cantonal FiV); fishing rights privately held (see unverified)",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": "LU FiG §18 free angling applies only to Vierwaldstättersee (LU part) and Sempachersee — not Baldeggersee.",
+    "patent": null,
+    "buyUrl": null,
+    "sana": null,
+    "gear": null
+   },
+   "hours": "LU FiV §14: night fishing banned (1 h after sunset to 1 h before sunrise), if FiV applies.",
+   "species": [
+    {
+     "name": "Forelle (stehende Gewässer)",
+     "minSizeCm": 35,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "protected": false,
+     "quote": "in stehenden Gewässern 1. Oktober bis 25. Dezember ... Forellen 1. in stehenden Gewässern 35 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Seesaibling",
+     "minSizeCm": 22,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "protected": false,
+     "quote": "Seesaiblinge 1. Oktober bis 25. Dezember ... Seesaiblinge 22 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 35,
+     "closedFrom": "01.01",
+     "closedTo": "30.09",
+     "protected": false,
+     "quote": "Aeschen 1. Januar bis 30. September ... Aeschen 35 cm ... höchstens 2 Aeschen pro Tag",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Also max. 12 Äschen pro Jahr (§13b).",
+     "dailyLimit": null
+    },
+    {
+     "name": "Felchen/Balchen",
+     "minSizeCm": 25,
+     "closedFrom": "15.11",
+     "closedTo": "25.12",
+     "protected": false,
+     "quote": "Felchenarten 15. November bis 25. Dezember ... Felchen/Balchen 25 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Hecht (stehende Gewässer)",
+     "minSizeCm": 45,
+     "closedFrom": "15.03",
+     "closedTo": "30.04",
+     "protected": false,
+     "quote": "Hechte in stehenden Gewässern 15. März bis 30. April ... 45 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "protected": false,
+     "quote": "Zander 1. April bis 31. Mai ... Zander in stehenden Gewässern 40 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "protected": false,
+     "quote": "Flussbarsche, Egli 15 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Nase",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "protected": true,
+     "quote": "Nasen 1. Januar bis 31. Dezember",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "dailyLimit": null
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": 50,
+     "closedFrom": null,
+     "closedTo": null,
+     "protected": null,
+     "quote": "Aale 50 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "CONFLICT: this source sets a 50 cm minimum size for Aal, while federal VBGF Art. 2a + Anhang 1 (Aal Gefährdungsstatus 1, no federal Schonzeit/Mindestmass) states such fish 'dürfen nicht gefangen werden'. Treat as protected unless the cantonal fishery office confirms otherwise.",
+     "dailyLimit": null
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": "01.10",
+     "closedTo": "15.07",
+     "protected": false,
+     "quote": "Krebse 1. Oktober bis 15. Juli",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "sourceTitle": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Fang von Krebsen bewilligungspflichtig (§13a).",
+     "dailyLimit": null
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/721.pdf",
+     "title": "SRL 721 Fischereiverordnung (FiV) Kanton Luzern vom 21. November 1997",
+     "date": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/720.pdf",
+     "title": "SRL 720 Fischereigesetz (FiG) Kanton Luzern vom 30. Juni 1997",
+     "date": "Stand 1. Januar 2020 — older than 2024"
+    }
+   ],
+   "unverified": [
+    "Baldeggersee is not among the LU patent waters (lawa.lu.ch lists only Sempachersee, Vierwaldstättersee, Kleine Emme, Untere Reuss). Fishing permits/rules appear to be set by the private rights holder (Pro Natura Luzern 'Angelbestimmungen' PDFs found in search) — not an official cantonal source, NOT read. Species values listed are the general LU FiV values for stehende Gewässer; the owner may impose stricter rules.",
+    "Licence, gear, buy URL: not verified (null)."
+   ]
+  },
+  {
+   "lake": "Hallwilersee",
+   "part": "ganzer See (AG/LU)",
+   "cantons": [
+    "AG",
+    "LU"
+   ],
+   "authority": "Kantone Aargau und Luzern (Übereinkunft 2021); Statistik: Kanton Aargau",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": "The Übereinkunft mentions 'Freianglerfischerei' (§9) but does not define where/how; not verified.",
+    "patent": "'Fischereiberechtigt ist, wer eine gültige Fischereikarte des Kantons Aargau oder ein gültiges Fischereipatent des Kantons Luzern besitzt.' (§2)",
+    "buyUrl": "https://www.ag.ch/media/kanton-aargau/bvu/umwelt-natur/fischerei/fischerkarten-(bestellungen)/uebereinkunft-hallwilersee-2021.pdf",
+    "sana": true,
+    "sanaDetail": "Karte/Patent nur wer 'den eidgenössischen Sachkundenachweis (SaNa) oder einen entsprechenden Fähigkeitsausweis erlangt hat' (§2 Abs. 2b); Kinder in Begleitung bis Ende 11. Altersjahr frei.",
+    "gear": "'mit höchstens zwei Angelruten oder zwei Schnüren mit je höchstens fünf Angeln (einfache Angel oder Dreiangel) ganzjährig erlaubt' (§8). 'Die Verwendung lebender Köderfische ist verboten.' Tote Köderfische nur aus dem Hallwilersee (§6). 26.12.–1.5. Boot beim Schleppen/Spinnen min. 150 m vom Ufer."
+   },
+   "hours": "'Mit Ausnahme der Freianglerfischerei ist das Fischen am Hallwilersee auch in der Nacht erlaubt.' (§9)",
+   "species": [
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "01.12",
+     "closedTo": "10.02",
+     "dailyLimit": 25,
+     "protected": false,
+     "quote": "Felchen: 1. Dezember bis 10. Februar ... Felchen: 25 cm ... Felchen: 25 Fische",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "sourceTitle": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "sourceDate": "Stand 1. Januar 2022 — older than 2024"
+    },
+    {
+     "name": "Forelle (Atlantische Forelle)",
+     "minSizeCm": 50,
+     "closedFrom": "16.09",
+     "closedTo": "25.12",
+     "dailyLimit": 1,
+     "protected": false,
+     "quote": "Atlantische Forelle: 16. September bis 25. Dezember ... Forelle: 50 cm ... Forelle: 1 Fisch",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "sourceTitle": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "sourceDate": "Stand 1. Januar 2022 — older than 2024"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "01.02",
+     "closedTo": "30.04",
+     "dailyLimit": 3,
+     "protected": false,
+     "quote": "Hecht: 1. Februar bis 30. April ... Hecht: 50 cm ... Hecht: 3 Fische",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "sourceTitle": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "sourceDate": "Stand 1. Januar 2022 — older than 2024"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 50,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander: 1. April bis 31. Mai ... Zander: 50 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "sourceTitle": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "sourceDate": "Stand 1. Januar 2022 — older than 2024"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": 30,
+     "protected": false,
+     "quote": "Egli: 15 cm ... Egli: 30 Fische",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "sourceTitle": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "sourceDate": "Stand 1. Januar 2022 — older than 2024"
+    },
+    {
+     "name": "Karpfen",
+     "minSizeCm": 35,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Karpfen: 35 cm",
+     "sourceUrl": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "sourceTitle": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "sourceDate": "Stand 1. Januar 2022 — older than 2024"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Fische, die in Anhang 1 mit dem Gefährdungsstatus 0, 1 oder 2 bezeichnet sind ... dürfen nicht gefangen werden",
+     "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+     "sourceTitle": "VBGF SR 923.01 Art. 2a + Anhang 1",
+     "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+     "note": "Federal ban; not mentioned in the Übereinkunft."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://lu.lexwork.naz.ch/de/dta/722a.pdf",
+     "title": "SRL 722a Übereinkunft über den Fischfang im Hallwilersee vom 27. Oktober 2021 (Regierungsräte LU und AG)",
+     "date": "Stand 1. Januar 2022 — older than 2024"
+    }
+   ],
+   "unverified": [
+    "buyUrl is the AG-hosted PDF of the Übereinkunft in the AG 'Fischerkarten (Bestellungen)' section; the actual AG order page was not opened. LU patents via lawa.lu.ch (Hallwilersee not listed there).",
+    "Freiangel rules for Hallwilersee not verified (AG cantonal law not read)."
+   ]
+  },
+  {
+   "lake": "Sarnersee",
+   "part": "ganzer See",
+   "cantons": [
+    "OW"
+   ],
+   "authority": "Kanton Obwalden, Amt für Landwirtschaft und Umwelt",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": "Freiangelfischerei is defined: 'das Fischen vom Ufer aus mit einer von Hand geführten Angelrute ... nur ein einfacher Angelhaken ohne Widerhaken mit natürlichem Köder' (Art. 1 GDB 651.211), but the waters where it is allowed were not found.",
+    "patent": "Seepatent / Tageskarten / Ferienpatente (Art. 2ff GDB 651.211; Patentkarte oder Patent-App Obwalden).",
+    "buyUrl": null,
+    "sana": true,
+    "sanaDetail": "SaNa required for patents; 'Bei Tageskarten und Ferienpatenten für Seen mit einer Gültigkeitsdauer von bis zu einem Monat ist kein Sachkunde-Nachweis erforderlich' (Art. 2).",
+    "gear": "Seefischerei: Flug-, Spinn-, Grund-, Zapfenfischerei 'mit höchstens zwei Angelruten'; Hegene/Jucker max. 2 Ruten (Art. 20 FiV). Sarnersee: Hegene max. 6 Seitenschnüre; Schlepp max. 6 Anbissstellen/Boot, keine Seehunde; Widerhaken nur mit SaNa; Live-Sonar verboten (Art. 12). 'Das Fischen mit lebenden Köderfischen ist verboten.' (Art. 10)."
+   },
+   "hours": "Nachtfischverbot 1.3.–31.10. 22.00–04.00, 1.11.–Ende Feb. 20.00–06.00 Uhr; but 'Am Sarnersee ist die Fischerei von öffentlich zugänglichen Ufern aus vom 1. März bis 31. Oktober von 04.00 bis 24.00 Uhr erlaubt.' (Art. 17)",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 45,
+     "closedFrom": "01.10",
+     "closedTo": "25.12",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "im Sarnersee und Lungerersee 1. Oktober bis 25. Dezember ... im Sarnersee 45",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Daily limit: 'gesamthaft fünf forellenartige Fische' (Art. 15 GDB 651.211)."
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 38,
+     "closedFrom": "01.11",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche (Thymallus thymallus) 1. November bis 31. Mai ... Äsche 38",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Max. 5 Äschen/Jahr (Art. 15 Abs. 3)."
+    },
+    {
+     "name": "Seesaibling (Rötel)",
+     "minSizeCm": 22,
+     "closedFrom": "01.10",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Rötel (Seesaibling, Salvelinus alpinus) 1. Oktober bis 31. Dezember ... 22",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Counts toward 5 'forellenartige' per day (interpretation; not verified)."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 25,
+     "closedFrom": "01.11",
+     "closedTo": "15.01",
+     "dailyLimit": 15,
+     "protected": false,
+     "quote": "Felchen (Coregonus spp.) 1. November bis 15. Januar ... Felchen 25 ... 15 Felchen",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "Max. 300 Felchen/Jahr (Art. 15 Abs. 3)."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 45,
+     "closedFrom": "15.03",
+     "closedTo": "15.06",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander (Sander lucioperca) 15. März bis 15. Juni ... Zander 45",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Egli (Perca fluviatilis) 15",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "(no Hecht entry; item 6 '…' repealed)",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024",
+     "note": "No Schonzeit/Mindestmass for Hecht found in OW Schonvorschriften."
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Für die einheimischen Krebse (Decapoda) gilt ein uneingeschränktes ganzjähriges Fangverbot.",
+     "sourceUrl": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "sourceTitle": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "sourceDate": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Fische, die in Anhang 1 mit dem Gefährdungsstatus 0, 1 oder 2 bezeichnet sind ... dürfen nicht gefangen werden",
+     "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+     "sourceTitle": "VBGF SR 923.01 Art. 2a + Anhang 1",
+     "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+     "note": "Federal ban."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://ow.lexwork.naz.ch/de/dta/651.214.pdf",
+     "title": "GDB 651.214 Schonvorschriften über die Fischerei (Kanton Obwalden) vom 26. November 2012",
+     "date": "Stand 1. Januar 2021 — older than 2024"
+    },
+    {
+     "url": "https://ow.lexwork.naz.ch/de/dta/651.211.pdf",
+     "title": "GDB 651.211 Ausführungsbestimmungen über die Fischerei (Kanton Obwalden) vom 28. Oktober 2008",
+     "date": "Stand 1. Januar 2026"
+    },
+    {
+     "url": "https://ow.lexwork.naz.ch/de/dta/651.21.pdf",
+     "title": "GDB 651.21 Fischereiverordnung (FiV) Obwalden vom 18. Dezember 1997",
+     "date": "Stand 1. Januar 2019 — older than 2024"
+    }
+   ],
+   "unverified": [
+    "Where Freiangel is permitted in OW (e.g. Sarnersee) not found -> freeShoreAngling=null.",
+    "OW patent buy URL not found.",
+    "Schonvorschriften Stand 2021 (older than 2024)."
+   ]
+  },
+  {
+   "lake": "Lauerzersee",
+   "part": "ganzer See",
+   "cantons": [
+    "SZ"
+   ],
+   "authority": "Kanton Schwyz, Umweltdepartement, Amt für Gewässer, Abteilung Fischerei",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "Freiangelrecht: eine Rute, Einfachhaken ohne Widerhaken, Schwimmer, nur natürliche Köder ohne Köderfische (§8). 'Um das Freiangelrecht auszuüben, benötigt man eine Freiangelkarte, die kostenlos für ein Kalenderjahr bezogen werden kann.' SaNa required (except under 14).",
+    "patent": "Seefischerei-Patent Ia (Ufer) / Ib (Boot) (§9).",
+    "buyUrl": "https://www.sz.ch/verwaltung/umweltdepartement/amt-fuer-gewaesser/fischerei/fischerpatente.html/8756-8758-8802-9447-9450-10713-10826",
+    "sana": true,
+    "sanaDetail": "'Wer die patentfreie Fischerei betreibt (Freiangelrecht) muss den Nachweis erbringen können, dass er ausreichende Kenntnisse ... hat (SaNa-Pflicht).' Patents also require SaNa (sz.ch).",
+    "gear": "Patent Ia: zwei Schnüre (oder 1 Schnur + Hegene max. 5 Köder Einfachhaken); Mehrfachhaken ohne Widerhaken; max. 3 Haken pro Köder (§9). 'Die Verwendung lebender Köderfische ist verboten.' (§10). Live-Sonar verboten. Im Naturschutzgebiet Lauerzersee nur an markierten Standorten (§6)."
+   },
+   "hours": "'Das Fischen ist ganzjährig von 04.00 Uhr bis 23.00 Uhr erlaubt.' Boot nachts 23–04 Uhr nur auf Karpfen, Trüschen und Zander (§2).",
+   "species": [
+    {
+     "name": "Forelle",
+     "minSizeCm": 40,
+     "closedFrom": "16.09",
+     "closedTo": "25.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Forellen 16. September – 25. Dezember ... Forellen 40 cm",
+     "sourceUrl": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "sourceTitle": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "sourceDate": "Gültig ab 01.01.2025"
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 45,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Zander 01. April – 31. Mai ... Zander 45 cm",
+     "sourceUrl": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "sourceTitle": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "sourceDate": "Gültig ab 01.01.2025",
+     "note": "Daily limit 5 = Hecht and Zander combined: 'für Hecht und Zander auf insgesamt fünf Fische'."
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 50,
+     "closedFrom": "01.02",
+     "closedTo": "31.03",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 01. Februar – 31. März ... Hecht 50 cm",
+     "sourceUrl": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "sourceTitle": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "sourceDate": "Gültig ab 01.01.2025",
+     "note": "Daily limit 5 = Hecht + Zander combined."
+    },
+    {
+     "name": "Felchen",
+     "minSizeCm": 28,
+     "closedFrom": "01.10",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Felchen 01. Oktober – 31. Dezember ... Felchen 28 cm",
+     "sourceUrl": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "sourceTitle": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "sourceDate": "Gültig ab 01.01.2025"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": 15,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Barsche (Egli) 15 cm",
+     "sourceUrl": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "sourceTitle": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "sourceDate": "Gültig ab 01.01.2025"
+    },
+    {
+     "name": "Krebse",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Der Fang von Krebsen ist ganzjährig im ganzen Kanton untersagt.",
+     "sourceUrl": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "sourceTitle": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "sourceDate": "Gültig ab 01.01.2025"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Fische, die in Anhang 1 mit dem Gefährdungsstatus 0, 1 oder 2 bezeichnet sind ... dürfen nicht gefangen werden",
+     "sourceUrl": "https://www.fedlex.admin.ch/eli/cc/1993/3384_3384_3384/de",
+     "sourceTitle": "VBGF SR 923.01 Art. 2a + Anhang 1",
+     "sourceDate": "Stand am 1. Januar 2021 (newest consolidated version listed on fedlex as of 2026-11-04; older than 2024)",
+     "note": "Federal ban."
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "title": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "date": "Gültig ab 01.01.2025"
+    },
+    {
+     "url": "https://www.sz.ch/verwaltung/umweltdepartement/amt-fuer-gewaesser/fischerei/fischerpatente.html/8756-8758-8802-9447-9450-10713-10826",
+     "title": "Fischerpatente – Kanton Schwyz",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": []
+  },
+  {
+   "lake": "Sihlsee",
+   "part": "ganzer See",
+   "cantons": [
+    "SZ"
+   ],
+   "authority": "Pachtsee (per SZ Ausführungsbestimmungen §1: 'Für die Konkordats- und Pachtseen (... Sihl- und Wägitalersee) gelten deren eigenen Ausführungsbestimmungen')",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": null,
+    "patent": null,
+    "buyUrl": null,
+    "sana": null,
+    "gear": null
+   },
+   "hours": null,
+   "species": [],
+   "sources": [
+    {
+     "url": "https://www.sz.ch/public/upload/assets/63105/Ausfuehrungsbestimmungen_fuer_die_Angelfischerei_in_stehenden_Gewaessern_Lauerzersee_und_Itlimoosweier.pdf",
+     "title": "Kanton Schwyz: Ausführungsbestimmungen für die Angelfischerei in stehenden Gewässern (Lauerzersee und Itlimoosweiher), RRB vom 10. Dezember 2024",
+     "date": "Gültig ab 01.01.2025"
+    }
+   ],
+   "unverified": [
+    "Sihlsee has its own rules as a Pachtsee; the official Sihlsee Ausführungsbestimmungen / issuing body were not found. No values recorded. (SZ cantonal ban on fishing crayfish applies cantonwide; federal Aal/Nase ban applies.)"
+   ]
+  },
+  {
+   "lake": "Bodensee",
+   "part": "Obersee (Schweizer Ufer TG/SG)",
+   "cantons": [
+    "TG",
+    "SG"
+   ],
+   "authority": "Internationale Bevollmächtigtenkonferenz für die Bodenseefischerei (IBKF); CH: Verordnung des UVEK über die Fischerei im Bodensee-Obersee; Vollzug TG Jagd- und Fischereiverwaltung / SG",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Soweit nicht Fischenzen entgegenstehen, ist die Uferfischerei (Freiangelei) am Bodensee, Untersee und Rhein für jedermann frei.' Nur eine Rute mit festem Zapfen, einfacher Haken ohne Widerhaken; künstliche Köder und Köderfische untersagt (jfv.tg.ch). (TG shore; SG shore not verified)",
+    "patent": "TG: Sportfischerei Jahrespatent CHF 120+20 Abgabe, Monat 60+10, Tag 15; Uferpatent Jahr 60+10, Monat 30+5; Jugendpatent. 'Patentbezüger, die in den Kantonen Thurgau oder St. Gallen wohnhaft sind, müssen die Patente im Wohnsitzkanton lösen.'",
+    "buyUrl": "https://jfv.tg.ch/webshop-produktbezug.html/14774",
+    "sana": true,
+    "sanaDetail": "'Wer im Kanton Thurgau fischen will, muss im Besitze eines Sachkundenachweises für die Fischerei sein. Davon ausgenommen sind Freiangler, ...' and Untersee Gastkarte holders (jfv.tg.ch Fischerprüfung).",
+    "gear": "'Ein Fischer darf gleichzeitig höchstens zwei Angeln auslegen.' Angel max. 2 Anbissstellen; Hegene max. 5; vom Boot Einzelhaken-Hakenweite min. 6 mm bei >1 Anbissstelle; Schlepp max. 8 Anbissstellen; Schleppen 1.11. 12 Uhr–10.1. 12 Uhr verboten. 'Es ist verboten, lebende Köderfische zu verwenden.' Köderfische nur Kaulbarsche/Weissfische aus dem Bodensee. Fische sofort töten, Hältern verboten. Künstliche Lockleuchten verboten."
+   },
+   "hours": "'Die Ausübung der Fischerei mit Angelgeräten ist von einer Stunde vor Sonnenaufgang bis eine Stunde nach Sonnenuntergang erlaubt.' (Referenz Wetterstation Konstanz). 'Der Aal- und Welsfang vom Ufer aus ist bis 01.00 Uhr gestattet.' Halde an Ruhetagen 1.5.–30.9. ab 17 Uhr verboten.",
+   "species": [
+    {
+     "name": "Felchen",
+     "minSizeCm": null,
+     "closedFrom": "01.01",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Felchen 01.01. – 31.12.",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026",
+     "note": "IBKF: 'Felchen haben eine ganzjährige Schonzeit.'"
+    },
+    {
+     "name": "Äsche",
+     "minSizeCm": 35,
+     "closedFrom": "01.02",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche 01.02. – 30.04. 35 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "name": "Forelle (Seeforelle)",
+     "minSizeCm": 60,
+     "closedFrom": "01.11",
+     "closedTo": "10.01",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Forellen 01.11. – 10.01. 60 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026",
+     "note": "New since 1.1.2026: 'Das Fangmindestmass für Seeforellen (Forellen) beträgt neu 60 cm'. Schonzeiten begin/end at 12.00 Uhr. Seeforellen-Schutzgebiete 1.11.–31.1. at Goldach/Steinach mouths, Luxburger Bucht, Güttingen."
+    },
+    {
+     "name": "Regenbogenforelle",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Regenbogenforellen -------------------- --------",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "name": "Seesaibling (Rötel)",
+     "minSizeCm": null,
+     "closedFrom": "01.11",
+     "closedTo": "31.12",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Seesaibling (Rötel) 01.11. – 31.12. ... höchstens 5 Seesaiblinge",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Hecht -------------------- --------",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026",
+     "note": "No Schonzeit, no Mindestmass."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "31.05",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander 01.04. – 31.05. 40 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": "20.04",
+     "closedTo": "10.05",
+     "dailyLimit": 30,
+     "protected": false,
+     "quote": "Barsch 20.04. – 10.05. ... höchstens 30 Barsche",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026",
+     "note": "10.5.–15.9.: Barsche >13 cm anlanden; übrige Zeit alle anlanden."
+    },
+    {
+     "name": "Karpfen",
+     "minSizeCm": 25,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Karpfen -------------------- 25 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "name": "Schleie",
+     "minSizeCm": 20,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Schleie -------------------- 20 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": 50,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": null,
+     "quote": "Aal -------------------- 50 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026",
+     "note": "CONFLICT: this source sets a 50 cm minimum size for Aal, while federal VBGF Art. 2a + Anhang 1 (Aal Gefährdungsstatus 1, no federal Schonzeit/Mindestmass) states such fish 'dürfen nicht gefangen werden'. Treat as protected unless the cantonal fishery office confirms otherwise. (Bodensee rules derive from an international agreement; the applicability of VBGF Art. 2a here is unclear.)"
+    },
+    {
+     "name": "Kaulbarsch",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Gefangene Kaulbarsche sind anzulanden.",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "sourceDate": "Stand Dezember 2025, gültig 2026"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://jfv.tg.ch/public/upload/assets/183282/Bestimmungen%20Sportfischerei%20Bodensee%20Obersee%202026.pdf",
+     "title": "Jagd- und Fischereiverwaltung TG: Bestimmungen über die Ausübung der Sportfischerei im Bodensee-Obersee 2026 (Auszüge Verordnung UVEK / IBKF-Beschlüsse)",
+     "date": "Stand Dezember 2025, gültig 2026"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/freiangelei.html/8656",
+     "title": "Freiangelei – Jagd- und Fischereiverwaltung Thurgau",
+     "date": "read 2026-11-04"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/berufsfischerei/fischerpruefung.html/8721",
+     "title": "Fischerprüfung – Jagd- und Fischereiverwaltung Thurgau",
+     "date": "read 2026-11-04"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/berufsfischerei/obersee.html/8722",
+     "title": "Obersee – Jagd- und Fischereiverwaltung TG",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "SG-side patent page and SG free-angling rules not read.",
+    "Wels: no specific rule beyond shore night fishing until 01.00."
+   ]
+  },
+  {
+   "lake": "Bodensee",
+   "part": "Untersee und Seerhein (TG)",
+   "cantons": [
+    "TG"
+   ],
+   "authority": "Vertrag CH–Baden-Württemberg über die Fischerei im Untersee und Seerhein (SR 0.923.411); Unterseefischereiordnung; Vollzug TG Jagd- und Fischereiverwaltung",
+   "licence": {
+    "freeShoreAngling": true,
+    "freeShoreDetail": "'Soweit nicht Fischenzen entgegenstehen, ist die Uferfischerei (Freiangelei) am Bodensee, Untersee und Rhein für jedermann frei.' Nur eine Rute mit festem Zapfen, einfacher Haken ohne Widerhaken; künstliche Köder und Köderfische untersagt (jfv.tg.ch).",
+    "patent": "Jahreskarten und Jugendkarten nur für Einwohner der Untersee-Anstössergemeinden; Monatskarten (max. 3 pro Jahr) auch für Auswärtige; Gastkarte als Zusatz zur Jahreskarte (jfv.tg.ch Untersee).",
+    "buyUrl": "https://jfv.tg.ch/webshop-produktbezug.html/14774",
+    "sana": true,
+    "sanaDetail": "'Wer im Kanton Thurgau fischen will, muss im Besitze eines Sachkundenachweises für die Fischerei sein. Davon ausgenommen sind Freiangler, ...' and Untersee Gastkarte holders (jfv.tg.ch Fischerprüfung).",
+    "gear": "'Ein Fischer darf höchstens zwei Angelgeräte gleichzeitig auslegen.' Freitreibende Angel verboten. 'Die Verwendung lebender Köderfische ist verboten.' (§24, im gesamten Untersee). Reissen (Schlenzen) verboten."
+   },
+   "hours": "'Die Fischerei mit dem Angelgerät darf nur in der Zeit von Sonnenaufgang bis Sonnenuntergang ausgeübt werden.' 16.5.–31.10. Aalfang bis 24.00 Uhr, nach Sonnenuntergang nur vom Ufer (Sonnenzeiten per Tabelle §22).",
+   "species": [
+    {
+     "name": "Äsche",
+     "minSizeCm": 30,
+     "closedFrom": "01.02",
+     "closedTo": "30.04",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Äsche 1. Februar bis 30. April 30 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026"
+    },
+    {
+     "name": "Egli/Barsch",
+     "minSizeCm": null,
+     "closedFrom": "25.04",
+     "closedTo": "15.05",
+     "dailyLimit": 50,
+     "protected": false,
+     "quote": "Barsch 25. April bis 15. Mai ... 50 Stück Barsch",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026"
+    },
+    {
+     "name": "Felchen (inkl. Gangfische)",
+     "minSizeCm": null,
+     "closedFrom": "15.10",
+     "closedTo": "18.12",
+     "dailyLimit": 10,
+     "protected": false,
+     "quote": "Felchen (inkl. Gangfische) 15. Oktober bis 18. Dezember - ... 10 Stück Felchen",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026",
+     "note": "Mindestmass aufgehoben (2024). Monatskarte 50/Monat; Jahreskarte 200/Jahr."
+    },
+    {
+     "name": "Forelle",
+     "minSizeCm": 35,
+     "closedFrom": "01.10",
+     "closedTo": "31.12",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Forellen 1. Oktober bis 31. Dezember 35 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026"
+    },
+    {
+     "name": "Hecht",
+     "minSizeCm": 40,
+     "closedFrom": "01.04",
+     "closedTo": "30.04",
+     "dailyLimit": 5,
+     "protected": false,
+     "quote": "Hecht 1. bis 30 . April 40 cm ... 5 Stück Hecht",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026",
+     "note": "Monatskarte 15/Monat; Jahreskarte 70/Jahr."
+    },
+    {
+     "name": "Zander",
+     "minSizeCm": 35,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Zander keine 35 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026"
+    },
+    {
+     "name": "Aal",
+     "minSizeCm": 50,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": null,
+     "quote": "Aal keine 50 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026",
+     "note": "CONFLICT: this source sets a 50 cm minimum size for Aal, while federal VBGF Art. 2a + Anhang 1 (Aal Gefährdungsstatus 1, no federal Schonzeit/Mindestmass) states such fish 'dürfen nicht gefangen werden'. Treat as protected unless the cantonal fishery office confirms otherwise. (international treaty water.)"
+    },
+    {
+     "name": "Edelkrebs",
+     "minSizeCm": 12,
+     "closedFrom": "01.10",
+     "closedTo": "31.07",
+     "dailyLimit": null,
+     "protected": false,
+     "quote": "Edelkrebs 1. Oktober bis 31. Juli 12 cm",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026"
+    },
+    {
+     "name": "Steinkrebs",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Steinkrebs ganzjährig",
+     "sourceUrl": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "sourceTitle": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "sourceDate": "2026"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://jfv.tg.ch/public/upload/assets/183281/Bestimmungen%20Sportfischerei%20Untersee%202026.pdf",
+     "title": "Jagd- und Fischereiverwaltung TG: Zusammenstellung der fischereilichen Vorschriften für die Angelfischerei am Untersee 2026 (Unterseefischereiordnung Stand 1.1.2024)",
+     "date": "2026"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/freiangelei.html/8656",
+     "title": "Freiangelei – Jagd- und Fischereiverwaltung Thurgau",
+     "date": "read 2026-11-04"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/berufsfischerei/fischerpruefung.html/8721",
+     "title": "Fischerprüfung – Jagd- und Fischereiverwaltung Thurgau",
+     "date": "read 2026-11-04"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/berufsfischerei/untersee.html/8723",
+     "title": "Untersee – Jagd- und Fischereiverwaltung TG",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "Schonzeiten begin/end at 12.00 Uhr (§25 Abs. 2).",
+    "German-side (Baden-Württemberg) licence rules not covered.",
+    "Local bans §25 Abs. 6 (Seerhein/Konstanz area) not transcribed."
+   ]
+  },
+  {
+   "lake": "Bodensee",
+   "part": "Rhein (Hochrhein TG: Stein am Rhein–Diessenhofen) / SH",
+   "cantons": [
+    "TG",
+    "SH"
+   ],
+   "authority": "Fischenzen Bürgergemeinde Diessenhofen und Politische Gemeinde Wagenhausen (TG); Stein am Rhein: Kanton Schaffhausen",
+   "licence": {
+    "freeShoreAngling": null,
+    "freeShoreDetail": "CONFLICT/AMBIGUITY: jfv.tg.ch Freiangelei says shore angling is free 'am Bodensee, Untersee und Rhein' 'soweit nicht Fischenzen entgegenstehen', while jfv.tg.ch Rhein says 'Im Rhein ist die Fischerei den zwei Fischenzen ... vorbehalten.'",
+    "patent": "Fischerkarten Fischenz Diessenhofen (Kassieramt Bürgergemeinde, TopShop Landi, Camping Läui); Fischenz Wagenhausen/Rheinklingen nur für Einwohner; Stein am Rhein: Amtsstelle Schaffhausen.",
+    "buyUrl": null,
+    "sana": true,
+    "sanaDetail": "'Wer im Kanton Thurgau fischen will, muss im Besitze eines Sachkundenachweises für die Fischerei sein. Davon ausgenommen sind Freiangler, ...' and Untersee Gastkarte holders (jfv.tg.ch Fischerprüfung).",
+    "gear": null
+   },
+   "hours": null,
+   "species": [
+    {
+     "name": "Äsche",
+     "minSizeCm": null,
+     "closedFrom": null,
+     "closedTo": null,
+     "dailyLimit": null,
+     "protected": true,
+     "quote": "Auf Äschen darf im Rhein vom 1. Oktober 2023 bis 30. September 2026 bis auf Widerruf nicht gefischt werden.",
+     "sourceUrl": "https://jfv.tg.ch/fischerei/berufsfischerei/rhein.html/8724",
+     "sourceTitle": "Rhein – Jagd- und Fischereiverwaltung TG",
+     "sourceDate": "read 2026-11-04",
+     "note": "The stated period ended 30.09.2026 but 'bis auf Widerruf'; current status after 30.09.2026 not verified. (ZH also lists a 'Befristetes Äschenfangverbot 2026-2029', not read.)"
+    }
+   ],
+   "sources": [
+    {
+     "url": "https://jfv.tg.ch/fischerei/berufsfischerei/rhein.html/8724",
+     "title": "Rhein – Jagd- und Fischereiverwaltung TG",
+     "date": "read 2026-11-04"
+    },
+    {
+     "url": "https://jfv.tg.ch/fischerei/freiangelei.html/8656",
+     "title": "Freiangelei – Jagd- und Fischereiverwaltung Thurgau",
+     "date": "read 2026-11-04"
+    }
+   ],
+   "unverified": [
+    "Rhein rules (Fischenz Diessenhofen, SH regulations, Forellenfischerei Rhein TG 2023–2026 PDF) not read: no minimum sizes/closed seasons recorded.",
+    "SH official sources not read."
+   ]
+  }
+ ]
+}

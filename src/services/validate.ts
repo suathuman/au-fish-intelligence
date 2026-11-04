@@ -59,7 +59,7 @@ export function checkObservations(o: Observation[] | null, now = Date.now()): Ch
   const last = o?.filter((x) => x.windSpeed != null).at(-1);
   if (!last) return [{ id: 'obs', ok: false, detail: 'no valid observation' }];
   const age = (now - last.t) / 60000;
-  return [{ id: 'obs.fresh', ok: age <= 40, detail: `last WAE value ${age.toFixed(0)} min old` }];
+  return [{ id: 'obs.fresh', ok: age <= 40, detail: `last station value ${age.toFixed(0)} min old` }];
 }
 export function checkLake(s: LakeSeries | null, now = Date.now()): Check[] {
   if (!s) return [{ id: 'lake', ok: false, detail: 'no data' }];
@@ -82,5 +82,5 @@ export function crossCheck(f: ParsedForecast | null, o: Observation[] | null): C
   if (!last || !h || h.windSpeed == null || last.windSpeed == null) return [];
   const d = Math.abs(h.windSpeed - last.windSpeed);
   const td = h.temperature != null && last.temperature != null ? Math.abs(h.temperature - last.temperature) : 0;
-  return [{ id: 'cross.windTemp', ok: d <= 30 && td <= 12, detail: `forecast vs WAE: wind Δ${d.toFixed(0)} km/h, temp Δ${td.toFixed(1)} °C` }];
+  return [{ id: 'cross.windTemp', ok: d <= 30 && td <= 12, detail: `forecast vs station: wind Δ${d.toFixed(0)} km/h, temp Δ${td.toFixed(1)} °C` }];
 }

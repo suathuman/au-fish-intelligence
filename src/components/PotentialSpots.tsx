@@ -1,60 +1,77 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
-import { findPotential, type Potential } from '../fishing/potential';
-import { lakeOf } from '../fishing/lakes';
-import { NOMINAL_BY_LAKE } from '../services/bathy';
+import { bestSpots, type Candidate } from '../fishing/bestSpots';
 import type { MergedHour } from '../services/openmeteo';
 import type { SpeciesId } from '../fishing/rules';
-import { scoreLevel } from '../lib/ratings';
+import { scoreLevel, compassKey } from '../lib/ratings';
 import { spKey } from './day';
 import { IcChevron } from './icons';
+import { distanceM } from '../services/spots';
 
 const distTxt = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+let osmP: Promise<{ lat: number; lng: number; kind: 'pier' | 'fishing'; name?: string | null }[]> | null = null;
+const loadOsm = () => (osmP ??= fetch('/meta/osm.json').then((r) => r.json()).then((j) => j.spots).catch(() => { osmP = null; return []; }));
 
-/** Promising shore spots around favourites (derived from bathymetry, computed after first paint). */
+/** Best shore positions on this lake for the chosen hour (derived: outline + depth map + forecast). */
 export default function PotentialSpots({ hour, species }: { hour: MergedHour | null; species: SpeciesId }) {
   const app = useApp();
   const { t } = useI18n();
-  const [list, setList] = useState<Potential[] | null>(null);
-  const favs = app.spots.filter((s) => s.fav);
-  const key = `${favs.map((s) => s.id).join()}|${hour?.t}|${species}|${app.bathyState}`;
+  const [list, setList] = useState<Candidate[] | null>(null);
+  const lake = app.region?.lake;
+  const anchors = [app.spot, ...app.spots.filter((s) => s.fav && s.id !== app.spot.id && distanceM(s.lat, s.lng, app.spot.lat, app.spot.lng) < 15000)];
+  const key = `${lake?.gkz}|${anchors.map((s) => s.id).join()}|${hour?.t}|${species}|${app.bathy?.grids.length}|${app.levelValue}`;
   useEffect(() => {
-    if (!app.bathy || !hour || !favs.length) { setList([]); return; }
+    if (!lake || !hour) { setList([]); return; }
     setList(null);
+    let live = true;
     const id = setTimeout(() => {
-      const lvl = (lat: number, lng: number) => { const l = lakeOf(lat, lng); return l?.id === app.lakeInfo?.id ? app.levelValue : NOMINAL_BY_LAKE[l?.id ?? 'zurichsee']; };
-      const i = app.forecast.data?.hours.findIndex((h) => h.t === hour.t) ?? -1;
-      setList(findPotential(app.bathy!, app.spots, lvl, hour, i >= 3 ? app.forecast.data!.hours[i - 3].pressure : null, species));
-    }, 60);
-    return () => clearTimeout(id);
+      loadOsm().then((osm) => {
+        if (!live) return;
+        const i = app.forecast.data?.hours.findIndex((h) => h.t === hour.t) ?? -1;
+        setList(bestSpots({
+          poly: lake.poly, hour, prev3: i >= 3 ? app.forecast.data!.hours[i - 3].pressure : null, species, anchors,
+          bathy: app.bathy, level: app.levelValue, waterTemp: app.waterTempAt(hour.t), osm, allowed: app.lakeInfo?.allowed, exclude: app.spots,
+        }));
+      });
+    }, 80);
+    return () => { live = false; clearTimeout(id); };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const go = (p: Potential) => {
-    const s = { id: `p-${Date.now().toString(36)}`, name: t('pot.name', { near: p.nearName }), lat: +p.lat.toFixed(6), lng: +p.lng.toFixed(6), cantonChecked: false };
+  const go = (c: Candidate) => {
+    const nm = c.name || (c.kind === 'pier' ? t('bs.pier') : t('bs.shore', { lake: lake?.name ?? '' }));
+    const s = { id: `p-${Date.now().toString(36)}`, name: nm, lat: +c.lat.toFixed(6), lng: +c.lng.toFixed(6), cantonChecked: true };
     app.addSpot(s);
     app.selectSpot(s.id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  if (!lake) return null;
   return (
     <section className="pn-sec">
-      <div className="pn-h"><h2>{t('pot.title')}</h2><span className="pn-meta">{t(spKey(species))}</span></div>
-      {!favs.length ? <p className="pn-legend">{t('pot.needFav')}</p> : list == null ? <p className="pn-legend">{t('pot.calc')}</p> : !list.length ? <p className="pn-legend">{t('pot.none')}</p> : (
+      <div className="pn-h"><h2>{t('bs.title')}</h2><span className="pn-meta">{t(spKey(species))}</span></div>
+      {list == null ? <p className="pn-legend">{t('pot.calc')}</p> : !list.length ? <p className="pn-legend">{t('bs.none')}</p> : (
         <ul className="pn-list">
-          {list.map((p) => (
-            <li key={`${p.lat},${p.lng}`}>
-              <button className="pn-row pot-row" onClick={() => go(p)} aria-label={t('pot.go')}>
-                <span className={`dot l-${scoreLevel(p.score.score, p.score.blocked)}`} />
-                <span className="pn-row-main"><b>{t('pot.depth', { depth: p.depth.toFixed(0) })}</b><span>{t('pot.row', { near: p.nearName === app.spots[0]?.name ? t('spot.main') : p.nearName, d: distTxt(p.distM) })}</span></span>
-                <IcChevron size={16} className="muted" />
-                <span className={`pn-badge b-${scoreLevel(p.score.score, p.score.blocked)}`}>{p.score.blocked ? '—' : p.score.score}</span>
-              </button>
-            </li>
-          ))}
+          {list.map((c) => {
+            const lvl = scoreLevel(c.score.score, c.score.blocked);
+            const why = c.score.factors.filter((f) => ['waves', 'onshore', 'depth'].includes(f.key)).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
+            return (
+              <li key={`${c.lat},${c.lng}`}>
+                <button className="pn-row pot-row" onClick={() => go(c)} aria-label={t('pot.go')}>
+                  <span className={`dot l-${lvl}`} />
+                  <span className="pn-row-main">
+                    <b>{c.name || (c.kind === 'pier' ? t('bs.pier') : t('bs.shoreShort'))}{c.depth != null ? ` · ${t('bs.depth', { d: c.depth.toFixed(0) })}` : ''}</b>
+                    <span>{distTxt(c.distM)} · {t('bs.faces', { dir: c.facing != null ? t(compassKey(c.facing)) : '—' })}{why ? ` · ${t(why.label)}` : ''}</span>
+                  </span>
+                  <IcChevron size={16} className="muted" />
+                  <span className={`pn-badge b-${lvl}`}>{c.score.blocked ? '—' : c.score.score}</span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
-      <p className="pn-legend">{t('pot.note')}</p>
+      <p className="pn-legend">{t('bs.note')}</p>
     </section>
   );
 }

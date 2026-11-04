@@ -8,6 +8,8 @@ import { circularAbsDiff, compassIndex } from './wind';
 export type Level = 'iyi' | 'orta' | 'kotu' | 'yok';
 export interface Rated { level: Level; label: TKey }
 
+/** 8-point compass name for a bearing (where something faces, not where wind comes from). */
+export const compassKey = (deg: number) => `cp.${Math.round((((deg % 360) + 360) % 360) / 45) % 8}` as TKey;
 export const dirKey = (deg: number) => `dir.${compassIndex(deg)}` as TKey;
 export const faceKey = (deg: number) => `face.${compassIndex(deg)}` as TKey;
 

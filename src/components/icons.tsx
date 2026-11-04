@@ -31,3 +31,5 @@ export const IcHeart = ({ filled, ...p }: I & { filled?: boolean }) => (
   </svg>
 );
 export const IcLocate = (p: I) => <S {...p}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /><circle cx="12" cy="12" r="7" /></S>;
+export const IcSearch = (p: I) => <S {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" /></S>;
+export const IcLayers = (p: I) => <S {...p}><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Z" /><path d="m3.5 12.5 8.5 4.5 8.5-4.5" /><path d="m3.5 16.5 8.5 4.5 8.5-4.5" /></S>;

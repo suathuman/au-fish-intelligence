@@ -4,8 +4,8 @@ import { useI18n, LANG_NAMES, type Lang } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import Journal from './Journal';
+import { LakeRules } from '../components/LakeRules';
 import { HealthCard } from '../components/Health';
-import { FISHING_HOURS } from '../fishing/rules';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
 import { TEMP_PREF, SPECIES_TR } from '../fishing/engine';
 import { RODS } from '../fishing/tackle';
@@ -56,37 +56,15 @@ function Rules() {
   const app = useApp();
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
   const lake = lakeById(lakeId);
-  const dm = (s: string) => s.split('-').reverse().join('.');
+  const sorted = [...LAKES].sort((a, b) => a.name.localeCompare(b.name, 'de'));
   return (
     <>
-      <div className="seg">{LAKES.map((l) => <button key={l.id} className={l.id === lakeId ? 'on' : ''} onClick={() => setLakeId(l.id)}>{t(l.nameKey)}</button>)}</div>
-      <Card title={`${t(lake.nameKey)} (${lake.stand})`}>
-        <div className="rtab">
-          <div className="rt th"><span>{t('rules.species')}</span><span>{t('rules.min')}</span><span>{t('rules.closed')}</span><span>{t('rules.daily')}</span></div>
-          {lake.rules.map((r) => (
-            <div key={r.species} className="rt">
-              <span>{t(spNameKey(r.species))}</span>
-              <span>{r.protectedAllYear ? t('rules.protected') : r.minSizeCm ? `${r.minSizeCm} cm` : t('rules.none')}</span>
-              <span>{r.protectedAllYear ? t('rules.allYear') : r.closed ? `${dm(r.closed.from)}–${dm(r.closed.to)}` : t('rules.none')}</span>
-              <span>{r.protectedAllYear ? '0' : r.dailyLimit ?? (lake.limitsStated ? t('rules.unlimited') : '—')}</span>
-            </div>
-          ))}
-        </div>
-        <p className="note">{t(lake.sourceKey)}</p>
-        <p className="note">{t(lake.hoursKey)}</p>
-        {lake.noteKey && <p className="note">{t(lake.noteKey)}</p>}
-      </Card>
-      <Card title={t('rules.unverified')}>
-        <p className="small">{t('rules.hours', { s1: FISHING_HOURS.summer.from, s2: FISHING_HOURS.summer.to, w1: FISHING_HOURS.winter.from, w2: FISHING_HOURS.winter.to })}</p>
-        <p className="small">{t('rules.rods')}</p>
-      </Card>
-      <Card title={t('rules.patent')}>
-        <p className="small">{t('rules.p1')}</p><p className="small">{t('rules.p2')}</p><p className="small">{t('rules.p3')}</p>
-        <p className="note">zh.ch – Fischereipatente; Fischereireglement LS 923.12</p>
-      </Card>
-      <Card title={t('rules.safety')}>
-        <p className="small">{t('rules.s1')}</p><p className="small">{t('rules.s2')}</p><p className="small">{t('rules.s3')}</p>
-      </Card>
+      <select className="lake-sel wide" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value)}>
+        {sorted.map((l) => <option key={l.id} value={l.id}>{l.name}{l.part && l.id.startsWith('bodensee') ? ` – ${l.part.split(' ')[0]}` : ''}</option>)}
+      </select>
+      {!app.lakeInfo && app.region && <p className="alert alert-dikkat small">{app.region.lake ? t('lr.notInApp', { lake: app.region.lake.name }) : t('lr.noLakeHere')}</p>}
+      <Card title={lake.name}><LakeRules lake={lake} /></Card>
+      <Card title={t('lr.federal')}><p className="small">{t('lr.federalText')}</p><p className="note">VBGF SR 923.01 (fedlex.admin.ch, Stand 1.1.2021)</p></Card>
     </>
   );
 }
@@ -147,7 +125,7 @@ function Sources() {
     <>
       <Card title={t('s.title')}>
         <SourceLine name="Open-Meteo (ICON-CH1/CH2, ECMWF IFS)" {...app.forecast} />
-        <SourceLine name="MeteoSwiss SwissMetNet WAE" {...app.obs} />
+        {app.region?.station && <SourceLine name={`MeteoSwiss SwissMetNet ${app.region.station.abbr} (${app.region.station.name})`} {...app.obs} />}
         <SourceLine name="Eawag Alplakes Delft3D" {...app.lake} />
         <SourceLine name="BAFU (LINDAS)" {...app.level} />
         <p className="small muted">open-meteo.com (CC BY 4.0) · Quelle: MeteoSchweiz · Eawag Alplakes · © swisstopo (swissBATHY3D 2014) · opendata.ch</p>

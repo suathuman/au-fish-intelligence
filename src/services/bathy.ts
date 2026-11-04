@@ -1,5 +1,7 @@
 /**
- * swissBATHY3D depth grids (Zürichsee, survey 2014, only ≥ ~5 m depth) pre-processed by .github/workflows/bathy.yml.
+ * swissBATHY3D depth grids for every surveyed Swiss lake (22 lakes), pre-processed by
+ * .github/workflows/bathy.yml (Zürichsee 2 m + 10 m, Zugersee) and bathy_all.yml (all other lakes). Only ≥ ~5 m depth.
+ * Grids are loaded lazily: only the lake(s) around the spot / map view.
  * Grids are aligned to Web Mercator, so pixel ↔ lat/lng is exact Mercator math.
  * Depth = lake level − bottom elevation (both LN02, m ü.M.).
  */
@@ -7,10 +9,11 @@ export interface GridMeta {
   file: string; w: number; h: number; x0: number; y1: number; px: number; ground_m: number;
   bounds: [[number, number], [number, number]]; cells: number;
 }
-export interface BathyMeta { source: string; coverage_note: string; grids: Record<'au' | 'lake', GridMeta> & { zug?: GridMeta } }
-export interface Grid { meta: GridMeta; elev: Float32Array } // NaN = no data
+export interface BathyMeta { source: string; coverage_note: string; grids: Record<string, GridMeta>; lakes?: Record<string, { stac: string; title?: string; updated?: string }> }
+export interface Grid { id: string; meta: GridMeta; elev: Float32Array } // NaN = no data
 
-export interface Bathy { meta: BathyMeta; au: Grid; lake: Grid; zug?: Grid }
+/** All grids loaded so far, finest first. */
+export interface Bathy { meta: BathyMeta; grids: Grid[] }
 
 /** Nominal mean level, used only when the live BAFU level is unavailable. NOT verified. */
 export const NOMINAL_LEVEL = 405.9;
@@ -36,34 +39,41 @@ export function decodeRgba(rgba: Uint8ClampedArray | Uint8Array, n: number): Flo
   return out;
 }
 
-async function loadGrid(base: string, meta: GridMeta): Promise<Grid> {
+async function loadGrid(base: string, id: string, meta: GridMeta): Promise<Grid> {
   const blob = await (await fetch(`${base}/${meta.file}`)).blob();
   const bmp = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const c = document.createElement('canvas');
   c.width = meta.w; c.height = meta.h;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(bmp, 0, 0);
-  return { meta, elev: decodeRgba(ctx.getImageData(0, 0, meta.w, meta.h).data, meta.w * meta.h) };
+  return { id, meta, elev: decodeRgba(ctx.getImageData(0, 0, meta.w, meta.h).data, meta.w * meta.h) };
 }
 
-let cache: Promise<Bathy | null> | null = null;
-export function loadBathy(base = '/bathy'): Promise<Bathy | null> {
-  if (!cache) {
-    cache = (async () => {
-      try {
-        const r = await fetch(`${base}/meta.json`);
-        if (!r.ok) return null;
-        const meta = (await r.json()) as BathyMeta;
-        const [au, lake, zug] = await Promise.all([loadGrid(base, meta.grids.au), loadGrid(base, meta.grids.lake), meta.grids.zug ? loadGrid(base, meta.grids.zug).catch(() => undefined) : Promise.resolve(undefined)]);
-        return { meta, au, lake, zug };
-      } catch {
-        cache = null;
-        return null;
-      }
-    })();
-  }
-  return cache;
+let metaP: Promise<BathyMeta | null> | null = null;
+export function loadBathyMeta(base = '/bathy'): Promise<BathyMeta | null> {
+  if (!metaP) metaP = fetch(`${base}/meta.json`).then((r) => (r.ok ? r.json() : null)).catch(() => { metaP = null; return null; });
+  return metaP;
 }
+const loaded = new Map<string, Promise<Grid | null>>();
+const inBounds = (m: GridMeta, lat: number, lng: number, pad = 0) => lat >= m.bounds[0][0] - pad && lat <= m.bounds[1][0] + pad && lng >= m.bounds[0][1] - pad && lng <= m.bounds[1][1] + pad;
+
+/** Load (once) every grid covering the given points; resolves to all grids loaded so far. */
+export async function loadBathyFor(points: { lat: number; lng: number }[], base = '/bathy'): Promise<Bathy | null> {
+  const meta = await loadBathyMeta(base);
+  if (!meta) return null;
+  for (const [id, gm] of Object.entries(meta.grids)) {
+    if (!loaded.has(id) && points.some((p) => inBounds(gm, p.lat, p.lng, 0.005))) loaded.set(id, loadGrid(base, id, gm).catch(() => { loaded.delete(id); return null; }));
+  }
+  const grids = (await Promise.all(loaded.values())).filter((g): g is Grid => !!g).sort((a, b) => a.meta.ground_m - b.meta.ground_m);
+  return { meta, grids };
+}
+/** Does any swissBATHY3D grid cover this point? (no download) */
+export async function hasBathy(lat: number, lng: number): Promise<boolean> {
+  const meta = await loadBathyMeta();
+  return !!meta && Object.values(meta.grids).some((g) => inBounds(g, lat, lng));
+}
+/** @deprecated kept for callers that only need the Zürichsee grids */
+export const loadBathy = (base = '/bathy') => loadBathyFor([{ lat: 47.25, lng: 8.65 }], base);
 
 export function sample(g: Grid, lat: number, lng: number): number {
   const { x, y } = merc(lat, lng);
@@ -74,13 +84,12 @@ export function sample(g: Grid, lat: number, lng: number): number {
 }
 
 /** Bottom elevation using the finest grid that has data. */
-export function bottomAt(b: Bathy, lat: number, lng: number): { elev: number; grid: 'au' | 'lake' | 'zug' } | null {
-  const a = sample(b.au, lat, lng);
-  if (Number.isFinite(a)) return { elev: a, grid: 'au' };
-  const l = sample(b.lake, lat, lng);
-  if (Number.isFinite(l)) return { elev: l, grid: 'lake' };
-  const z = b.zug ? sample(b.zug, lat, lng) : NaN;
-  return Number.isFinite(z) ? { elev: z, grid: 'zug' } : null;
+export function bottomAt(b: Bathy, lat: number, lng: number): { elev: number; grid: string } | null {
+  for (const g of b.grids) {
+    const v = sample(g, lat, lng);
+    if (Number.isFinite(v)) return { elev: v, grid: g.id };
+  }
+  return null;
 }
 
 const offset = (lat: number, lng: number, bearingDeg: number, distM: number) => {
@@ -123,12 +132,12 @@ export function spotGeo(b: Bathy, lat: number, lng: number, level: number, radiu
   return { maxDepthNear: maxNear, distTo5m: best?.dist ?? null, shoreFacing: facing };
 }
 
-/** Upwind fetch (m): distance over surveyed lake water along the direction the wind comes FROM. */
+/** Upwind fetch (m) over surveyed water (bathymetry). Prefer region shoreGeo().fetchFor (lake outline) when available. */
 export function fetchM(b: Bathy, lat: number, lng: number, windFrom: number, maxM = 20000): number {
   let lastWater = 0, gap = 0, seen = false;
   for (let d = 0; d <= maxM; d += 25) {
     const p = offset(lat, lng, windFrom, d);
-    const water = Number.isFinite(sample(b.lake, p.lat, p.lng)) || (!!b.zug && Number.isFinite(sample(b.zug, p.lat, p.lng)));
+    const water = !!bottomAt(b, p.lat, p.lng);
     if (water) { seen = true; lastWater = d; gap = 0; } else if (seen) { gap += 25; if (gap > 250) break; } else if (d > 600) break;
   }
   return lastWater;

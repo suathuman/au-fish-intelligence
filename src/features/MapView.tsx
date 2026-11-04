@@ -3,14 +3,21 @@ import L from 'leaflet';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { Card } from '../components/ui';
-import { bottomAt, renderGrid, NOMINAL_BY_LAKE } from '../services/bathy';
-import { cantonOf, inZhBbox, distanceM, type Spot } from '../services/spots';
-import { ALLOWED_CANTONS } from '../fishing/lakes';
-import { IcStar, IcClose, IcHeart, IcLocate } from '../components/icons';
+import { bottomAt, renderGrid, loadBathyFor, type Bathy } from '../services/bathy';
+import { cantonOf, distanceM, type Spot } from '../services/spots';
+import { resolveRegion, findLake, type Region } from '../region/region';
+import { searchPlaces, type Place } from '../services/search';
+import { RegionFacts } from '../components/RegionCard';
+import { IcStar, IcClose, IcHeart, IcLocate, IcSearch } from '../components/icons';
 
 const WMTS = (layer: string, ext: string) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
-interface Pick { lat: number; lng: number; depth: number | null; grid: string | null; canton: string | null | 'checking' }
+interface Pick { lat: number; lng: number; depth: number | null; grid: string | null; canton: string | null | 'checking'; region: Region | null }
+interface OsmSpot { id: string; lat: number; lng: number; kind: 'pier' | 'fishing'; name?: string | null; access?: string | null }
 const icon = (cls: string) => L.divIcon({ className: `mk ${cls}`, html: '<span></span>', iconSize: [20, 20] });
+const dot = (cls: string) => L.divIcon({ className: `dot ${cls}`, html: '<span></span>', iconSize: [14, 14] });
+
+let osmP: Promise<OsmSpot[]> | null = null;
+const loadOsm = () => (osmP ??= fetch('/meta/osm.json').then((r) => r.json()).then((j) => j.spots as OsmSpot[]).catch(() => { osmP = null; return []; }));
 
 export default function MapView() {
   const app = useApp();
@@ -18,6 +25,7 @@ export default function MapView() {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const spotLayer = useRef<L.LayerGroup | null>(null);
+  const osmLayer = useRef<L.LayerGroup | null>(null);
   const pickMarker = useRef<L.Marker | null>(null);
   const me = useRef<L.Marker | null>(null);
   const meAcc = useRef<L.Circle | null>(null);
@@ -25,37 +33,74 @@ export default function MapView() {
   const [follow, setFollow] = useState(false);
   const [myPos, setMyPos] = useState<{ lat: number; lng: number; acc: number } | null>(null);
   const depthLayer = useRef<L.LayerGroup | null>(null);
+  const shown = useRef(new Set<string>());
+  const [viewBathy, setViewBathy] = useState<Bathy | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState<Place[] | null>(null);
+  const [searching, setSearching] = useState(false);
   const appRef = useRef(app);
   appRef.current = app;
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: false }).setView([app.spot.lat, app.spot.lng], 16);
+    const m = L.map(el.current, { zoomControl: false, minZoom: 7, maxBounds: [[45.6, 5.6], [48.0, 10.8]] }).setView([app.spot.lat, app.spot.lng], 16);
     const base = L.tileLayer(WMTS('ch.swisstopo.pixelkarte-farbe', 'jpeg'), { maxZoom: 19, attribution: '© swisstopo' }).addTo(m);
     const img = L.tileLayer(WMTS('ch.swisstopo.swissimage', 'jpeg'), { maxZoom: 19, attribution: '© swisstopo' });
     const hill = L.tileLayer(WMTS('ch.swisstopo.swissbathy3d-reliefschattierung', 'png'), { maxZoom: 19, opacity: 0.7, attribution: '© swisstopo swissBATHY3D' });
     depthLayer.current = L.layerGroup().addTo(m);
-    L.control.layers({ [t('m.layerMap')]: base, [t('m.layerAir')]: img }, { [t('m.layerDepth')]: depthLayer.current, [t('m.layerHill')]: hill }, { position: 'topright' }).addTo(m);
+    osmLayer.current = L.layerGroup().addTo(m);
+    L.control.layers({ [t('m.layerMap')]: base, [t('m.layerAir')]: img }, { [t('m.layerDepth')]: depthLayer.current, [t('m.layerHill')]: hill, [t('m.layerOsm')]: osmLayer.current }, { position: 'topright' }).addTo(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);
     L.control.scale({ imperial: false }).addTo(m);
     spotLayer.current = L.layerGroup().addTo(m);
     m.on('click', (e: L.LeafletMouseEvent) => onPick(e.latlng.lat, e.latlng.lng));
+    m.on('moveend', onView);
     map.current = m;
+    onView();
     return () => { m.remove(); map.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Load depth grids and OSM spots for whatever is in view (lazy, any lake). */
+  function onView() {
+    const m = map.current;
+    if (!m) return;
+    const c = m.getCenter(), z = m.getZoom();
+    if (z >= 11) loadBathyFor([{ lat: c.lat, lng: c.lng }]).then(setViewBathy);
+    const g = osmLayer.current;
+    if (!g) return;
+    g.clearLayers();
+    if (z < 14) return;
+    const b = m.getBounds();
+    loadOsm().then((list) => {
+      for (const s of list) {
+        if (!b.contains([s.lat, s.lng])) continue;
+        L.marker([s.lat, s.lng], { icon: dot(s.kind === 'fishing' ? 'dot-fish' : 'dot-pier'), keyboard: false })
+          .addTo(g).bindTooltip(s.name || (s.kind === 'fishing' ? t('m.osmFishing') : t('m.osmPier')), { direction: 'top', offset: [0, -6] })
+          .on('click', (e) => { L.DomEvent.stopPropagation(e); onPick(s.lat, s.lng); });
+      }
+    });
+  }
+
+  // depth overlays for every loaded grid; level per lake = its VECTOR25 altitude unless it is the selected spot's lake (live level)
   useEffect(() => {
     const g = depthLayer.current;
-    if (!g || !app.bathy) return;
-    g.clearLayers();
-    for (const grid of [app.bathy.lake, app.bathy.au, ...(app.bathy.zug ? [app.bathy.zug] : [])]) {
-      const lvl = grid === app.bathy.zug ? (app.lakeInfo?.id === 'zugersee' ? app.levelValue : NOMINAL_BY_LAKE.zugersee) : (app.lakeInfo?.id === 'zugersee' ? NOMINAL_BY_LAKE.zurichsee : app.levelValue);
-      L.imageOverlay(renderGrid(grid, lvl, 10).toDataURL('image/png'), grid.meta.bounds as L.LatLngBoundsExpression, { opacity: 0.85, interactive: false }).addTo(g);
+    const b = viewBathy ?? app.bathy;
+    if (!g || !b) return;
+    for (const grid of b.grids) {
+      const key = `${grid.id}`;
+      if (shown.current.has(key)) continue;
+      shown.current.add(key);
+      const [[s, w], [n, e]] = grid.meta.bounds;
+      findLake((s + n) / 2, (w + e) / 2).catch(() => null).then((f) => {
+        const own = f && appRef.current.region?.lake?.gkz === f.lake.gkz;
+        const lvl = own ? appRef.current.levelValue : f?.lake.alt ?? (grid.meta as { h_max?: number }).h_max ?? 0;
+        L.imageOverlay(renderGrid(grid, lvl, grid.meta.ground_m <= 2 ? 5 : 10).toDataURL('image/png'), grid.meta.bounds as L.LatLngBoundsExpression, { opacity: 0.85, interactive: false }).addTo(g);
+      });
     }
-  }, [app.bathy, app.levelValue]);
+  }, [viewBathy, app.bathy]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const g = spotLayer.current;
@@ -72,24 +117,31 @@ export default function MapView() {
 
   function onPick(lat: number, lng: number) {
     const a = appRef.current;
-    const bt = a.bathy ? bottomAt(a.bathy, lat, lng) : null;
-    setPick({ lat, lng, depth: bt ? a.levelValue - bt.elev : null, grid: bt?.grid ?? null, canton: 'checking' });
+    const b = viewBathy ?? a.bathy;
+    const bt = b ? bottomAt(b, lat, lng) : null;
+    setPick({ lat, lng, depth: null, grid: bt?.grid ?? null, canton: 'checking', region: null });
     setName('');
     setMsg('');
+    setResults(null);
     pickMarker.current?.remove();
     if (map.current) pickMarker.current = L.marker([lat, lng], { icon: icon('mk-pick') }).addTo(map.current);
-    cantonOf(lat, lng).then((c) => setPick((cur) => (cur && cur.lat === lat && cur.lng === lng ? { ...cur, canton: c } : cur)));
+    const same = (cur: Pick | null) => cur && cur.lat === lat && cur.lng === lng;
+    cantonOf(lat, lng).then((c) => setPick((cur) => (same(cur) ? { ...cur!, canton: c } : cur)));
+    resolveRegion(lat, lng).then((r) => {
+      const own = r.lake && a.region?.lake?.gkz === r.lake.gkz;
+      const lvl = own ? a.levelValue : r.lake?.alt ?? null;
+      setPick((cur) => (same(cur) ? { ...cur!, region: r, depth: bt && lvl != null ? lvl - bt.elev : null } : cur));
+    }).catch(() => undefined);
   }
 
+  const inCH = (p: Pick) => p.canton != null && p.canton !== 'checking';
   function addSpot(fav = false) {
-    if (!pick) return;
-    const zh = pick.canton != null && pick.canton !== 'checking' && ALLOWED_CANTONS.includes(pick.canton);
-    const fallback = pick.canton == null && inZhBbox(pick.lat, pick.lng);
-    if (!zh && !fallback) { setMsg(t('m.outside')); return; }
-    const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || t('m.spotN', { n: app.spots.length }), lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), cantonChecked: zh, fav };
+    if (!pick || !inCH(pick)) { setMsg(t('m.outsideCH')); return; }
+    const auto = pick.region?.lake ? t('m.autoName', { lake: pick.region.lake.name }) : t('m.spotN', { n: app.spots.length });
+    const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || auto, lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), cantonChecked: true, fav, canton: pick.canton as string };
     app.addSpot(s);
     app.selectSpot(s.id);
-    setMsg(zh ? t('m.added') : t('m.addedApprox'));
+    setMsg(t('m.added'));
     pickMarker.current?.remove();
     setPick(null);
   }
@@ -113,27 +165,60 @@ export default function MapView() {
       showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, true);
       setMsg(t('m.geoAcc', { m: Math.round(p.coords.accuracy) }));
       if (startFollow) setFollow(true);
-    }, (e) => setMsg(t('m.geoErr', { e: e.message })), { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
+    }, (e) => setMsg(e.code === 1 ? t('m.geoDenied') : t('m.geoErr', { e: e.message })), { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
   };
-  // keep following while enabled
   useEffect(() => {
     if (!follow || !navigator.geolocation) return;
     watch.current = navigator.geolocation.watchPosition((p) => showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, true), () => setFollow(false), { enableHighAccuracy: true, maximumAge: 5000 });
     return () => { if (watch.current != null) navigator.geolocation.clearWatch(watch.current); };
   }, [follow]); // eslint-disable-line react-hooks/exhaustive-deps
-  // show position immediately if permission was already granted (no prompt)
   useEffect(() => {
-    const q = navigator.permissions?.query?.({ name: 'geolocation' as PermissionName });
-    q?.then((st) => { if (st.state === 'granted') navigator.geolocation.getCurrentPosition((p) => showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false), () => undefined, { maximumAge: 60000, timeout: 10000 }); }).catch(() => undefined);
+    const qq = navigator.permissions?.query?.({ name: 'geolocation' as PermissionName });
+    qq?.then((st) => { if (st.state === 'granted') navigator.geolocation.getCurrentPosition((p) => showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false), () => undefined, { maximumAge: 60000, timeout: 10000 }); }).catch(() => undefined);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // search (debounced)
+  useEffect(() => {
+    if (q.trim().length < 2) { setResults(null); return; }
+    const ctl = new AbortController();
+    setSearching(true);
+    const id = setTimeout(() => {
+      searchPlaces(q, ctl.signal).then((r) => setResults(r)).catch(() => setResults([])).finally(() => setSearching(false));
+    }, 280);
+    return () => { clearTimeout(id); ctl.abort(); };
+  }, [q]);
+  const goPlace = (p: Place) => {
+    const m = map.current;
+    if (!m) return;
+    if (p.bbox && (p.bbox[2] - p.bbox[0] > 0.004 || p.bbox[3] - p.bbox[1] > 0.004)) m.fitBounds([[p.bbox[0], p.bbox[1]], [p.bbox[2], p.bbox[3]]], { padding: [20, 20], maxZoom: 15 });
+    else m.setView([p.lat, p.lng], 16);
+    setResults(null);
+    setQ(p.label);
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
+
   const nearest = myPos ? app.spots.map((s) => ({ s, d: distanceM(myPos.lat, myPos.lng, s.lat, s.lng) })).sort((a, b) => a.d - b.d)[0] : null;
   const goMain = () => { map.current?.setView([app.spots[0].lat, app.spots[0].lng], 17); app.selectSpot(app.spots[0].id); };
-  const canton = !pick ? '' : pick.canton === 'checking' ? t('m.checking') : pick.canton === 'ZH' ? t('m.zh') : pick.canton && ALLOWED_CANTONS.includes(pick.canton) ? `Kanton ${pick.canton} ✓` : pick.canton ? t('m.otherCanton', { c: pick.canton }) : t('m.cantonUnknown');
+  const cantonTxt = !pick ? '' : pick.canton === 'checking' ? t('m.checking') : pick.canton ? t('m.canton', { c: pick.canton }) : t('m.outsideCH');
 
   return (
     <div className="stack">
       <div className="mapwrap">
         <div ref={el} className="map" />
+        <div className="msearch">
+          <label className="msearch-in">
+            <IcSearch size={17} />
+            <input type="search" enterKeyHint="search" placeholder={t('m.searchPh')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && results?.[0]) goPlace(results[0]); }} aria-label={t('m.searchPh')} />
+            {q && <button onClick={() => { setQ(''); setResults(null); }} aria-label={t('h.close')}><IcClose size={15} /></button>}
+          </label>
+          {results && (
+            <ul className="msearch-res">
+              {results.length ? results.map((p, i) => (
+                <li key={i}><button onClick={() => goPlace(p)}><b>{p.label}</b><span>{p.kind}</span></button></li>
+              )) : <li className="muted small">{searching ? '…' : t('m.noResult')}</li>}
+            </ul>
+          )}
+        </div>
         <div className="mapbtns">
           <button className="fab" onClick={goMain} aria-label={t('m.main')}><IcStar /></button>
           <button className={`fab ${follow ? 'on' : ''}`} onClick={() => (follow ? setFollow(false) : locate(true))} aria-label={t('m.follow')}><IcLocate /></button>
@@ -143,19 +228,22 @@ export default function MapView() {
       {nearest && nearest.d < 5000 && <button className="pn-link" onClick={() => { app.selectSpot(nearest.s.id); map.current?.setView([nearest.s.lat, nearest.s.lng], 17); }}>{t('m.nearYou', { name: nearest.s.builtin ? t('spot.main') : nearest.s.name, d: Math.round(nearest.d) })}</button>}
 
       {pick ? (
-        <Card title={t('m.picked')} kind={pick.depth != null ? 'MEASURED' : 'UNAVAILABLE'} right={<button className="icon-btn" onClick={() => { setPick(null); pickMarker.current?.remove(); }} aria-label={t('h.close')}><IcClose size={18} /></button>}>
-          <div className="big">{pick.depth != null ? `${pick.depth.toFixed(1)} m` : '—'}</div>
-          <div className="small">{pick.depth != null ? t('m.depthAt', { level: app.levelValue.toFixed(2), src: app.levelIsLive ? t('d.levelLive') : t('d.levelNominal'), grid: pick.grid === 'au' ? '2 m' : '10 m' }) : t('m.noDepth')}</div>
-          <div className="muted small">{pick.lat.toFixed(5)}, {pick.lng.toFixed(5)} · {canton}</div>
+        <Card title={pick.region?.lake ? pick.region.lake.name : t('m.picked')} right={<button className="icon-btn" onClick={() => { setPick(null); pickMarker.current?.remove(); }} aria-label={t('h.close')}><IcClose size={18} /></button>}>
+          <div className="pick-h">
+            <div><div className="big">{pick.depth != null ? `${pick.depth.toFixed(1)} m` : '—'}</div><div className="small muted">{pick.depth != null ? t('m.depthHere') : pick.grid ? '…' : t('m.noDepthShort')}</div></div>
+            <div className="small muted" style={{ textAlign: 'right' }}>{cantonTxt}<br />{pick.lat.toFixed(5)}, {pick.lng.toFixed(5)}</div>
+          </div>
+          {pick.region ? <RegionFacts r={pick.region} compact /> : <p className="small muted">{t('m.resolving')}</p>}
+          {pick.region && !pick.region.lake && <p className="alert alert-dikkat small">{t('m.notLake')}</p>}
           <div className="form" style={{ marginTop: 10 }}>
-            <input placeholder={t('m.namePh')} value={name} onChange={(e) => setName(e.target.value)} />
+            <input placeholder={pick.region?.lake ? t('m.autoName', { lake: pick.region.lake.name }) : t('m.namePh')} value={name} onChange={(e) => setName(e.target.value)} />
             <div className="btnrow" style={{ marginTop: 0 }}>
-              <button className="btn" style={{ flex: 1 }} onClick={() => addSpot(false)} disabled={pick.canton === 'checking' || (pick.canton != null && !ALLOWED_CANTONS.includes(pick.canton))}>{t('m.save')}</button>
-              <button className="btn-ghost heartbtn" onClick={() => addSpot(true)} disabled={pick.canton === 'checking' || (pick.canton != null && !ALLOWED_CANTONS.includes(pick.canton))} aria-label={t('fav.add')}><IcHeart size={18} /></button>
+              <button className="btn" style={{ flex: 1 }} onClick={() => addSpot(false)} disabled={!inCH(pick)}>{t('m.save')}</button>
+              <button className="btn-ghost heartbtn" onClick={() => addSpot(true)} disabled={!inCH(pick)} aria-label={t('fav.add')}><IcHeart size={18} /></button>
             </div>
           </div>
         </Card>
-      ) : <p className="muted small">{t('m.hint')}</p>}
+      ) : <p className="muted small">{t('m.hintCH')}</p>}
 
       <Card title={t('m.saved')}>
         {[...app.spots].sort((a, b) => Number(!!b.fav) - Number(!!a.fav)).map((s) => (
@@ -169,9 +257,9 @@ export default function MapView() {
         ))}
       </Card>
 
-      <Card title={t('m.about')} kind="MEASURED">
-        <p className="small">{t('m.aboutText')}</p>
-        <p className="small muted">{app.bathyState === 'ok' ? t('m.loaded') : app.bathyState === 'loading' ? t('m.loadingDepth') : t('m.noFile')}</p>
+      <Card title={t('m.about')}>
+        <p className="small">{t('m.aboutCH')}</p>
+        <p className="small muted">{t('m.osmNote')}</p>
       </Card>
     </div>
   );

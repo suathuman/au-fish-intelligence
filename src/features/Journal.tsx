@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { Card, fmt } from '../components/ui';
 import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO_CATCH, type Catch } from '../services/journal';
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
-import { SPECIES } from '../fishing/species';
+import { SPECIES, speciesInLake } from '../fishing/species';
 import { dirKey } from '../lib/ratings';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 import { spNameKey } from '../components/day';
@@ -52,7 +52,7 @@ export default function Journal() {
   useEffect(() => { reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lake = app.lakeInfo?.id;
-  const quick = useMemo(() => SPECIES.filter((s) => !lake || s.lakes.includes(lake)).slice(0, 8), [lake]);
+  const quick = useMemo(() => { const l = speciesInLake(lake ?? null).list.filter((s) => s.status !== 'listed'); return (l.length ? l : SPECIES).slice(0, 8); }, [lake]);
   const spotName = app.spot.builtin ? t('spot.main') : app.spot.name;
 
   const blank = (species: string): Catch => {
@@ -220,7 +220,8 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved }: { c: Catch; isNew:
   const [err, setErr] = useState('');
   const url = usePhotoUrl(photo);
   const lake = app.lakeInfo?.id;
-  const opts = [...SPECIES.filter((s) => !lake || s.lakes.includes(lake)).map((s) => s.rule), OTHER, NO_CATCH];
+  const inLake = speciesInLake(lake ?? null).list;
+  const opts = [...(inLake.length ? inLake : SPECIES).map((s) => s.rule), OTHER, NO_CATCH];
   if (!opts.includes(f.species)) opts.unshift(f.species);
   const num = (s: string) => { const n = Number(s.replace(',', '.')); return s.trim() && Number.isFinite(n) && n > 0 ? n : null; };
 

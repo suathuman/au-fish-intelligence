@@ -4,7 +4,7 @@ import { useI18n, type T } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import type { Score } from '../fishing/engine';
 import { SPECIES_TR, ALL_SPECIES } from '../fishing/engine';
-import { SPECIES } from '../fishing/species';
+import { speciesInLake } from '../fishing/species';
 import type { SpeciesId } from '../fishing/rules';
 import type { MergedHour } from '../services/openmeteo';
 import { weatherKey } from '../services/openmeteo';
@@ -23,8 +23,18 @@ export const spNameKey = (name: string) => `sp.${name}` as TKey;
 /** Scored species present in the current spot's lake (e.g. no Zander in the Zugersee survey). */
 export function useLakeSpecies(): SpeciesId[] {
   const app = useApp();
-  const lake = app.lakeInfo?.id;
-  return ALL_SPECIES.filter((sp) => !lake || SPECIES.some((x) => x.scored === sp && x.lakes.includes(lake)));
+  return useMemo(() => {
+    const id = app.lakeInfo?.id ?? null;
+    const { list, verified } = speciesInLake(id);
+    // verified survey: only species actually caught there; rules-only lakes: species the rules regulate; no data: perch + pike
+    const ok = ALL_SPECIES.filter((sp) => list.some((x) => x.scored === sp && (verified ? x.status === 'caught' : true)));
+    return ok.length ? ok : (['egli', 'hecht'] as SpeciesId[]);
+  }, [app.lakeInfo?.id]);
+}
+/** Is the species list for the current lake backed by a survey (Eawag Projet Lac)? */
+export function usePresenceVerified(): boolean {
+  const app = useApp();
+  return speciesInLake(app.lakeInfo?.id ?? null).verified;
 }
 export function useBestByHour(species?: SpeciesId): HourBest[] {
   const app = useApp();

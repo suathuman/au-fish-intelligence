@@ -4,13 +4,14 @@ import { buildForecastUrl, parseForecast, type ParsedForecast } from '../service
 import { parseLakePoint, type LakeSeries } from '../services/alplakes';
 import type { Observation } from '../services/meteoswiss';
 import { loadSpots, saveSpots, loadSelected, saveSelected, MAIN_SPOT, type Spot } from '../services/spots';
-import { loadBathy, spotGeo, fetchM, NOMINAL_LEVEL, NOMINAL_BY_LAKE, type Bathy, type SpotGeo } from '../services/bathy';
+import { loadBathyFor, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } from '../services/bathy';
+import { resolveRegion, type Region } from '../region/region';
 import { scoreHour, type Score } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
 import { sunTimes } from '../lib/sun';
 import { currentHourIndex, zurichDateKey } from '../lib/time';
 import { listCatches, type Catch } from '../services/journal';
-import { lakeOf, type Lake } from '../fishing/lakes';
+import { rulesForRegion, type Lake } from '../fishing/lakes';
 import { cleanForecast, cleanObservations, cleanLake, checkForecast, checkObservations, checkLake, checkLevel, crossCheck, type Check } from '../services/validate';
 import { learn, type Personal, type SpeciesKey } from '../fishing/learn';
 
@@ -47,6 +48,8 @@ export interface AppData {
   reloadCatches: () => void;
   personal: Personal;
   lakeInfo: Lake | null;
+  /** everything resolved for the selected spot (lake, stations, models) — null while resolving */
+  region: Region | null;
   health: Check[];
   target: SpeciesId | 'all';
   setTarget: (t: SpeciesId | 'all') => void;
@@ -66,14 +69,25 @@ export const useApp = () => {
 };
 
 const REFRESH_MS = 10 * 60e3;
-/** BAFU station for Zugersee — set once its station name has been verified; until then the nominal level is used. */
-const ZUG_STATION = '2017'; // verified: BAFU station name "Zug", level ≈ 413.2 m (2026-11-04)
+const regionCache = new Map<string, Promise<Region>>();
+const regionOf = (s: Spot) => {
+  const k = `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`;
+  if (!regionCache.has(k)) regionCache.set(k, resolveRegion(s.lat, s.lng).catch((e) => { regionCache.delete(k); throw e; }));
+  return regionCache.get(k)!;
+};
 
 export function useAppDataProvider(): AppData {
   const [spots, setSpots] = useState<Spot[]>(loadSpots);
   const [spotId, setSpotId] = useState<string>(loadSelected);
   const spot = spots.find((s) => s.id === spotId) ?? MAIN_SPOT;
-  const lakeInfo = useMemo(() => lakeOf(spot.lat, spot.lng), [spot]);
+  const [region, setRegion] = useState<Region | null>(null);
+  useEffect(() => {
+    let live = true;
+    setRegion(null);
+    regionOf(spot).then((r) => live && setRegion(r)).catch(() => undefined);
+    return () => { live = false; };
+  }, [spot.lat, spot.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lakeInfo = useMemo(() => rulesForRegion(region, spot.lat, spot.lng), [region, spot.lat, spot.lng]);
   const [selT, setSelT] = useState<number | null>(null);
   const [target, setTargetS] = useState<SpeciesId | 'all'>(() => { try { return (localStorage.getItem('aufish:target') as SpeciesId | 'all') ?? 'all'; } catch { return 'all'; } });
   const setTarget = (x: SpeciesId | 'all') => { setTargetS(x); try { localStorage.setItem('aufish:target', x); } catch { /* ignore */ } };
@@ -89,6 +103,7 @@ export function useAppDataProvider(): AppData {
     return c ? { data: c.data, fetchedAt: c.fetchedAt, status: 'cached' } : init;
   };
   const [forecast, setF] = useState<Loaded<ParsedForecast>>(() => cached(fk));
+  const stAbbr = region?.station?.abbr ?? null, lvId = region?.level?.id ?? null;
   const [obs, setO] = useState<Loaded<Observation[]>>(() => cached('obs'));
   const [lake, setL] = useState<Loaded<LakeSeries>>(() => cached(lk));
   const [level, setLv] = useState<Loaded<Level>>(() => cached('level'));
@@ -102,36 +117,43 @@ export function useAppDataProvider(): AppData {
     setF(cached(fk));
     setL(cached(lk));
   }, [fk, lk]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (region) setO(stAbbr ? cached(`obs-${stAbbr}`) : { ...init, status: 'error' as const }); }, [stAbbr, region]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (region) setLv(lvId ? cached(`level-${lvId}`) : { ...init, status: 'error' as const }); }, [lvId, region]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
     setR(true);
     const s = spot;
+    const r = region;
+    const wm = r?.waterModel;
     await Promise.all([
       loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, 7), (j) => cleanForecast(parseForecast(j)).data, false, 3).then(setF),
-      loadSource('obs', '/api/observations', (j) => {
+      r?.station ? loadSource(`obs-${r.station.abbr}`, `/api/observations?station=${r.station.abbr}`, (j) => {
         const o = (j as { observations?: Observation[] }).observations;
         if (!Array.isArray(o) || !o.length) throw new Error('invalid response');
         return cleanObservations(o);
-      }, false, 2).then(setO),
-      loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${lakeOf(s.lat, s.lng)?.alplakes.model ?? 'delft3d-flow'}&key=${lakeOf(s.lat, s.lng)?.alplakes.key ?? 'zurich'}`, (j) => {
-        const r = cleanLake(parseLakePoint((j as { raw: unknown }).raw));
-        if (r.distanceM != null && r.distanceM > 1500) throw new Error('outside lake model');
-        return r;
-      }, false, 2).then(setL),
-      loadSource(`level-${lakeOf(s.lat, s.lng)?.id === 'zugersee' ? 'zug' : 'zh'}`, `/api/level?station=${lakeOf(s.lat, s.lng)?.id === 'zugersee' ? ZUG_STATION : '2209'}`, (j) => {
-        const r = j as { level?: number; time?: string; stationName?: string };
-        if (typeof r.level !== 'number') throw new Error('Seviye yok');
-        return { level: r.level, time: r.time ?? null, stationName: r.stationName ?? null };
-      }, false, 1).then(setLv),
+      }, false, 2).then(setO) : Promise.resolve(),
+      wm ? loadSource(`lake-${s.id}`, wm.kind === '3d'
+        ? `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${wm.model}&key=${wm.key}`
+        : `/api/lake?depth=1&model=simstrat&key=${wm.key}`, (j) => {
+        const x = cleanLake(parseLakePoint((j as { raw: unknown }).raw));
+        if (x.distanceM != null && x.distanceM > 1500) throw new Error('outside lake model');
+        return x;
+      }, false, 2).then(setL) : Promise.resolve(setL({ ...init, status: 'error' })),
+      r?.level ? loadSource(`level-${r.level.id}`, `/api/level?station=${r.level.id}`, (j) => {
+        const x = j as { level?: number; time?: string; stationName?: string };
+        if (typeof x.level !== 'number') throw new Error('Seviye yok');
+        return { level: x.level, time: x.time ?? null, stationName: x.stationName ?? null };
+      }, false, 1).then(setLv) : Promise.resolve(),
     ]);
     setLast(Date.now());
     setR(false);
     busy.current = false;
-  }, [spot]);
+  }, [spot, region]);
 
   useEffect(() => {
+    if (!region) return;
     refresh();
     const id = setInterval(refresh, REFRESH_MS);
     const vis = () => document.visibilityState === 'visible' && refresh();
@@ -145,12 +167,19 @@ export function useAppDataProvider(): AppData {
   }, [refresh]);
 
   useEffect(() => {
-    loadBathy().then((b) => { setBathy(b); setBState(b ? 'ok' : 'none'); });
-  }, []);
+    setBState('loading');
+    loadBathyFor([spot]).then((b) => { setBathy(b); setBState(b && b.grids.length ? 'ok' : 'none'); });
+  }, [spot.lat, spot.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const levelValue = level.data?.level ?? (lakeInfo ? NOMINAL_BY_LAKE[lakeInfo.id] : NOMINAL_LEVEL);
-  const levelIsLive = level.data != null;
-  const geo = useMemo(() => (bathy ? spotGeo(bathy, spot.lat, spot.lng, levelValue) : null), [bathy, spot, levelValue]);
+  // live BAFU level; otherwise the VECTOR25 nominal lake altitude (labelled as nominal in the UI)
+  const levelValue = (level.data && level.status !== 'error' ? level.data.level : null) ?? region?.lake?.alt ?? NOMINAL_LEVEL;
+  const levelIsLive = level.data != null && level.status !== 'error';
+  const geo = useMemo<SpotGeo | null>(() => {
+    const b = bathy && bathy.grids.length ? spotGeo(bathy, spot.lat, spot.lng, levelValue) : null;
+    if (b && b.maxDepthNear != null) return b;
+    // no depth map here: orientation from the lake outline (depth unknown)
+    return region?.shore ? { maxDepthNear: null, distTo5m: null, shoreFacing: region.shore.shoreFacing } : b;
+  }, [bathy, spot, levelValue, region]);
 
   const lakePts = useMemo(() => (lake.data?.points ?? []).filter((p) => p.temp != null) as { t: number; temp: number }[], [lake.data]);
   const waterTempAt = useCallback((t: number) => {
@@ -181,6 +210,7 @@ export function useAppDataProvider(): AppData {
       maxDepthNear: geo.maxDepthNear,
       shoreFacing: geo.shoreFacing,
       fetchFor: (d: number) => {
+        if (region?.shore) return region.shore.fetchFor(d); // exact, from the lake outline
         const k = Math.round(d / 22.5) % 16;
         if (!fetchCache.has(k)) fetchCache.set(k, bathy ? fetchM(bathy, spot.lat, spot.lng, k * 22.5) : 0);
         return fetchCache.get(k)!;
@@ -203,7 +233,7 @@ export function useAppDataProvider(): AppData {
       }
     });
     return out;
-  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend, personal, lakeInfo]);
+  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend, personal, lakeInfo, region]);
 
   const hourIdx = useMemo(() => {
     const f = forecast.data;
@@ -213,10 +243,13 @@ export function useAppDataProvider(): AppData {
     return i >= 0 ? i : currentHourIndex(f.times);
   }, [forecast.data, selT]);
 
+  // only check sources that exist for this region (e.g. no level station on many small lakes)
   const health = useMemo(() => [
-    ...checkForecast(forecast.data), ...checkObservations(obs.data), ...checkLake(lake.data),
-    ...checkLevel(level.data?.level ?? null, level.data?.time ?? null), ...crossCheck(forecast.data, obs.data),
-  ], [forecast.data, obs.data, lake.data, level.data]);
+    ...checkForecast(forecast.data),
+    ...(region?.station ? [...checkObservations(obs.data), ...crossCheck(forecast.data, obs.data)] : []),
+    ...(region?.waterModel ? checkLake(lake.data) : []),
+    ...(region?.level ? checkLevel(level.data?.level ?? null, level.data?.time ?? null) : []),
+  ], [forecast.data, obs.data, lake.data, level.data, region]);
 
   const persist = (next: Spot[]) => { setSpots(next); saveSpots(next); };
   return {
@@ -228,7 +261,7 @@ export function useAppDataProvider(): AppData {
     toggleFav: (id) => persist(spots.map((s) => (s.id === id ? { ...s, fav: !s.fav } : s))),
     selT, setSelT, hourIdx,
     forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterIsExtrapolated, waterTrend, scores,
-    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo, health, target, setTarget,
+    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo, region, health, target, setTarget,
     refresh, refreshing, lastRefresh,
   };
 }

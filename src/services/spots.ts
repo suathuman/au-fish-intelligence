@@ -7,7 +7,8 @@ export interface Spot {
   lat: number;
   lng: number;
   builtin?: boolean;
-  cantonChecked: boolean; // true = swissBOUNDARIES3D confirmed Kanton ZH
+  cantonChecked: boolean; // true = swissBOUNDARIES3D confirmed the point is in Switzerland
+  canton?: string;
   fav?: boolean;
 }
 

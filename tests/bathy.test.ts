@@ -17,7 +17,7 @@ describe('bathymetry', () => {
   });
   it('samples the right cell', () => {
     const o = merc(47.25, 8.64);
-    const g: Grid = { meta: { file: '', w: 2, h: 2, x0: o.x, y1: o.y, px: 10, ground_m: 7, bounds: [[0, 0], [0, 0]], cells: 4 }, elev: new Float32Array([1, 2, 3, 4]) };
+    const g: Grid = { id: 't', meta: { file: '', w: 2, h: 2, x0: o.x, y1: o.y, px: 10, ground_m: 7, bounds: [[0, 0], [0, 0]], cells: 4 }, elev: new Float32Array([1, 2, 3, 4]) };
     const p = unmerc(o.x + 15, o.y - 15);
     expect(sample(g, p.lat, p.lng)).toBe(4);
     expect(Number.isNaN(sample(g, 47.3, 8.7))).toBe(true);

@@ -3,7 +3,8 @@ import { useI18n, DICTS } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { inClosedSeason, type LegalRule } from '../fishing/rules';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
-import { SPECIES, MINOR, PRESENCE_SRC, RIGS, speciesForRig } from '../fishing/species';
+import { RIGS, speciesForRig, speciesInLake } from '../fishing/species';
+import { PRESENCE } from '../fishing/lakes';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
@@ -24,7 +25,9 @@ export default function Guide() {
   const [open, setOpen] = useState<string | null>(null);
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
   const lake = lakeById(lakeId);
-  const list = SPECIES.filter((s) => s.lakes.includes(lakeId));
+  const { list, verified, minor } = speciesInLake(lakeId);
+  const pr = PRESENCE[lakeId];
+  const sorted = [...LAKES].sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const now = Date.now();
   const has = (k: string) => k in DICTS.tr;
 
@@ -48,12 +51,13 @@ export default function Guide() {
           <button className={tab === 'fish' ? 'on' : ''} onClick={() => setTab('fish')}>{t('sg.fish')}</button>
           <button className={tab === 'rigs' ? 'on' : ''} onClick={() => setTab('rigs')}>{t('sg.tackle')}</button>
         </div>
-        <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{LAKES.map((l) => <option key={l.id} value={l.id}>{t(l.nameKey)}</option>)}</select>
+        <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{sorted.map((l) => <option key={l.id} value={l.id}>{l.name}{l.id.startsWith('bodensee') ? ` – ${l.part.split(' ')[0]}` : ''}</option>)}</select>
       </div>
 
       {tab === 'fish' && (
         <>
-          <p className="pn-legend" style={{ marginTop: -6 }}>{t('sg.present')} ({list.length}). {t(PRESENCE_SRC[lakeId])}</p>
+          {verified && pr ? <p className="pn-legend" style={{ marginTop: -6 }}>{t('sg.presentSrc', { n: list.length, title: pr.source.title, year: pr.source.year })}</p>
+            : <p className="alert alert-dikkat small">{t('sg.presentNA')}</p>}
           <ul className="pn-list guide">
             {list.map((sp) => {
               const r = lake.rules.find((x) => x.species === sp.rule);
@@ -64,7 +68,7 @@ export default function Guide() {
                 <li key={sp.id}>
                   <button className="g-head" onClick={() => setOpen(isOpen ? null : sp.id)} aria-expanded={isOpen}>
                     <FishPhoto id={sp.id} credits={credits} />
-                    <span className="g-name"><b>{t(spNameKey(sp.rule))}</b><i>{sp.latin}</i>{st && <span className={`chip ${st.cls}`}>{st.txt}</span>}</span>
+                    <span className="g-name"><b>{t(spNameKey(sp.rule))}</b><i>{sp.latin}</i>{st && <span className={`chip ${st.cls}`}>{st.txt}</span>}{sp.status === 'listed' && <span className="chip c-dikkat">{t('sg.notCaught')}</span>}</span>
                     <IcChevron size={16} className={`g-chev ${isOpen ? 'up' : ''}`} />
                   </button>
                   {isOpen && (
@@ -75,14 +79,14 @@ export default function Guide() {
                         <dt>{t('sg.how')}</dt><dd>{t(`sg.${sp.id}.how` as TKey)}</dd>
                         {has(`sg.${sp.id}.bait`) && <><dt>{t('sg.bait')}</dt><dd>{t(`sg.${sp.id}.bait` as TKey)}</dd></>}
                         <dt>{t('sg.best')}</dt><dd>{t(`sg.${sp.id}.best` as TKey)}</dd>
-                        <dt>{t(lake.nameKey)}</dt><dd>{ruleText(r)}</dd>
+                        <dt>{lake.name}</dt><dd>{ruleText(r)}{r?.conflict ? ` · ${t('lr.conflict')}` : ''}</dd>
                       </dl>
                       {sp.rigs.length > 0 && (
                         <div className="g-rigs">
                           {sp.rigs.map((rg) => <button key={rg} className="g-rig" onClick={() => { setTab('rigs'); setOpen(rg); }}><RigDrawing id={rg} /><span>{t(`rig.${rg}.name` as TKey)}</span></button>)}
                         </div>
                       )}
-                      {lakeId !== 'zugersee' && CATCH_2024[sp.rule] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[sp.rule].z.toLocaleString('de-CH'), o: CATCH_2024[sp.rule].o.toLocaleString('de-CH') })}</p>}
+                      {lakeId === 'zurichsee' && CATCH_2024[sp.rule] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[sp.rule].z.toLocaleString('de-CH'), o: CATCH_2024[sp.rule].o.toLocaleString('de-CH') })}</p>}
                       {c && <p className="g-credit"><a href={c.source} target="_blank" rel="noreferrer">{t('sg.photo', { author: c.author || '—', licence: c.licence })}</a></p>}
                     </div>
                   )}
@@ -90,7 +94,7 @@ export default function Guide() {
               );
             })}
           </ul>
-          <p className="pn-legend">{t('sg.minor', { list: MINOR[lakeId].join(', ') })}</p>
+          {minor.length > 0 && <p className="pn-legend">{t('sg.minor', { list: minor.join(', ') })}</p>}
         </>
       )}
 
@@ -114,8 +118,8 @@ export default function Guide() {
         </ul>
       )}
 
-      <p className="pn-legend">{t(lake.sourceKey)} {t(lake.hoursKey)}{lake.noteKey ? ` ${t(lake.noteKey)}` : ''}</p>
-      <p className="pn-legend">{t('sg.general')} {lakeId !== 'zugersee' ? t('sg.catchSrc') : ''}</p>
+      <p className="pn-legend">{t('sg.rulesFrom', { lake: lake.name, stand: lake.stand })}</p>
+      <p className="pn-legend">{t('sg.general')} {lakeId === 'zurichsee' ? t('sg.catchSrc') : ''}</p>
     </div>
   );
 }
