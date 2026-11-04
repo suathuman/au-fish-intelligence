@@ -297,3 +297,14 @@ body{background:var(--bg)}
 .tabs{background:rgba(10,26,38,.88)}
 .card,.days,.fday,.fishday,.slot{background:var(--surf);box-shadow:none;border-color:transparent}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* top day picker */
+.pn-days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 2px;scroll-snap-type:x proximity}
+.pn-days::-webkit-scrollbar{display:none}
+.pn-dchip{flex:none;scroll-snap-align:start;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 10px 8px;border-radius:16px;border:1px solid transparent;background:var(--surf);color:var(--fg2)}
+.pn-dchip .n{font-size:13px;font-weight:600;color:var(--fg)}
+.pn-dchip .d{font-size:11px;color:var(--mut)}
+.pn-dchip .sc{position:relative;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+.pn-dchip .sc i{position:absolute;top:0;right:-8px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.pn-dchip.on{background:var(--surf2);border-color:rgba(111,195,232,.55)}
+.pn{gap:22px}
+.pn-stat .k{white-space:nowrap;font-size:11px}

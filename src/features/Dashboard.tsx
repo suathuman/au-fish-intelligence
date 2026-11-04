@@ -3,7 +3,7 @@ import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { SourceLine, WindArrow, fmt, useAge } from '../components/ui';
 import { gustSafety } from '../lib/wind';
-import { fmtTime, zurichDateKey } from '../lib/time';
+import { fmtTime, fmtWeekdayShort, zurichDateKey } from '../lib/time';
 import { latestValid, maxGustSince } from '../services/meteoswiss';
 import { moonPhaseIndex } from '../lib/moon';
 import { dayScore } from '../fishing/engine';
@@ -54,6 +54,16 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           <span>{t('d.danger', { time: fmtTime(danger.t), what: (danger.weatherCode ?? 0) >= 95 ? t('d.dangerStorm') : t('d.dangerGust', { v: danger.windGust?.toFixed(0) ?? '' }) })}</span>
         </div>
       )}
+
+      <nav className="pn-days" aria-label={t('d.week')}>
+        {days.map((d, k) => (
+          <button key={d.date} className={`pn-dchip ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
+            <span className="n">{k === 0 ? t('day.today') : k === 1 ? t('day.tomorrow') : fmtWeekdayShort(Date.parse(d.date + 'T12:00:00Z'))}</span>
+            <span className="d">{dayShort(d.date)}</span>
+            <span className={`sc t-${scoreLevel(dayScores[k], false)}`}>{dayScores[k]}{k === bestIdx && <i />}</span>
+          </button>
+        ))}
+      </nav>
 
       {sel && ds && (
         <section className="pn-hero">

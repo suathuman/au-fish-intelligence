@@ -35,6 +35,7 @@ function build(loc: string) {
     day: new Intl.DateTimeFormat(loc, { timeZone: TIMEZONE, weekday: 'short', day: 'numeric', month: 'short' }),
     long: new Intl.DateTimeFormat(loc, { timeZone: TIMEZONE, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }),
     weekday: new Intl.DateTimeFormat(loc, { timeZone: TIMEZONE, weekday: 'long' }),
+    wshort: new Intl.DateTimeFormat(loc, { timeZone: TIMEZONE, weekday: 'short' }),
     dm: new Intl.DateTimeFormat(loc, { timeZone: TIMEZONE, day: 'numeric', month: 'short' }),
   };
 }
@@ -46,6 +47,7 @@ export const fmtTime = (ms: number) => fmts.time.format(new Date(ms));
 export const fmtDay = (ms: number) => fmts.day.format(new Date(ms));
 export const fmtLong = (ms: number) => fmts.long.format(new Date(ms));
 export const fmtWeekday = (ms: number) => fmts.weekday.format(new Date(ms));
+export const fmtWeekdayShort = (ms: number) => fmts.wshort.format(new Date(ms)).replace('.', '');
 export const fmtDayMonth = (ms: number) => fmts.dm.format(new Date(ms));
 
 /** Age as translation key + n, e.g. { key: 'time.min', n: 12 }. */
