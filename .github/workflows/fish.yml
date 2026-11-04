@@ -13,4 +13,4 @@ jobs:
       - run: mkdir -p public/fish && python3 scripts/fish_images.py && ls -la public/fish && cat public/fish/credits.json
       - run: |
           git config user.name "fish-bot"; git config user.email "actions@github.com"
-          git add public/fish && (git diff --cached --quiet || git commit -m "data: species photos from Wikimedia Commons") && git push
+          git add public/fish && (git diff --cached --quiet || git commit -m "data: species photos from Wikimedia Commons") && for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done
