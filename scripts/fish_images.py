@@ -14,6 +14,19 @@ SPECIES = {
   'felchen': [('en', 'Coregonus lavaretus'), ('en', 'Common whitefish'), ('de', 'Große Maräne')],
   'seesaibling': [('en', 'Arctic char'), ('de', 'Seesaibling')],
   'aesche': [('en', 'Grayling (species)'), ('de', 'Äsche')],
+  'truesche': [('en', 'Burbot'), ('de', 'Quappe')],
+  'rotauge': [('en', 'Common roach'), ('de', 'Rotauge')],
+  'rotfeder': [('en', 'Common rudd'), ('de', 'Rotfeder')],
+  'brachsmen': [('en', 'Common bream'), ('de', 'Brachse')],
+  'schleie': [('en', 'Tench'), ('de', 'Schleie')],
+  'karpfen': [('en', 'Common carp'), ('de', 'Karpfen')],
+  'alet': [('en', 'Common chub'), ('de', 'Döbel')],
+  'hasel': [('en', 'Common dace'), ('de', 'Hasel (Fisch)')],
+  'laube': [('en', 'Common bleak'), ('de', 'Ukelei')],
+  'kaulbarsch': [('en', 'Eurasian ruffe'), ('de', 'Kaulbarsch')],
+  'wels': [('en', 'Wels catfish'), ('de', 'Europäischer Wels')],
+  'barbe': [('en', 'Barbel (fish)'), ('en', 'Barbus barbus'), ('de', 'Barbe (Art)')],
+  'sonnenbarsch': [('en', 'Pumpkinseed'), ('de', 'Gemeiner Sonnenbarsch')],
 }
 # Species whose Wikipedia lead image is weak: prefer Commons "Quality images" / "Valued images" of living fish.
 SEARCH = {}  # free-text search proved unreliable (returned other species); only curated names are used
@@ -31,7 +44,8 @@ def fetch(url, binary=False):
   raise RuntimeError('rate limited: ' + url)
 get = fetch
 def strip(s): return html.unescape(re.sub('<[^>]+>', '', s or '')).strip()
-out = {}
+import os
+out = json.load(open('public/fish/credits.json')) if os.path.exists('public/fish/credits.json') else {}
 def commons(name):
   info = get('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action':'query','format':'json','titles':'File:'+name,'prop':'imageinfo','iiprop':'url|extmetadata|size','iiurlwidth':1000}))
   ip = next(iter(info['query']['pages'].values()))
@@ -43,6 +57,7 @@ def search(q):
     res += [x['title'][5:] for x in r.get('query', {}).get('search', []) if not re.search(r'dead|tot|market|markt|fillet|filet|cooked|dish|stamp|briefmarke', x['title'], re.I)]
   return res
 for sid, cands in SPECIES.items():
+  if sid in out and os.path.exists('public/fish/' + out[sid]['file']): continue
   names = [PREFER[sid]] if sid in PREFER else []
   if sid in SEARCH: names += search(SEARCH[sid])
   for wiki, article in cands:

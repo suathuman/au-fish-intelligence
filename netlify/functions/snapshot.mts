@@ -4,6 +4,9 @@ import { SMN_URL, parseSmnCsv } from '../../src/services/meteoswiss';
 import { AU_HARBOR } from '../../src/config/location';
 import { upstream } from '../lib/http';
 import { withLastGood } from '../lib/cache';
+import { checkForecast, checkObservations, crossCheck, cleanForecast, cleanObservations, type Check } from '../../src/services/validate';
+import type { ParsedForecast } from '../../src/services/openmeteo';
+import type { Observation } from '../../src/services/meteoswiss';
 import { lakePointUrl } from '../../src/services/alplakes';
 
 /**
@@ -15,8 +18,10 @@ export default async () => {
   const issuedAt = Date.now();
   const key = new Date(issuedAt).toISOString().slice(0, 13);
   const out: Record<string, unknown> = { issuedAt };
+  let fcData: ParsedForecast | null = null, obsData: Observation[] | null = null;
   try {
-    const f = parseForecast(await (await upstream(buildForecastUrl(AU_HARBOR.lat, AU_HARBOR.lng, 3))).json());
+    const f = cleanForecast(parseForecast(await (await upstream(buildForecastUrl(AU_HARBOR.lat, AU_HARBOR.lng, 7))).json())).data;
+    fcData = f;
     out.forecast = f.hours.filter((h) => h.t >= issuedAt - 3600e3).slice(0, 72).map((h) => ({
       t: h.t, w: h.perModelWind, g: h.perModelGust, d: h.perModelDir, temp: h.temperature,
     }));
@@ -24,7 +29,8 @@ export default async () => {
     out.forecastError = String(e);
   }
   try {
-    const obs = parseSmnCsv(await (await upstream(SMN_URL('wae', 'now'))).text());
+    const obs = cleanObservations(parseSmnCsv(await (await upstream(SMN_URL('wae', 'now'))).text()));
+    obsData = obs;
     for (const o of obs.filter((o) => o.t >= issuedAt - 2 * 3600e3 && o.windSpeed != null)) {
       await store.setJSON(`obs/${o.t}`, o);
     }
@@ -42,6 +48,8 @@ export default async () => {
     out.lakeError = String(e);
   }
   await store.setJSON(`fc/${key}`, out);
+  const checks: Check[] = [...checkForecast(fcData), ...checkObservations(obsData), ...crossCheck(fcData, obsData)];
+  await store.setJSON('health/latest', { checkedAt: issuedAt, ok: checks.every((c) => c.ok), checks, errors: { forecast: out.forecastError ?? null, obs: out.obsError ?? null, lake: out.lakeError ?? null } });
   return new Response('ok');
 };
 

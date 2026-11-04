@@ -23,3 +23,8 @@ export function FishPhoto({ id, credits, className }: { id: string; credits: Rec
   if (!c) return <span className={`fish-ph empty ${className ?? ''}`} aria-hidden="true" />;
   return <img className={`fish-ph ${className ?? ''}`} src={`/fish/${c.file}`} alt="" loading="lazy" decoding="async" />;
 }
+export const PHOTO_BY_RULE: Record<string, string> = {
+  Trüsche: 'truesche', Rotauge: 'rotauge', Rotfeder: 'rotfeder', Brachsmen: 'brachsmen', Schleie: 'schleie', Karpfen: 'karpfen',
+  Alet: 'alet', Hasel: 'hasel', Laube: 'laube', Kaulbarsch: 'kaulbarsch', Wels: 'wels', Barbe: 'barbe', Sonnenbarsch: 'sonnenbarsch',
+};
+Object.assign(PHOTO_ID, PHOTO_BY_RULE);

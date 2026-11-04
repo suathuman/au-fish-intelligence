@@ -11,6 +11,7 @@ import { sunTimes } from '../lib/sun';
 import { currentHourIndex, zurichDateKey } from '../lib/time';
 import { listCatches, type Catch } from '../services/journal';
 import { lakeOf, type Lake } from '../fishing/lakes';
+import { cleanForecast, cleanObservations, cleanLake, checkForecast, checkObservations, checkLake, checkLevel, crossCheck, type Check } from '../services/validate';
 import { learn, type Personal, type SpeciesKey } from '../fishing/learn';
 
 export interface Level { level: number; time: string | null; stationName: string | null }
@@ -46,6 +47,7 @@ export interface AppData {
   reloadCatches: () => void;
   personal: Personal;
   lakeInfo: Lake | null;
+  health: Check[];
   waterTrend: number | null;
   scores: Record<SpeciesId, Score[]>;
   refresh: () => void;
@@ -103,14 +105,14 @@ export function useAppDataProvider(): AppData {
     setR(true);
     const s = spot;
     await Promise.all([
-      loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, 7), (j) => parseForecast(j), false, 3).then(setF),
+      loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, 7), (j) => cleanForecast(parseForecast(j)).data, false, 3).then(setF),
       loadSource('obs', '/api/observations', (j) => {
         const o = (j as { observations?: Observation[] }).observations;
         if (!Array.isArray(o) || !o.length) throw new Error('invalid response');
-        return o;
+        return cleanObservations(o);
       }, false, 2).then(setO),
       loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${lakeOf(s.lat, s.lng)?.alplakes.model ?? 'delft3d-flow'}&key=${lakeOf(s.lat, s.lng)?.alplakes.key ?? 'zurich'}`, (j) => {
-        const r = parseLakePoint((j as { raw: unknown }).raw);
+        const r = cleanLake(parseLakePoint((j as { raw: unknown }).raw));
         if (r.distanceM != null && r.distanceM > 1500) throw new Error('outside lake model');
         return r;
       }, false, 2).then(setL),
@@ -207,6 +209,11 @@ export function useAppDataProvider(): AppData {
     return i >= 0 ? i : currentHourIndex(f.times);
   }, [forecast.data, selT]);
 
+  const health = useMemo(() => [
+    ...checkForecast(forecast.data), ...checkObservations(obs.data), ...checkLake(lake.data),
+    ...checkLevel(level.data?.level ?? null, level.data?.time ?? null), ...crossCheck(forecast.data, obs.data),
+  ], [forecast.data, obs.data, lake.data, level.data]);
+
   const persist = (next: Spot[]) => { setSpots(next); saveSpots(next); };
   return {
     spots, spot,
@@ -217,7 +224,7 @@ export function useAppDataProvider(): AppData {
     toggleFav: (id) => persist(spots.map((s) => (s.id === id ? { ...s, fav: !s.fav } : s))),
     selT, setSelT, hourIdx,
     forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterIsExtrapolated, waterTrend, scores,
-    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo,
+    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo, health,
     refresh, refreshing, lastRefresh,
   };
 }
