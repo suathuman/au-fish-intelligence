@@ -30,6 +30,11 @@ describe('Alplakes', () => {
     expect(s.distanceM).toBe(183);
     expect(lakeNow(s, Date.UTC(2026, 10, 3, 4))!.temp).toBe(15.255);
   });
+  it('parses the Nov-2026 shape (depth/distance as objects)', () => {
+    const s = parseLakePoint({ ...raw, depth: { data: 0.9, unit: 'm', description: 'x' }, distance: { data: 121.8, unit: 'm' } });
+    expect(s.depthM).toBe(0.9);
+    expect(s.distanceM).toBe(121.8);
+  });
   it('time format', () => expect(alplakesTime(Date.UTC(2026, 10, 3, 9))).toBe('202611030900'));
 });
 

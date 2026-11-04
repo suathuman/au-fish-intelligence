@@ -19,12 +19,14 @@ export function lakePointUrl(startMs: number, endMs: number, depthM: number, lat
 }
 
 const VarSchema = z.object({ data: z.array(z.number().nullable()), unit: z.string().optional() }).passthrough();
+const NumOrObj = z.union([z.number(), z.object({ data: z.number() }).passthrough()]).transform((v) => (typeof v === 'number' ? v : v.data));
 export const LakePointSchema = z.object({
   time: z.array(z.string()),
   lat: z.number(),
   lng: z.number(),
-  depth: z.number(),
-  distance: z.number().optional(),
+  // Alplakes returned plain numbers until Nov 2026, now { data, unit, description } objects — accept both.
+  depth: NumOrObj,
+  distance: NumOrObj.optional(),
   variables: z.object({ temperature: VarSchema }).passthrough(),
 });
 
