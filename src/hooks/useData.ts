@@ -10,6 +10,7 @@ import type { SpeciesId } from '../fishing/rules';
 import { sunTimes } from '../lib/sun';
 import { currentHourIndex, zurichDateKey } from '../lib/time';
 import { listCatches, type Catch } from '../services/journal';
+import { lakeOf, type Lake } from '../fishing/lakes';
 import { learn, type Personal, type SpeciesKey } from '../fishing/learn';
 
 export interface Level { level: number; time: string | null; stationName: string | null }
@@ -44,6 +45,7 @@ export interface AppData {
   catches: Catch[];
   reloadCatches: () => void;
   personal: Personal;
+  lakeInfo: Lake | null;
   waterTrend: number | null;
   scores: Record<SpeciesId, Score[]>;
   refresh: () => void;
@@ -65,6 +67,7 @@ export function useAppDataProvider(): AppData {
   const [spots, setSpots] = useState<Spot[]>(loadSpots);
   const [spotId, setSpotId] = useState<string>(loadSelected);
   const spot = spots.find((s) => s.id === spotId) ?? MAIN_SPOT;
+  const lakeInfo = useMemo(() => lakeOf(spot.lat, spot.lng), [spot]);
   const [selT, setSelT] = useState<number | null>(null);
   const [selDay, setSelDay] = useState<string>(() => zurichDateKey(Date.now()));
   const [catches, setCatches] = useState<Catch[]>([]);
@@ -104,7 +107,7 @@ export function useAppDataProvider(): AppData {
         if (!Array.isArray(o) || !o.length) throw new Error('invalid response');
         return o;
       }, false, 2).then(setO),
-      loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}`, (j) => {
+      loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${lakeOf(s.lat, s.lng)?.alplakes.model ?? 'delft3d-flow'}&key=${lakeOf(s.lat, s.lng)?.alplakes.key ?? 'zurich'}`, (j) => {
         const r = parseLakePoint((j as { raw: unknown }).raw);
         if (r.distanceM != null && r.distanceM > 1500) throw new Error('outside lake model');
         return r;
@@ -186,12 +189,13 @@ export function useAppDataProvider(): AppData {
         out[sp].push(scoreHour(sp, {
           hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null,
           sunrise: s.sunrise, sunset: s.sunset, waterTemp: wt, waterTrendPerDay: waterTrend, spot: spotCtx,
+          allowed: lakeInfo?.allowed,
           extra: personal.factor((sp[0].toUpperCase() + sp.slice(1)) as SpeciesKey, h),
         }));
       }
     });
     return out;
-  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend, personal]);
+  }, [forecast.data, geo, bathy, spot, waterTempAt, waterTrend, personal, lakeInfo]);
 
   const hourIdx = useMemo(() => {
     const f = forecast.data;
@@ -211,7 +215,7 @@ export function useAppDataProvider(): AppData {
     toggleFav: (id) => persist(spots.map((s) => (s.id === id ? { ...s, fav: !s.fav } : s))),
     selT, setSelT, hourIdx,
     forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterIsExtrapolated, waterTrend, scores,
-    selDay, setSelDay, catches, reloadCatches, personal,
+    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo,
     refresh, refreshing, lastRefresh,
   };
 }

@@ -6,6 +6,7 @@ import { Card, SourceLine, fmt } from '../components/ui';
 import { listCatches, putCatch, deleteCatch, compressPhoto, stats, type Catch } from '../services/journal';
 import { dirKey } from '../lib/ratings';
 import { LEGAL_RULES, FISHING_HOURS } from '../fishing/rules';
+import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
 import { TEMP_PREF, SPECIES_TR } from '../fishing/engine';
 import { RODS } from '../fishing/tackle';
 import { MODELS } from '../services/openmeteo';
@@ -194,22 +195,28 @@ function CatchRow({ c, onDelete }: { c: Catch; onDelete: () => void }) {
 
 function Rules() {
   const { t } = useI18n();
+  const app = useApp();
+  const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
+  const lake = lakeById(lakeId);
   const dm = (s: string) => s.split('-').reverse().join('.');
   return (
     <>
-      <Card title={t('rules.title')}>
+      <div className="seg">{LAKES.map((l) => <button key={l.id} className={l.id === lakeId ? 'on' : ''} onClick={() => setLakeId(l.id)}>{t(l.nameKey)}</button>)}</div>
+      <Card title={`${t(lake.nameKey)} (${lake.stand})`}>
         <div className="rtab">
           <div className="rt th"><span>{t('rules.species')}</span><span>{t('rules.min')}</span><span>{t('rules.closed')}</span><span>{t('rules.daily')}</span></div>
-          {LEGAL_RULES.map((r) => (
+          {lake.rules.map((r) => (
             <div key={r.species} className="rt">
               <span>{t(spNameKey(r.species))}</span>
               <span>{r.protectedAllYear ? t('rules.protected') : r.minSizeCm ? `${r.minSizeCm} cm` : t('rules.none')}</span>
               <span>{r.protectedAllYear ? t('rules.allYear') : r.closed ? `${dm(r.closed.from)}–${dm(r.closed.to)}` : t('rules.none')}</span>
-              <span>{r.protectedAllYear ? '0' : r.dailyLimit ?? t('rules.unlimited')}</span>
+              <span>{r.protectedAllYear ? '0' : r.dailyLimit ?? (lake.limitsStated ? t('rules.unlimited') : '—')}</span>
             </div>
           ))}
         </div>
-        <p className="note">{t('rules.src')}</p>
+        <p className="note">{t(lake.sourceKey)}</p>
+        <p className="note">{t(lake.hoursKey)}</p>
+        {lake.noteKey && <p className="note">{t(lake.noteKey)}</p>}
       </Card>
       <Card title={t('rules.unverified')}>
         <p className="small">{t('rules.hours', { s1: FISHING_HOURS.summer.from, s2: FISHING_HOURS.summer.to, w1: FISHING_HOURS.winter.from, w2: FISHING_HOURS.winter.to })}</p>

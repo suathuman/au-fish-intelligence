@@ -5,6 +5,7 @@ import { useI18n } from '../i18n';
 import { Card } from '../components/ui';
 import { bottomAt, renderGrid } from '../services/bathy';
 import { cantonOf, inZhBbox, distanceM, type Spot } from '../services/spots';
+import { ALLOWED_CANTONS } from '../fishing/lakes';
 import { IcStar, IcClose, IcHeart, IcLocate } from '../components/icons';
 
 const WMTS = (layer: string, ext: string) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
@@ -81,7 +82,7 @@ export default function MapView() {
 
   function addSpot(fav = false) {
     if (!pick) return;
-    const zh = pick.canton === 'ZH';
+    const zh = pick.canton != null && pick.canton !== 'checking' && ALLOWED_CANTONS.includes(pick.canton);
     const fallback = pick.canton == null && inZhBbox(pick.lat, pick.lng);
     if (!zh && !fallback) { setMsg(t('m.outside')); return; }
     const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || t('m.spotN', { n: app.spots.length }), lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), cantonChecked: zh, fav };
@@ -126,7 +127,7 @@ export default function MapView() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const nearest = myPos ? app.spots.map((s) => ({ s, d: distanceM(myPos.lat, myPos.lng, s.lat, s.lng) })).sort((a, b) => a.d - b.d)[0] : null;
   const goMain = () => { map.current?.setView([app.spots[0].lat, app.spots[0].lng], 17); app.selectSpot(app.spots[0].id); };
-  const canton = !pick ? '' : pick.canton === 'checking' ? t('m.checking') : pick.canton === 'ZH' ? t('m.zh') : pick.canton ? t('m.otherCanton', { c: pick.canton }) : t('m.cantonUnknown');
+  const canton = !pick ? '' : pick.canton === 'checking' ? t('m.checking') : pick.canton === 'ZH' ? t('m.zh') : pick.canton && ALLOWED_CANTONS.includes(pick.canton) ? `Kanton ${pick.canton} ✓` : pick.canton ? t('m.otherCanton', { c: pick.canton }) : t('m.cantonUnknown');
 
   return (
     <div className="stack">
@@ -148,8 +149,8 @@ export default function MapView() {
           <div className="form" style={{ marginTop: 10 }}>
             <input placeholder={t('m.namePh')} value={name} onChange={(e) => setName(e.target.value)} />
             <div className="btnrow" style={{ marginTop: 0 }}>
-              <button className="btn" style={{ flex: 1 }} onClick={() => addSpot(false)} disabled={pick.canton === 'checking' || (pick.canton != null && pick.canton !== 'ZH')}>{t('m.save')}</button>
-              <button className="btn-ghost heartbtn" onClick={() => addSpot(true)} disabled={pick.canton === 'checking' || (pick.canton != null && pick.canton !== 'ZH')} aria-label={t('fav.add')}><IcHeart size={18} /></button>
+              <button className="btn" style={{ flex: 1 }} onClick={() => addSpot(false)} disabled={pick.canton === 'checking' || (pick.canton != null && !ALLOWED_CANTONS.includes(pick.canton))}>{t('m.save')}</button>
+              <button className="btn-ghost heartbtn" onClick={() => addSpot(true)} disabled={pick.canton === 'checking' || (pick.canton != null && !ALLOWED_CANTONS.includes(pick.canton))} aria-label={t('fav.add')}><IcHeart size={18} /></button>
             </div>
           </div>
         </Card>

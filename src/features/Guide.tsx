@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
-import { LEGAL_RULES, inClosedSeason } from '../fishing/rules';
+import { inClosedSeason } from '../fishing/rules';
+import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
+import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
 import { FishPhoto, PHOTO_ID, useFishCredits } from '../components/fishPhoto';
 import { IcChevron } from '../components/icons';
@@ -16,14 +18,17 @@ const dm = (s: string) => s.split('-').reverse().join('.');
 export default function Guide() {
   const { t } = useI18n();
   const credits = useFishCredits();
+  const app = useApp();
   const [open, setOpen] = useState<string | null>('Egli');
-  const rules = ORDER.map((n) => LEGAL_RULES.find((r) => r.species === n)!).filter(Boolean);
+  const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
+  const lake = lakeById(lakeId);
+  const rules = ORDER.map((n) => lake.rules.find((r) => r.species === n)).filter((r): r is NonNullable<typeof r> => !!r);
   const now = Date.now();
 
   return (
     <div className="pn">
       <div className="pn-h"><h2>{t('sg.title')}</h2>
-        <select className="lake-sel" aria-label={t('sg.lake')} value="zurichsee" onChange={() => undefined}><option value="zurichsee">{t('sg.zurichsee')}</option></select>
+        <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{LAKES.map((l) => <option key={l.id} value={l.id}>{t(l.nameKey)}</option>)}</select>
       </div>
       <p className="pn-legend" style={{ marginTop: -4 }}>{t('sg.more')}</p>
       <ul className="pn-list guide">
@@ -49,10 +54,10 @@ export default function Guide() {
                     <dt>{t('sg.how')}</dt><dd>{t(k('how'))}</dd>
                     <dt>{t('sg.bait')}</dt><dd>{t(k('bait'))}</dd>
                     <dt>{t('sg.best')}</dt><dd>{t(k('best'))}</dd>
-                    <dt>{t('sg.rules')}</dt>
-                    <dd>{r.protectedAllYear ? t('leg.protected') : [r.minSizeCm ? t('leg.min', { cm: r.minSizeCm }) : null, r.closed ? t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) : null, r.dailyLimit ? t('leg.limit', { n: r.dailyLimit }) : t('leg.noLimit')].filter(Boolean).join(' · ')}</dd>
+                    <dt>{t(lake.nameKey)}</dt>
+                    <dd>{r.protectedAllYear ? t('leg.protected') : [r.minSizeCm ? t('leg.min', { cm: r.minSizeCm }) : null, r.closed ? t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) : null, r.dailyLimit ? t('leg.limit', { n: r.dailyLimit }) : lake.limitsStated ? t('leg.noLimit') : t('leg.limitNA')].filter(Boolean).join(' · ')}</dd>
                   </dl>
-                  {CATCH_2024[r.species] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[r.species].z.toLocaleString('de-CH'), o: CATCH_2024[r.species].o.toLocaleString('de-CH') })}</p>}
+                  {lakeId !== 'zugersee' && CATCH_2024[r.species] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[r.species].z.toLocaleString('de-CH'), o: CATCH_2024[r.species].o.toLocaleString('de-CH') })}</p>}
                   {c && <p className="g-credit"><a href={c.source} target="_blank" rel="noreferrer">{t('sg.photo', { author: c.author || '—', licence: c.licence })}</a></p>}
                 </div>
               )}
@@ -60,7 +65,8 @@ export default function Guide() {
           );
         })}
       </ul>
-      <p className="pn-legend">{t('sg.general')} {t('sg.catchSrc')}</p>
+      <p className="pn-legend">{t(lake.sourceKey)} {t(lake.hoursKey)}{lake.noteKey ? ` ${t(lake.noteKey)}` : ''}</p>
+      <p className="pn-legend">{t('sg.general')} {lakeId !== 'zugersee' ? t('sg.catchSrc') : ''}</p>
     </div>
   );
 }

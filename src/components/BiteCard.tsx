@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { ALL_SPECIES, SPECIES_TR } from '../fishing/engine';
-import { LEGAL_RULES, inClosedSeason, type SpeciesId } from '../fishing/rules';
+import { inClosedSeason, type SpeciesId } from '../fishing/rules';
 import { advise } from '../fishing/advice';
 import { RODS } from '../fishing/tackle';
 import { sunTimes } from '../lib/sun';
@@ -30,17 +30,20 @@ export default function BiteCard({ t0 }: { t0: number }) {
   const isTwilight = !!(sun.sunrise && sun.sunset && Math.min(Math.abs(t0 - sun.sunrise), Math.abs(t0 - sun.sunset)) <= 90 * 60e3);
   const adv = advise({ species: cur.species, hour: h, isDark, isTwilight, depthNear: app.geo?.maxDepthNear ?? null, waterTemp: app.waterTempAt(t0) });
   const rod = adv.rodId ? RODS.find((r) => r.id === adv.rodId) : null;
-  const legal = (name: string) => LEGAL_RULES.find((r) => r.species === name)!;
+  const lake = app.lakeInfo;
+  const RULES = lake?.rules ?? [];
+  const legal = (name: string) => RULES.find((r) => r.species === name);
   const legalText = (name: string) => {
     const r = legal(name);
+    if (!r) return { cls: 'c-yok', txt: lake ? t('leg.unknown') : t('leg.lakeNone') };
     if (r.protectedAllYear) return { cls: 'c-kotu', txt: t('leg.protected') };
     if (inClosedSeason(r, t0) && r.closed) return { cls: 'c-kotu', txt: t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) };
     const parts = [t('leg.open')];
     if (r.minSizeCm) parts.push(t('leg.min', { cm: r.minSizeCm }));
-    parts.push(r.dailyLimit ? t('leg.limit', { n: r.dailyLimit }) : t('leg.noLimit'));
+    parts.push(r.dailyLimit ? t('leg.limit', { n: r.dailyLimit }) : lake?.limitsStated === false ? t('leg.limitNA') : t('leg.noLimit'));
     return { cls: 'c-iyi', txt: parts.join(', ') };
   };
-  const others = LEGAL_RULES.filter((r) => !ALL_SPECIES.map((s) => SPECIES_TR[s]).includes(r.species));
+  const others = RULES.filter((r) => !ALL_SPECIES.map((s) => SPECIES_TR[s]).includes(r.species));
 
   return (
     <section className="pn-sec">
@@ -79,7 +82,7 @@ export default function BiteCard({ t0 }: { t0: number }) {
           {others.map((r) => { const l = legalText(r.species); return <div key={r.species} className="row small"><span className="oth"><FishPhoto id={r.species} credits={credits} className="xs" />{t(spNameKey(r.species))}</span><span className={`chip ${l.cls}`}>{l.txt}</span></div>; })}
         </div>
       </div>
-      <p className="pn-legend">{t('leg.note')}</p>
+      <p className="pn-legend">{lake ? t('leg.noteLake', { lake: t(lake.nameKey), stand: lake.stand }) : t('leg.lakeNone')}{lake?.noteKey ? ` ${t(lake.noteKey)}` : ''}</p>
     </section>
   );
 }

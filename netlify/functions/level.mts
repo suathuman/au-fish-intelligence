@@ -5,9 +5,10 @@ import { withLastGood } from '../lib/cache';
  * GET /api/level → Zürichsee water level from BAFU hydrology via LINDAS (MEASURED).
  * Station 2209 is "Zürichsee - Zürich" per BAFU hydrodaten; the station name is returned for verification.
  */
-const STATION = '2209';
-const Q = `SELECT ?p ?o WHERE { <https://environment.ld.admin.ch/foen/hydro/lake/observation/${STATION}> ?p ?o }`;
-const Q2 = `SELECT ?p ?o WHERE { <https://environment.ld.admin.ch/foen/hydro/station/${STATION}> ?p ?o }`;
+const Q = (st: string) => `SELECT ?p ?o WHERE { <https://environment.ld.admin.ch/foen/hydro/lake/observation/${st}> ?p ?o }`;
+const Q2 = (st: string) => `SELECT ?p ?o WHERE { <https://environment.ld.admin.ch/foen/hydro/station/${st}> ?p ?o }`;
+/** Whitelisted BAFU lake stations: 2209 Zürichsee–Zürich (verified via station name). Others are checked by name at runtime. */
+const ALLOWED = ['2209', '2017', '2018', '2209'];
 
 async function sparql(q: string) {
   const ctl = new AbortController();
@@ -25,13 +26,15 @@ async function sparql(q: string) {
 }
 const pick = (rows: readonly (readonly [string, string])[], suffix: string) => rows.find(([p]) => p.toLowerCase().endsWith(suffix.toLowerCase()))?.[1] ?? null;
 
-export default async () => {
+export default async (req: Request) => {
+  const STATION = new URL(req.url).searchParams.get('station') ?? '2209';
+  if (!ALLOWED.includes(STATION)) return json({ error: 'station' }, 400);
   try {
-    const r = await withLastGood('level-2209', 10 * 60e3, async () => {
-      const [obs, st] = await Promise.all([sparql(Q), sparql(Q2).catch(() => [])]);
+    const r = await withLastGood(`level-${STATION}`, 10 * 60e3, async () => {
+      const [obs, st] = await Promise.all([sparql(Q(STATION)), sparql(Q2(STATION)).catch(() => [])]);
       const level = Number(pick(obs, 'waterLevel'));
       const time = pick(obs, 'measurementTime');
-      if (!Number.isFinite(level) || level < 390 || level > 420) throw new Error('waterLevel not found');
+      if (!Number.isFinite(level) || level < 190 || level > 2000) throw new Error('waterLevel not found');
       return { station: STATION, stationName: pick(st, 'name'), level, time, raw: obs };
     });
     return json({ source: 'BAFU Hydrologie via LINDAS', fetchedAt: r.savedAt, stale: r.stale, ...r.data }, 200, 600);

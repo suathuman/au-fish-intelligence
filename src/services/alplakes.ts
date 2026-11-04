@@ -29,7 +29,7 @@ export const LakePointSchema = z.object({
 });
 
 export interface LakeSeries {
-  model: 'delft3d-flow';
+  model: string;
   gridLat: number;
   gridLng: number;
   depthM: number;

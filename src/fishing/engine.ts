@@ -43,6 +43,8 @@ export interface ScoreInput {
   spot?: SpotContext;
   /** optional personal factor learned from the user's own log */
   extra?: Factor | null;
+  /** lake-specific legal-hours check; defaults to Zürichsee hours */
+  allowed?: (ms: number) => boolean;
 }
 
 export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
@@ -58,7 +60,7 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   const gs = gustSafety(h.windGust);
   if (gs === 'tehlike') { blocked = true; add('gust', 'fx.safety', -100, 'fd.gustDanger', { v: n0(h.windGust!) }); }
   else if (gs === 'dikkat') add('gust', 'fx.gust', -12, 'fd.gustCare', { v: n0(h.windGust!) });
-  if (!withinFishingHours(lp.hour, isZurichSummerTime(h.t))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
+  if (!(inp.allowed ? inp.allowed(h.t) : withinFishingHours(lp.hour, isZurichSummerTime(h.t)))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
 
   // Season
   const month = Number(lp.date.slice(5, 7));
