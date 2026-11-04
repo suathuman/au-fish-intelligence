@@ -48,6 +48,8 @@ export interface AppData {
   personal: Personal;
   lakeInfo: Lake | null;
   health: Check[];
+  target: SpeciesId | 'all';
+  setTarget: (t: SpeciesId | 'all') => void;
   waterTrend: number | null;
   scores: Record<SpeciesId, Score[]>;
   refresh: () => void;
@@ -73,6 +75,8 @@ export function useAppDataProvider(): AppData {
   const spot = spots.find((s) => s.id === spotId) ?? MAIN_SPOT;
   const lakeInfo = useMemo(() => lakeOf(spot.lat, spot.lng), [spot]);
   const [selT, setSelT] = useState<number | null>(null);
+  const [target, setTargetS] = useState<SpeciesId | 'all'>(() => { try { return (localStorage.getItem('aufish:target') as SpeciesId | 'all') ?? 'all'; } catch { return 'all'; } });
+  const setTarget = (x: SpeciesId | 'all') => { setTargetS(x); try { localStorage.setItem('aufish:target', x); } catch { /* ignore */ } };
   const [selDay, setSelDay] = useState<string>(() => zurichDateKey(Date.now()));
   const [catches, setCatches] = useState<Catch[]>([]);
   const reloadCatches = useCallback(() => { listCatches().then(setCatches).catch(() => undefined); }, []);
@@ -224,7 +228,7 @@ export function useAppDataProvider(): AppData {
     toggleFav: (id) => persist(spots.map((s) => (s.id === id ? { ...s, fav: !s.fav } : s))),
     selT, setSelT, hourIdx,
     forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterIsExtrapolated, waterTrend, scores,
-    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo, health,
+    selDay, setSelDay, catches, reloadCatches, personal, lakeInfo, health, target, setTarget,
     refresh, refreshing, lastRefresh,
   };
 }

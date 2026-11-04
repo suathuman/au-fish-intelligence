@@ -1,70 +1,119 @@
 import { useState } from 'react';
-import { useI18n } from '../i18n';
+import { useI18n, DICTS } from '../i18n';
 import type { TKey } from '../i18n/tr';
-import { inClosedSeason } from '../fishing/rules';
+import { inClosedSeason, type LegalRule } from '../fishing/rules';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
+import { SPECIES, MINOR, PRESENCE_SRC, RIGS, speciesForRig } from '../fishing/species';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { FishPhoto, PHOTO_ID, useFishCredits } from '../components/fishPhoto';
+import { FishPhoto, useFishCredits } from '../components/fishPhoto';
+import { RigDrawing } from '../components/Rigs';
 import { IcChevron } from '../components/icons';
 
 /** Angler catch 2024 in kg (Konkordat Zürichsee–Linthkanal–Walensee, Jahresbericht 2024). Felchen = "Felchenartige". */
 const CATCH_2024: Record<string, { z: number; o: number }> = {
   Forelle: { z: 229, o: 87 }, Felchen: { z: 9857, o: 6290 }, Hecht: { z: 6648, o: 1921 }, Egli: { z: 8485, o: 568 },
 };
-const ORDER = ['Egli', 'Hecht', 'Zander', 'Felchen', 'Forelle', 'Seesaibling', 'Äsche'];
 const dm = (s: string) => s.split('-').reverse().join('.');
 
 export default function Guide() {
   const { t } = useI18n();
   const credits = useFishCredits();
   const app = useApp();
-  const [open, setOpen] = useState<string | null>('Egli');
+  const [tab, setTab] = useState<'fish' | 'rigs'>('fish');
+  const [open, setOpen] = useState<string | null>(null);
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
   const lake = lakeById(lakeId);
-  const rules = ORDER.map((n) => lake.rules.find((r) => r.species === n)).filter((r): r is NonNullable<typeof r> => !!r);
+  const list = SPECIES.filter((s) => s.lakes.includes(lakeId));
   const now = Date.now();
+  const has = (k: string) => k in DICTS.tr;
+
+  const ruleText = (r: LegalRule | undefined) => {
+    if (!r) return t('sg.noRule');
+    if (r.protectedAllYear) return t('leg.protected');
+    return [r.minSizeCm ? t('leg.min', { cm: r.minSizeCm }) : null, r.closed ? t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) : null,
+      r.dailyLimit ? t('leg.limit', { n: r.dailyLimit }) : lake.limitsStated ? t('leg.noLimit') : t('leg.limitNA')].filter(Boolean).join(' · ');
+  };
+  const status = (r: LegalRule | undefined) => {
+    if (!r) return null;
+    if (r.protectedAllYear) return { cls: 'c-kotu', txt: t('leg.protected') };
+    if (r.closed && inClosedSeason(r, now)) return { cls: 'c-kotu', txt: t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) };
+    return { cls: 'c-iyi', txt: t('leg.open') };
+  };
 
   return (
     <div className="pn">
-      <div className="pn-h"><h2>{t('sg.title')}</h2>
+      <div className="pn-h">
+        <div className="seg seg-sm">
+          <button className={tab === 'fish' ? 'on' : ''} onClick={() => setTab('fish')}>{t('sg.fish')}</button>
+          <button className={tab === 'rigs' ? 'on' : ''} onClick={() => setTab('rigs')}>{t('sg.tackle')}</button>
+        </div>
         <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{LAKES.map((l) => <option key={l.id} value={l.id}>{t(l.nameKey)}</option>)}</select>
       </div>
-      <p className="pn-legend" style={{ marginTop: -4 }}>{t('sg.more')}</p>
-      <ul className="pn-list guide">
-        {rules.map((r) => {
-          const id = PHOTO_ID[r.species];
-          const closed = inClosedSeason(r, now);
-          const isOpen = open === r.species;
-          const k = (f: string) => `sg.${id}.${f}` as TKey;
-          const c = credits[id];
-          const status = r.protectedAllYear ? { cls: 'c-kotu', txt: t('leg.protected') } : closed && r.closed ? { cls: 'c-kotu', txt: t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) } : { cls: 'c-iyi', txt: t('leg.open') };
-          return (
-            <li key={r.species}>
-              <button className="g-head" onClick={() => setOpen(isOpen ? null : r.species)} aria-expanded={isOpen}>
-                <FishPhoto id={id} credits={credits} />
-                <span className="g-name"><b>{t(spNameKey(r.species))}</b><span className={`chip ${status.cls}`}>{status.txt}</span></span>
-                <IcChevron size={16} className={`g-chev ${isOpen ? 'up' : ''}`} />
-              </button>
-              {isOpen && (
-                <div className="g-body">
-                  {c && <img className="g-hero" src={`/fish/${c.file}`} alt={t(spNameKey(r.species))} loading="lazy" />}
-                  <dl>
-                    <dt>{t('sg.where')}</dt><dd>{t(k('where'))}</dd>
-                    <dt>{t('sg.how')}</dt><dd>{t(k('how'))}</dd>
-                    <dt>{t('sg.bait')}</dt><dd>{t(k('bait'))}</dd>
-                    <dt>{t('sg.best')}</dt><dd>{t(k('best'))}</dd>
-                    <dt>{t(lake.nameKey)}</dt>
-                    <dd>{r.protectedAllYear ? t('leg.protected') : [r.minSizeCm ? t('leg.min', { cm: r.minSizeCm }) : null, r.closed ? t('leg.closed', { from: dm(r.closed.from), to: dm(r.closed.to) }) : null, r.dailyLimit ? t('leg.limit', { n: r.dailyLimit }) : lake.limitsStated ? t('leg.noLimit') : t('leg.limitNA')].filter(Boolean).join(' · ')}</dd>
-                  </dl>
-                  {lakeId !== 'zugersee' && CATCH_2024[r.species] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[r.species].z.toLocaleString('de-CH'), o: CATCH_2024[r.species].o.toLocaleString('de-CH') })}</p>}
-                  {c && <p className="g-credit"><a href={c.source} target="_blank" rel="noreferrer">{t('sg.photo', { author: c.author || '—', licence: c.licence })}</a></p>}
+
+      {tab === 'fish' && (
+        <>
+          <p className="pn-legend" style={{ marginTop: -6 }}>{t('sg.present')} ({list.length}). {t(PRESENCE_SRC[lakeId])}</p>
+          <ul className="pn-list guide">
+            {list.map((sp) => {
+              const r = lake.rules.find((x) => x.species === sp.rule);
+              const st = status(r);
+              const isOpen = open === sp.id;
+              const c = credits[sp.id];
+              return (
+                <li key={sp.id}>
+                  <button className="g-head" onClick={() => setOpen(isOpen ? null : sp.id)} aria-expanded={isOpen}>
+                    <FishPhoto id={sp.id} credits={credits} />
+                    <span className="g-name"><b>{t(spNameKey(sp.rule))}</b><i>{sp.latin}</i>{st && <span className={`chip ${st.cls}`}>{st.txt}</span>}</span>
+                    <IcChevron size={16} className={`g-chev ${isOpen ? 'up' : ''}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="g-body">
+                      {c && <img className="g-hero" src={`/fish/${c.file}`} alt={t(spNameKey(sp.rule))} loading="lazy" />}
+                      <dl>
+                        <dt>{t('sg.where')}</dt><dd>{t(`sg.${sp.id}.where` as TKey)}</dd>
+                        <dt>{t('sg.how')}</dt><dd>{t(`sg.${sp.id}.how` as TKey)}</dd>
+                        {has(`sg.${sp.id}.bait`) && <><dt>{t('sg.bait')}</dt><dd>{t(`sg.${sp.id}.bait` as TKey)}</dd></>}
+                        <dt>{t('sg.best')}</dt><dd>{t(`sg.${sp.id}.best` as TKey)}</dd>
+                        <dt>{t(lake.nameKey)}</dt><dd>{ruleText(r)}</dd>
+                      </dl>
+                      {sp.rigs.length > 0 && (
+                        <div className="g-rigs">
+                          {sp.rigs.map((rg) => <button key={rg} className="g-rig" onClick={() => { setTab('rigs'); setOpen(rg); }}><RigDrawing id={rg} /><span>{t(`rig.${rg}.name` as TKey)}</span></button>)}
+                        </div>
+                      )}
+                      {lakeId !== 'zugersee' && CATCH_2024[sp.rule] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[sp.rule].z.toLocaleString('de-CH'), o: CATCH_2024[sp.rule].o.toLocaleString('de-CH') })}</p>}
+                      {c && <p className="g-credit"><a href={c.source} target="_blank" rel="noreferrer">{t('sg.photo', { author: c.author || '—', licence: c.licence })}</a></p>}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="pn-legend">{t('sg.minor', { list: MINOR[lakeId].join(', ') })}</p>
+        </>
+      )}
+
+      {tab === 'rigs' && (
+        <ul className="pn-list">
+          {RIGS.map((rg) => {
+            const who = speciesForRig(rg, lakeId);
+            if (!who.length) return null;
+            return (
+              <li key={rg} className={`rig ${open === rg ? 'hl' : ''}`}>
+                <RigDrawing id={rg} />
+                <div className="rig-t">
+                  <b>{t(`rig.${rg}.name` as TKey)}</b>
+                  <p>{t(`rig.${rg}.what` as TKey)}</p>
+                  <p className="muted">{t(`rig.${rg}.use` as TKey)}</p>
+                  <div className="rig-who">{who.map((s) => <span key={s.id} className="chip c-yok"><FishPhoto id={s.id} credits={credits} className="xs" />{t(spNameKey(s.rule))}</span>)}</div>
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
       <p className="pn-legend">{t(lake.sourceKey)} {t(lake.hoursKey)}{lake.noteKey ? ` ${t(lake.noteKey)}` : ''}</p>
       <p className="pn-legend">{t('sg.general')} {lakeId !== 'zugersee' ? t('sg.catchSrc') : ''}</p>
     </div>

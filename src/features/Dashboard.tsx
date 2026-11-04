@@ -8,9 +8,13 @@ import { latestValid, maxGustSince } from '../services/meteoswiss';
 import { moonPhaseIndex } from '../lib/moon';
 import { dayScore } from '../fishing/engine';
 import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
-import { useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey } from '../components/day';
+import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey, tempRange } from '../components/day';
 import { DepthProfile } from '../components/sheets';
 import BiteCard from '../components/BiteCard';
+import { HealthLine } from '../components/Health';
+import PotentialSpots from '../components/PotentialSpots';
+import { TEMP_PREF } from '../fishing/engine';
+import type { MergedHour } from '../services/openmeteo';
 import { currentHourIndex } from '../lib/time';
 import { IcAlert, IcChevron } from '../components/icons';
 import type { TKey } from '../i18n/tr';
@@ -19,6 +23,8 @@ import type { TKey } from '../i18n/tr';
  * Panel — one calm column, Apple-Weather style: a verdict sentence first, then "now", then the day,
  * then the week. Details live one tap away in the hour sheet.
  */
+const avgCloud = (hs: MergedHour[]) => { const c = hs.map((h) => h.cloud).filter((x): x is number => x != null); return c.length ? c.reduce((a, b) => a + b, 0) / c.length : null; };
+
 export default function Dashboard({ goFish }: { goFish: () => void }) {
   const app = useApp();
   const { t } = useI18n();
@@ -26,6 +32,8 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const dayName = useDayName();
   const f = app.forecast.data;
   const best = useBestByHour();
+  const present = useLakeSpecies();
+  const tgt = app.target !== 'all' && present.includes(app.target) ? app.target : null;
   const days = useMemo(() => groupDays(best).slice(0, 7), [best]);
   const hoursByDay = useMemo(() => groupDays(f?.hours ?? []), [f]);
   const sel = days.find((d) => d.date === app.selDay) ?? days[0];
@@ -67,6 +75,13 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         ))}
       </nav>
 
+      <div className="pn-target" role="group" aria-label={t('tg.label')}>
+        <span>{t('tg.label')}</span>
+        {(['all', ...present] as const).map((x) => (
+          <button key={x} className={app.target === x || (x === 'all' && !present.includes(app.target as never)) ? 'on' : ''} onClick={() => app.setTarget(x)}>{x === 'all' ? t('tg.all') : t(spKey(x))}</button>
+        ))}
+      </div>
+
       {sel && ds && (
         <section className="pn-hero">
           <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
@@ -76,28 +91,40 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           </div>
           <p className="pn-sum">{daySummary(t, sel.items, selHours)}{top ? `. ${t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}` : ''}</p>
 
+          {top && (() => {
+            const pos = top.s.factors.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
+            const neg = top.s.factors.filter((x) => x.delta < 0 && x.delta > -100).sort((a, b) => a.delta - b.delta).slice(0, 1);
+            return (
+              <details className="pn-why">
+                <summary>{t('why.title')}</summary>
+                <p>{t('why.best', { species: t(spKey(top.species)), time: fmtTime(top.t) })}</p>
+                <ul>{pos.map((x) => <li key={x.key} className="pos">{t(x.detail, x.vars)}</li>)}{neg.map((x) => <li key={x.key} className="neg">{t('why.minus')}{t(x.detail, x.vars)}</li>)}</ul>
+              </details>
+            );
+          })()}
+
           <div className="pn-tl"><DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} /></div>
 
           <div className="pn-now">
             <div className="pn-stat">
               <span className="k">{t('d.statWind')}</span>
               <span className={`v t-${rateWind(nowWind).level}`}><WindArrow dir={nowDir} size={15} />{fmt(nowWind, 0)}</span>
-              <span className="s">{t(rateWind(nowWind).label)}</span>
+              <span className="s">{t(rateWind(nowWind).label)}</span><span className="r">{t('rng.wind')}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('d.statGust')}</span>
               <span className={`v t-${rateGust(nowGust).level}`}>{fmt(nowGust, 0)}</span>
-              <span className="s">{t(rateGust(nowGust).label)}</span>
+              <span className="s">{t(rateGust(nowGust).label)}</span><span className="r">{t('rng.gust')}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.rain')}</span>
               <span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
-              <span className="s">{wx.rain.toFixed(1)} mm</span>
+              <span className="s">{wx.rain.toFixed(1)} mm</span><span className="r">{t('rng.rain')}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.water')}</span>
               <span className="v">{fmt(water, 1)}<small>°C</small></span>
-              <span className="s">{t(`moon.${moon}` as TKey)}</span>
+              <span className="s">{t(`moon.${moon}` as TKey)}</span><span className="r">{tgt ? t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] }) : '—'}</span>
             </div>
           </div>
           {isToday && o && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t) })}</p>}
@@ -123,6 +150,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
                     <span className="pn-row-main">
                       <b>{t(s.key)}</b>
                       <span>{s.range}{tp && !past ? `, ${t('slot.bestAt', { species: t(spKey(tp.species)), time: fmtTime(tp.t) })}` : ''}</span>
+                      <span className="wxline">{t(w.sky)}, {tempRange(w)}, {t('q.cloud', { v: fmt(avgCloud(s.hours), 0) })}</span>
                     </span>
                     <span className="pn-row-wx">
                       <span className={`t-${rateWind(w.wAvg).level}`}><WindArrow dir={w.dir} size={13} />{w.wMax?.toFixed(0)}</span>
@@ -153,6 +181,8 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         <p className="pn-legend"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
       </section>
 
+      <PotentialSpots hour={top ? f!.hours.find((h) => h.t === top.t) ?? null : null} species={top?.species ?? 'egli'} />
+
       <section className="pn-sec">
         <div className="pn-h"><h2>{t('d.depth')}</h2></div>
         <div className="pn-panel"><DepthProfile /></div>
@@ -160,6 +190,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
 
       <details className="pn-src">
         <summary>{t('d.sources')}</summary>
+        <HealthLine />
         <SourceLine name="Open-Meteo" {...app.forecast} />
         <SourceLine name="MeteoSwiss WAE" {...app.obs} />
         <SourceLine name="Alplakes" {...app.lake} />

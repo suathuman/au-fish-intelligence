@@ -9,7 +9,8 @@ export interface Catch {
   technique: string;
   bait: string;
   note: string;
-  released: boolean;
+  /** legacy field (v1/v2 entries); no longer asked for */
+  released?: boolean;
   spotId: string;
   spotName: string;
   lat: number | null;
@@ -20,6 +21,7 @@ export interface Catch {
   waterTemp: number | null;
   pressure: number | null;
   photo?: Blob | null;
+  rod?: string | null;
 }
 
 const DB = 'aufish', STORE = 'catches';

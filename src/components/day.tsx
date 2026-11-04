@@ -4,6 +4,7 @@ import { useI18n, type T } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import type { Score } from '../fishing/engine';
 import { SPECIES_TR, ALL_SPECIES } from '../fishing/engine';
+import { SPECIES } from '../fishing/species';
 import type { SpeciesId } from '../fishing/rules';
 import type { MergedHour } from '../services/openmeteo';
 import { weatherKey } from '../services/openmeteo';
@@ -19,13 +20,21 @@ export const spKey = (sp: SpeciesId) => `sp.${SPECIES_TR[sp]}` as TKey;
 export const spNameKey = (name: string) => `sp.${name}` as TKey;
 
 /** Best species per hour (max score). */
+/** Scored species present in the current spot's lake (e.g. no Zander in the Zugersee survey). */
+export function useLakeSpecies(): SpeciesId[] {
+  const app = useApp();
+  const lake = app.lakeInfo?.id;
+  return ALL_SPECIES.filter((sp) => !lake || SPECIES.some((x) => x.scored === sp && x.lakes.includes(lake)));
+}
 export function useBestByHour(species?: SpeciesId): HourBest[] {
   const app = useApp();
+  const present = useLakeSpecies();
+  const target = species ?? (app.target !== 'all' && present.includes(app.target) ? app.target : undefined);
   return useMemo(() => app.scores.egli.map((_, i) => {
-    const list = (species ? [species] : ALL_SPECIES).map((sp) => app.scores[sp][i]);
+    const list = (target ? [target] : present).map((sp) => app.scores[sp][i]);
     const b = list.reduce((a, x) => (x.score > a.score ? x : a));
     return { t: b.t, score: b.score, blocked: list.every((x) => x.blocked), species: b.species, s: b };
-  }), [app.scores, species]);
+  }), [app.scores, target, present]);
 }
 
 export function groupDays<X extends { t: number }>(list: X[]) {
@@ -145,6 +154,13 @@ export function slotWeather(hours: MergedHour[]) {
   };
 }
 
+/** '9–11°' or '11°' when the range is flat. */
+export const tempRange = (w: { tMin: number | null; tMax: number | null }) => {
+  if (w.tMin == null || w.tMax == null) return '—';
+  const a = w.tMin.toFixed(0), b = w.tMax.toFixed(0);
+  return a === b ? `${a}°` : `${a}–${b}°`;
+};
+
 export function RainChip({ wx }: { wx: ReturnType<typeof slotWeather> }) {
   const { t } = useI18n();
   const r = rateRain(wx.maxRain);
@@ -180,7 +196,7 @@ export function SlotCard({ slot, onOpen }: { slot: Slot; onOpen?: (t: number) =>
         <Chip level={rw.level}>{t('q.wind')} {t(rw.label)} · {wx.wMin?.toFixed(0)}–{wx.wMax?.toFixed(0)} {t('u.kmh')}</Chip>
         <Chip level={rg.level}>{t('q.gust')} {wx.gMax?.toFixed(0)}</Chip>
         <RainChip wx={wx} />
-        <Chip level="yok">{t(wx.sky)} · {wx.tMin?.toFixed(0)}–{wx.tMax?.toFixed(0)}°</Chip>
+        <Chip level="yok">{t(wx.sky)} · {tempRange(wx)}</Chip>
       </div>
     </button>
   );

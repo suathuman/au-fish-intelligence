@@ -8,7 +8,7 @@ import { RODS } from '../fishing/tackle';
 import { sunTimes } from '../lib/sun';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
-import { spKey, spNameKey } from './day';
+import { spKey, spNameKey, useLakeSpecies } from './day';
 import { FishPhoto, useFishCredits } from './fishPhoto';
 
 const dm = (s: string) => s.split('-').reverse().join('.');
@@ -20,9 +20,10 @@ export default function BiteCard({ t0 }: { t0: number }) {
   const f = app.forecast.data;
   const [sel, setSel] = useState<SpeciesId | null>(null);
   const credits = useFishCredits();
+  const present = useLakeSpecies();
   const h = f?.hours.find((x) => x.t === t0);
   if (!f || !h) return null;
-  const ranked = ALL_SPECIES.map((sp) => app.scores[sp].find((x) => x.t === t0)).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.score - a.score);
+  const ranked = present.map((sp) => app.scores[sp].find((x) => x.t === t0)).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.score - a.score);
   if (!ranked.length) return null;
   const cur = ranked.find((r) => r.species === sel) ?? ranked[0];
   const sun = sunTimes(t0, app.spot.lat, app.spot.lng);

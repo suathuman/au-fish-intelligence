@@ -3,19 +3,19 @@ import { useApp } from '../hooks/useData';
 import { useI18n, LANG_NAMES, type Lang } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
-import { listCatches, putCatch, deleteCatch, compressPhoto, stats, type Catch } from '../services/journal';
-import { dirKey } from '../lib/ratings';
-import { LEGAL_RULES, FISHING_HOURS } from '../fishing/rules';
+import Journal from './Journal';
+import { HealthCard } from '../components/Health';
+import { FISHING_HOURS } from '../fishing/rules';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
 import { TEMP_PREF, SPECIES_TR } from '../fishing/engine';
 import { RODS } from '../fishing/tackle';
 import { MODELS } from '../services/openmeteo';
 import type { VerifyRow } from '../services/verify';
-import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
+import { fmtLong } from '../lib/time';
 import { leadBucket } from '../lib/metrics';
 import { pushSupported, isStandalone, currentSub, enablePush, disablePush, savePrefs, testPush, type Prefs } from '../services/push';
 import { spNameKey } from '../components/day';
-import { IcCamera, IcCheck, IcGlobe } from '../components/icons';
+import { IcCheck, IcGlobe } from '../components/icons';
 
 type Sec = 'gunluk' | 'bildirim' | 'rehber' | 'kurallar' | 'ekipman' | 'guvenilirlik' | 'kaynaklar';
 const SECS: { id: Sec; key: TKey }[] = [
@@ -47,148 +47,6 @@ function LangSwitch() {
     <div className="langsw" role="group" aria-label={t('set.lang')}>
       <IcGlobe size={16} />
       {(Object.keys(LANG_NAMES) as Lang[]).map((l) => <button key={l} className={l === lang ? 'on' : ''} onClick={() => setLang(l)}>{LANG_NAMES[l]}</button>)}
-    </div>
-  );
-}
-
-const SPECIES_LIST = [...LEGAL_RULES.map((r) => r.species), 'Diğer'];
-
-function Journal() {
-  const app = useApp();
-  const { t } = useI18n();
-  const [list, setList] = useState<Catch[]>([]);
-  const [err, setErr] = useState('');
-  const [view, setView] = useState<'yeni' | 'gecmis' | 'istatistik'>('gecmis');
-  const [photo, setPhoto] = useState<Blob | null>(null);
-  const [form, setForm] = useState({ species: 'Egli', count: '1', lengthCm: '', weightG: '', technique: '', bait: '', note: '', released: true, when: '' });
-  const [filter, setFilter] = useState('');
-  const reload = () => { app.reloadCatches(); return listCatches().then(setList).catch((e) => setErr(String(e))); };
-  useEffect(() => { reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const add = async () => {
-    try {
-      const ts = form.when ? new Date(form.when).getTime() : Date.now();
-      const f = app.forecast.data;
-      const idx = f ? f.times.reduce((bi, x, i) => (Math.abs(x - ts) < Math.abs(f.times[bi] - ts) ? i : bi), 0) : -1;
-      const h = f && idx >= 0 && Math.abs(f.times[idx] - ts) < 2 * 3600e3 ? f.hours[idx] : null;
-      await putCatch({
-        id: crypto.randomUUID(), t: ts, species: form.species, count: Math.max(1, Number(form.count) || 1),
-        lengthCm: form.lengthCm ? Number(form.lengthCm.replace(',', '.')) : null, weightG: form.weightG ? Number(form.weightG) : null,
-        technique: form.technique, bait: form.bait, note: form.note, released: form.released,
-        spotId: app.spot.id, spotName: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng,
-        wind: h?.windSpeed ?? null, windDir: h?.windDir ?? null, airTemp: h?.temperature ?? null, waterTemp: app.waterTempAt(ts), pressure: h?.pressure ?? null,
-        photo,
-      });
-      setForm({ ...form, lengthCm: '', weightG: '', note: '', count: '1', when: '' });
-      setPhoto(null);
-      setErr('');
-      await reload();
-      setView('gecmis');
-    } catch (e) { setErr(t('j.saveFail', { e: e instanceof Error ? e.message : String(e) })); }
-  };
-  const onPhoto = async (file?: File) => { if (!file) return; try { setPhoto(await compressPhoto(file)); } catch (e) { setErr(String(e)); } };
-  const exportJ = () => {
-    const blob = new Blob([JSON.stringify(list.map(({ photo: _p, ...r }) => r), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `aufish-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-  };
-  const st = stats(filter ? list.filter((c) => c.species === filter) : list, zurichDateKey);
-  const year = String(new Date().getFullYear());
-
-  return (
-    <>
-      <div className="seg">
-        <button className={view === 'gecmis' ? 'on' : ''} onClick={() => setView('gecmis')}>{t('j.history')}</button>
-        <button className={view === 'istatistik' ? 'on' : ''} onClick={() => setView('istatistik')}>{t('j.stats')}</button>
-        <button className={view === 'yeni' ? 'on' : ''} onClick={() => setView('yeni')}>{t('j.new')}</button>
-      </div>
-      {err && <p className="alert alert-dikkat small">{err}</p>}
-
-      {view === 'yeni' && (
-        <Card title={t('j.newTitle', { spot: app.spot.builtin ? t('spot.main') : app.spot.name })}>
-          <div className="form">
-            <div className="grid2">
-              <select value={form.species} onChange={(e) => setForm({ ...form, species: e.target.value })}>{SPECIES_LIST.map((s) => <option key={s} value={s}>{t(spNameKey(s))}</option>)}</select>
-              <input inputMode="numeric" placeholder={t('j.count')} value={form.count} onChange={(e) => setForm({ ...form, count: e.target.value })} />
-              <input inputMode="decimal" placeholder={t('j.length')} value={form.lengthCm} onChange={(e) => setForm({ ...form, lengthCm: e.target.value })} />
-              <input inputMode="numeric" placeholder={t('j.weight')} value={form.weightG} onChange={(e) => setForm({ ...form, weightG: e.target.value })} />
-            </div>
-            <input placeholder={t('j.technique')} value={form.technique} onChange={(e) => setForm({ ...form, technique: e.target.value })} />
-            <input placeholder={t('j.bait')} value={form.bait} onChange={(e) => setForm({ ...form, bait: e.target.value })} />
-            <input placeholder={t('j.note')} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-            <label className="small muted">{t('j.when')}<input type="datetime-local" value={form.when} onChange={(e) => setForm({ ...form, when: e.target.value })} /></label>
-            <label className="photo">
-              {photo ? <img src={URL.createObjectURL(photo)} alt="" /> : <span><IcCamera size={18} /> {t('j.photo')}</span>}
-              <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} hidden />
-            </label>
-            <label className="row"><span>{t('j.released')}</span><input type="checkbox" checked={form.released} onChange={(e) => setForm({ ...form, released: e.target.checked })} /></label>
-            <button className="btn" onClick={add}>{t('j.save')}</button>
-          </div>
-          <p className="note">{t('j.autoNote')}</p>
-        </Card>
-      )}
-
-      {view !== 'yeni' && list.length > 0 && (
-        <div className="chips">
-          <button className={!filter ? 'on' : ''} onClick={() => setFilter('')}>{t('j.all')}</button>
-          {[...new Set(list.map((c) => c.species))].map((s) => <button key={s} className={filter === s ? 'on' : ''} onClick={() => setFilter(s)}>{t(spNameKey(s))}</button>)}
-        </div>
-      )}
-
-      {view === 'istatistik' && (
-        <>
-          <div className="grid3">
-            <div className="kpi"><b>{st.total}</b><span>{t('j.total')}</span></div>
-            <div className="kpi"><b>{st.sessions}</b><span>{t('j.days')}</span></div>
-            <div className="kpi"><b>{st.byMonth.filter((m) => m.month.startsWith(year)).reduce((a, m) => a + m.count, 0)}</b><span>{year}</span></div>
-          </div>
-          <Card title={t('j.bySpecies')}>
-            {st.bySpecies.map((s) => <div key={s.species} className="row line"><span>{t(spNameKey(s.species))}</span><span><b>{s.count}</b>{s.maxLen ? <span className="muted"> · {t('j.biggestLen', { cm: s.maxLen })}</span> : null}</span></div>)}
-            {!st.bySpecies.length && <p className="muted">{t('j.none')}</p>}
-          </Card>
-          {st.byMonth.length > 0 && (
-            <Card title={t('j.byMonth')}>
-              {st.byMonth.map((m) => { const max = Math.max(...st.byMonth.map((x) => x.count)); return <div key={m.month} className="mrow"><span>{m.month}</span><i style={{ width: `${(m.count / max) * 100}%` }} /><b>{m.count}</b></div>; })}
-            </Card>
-          )}
-          {st.biggest && <Card title={t('j.biggest')}><div className="small">{t(spNameKey(st.biggest.species))} · {st.biggest.lengthCm} cm · {fmtLong(st.biggest.t)} · {st.biggest.spotName}</div></Card>}
-          {list.length > 0 && <button className="btn-ghost" onClick={exportJ}>{t('j.export')}</button>}
-        </>
-      )}
-
-      {view === 'gecmis' && st.byDay.map((d) => (
-        <Card key={d.date} title={fmtDay(Date.parse(d.date + 'T12:00:00Z'))} right={<span className="pill">{t('j.fish', { n: d.count })}</span>}>
-          {d.items.map((e) => <CatchRow key={e.id} c={e} onDelete={async () => { await deleteCatch(e.id); reload(); }} />)}
-        </Card>
-      ))}
-      {view === 'gecmis' && !st.byDay.length && <p className="muted">{t('j.none')}</p>}
-    </>
-  );
-}
-
-function CatchRow({ c, onDelete }: { c: Catch; onDelete: () => void }) {
-  const { t } = useI18n();
-  const [url, setUrl] = useState<string | null>(null);
-  const [confirm, setConfirm] = useState(false);
-  useEffect(() => {
-    if (!c.photo) return;
-    const u = URL.createObjectURL(c.photo);
-    setUrl(u);
-    return () => URL.revokeObjectURL(u);
-  }, [c.photo]);
-  return (
-    <div className="tech catch">
-      {url && <img src={url} alt="" className="thumb" />}
-      <div className="grow">
-        <div className="row"><b>{c.count > 1 ? `${c.count}× ` : ''}{t(spNameKey(c.species))}{c.lengthCm ? ` · ${c.lengthCm} cm` : ''}{c.weightG ? ` · ${c.weightG} g` : ''}</b>
-          {confirm ? <span><button className="btn-ghost small danger" onClick={onDelete}>{t('j.confirm')}</button> <button className="btn-ghost small" onClick={() => setConfirm(false)}>{t('j.cancel')}</button></span>
-            : <button className="btn-ghost small" onClick={() => setConfirm(true)}>{t('j.delete')}</button>}
-        </div>
-        <div className="small muted">{t('j.meta', { time: fmtTime(c.t), spot: c.spotName, wind: fmt(c.wind, 0), water: fmt(c.waterTemp, 1) })}{c.windDir != null && (c.wind ?? 0) >= 4 ? ` · ${t(dirKey(c.windDir))}` : ''}{c.released ? ` · ${t('j.rel')}` : ''}</div>
-        {(c.technique || c.bait || c.note) && <div className="small">{[c.technique, c.bait, c.note].filter(Boolean).join(' · ')}</div>}
-      </div>
     </div>
   );
 }
@@ -294,6 +152,7 @@ function Sources() {
         <SourceLine name="BAFU (LINDAS)" {...app.level} />
         <p className="small muted">open-meteo.com (CC BY 4.0) · Quelle: MeteoSchweiz · Eawag Alplakes · © swisstopo (swissBATHY3D 2014) · opendata.ch</p>
       </Card>
+      <Card title={t('hl.title')}><HealthCard /></Card>
       <Card title={t('kind.HEURISTIC')}>
         <p className="small">{t('s.labels')}</p>
         <p className="note">{t('s.version', { v: __APP_VERSION__, d: fmtLong(Date.parse(__BUILD_TIME__)) })}</p>

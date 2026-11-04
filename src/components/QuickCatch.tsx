@@ -23,7 +23,7 @@ export default function QuickCatch() {
       const h = f ? f.hours[currentHourIndex(f.times)] : null;
       const now = Date.now();
       await putCatch({
-        id: crypto.randomUUID(), t: now, species, count: 1, lengthCm: null, weightG: null, technique: '', bait: '', note: '', released: true,
+        id: crypto.randomUUID(), t: now, species, count: 1, lengthCm: null, weightG: null, technique: '', bait: '', note: '',
         spotId: app.spot.id, spotName: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng,
         wind: h?.windSpeed ?? null, windDir: h?.windDir ?? null, airTemp: h?.temperature ?? null, waterTemp: app.waterTempAt(now), pressure: h?.pressure ?? null,
       });
