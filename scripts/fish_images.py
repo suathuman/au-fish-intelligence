@@ -16,7 +16,7 @@ SPECIES = {
   'aesche': [('en', 'Grayling (species)'), ('de', 'Äsche')],
 }
 # Species whose Wikipedia lead image is weak: prefer Commons "Quality images" / "Valued images" of living fish.
-SEARCH = {'zander': 'Sander lucioperca', 'seesaibling': 'Salvelinus', 'felchen': 'Coregonus'}
+SEARCH = {}  # free-text search proved unreliable (returned other species); only curated names are used
 PREFER = json.load(open('scripts/fish_overrides.json')) if __import__('os').path.exists('scripts/fish_overrides.json') else {}
 OK = re.compile(r'^(CC0|Public domain|PD|CC BY(-SA)? [0-9.]+)', re.I)
 def fetch(url, binary=False):
