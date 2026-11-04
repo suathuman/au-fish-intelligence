@@ -29,7 +29,7 @@ function shares(values: number[], bins: number) {
 
 export function learn(catches: Catch[]): Personal {
   const by: Record<string, Catch[]> = {};
-  for (const c of catches) (by[c.species] ??= []).push(...Array(Math.min(c.count || 1, 5)).fill(c));
+  for (const c of catches.filter((x) => x.species !== 'Yok')) (by[c.species] ??= []).push(...Array(Math.min(c.count || 1, 5)).fill(c));
   const models: Record<string, { w: number[]; h: number[]; d: number[]; weight: number }> = {};
   const insights: Insight[] = [];
   const n: Record<string, number> = {};

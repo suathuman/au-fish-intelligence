@@ -22,7 +22,13 @@ export interface Catch {
   pressure: number | null;
   photo?: Blob | null;
   rod?: string | null;
+  /** set on a 'no catch' session (species NO_CATCH, count 0): hours fished */
+  hours?: number | null;
 }
+
+/** A logged session without a fish — kept so the record (and later the learning) also sees blank days. */
+export const NO_CATCH = 'Yok';
+export const fishCount = (c: Catch) => (c.species === NO_CATCH ? 0 : c.count || 1);
 
 const DB = 'aufish', STORE = 'catches';
 
@@ -93,22 +99,23 @@ export function stats(list: Catch[], dateKey: (t: number) => string): Stats {
   const byD = new Map<string, Catch[]>();
   let biggest: Catch | null = null;
   for (const c of list) {
-    const n = c.count || 1;
+    const n = fishCount(c);
+    const d = dateKey(c.t);
+    byD.set(d, [...(byD.get(d) ?? []), c]);
+    if (c.species === NO_CATCH) continue;
     const s = bySp.get(c.species) ?? { count: 0, maxLen: null };
     s.count += n;
     if (c.lengthCm != null) s.maxLen = Math.max(s.maxLen ?? 0, c.lengthCm);
     bySp.set(c.species, s);
-    const d = dateKey(c.t);
     byM.set(d.slice(0, 7), (byM.get(d.slice(0, 7)) ?? 0) + n);
-    byD.set(d, [...(byD.get(d) ?? []), c]);
     if (c.lengthCm != null && (!biggest || c.lengthCm > (biggest.lengthCm ?? 0))) biggest = c;
   }
   return {
-    total: list.reduce((a, c) => a + (c.count || 1), 0),
+    total: list.reduce((a, c) => a + fishCount(c), 0),
     sessions: byD.size,
     bySpecies: [...bySp.entries()].map(([species, v]) => ({ species, ...v })).sort((a, b) => b.count - a.count),
     byMonth: [...byM.entries()].map(([month, count]) => ({ month, count })).sort((a, b) => b.month.localeCompare(a.month)),
-    byDay: [...byD.entries()].map(([date, items]) => ({ date, items, count: items.reduce((a, c) => a + (c.count || 1), 0) })).sort((a, b) => b.date.localeCompare(a.date)),
+    byDay: [...byD.entries()].map(([date, items]) => ({ date, items, count: items.reduce((a, c) => a + fishCount(c), 0) })).sort((a, b) => b.date.localeCompare(a.date)),
     biggest,
   };
 }

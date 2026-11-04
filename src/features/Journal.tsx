@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { Card, fmt } from '../components/ui';
-import { listCatches, putCatch, deleteCatch, compressPhoto, stats, type Catch } from '../services/journal';
+import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO_CATCH, type Catch } from '../services/journal';
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
 import { SPECIES } from '../fishing/species';
 import { dirKey } from '../lib/ratings';
@@ -47,6 +47,7 @@ export default function Journal() {
   const [filter, setFilter] = useState('');
   const [edit, setEdit] = useState<Catch | null>(null);
   const [toast, setToast] = useState<{ msg: string; c: Catch } | null>(null);
+  const [blankOpen, setBlankOpen] = useState(false);
   const reload = () => { app.reloadCatches(); return listCatches().then(setList).catch((e) => setErr(String(e))); };
   useEffect(() => { reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -71,6 +72,17 @@ export default function Journal() {
     } catch (e) { setErr(t('j.saveFail', { e: e instanceof Error ? e.message : String(e) })); }
   };
 
+  const saveBlank = async (hours: number) => {
+    try {
+      const c = { ...blank(NO_CATCH), count: 0, hours, rod: null };
+      await putCatch(c);
+      setBlankOpen(false);
+      await reload();
+      setToast({ msg: t('jr.blankSaved', { h: hours }), c });
+      setTimeout(() => setToast((x) => (x?.c.id === c.id ? null : x)), 6000);
+    } catch (e) { setErr(t('j.saveFail', { e: e instanceof Error ? e.message : String(e) })); }
+  };
+
   const exportJ = () => {
     const blob = new Blob([JSON.stringify(list.map(({ photo: _p, ...r }) => r), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -83,7 +95,8 @@ export default function Journal() {
   const st = stats(shown, zurichDateKey);
   const year = String(new Date().getFullYear());
   const rodName = (id?: string | null) => rods.find((r) => r.id === id)?.name;
-  const byRod = rods.map((r) => ({ r, n: shown.filter((c) => c.rod === r.id).reduce((a, c) => a + (c.count || 1), 0) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+  const byRod = rods.map((r) => ({ r, n: shown.filter((c) => c.rod === r.id)
+    .reduce((a, c) => a + fishCount(c), 0) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
 
   return (
     <>
@@ -100,7 +113,10 @@ export default function Journal() {
           ))}
           <button onClick={() => setEdit(blank('Egli'))}><span className="jr-plus"><IcPlus size={16} /></span><span>{t('j.new')}</span></button>
         </div>
-        <p className="pn-legend">{t('jr.quickHint')}</p>
+        {!blankOpen
+          ? <button className="jr-blank" onClick={() => setBlankOpen(true)}>{t('jr.blank')}</button>
+          : <div className="jr-blank-h"><span>{t('jr.blankHours')}</span>{[1, 2, 3, 4, 6, 8].map((h) => <button key={h} onClick={() => saveBlank(h)}>{h}</button>)}</div>}
+        <p className="pn-legend">{t('jr.quickHint')} {t('jr.blankWhy')}</p>
       </section>
 
       {list.length > 0 && (
@@ -111,7 +127,7 @@ export default function Journal() {
           </div>
           <div className="chips">
             <button className={!filter ? 'on' : ''} onClick={() => setFilter('')}>{t('j.all')}</button>
-            {[...new Set(list.map((c) => c.species))].map((s) => <button key={s} className={filter === s ? 'on' : ''} onClick={() => setFilter(s)}>{t(spNameKey(s))}</button>)}
+            {[...new Set(list.filter((c) => c.species !== NO_CATCH).map((c) => c.species))].map((s) => <button key={s} className={filter === s ? 'on' : ''} onClick={() => setFilter(s)}>{t(spNameKey(s))}</button>)}
           </div>
         </>
       )}
@@ -143,7 +159,7 @@ export default function Journal() {
 
       {view === 'gecmis' && st.byDay.map((d) => (
         <section key={d.date} className="jr-day">
-          <div className="jr-dh"><b>{fmtDay(Date.parse(d.date + 'T12:00:00Z'))}</b><span>{t('j.fish', { n: d.count })} · {[...new Set(d.items.map((c) => c.spotName))].join(', ')}</span></div>
+          <div className="jr-dh"><b>{fmtDay(Date.parse(d.date + 'T12:00:00Z'))}</b><span>{d.count ? t('j.fish', { n: d.count }) : t('jr.noFish')} · {[...new Set(d.items.map((c) => c.spotName))].join(', ')}</span></div>
           {d.items.map((c) => <CatchRow key={c.id} c={c} rod={rodName(c.rod)} credits={credits} onOpen={() => setEdit(c)} />)}
         </section>
       ))}
@@ -166,6 +182,17 @@ export default function Journal() {
 function CatchRow({ c, rod, credits, onOpen }: { c: Catch; rod?: string; credits: ReturnType<typeof useFishCredits>; onOpen: () => void }) {
   const { t } = useI18n();
   const url = usePhotoUrl(c.photo);
+  if (c.species === NO_CATCH) return (
+    <button className="jr-row" onClick={onOpen}>
+      <span className="jr-img ph jr-none">0</span>
+      <span className="jr-txt">
+        <b>{t('jr.noFish')}{c.hours ? <em> · {t('jr.hours', { h: c.hours })}</em> : null}</b>
+        <span>{fmtTime(c.t)} · {t('q.wind')} {fmt(c.wind, 0)} {t('u.kmh')}{c.windDir != null && (c.wind ?? 0) >= 4 ? ` ${t(dirKey(c.windDir))}` : ''} · {t('q.water')} {fmt(c.waterTemp, 1)}°</span>
+        {c.note && <span className="jr-sub">{c.note}</span>}
+      </span>
+      <IcChevron size={16} className="muted" />
+    </button>
+  );
   const size = [c.lengthCm ? `${c.lengthCm} cm` : null, c.weightG ? `${c.weightG} g` : null].filter(Boolean).join(' · ');
   return (
     <button className="jr-row" onClick={onOpen}>
@@ -193,7 +220,7 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved }: { c: Catch; isNew:
   const [err, setErr] = useState('');
   const url = usePhotoUrl(photo);
   const lake = app.lakeInfo?.id;
-  const opts = [...SPECIES.filter((s) => !lake || s.lakes.includes(lake)).map((s) => s.rule), OTHER];
+  const opts = [...SPECIES.filter((s) => !lake || s.lakes.includes(lake)).map((s) => s.rule), OTHER, NO_CATCH];
   if (!opts.includes(f.species)) opts.unshift(f.species);
   const num = (s: string) => { const n = Number(s.replace(',', '.')); return s.trim() && Number.isFinite(n) && n > 0 ? n : null; };
 
@@ -203,7 +230,7 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved }: { c: Catch; isNew:
       const wx = Math.abs(ts - c.t) > 15 * 60e3 ? weatherAt(app, ts) : {};
       let rod = f.rod || null;
       if (newRod?.trim()) { const r = addRod(newRod); if (r) { rod = r.id; onRods(); } }
-      await putCatch({ ...c, ...wx, t: ts, species: f.species, count: Math.max(1, Math.round(num(f.count) ?? 1)), lengthCm: num(f.lengthCm), weightG: num(f.weightG),
+      await putCatch({ ...c, ...wx, t: ts, species: f.species, count: f.species === NO_CATCH ? 0 : Math.max(1, Math.round(num(f.count) ?? 1)), lengthCm: num(f.lengthCm), weightG: num(f.weightG),
         technique: f.technique.trim(), bait: f.bait.trim(), note: f.note.trim(), rod, photo });
       navigator.vibrate?.(15);
       onSaved();
@@ -222,12 +249,12 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved }: { c: Catch; isNew:
         </label>
         {url && <button className="btn-ghost small" onClick={() => setPhoto(null)}>{t('jr.photoRemove')}</button>}
         <div className="form">
-          <div className="jr-spsel">{opts.map((s) => <button key={s} className={f.species === s ? 'on' : ''} onClick={() => setF({ ...f, species: s })}>{t(spNameKey(s))}</button>)}</div>
-          <div className="grid3">
+          <div className="jr-spsel">{opts.map((s) => <button key={s} className={f.species === s ? 'on' : ''} onClick={() => setF({ ...f, species: s })}>{s === NO_CATCH ? t('jr.noFish') : t(spNameKey(s))}</button>)}</div>
+          {f.species !== NO_CATCH && <div className="grid3">
             <label className="fld"><span>{t('j.count')}</span><input inputMode="numeric" value={f.count} onChange={(e) => setF({ ...f, count: e.target.value })} /></label>
             <label className="fld"><span>{t('j.length')}</span><input inputMode="decimal" value={f.lengthCm} onChange={(e) => setF({ ...f, lengthCm: e.target.value })} /></label>
             <label className="fld"><span>{t('j.weight')}</span><input inputMode="numeric" value={f.weightG} onChange={(e) => setF({ ...f, weightG: e.target.value })} /></label>
-          </div>
+          </div>}
           <label className="fld"><span>{t('jr.rod')}</span>
             {newRod == null ? (
               <select value={f.rod} onChange={(e) => (e.target.value === '+' ? setNewRod('') : setF({ ...f, rod: e.target.value }))}>

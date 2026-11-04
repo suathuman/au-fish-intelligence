@@ -66,3 +66,21 @@ describe('engine v2', () => {
     expect(ws[0].hours).toBe(3);
   });
 });
+
+describe('2026-11-04 Au regression (owner report: strong chop, no fish)', () => {
+  // WAE measured 13–15 km/h from NE (30–40°), gusts 24–27, overcast, 6 °C; fetch from Au toward NE ≈ 1.7 km (swissBATHY3D).
+  const spot = { maxDepthNear: 18, shoreFacing: 35, fetchFor: () => 1700 };
+  const h = hour({ t: Date.UTC(2026, 10, 4, 13), windSpeed: 14, windGust: 26, windDir: 35, cloud: 90, temperature: 6 });
+  it('does not call these conditions "very good"', () => {
+    for (const sp of ['egli', 'zander', 'hecht'] as const) {
+      const s = scoreHour(sp, { ...base, spot, hour: h });
+      expect(s.score).toBeLessThan(65);
+      expect(s.factors.some((f) => f.key === 'waves' && f.delta < 0)).toBe(true);
+      expect(s.factors.some((f) => f.key === 'onshore' && f.delta > 0)).toBe(false);
+    }
+  });
+  it('calm onshore breeze is still rewarded', () => {
+    const s = scoreHour('egli', { ...base, spot, hour: hour({ windSpeed: 6, windGust: 10, windDir: 35 }) });
+    expect(s.factors.some((f) => f.key === 'onshore' && f.delta > 0)).toBe(true);
+  });
+});

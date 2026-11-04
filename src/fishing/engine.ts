@@ -47,6 +47,18 @@ export interface ScoreInput {
   allowed?: (ms: number) => boolean;
 }
 
+/**
+ * HEURISTIC fetch-limited wave height (JONSWAP, Hs = 0.0016·√(gF/U²)·U²/g).
+ * The land station (Wädenswil) reads lower than wind over open water, so U is taken
+ * as the mean of mean wind and gust. Not measured — no wave data exists for the lake.
+ */
+export function waveHeightM(windKmh: number, gustKmh: number | null, fetchM: number): number {
+  if (!fetchM || fetchM < 200) return 0;
+  const u = ((windKmh + (gustKmh ?? windKmh)) / 2) / 3.6;
+  if (u < 1) return 0;
+  return 0.0016 * Math.sqrt((9.81 * fetchM) / (u * u)) * (u * u) / 9.81;
+}
+
 export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   const h = inp.hour;
   const f: Factor[] = [];
@@ -60,6 +72,7 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   const gs = gustSafety(h.windGust);
   if (gs === 'tehlike') { blocked = true; add('gust', 'fx.safety', -100, 'fd.gustDanger', { v: n0(h.windGust!) }); }
   else if (gs === 'dikkat') add('gust', 'fx.gust', -12, 'fd.gustCare', { v: n0(h.windGust!) });
+  else if ((h.windGust ?? 0) >= 22) add('gust', 'fx.gust', -5, 'fd.gustFeel', { v: n0(h.windGust!) });
   if (!(inp.allowed ? inp.allowed(h.t) : withinFishingHours(lp.hour, isZurichSummerTime(h.t)))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
 
   // Season
@@ -72,20 +85,24 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   const w = h.windSpeed;
   if (w == null) add('wind', 'fx.wind', 0, 'fd.wind.none');
   else if (w < 4) add('wind', 'fx.wind', 8, 'fd.wind.calm', { v: n0(w) });
-  else if (w <= 15) add('wind', 'fx.wind', 7, 'fd.wind.light', { v: n0(w) });
+  else if (w <= 10) add('wind', 'fx.wind', 7, 'fd.wind.light', { v: n0(w) });
+  else if (w <= 15) add('wind', 'fx.wind', 2, 'fd.wind.light', { v: n0(w) });
   else if (w <= 22) add('wind', 'fx.wind', -4, 'fd.wind.fresh', { v: n0(w) });
   else add('wind', 'fx.wind', -14, 'fd.wind.strong', { v: n0(w) });
 
-  // Wind direction vs. shore (from bathymetry)
+  // Wind direction vs. shore (from bathymetry) + estimated chop.
+  // Lesson from 2026-11-04 (owner: 6 h at Au, onshore NE wind 13–15 km/h, gusts ~26, strong chop, no fish):
+  // onshore wind is only a plus while the water stays calm enough to control a light lure.
+  // Thresholds (8 / 11 cm estimated) are calibrated on that single report — revisit as more sessions are logged.
   if (inp.spot?.shoreFacing != null && h.windDir != null && w != null && w >= 4) {
     const diff = circularAbsDiff(h.windDir, inp.spot.shoreFacing);
-    if (diff <= 60) w <= 22 ? add('onshore', 'fx.onshore', species === 'hecht' ? 3 : 6, 'fd.onshore') : add('onshore', 'fx.onshore', -4, 'fd.onshoreStrong');
+    const fetch = inp.spot.fetchFor ? inp.spot.fetchFor(h.windDir) : 0;
+    const hs = diff <= 90 ? waveHeightM(w, h.windGust, fetch) : 0;
+    if (hs >= 0.11) add('waves', 'fx.waves', -12, 'fd.waves.high', { cm: n0(hs * 100), km: n1(fetch / 1000) });
+    else if (hs >= 0.08) add('waves', 'fx.waves', -6, 'fd.waves', { cm: n0(hs * 100), km: n1(fetch / 1000) });
+    if (diff <= 60) hs < 0.08 && w <= 12 ? add('onshore', 'fx.onshore', species === 'hecht' ? 2 : 4, 'fd.onshore') : hs >= 0.08 ? null : add('onshore', 'fx.onshore', 0, 'fd.onshoreNeutral');
     else if (diff >= 120) add('onshore', 'fx.offshore', -2, 'fd.offshore');
     else add('onshore', 'fx.cross', 1, 'fd.cross');
-    if (inp.spot.fetchFor) {
-      const fetch = inp.spot.fetchFor(h.windDir);
-      if (fetch > 1500 && w >= 12 && diff <= 60) add('waves', 'fx.waves', species === 'zander' ? 3 : 0, 'fd.waves', { km: n1(fetch / 1000) });
-    }
   }
 
   // Light
