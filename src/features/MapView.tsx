@@ -178,7 +178,9 @@ export default function MapView() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // search (debounced)
+  const picked = useRef<string | null>(null);
   useEffect(() => {
+    if (q === picked.current) return; // the label of a chosen result — do not search again
     if (q.trim().length < 2) { setResults(null); return; }
     const ctl = new AbortController();
     setSearching(true);
@@ -193,6 +195,7 @@ export default function MapView() {
     if (p.bbox && (p.bbox[2] - p.bbox[0] > 0.004 || p.bbox[3] - p.bbox[1] > 0.004)) m.fitBounds([[p.bbox[0], p.bbox[1]], [p.bbox[2], p.bbox[3]]], { padding: [20, 20], maxZoom: 15 });
     else m.setView([p.lat, p.lng], 16);
     setResults(null);
+    picked.current = p.label;
     setQ(p.label);
     (document.activeElement as HTMLElement | null)?.blur();
   };
@@ -208,7 +211,7 @@ export default function MapView() {
         <div className="msearch">
           <label className="msearch-in">
             <IcSearch size={17} />
-            <input type="search" enterKeyHint="search" placeholder={t('m.searchPh')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && results?.[0]) goPlace(results[0]); }} aria-label={t('m.searchPh')} />
+            <input type="text" enterKeyHint="search" autoComplete="off" placeholder={t('m.searchPh')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && results?.[0]) goPlace(results[0]); }} aria-label={t('m.searchPh')} />
             {q && <button onClick={() => { setQ(''); setResults(null); }} aria-label={t('h.close')}><IcClose size={15} /></button>}
           </label>
           {results && (
