@@ -1,0 +1,22 @@
+name: Swiss reference data
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/meta.py', '.github/workflows/meta.yml']
+permissions:
+  contents: write
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install shapely
+      - run: python scripts/meta.py public/meta
+      - name: Commit
+        run: |
+          du -sh public/meta; ls public/meta | head
+          git config user.name "meta-bot"; git config user.email "actions@github.com"
+          git add public/meta && (git diff --cached --quiet || git commit -m "data: Swiss lakes, weather stations, OSM piers") && for i in 1 2 3 4; do git pull --rebase origin main && git push && break; sleep 7; done

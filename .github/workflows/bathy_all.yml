@@ -1,0 +1,23 @@
+name: Bathymetry (all lakes)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/bathy_all.py', '.github/workflows/bathy_all.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install numpy pandas pyproj pillow
+      - run: python scripts/bathy_all.py public/bathy zuerichsee,zugersee
+      - name: Commit
+        if: always()
+        run: |
+          ls -la public/bathy
+          git config user.name "bathy-bot"; git config user.email "actions@github.com"
+          git add public/bathy && (git diff --cached --quiet || git commit -m "data: swissBATHY3D grids for all surveyed lakes") && for i in 1 2 3 4; do git pull --rebase origin main && git push && break; sleep 7; done

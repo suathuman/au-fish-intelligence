@@ -14,7 +14,9 @@ clientsClaim();
 // App shell offline; /api is never answered from the SW (the app keeps its own labelled last-good copy).
 registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
 // Depth grids: available offline after first load.
-registerRoute(({ url }) => url.pathname.startsWith('/bathy/'), new StaleWhileRevalidate({ cacheName: 'bathy', plugins: [new ExpirationPlugin({ maxEntries: 10 })] }));
+registerRoute(({ url }) => url.pathname.startsWith('/bathy/'), new StaleWhileRevalidate({ cacheName: 'bathy', plugins: [new ExpirationPlugin({ maxEntries: 12 })] }));
+// Lake outlines and OSM spots (static reference data): offline after first use.
+registerRoute(({ url }) => url.pathname.startsWith('/meta/'), new StaleWhileRevalidate({ cacheName: 'meta', plugins: [new ExpirationPlugin({ maxEntries: 60 })] }));
 // Map tiles visited before: available offline.
 registerRoute(({ url }) => url.hostname === 'wmts.geo.admin.ch', new CacheFirst({ cacheName: 'map-tiles', plugins: [new ExpirationPlugin({ maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 60 })] }));
 

@@ -34,7 +34,7 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'bathy/*'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,woff2}', 'icons/*.png', 'bathy/meta.json', 'meta/lakes.json', 'meta/smn.json'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
     }),
   ],
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
