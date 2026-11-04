@@ -15,6 +15,8 @@ SPECIES = {
   'seesaibling': [('en', 'Arctic char'), ('de', 'Seesaibling')],
   'aesche': [('en', 'Grayling (species)'), ('de', 'Äsche')],
 }
+# Species whose Wikipedia lead image is weak: prefer Commons "Quality images" / "Valued images" of living fish.
+SEARCH = {'zander': 'Sander lucioperca', 'seesaibling': 'Salvelinus', 'felchen': 'Coregonus'}
 PREFER = json.load(open('scripts/fish_overrides.json')) if __import__('os').path.exists('scripts/fish_overrides.json') else {}
 OK = re.compile(r'^(CC0|Public domain|PD|CC BY(-SA)? [0-9.]+)', re.I)
 def fetch(url, binary=False):
@@ -34,8 +36,15 @@ def commons(name):
   info = get('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action':'query','format':'json','titles':'File:'+name,'prop':'imageinfo','iiprop':'url|extmetadata|size','iiurlwidth':1000}))
   ip = next(iter(info['query']['pages'].values()))
   return ip['imageinfo'][0] if 'imageinfo' in ip else None
+def search(q):
+  res = []
+  for cat in ['Quality_images', 'Valued_images_of_fish']:
+    r = get('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action':'query','format':'json','list':'search','srnamespace':6,'srlimit':10,'srsearch':f'"{q}" incategory:{cat} filetype:bitmap'}))
+    res += [x['title'][5:] for x in r.get('query', {}).get('search', []) if not re.search(r'dead|tot|market|markt|fillet|filet|cooked|dish|stamp|briefmarke', x['title'], re.I)]
+  return res
 for sid, cands in SPECIES.items():
   names = [PREFER[sid]] if sid in PREFER else []
+  if sid in SEARCH: names += search(SEARCH[sid])
   for wiki, article in cands:
     q = get(f'https://{wiki}.wikipedia.org/w/api.php?' + urllib.parse.urlencode({'action':'query','format':'json','titles':article,'prop':'pageimages','piprop':'name','redirects':1}))
     n = next(iter(q['query']['pages'].values())).get('pageimage')

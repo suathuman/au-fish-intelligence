@@ -3,7 +3,7 @@ import L from 'leaflet';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { Card } from '../components/ui';
-import { bottomAt, renderGrid } from '../services/bathy';
+import { bottomAt, renderGrid, NOMINAL_BY_LAKE } from '../services/bathy';
 import { cantonOf, inZhBbox, distanceM, type Spot } from '../services/spots';
 import { ALLOWED_CANTONS } from '../fishing/lakes';
 import { IcStar, IcClose, IcHeart, IcLocate } from '../components/icons';
@@ -51,8 +51,9 @@ export default function MapView() {
     const g = depthLayer.current;
     if (!g || !app.bathy) return;
     g.clearLayers();
-    for (const grid of [app.bathy.lake, app.bathy.au]) {
-      L.imageOverlay(renderGrid(grid, app.levelValue, 10).toDataURL('image/png'), grid.meta.bounds as L.LatLngBoundsExpression, { opacity: 0.85, interactive: false }).addTo(g);
+    for (const grid of [app.bathy.lake, app.bathy.au, ...(app.bathy.zug ? [app.bathy.zug] : [])]) {
+      const lvl = grid === app.bathy.zug ? (app.lakeInfo?.id === 'zugersee' ? app.levelValue : NOMINAL_BY_LAKE.zugersee) : (app.lakeInfo?.id === 'zugersee' ? NOMINAL_BY_LAKE.zurichsee : app.levelValue);
+      L.imageOverlay(renderGrid(grid, lvl, 10).toDataURL('image/png'), grid.meta.bounds as L.LatLngBoundsExpression, { opacity: 0.85, interactive: false }).addTo(g);
     }
   }, [app.bathy, app.levelValue]);
 

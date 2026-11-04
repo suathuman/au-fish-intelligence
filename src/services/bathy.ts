@@ -7,13 +7,15 @@ export interface GridMeta {
   file: string; w: number; h: number; x0: number; y1: number; px: number; ground_m: number;
   bounds: [[number, number], [number, number]]; cells: number;
 }
-export interface BathyMeta { source: string; coverage_note: string; grids: Record<'au' | 'lake', GridMeta> }
+export interface BathyMeta { source: string; coverage_note: string; grids: Record<'au' | 'lake', GridMeta> & { zug?: GridMeta } }
 export interface Grid { meta: GridMeta; elev: Float32Array } // NaN = no data
 
-export interface Bathy { meta: BathyMeta; au: Grid; lake: Grid }
+export interface Bathy { meta: BathyMeta; au: Grid; lake: Grid; zug?: Grid }
 
 /** Nominal mean level, used only when the live BAFU level is unavailable. NOT verified. */
 export const NOMINAL_LEVEL = 405.9;
+/** Nominal levels per lake (NOT verified) used only when no live BAFU level is available. */
+export const NOMINAL_BY_LAKE: Record<string, number> = { zurichsee: 405.9, obersee: 405.9, zugersee: 413.6 };
 
 const R = 6378137;
 export const merc = (lat: number, lng: number) => ({
@@ -52,8 +54,8 @@ export function loadBathy(base = '/bathy'): Promise<Bathy | null> {
         const r = await fetch(`${base}/meta.json`);
         if (!r.ok) return null;
         const meta = (await r.json()) as BathyMeta;
-        const [au, lake] = await Promise.all([loadGrid(base, meta.grids.au), loadGrid(base, meta.grids.lake)]);
-        return { meta, au, lake };
+        const [au, lake, zug] = await Promise.all([loadGrid(base, meta.grids.au), loadGrid(base, meta.grids.lake), meta.grids.zug ? loadGrid(base, meta.grids.zug).catch(() => undefined) : Promise.resolve(undefined)]);
+        return { meta, au, lake, zug };
       } catch {
         cache = null;
         return null;
@@ -72,11 +74,13 @@ export function sample(g: Grid, lat: number, lng: number): number {
 }
 
 /** Bottom elevation using the finest grid that has data. */
-export function bottomAt(b: Bathy, lat: number, lng: number): { elev: number; grid: 'au' | 'lake' } | null {
+export function bottomAt(b: Bathy, lat: number, lng: number): { elev: number; grid: 'au' | 'lake' | 'zug' } | null {
   const a = sample(b.au, lat, lng);
   if (Number.isFinite(a)) return { elev: a, grid: 'au' };
   const l = sample(b.lake, lat, lng);
-  return Number.isFinite(l) ? { elev: l, grid: 'lake' } : null;
+  if (Number.isFinite(l)) return { elev: l, grid: 'lake' };
+  const z = b.zug ? sample(b.zug, lat, lng) : NaN;
+  return Number.isFinite(z) ? { elev: z, grid: 'zug' } : null;
 }
 
 const offset = (lat: number, lng: number, bearingDeg: number, distM: number) => {
@@ -124,7 +128,7 @@ export function fetchM(b: Bathy, lat: number, lng: number, windFrom: number, max
   let lastWater = 0, gap = 0, seen = false;
   for (let d = 0; d <= maxM; d += 25) {
     const p = offset(lat, lng, windFrom, d);
-    const water = Number.isFinite(sample(b.lake, p.lat, p.lng));
+    const water = Number.isFinite(sample(b.lake, p.lat, p.lng)) || (!!b.zug && Number.isFinite(sample(b.zug, p.lat, p.lng)));
     if (water) { seen = true; lastWater = d; gap = 0; } else if (seen) { gap += 25; if (gap > 250) break; } else if (d > 600) break;
   }
   return lastWater;

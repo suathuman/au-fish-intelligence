@@ -4,7 +4,7 @@ import { buildForecastUrl, parseForecast, type ParsedForecast } from '../service
 import { parseLakePoint, type LakeSeries } from '../services/alplakes';
 import type { Observation } from '../services/meteoswiss';
 import { loadSpots, saveSpots, loadSelected, saveSelected, MAIN_SPOT, type Spot } from '../services/spots';
-import { loadBathy, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } from '../services/bathy';
+import { loadBathy, spotGeo, fetchM, NOMINAL_LEVEL, NOMINAL_BY_LAKE, type Bathy, type SpotGeo } from '../services/bathy';
 import { scoreHour, type Score } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
 import { sunTimes } from '../lib/sun';
@@ -62,6 +62,8 @@ export const useApp = () => {
 };
 
 const REFRESH_MS = 10 * 60e3;
+/** BAFU station for Zugersee — set once its station name has been verified; until then the nominal level is used. */
+const ZUG_STATION = 'none';
 
 export function useAppDataProvider(): AppData {
   const [spots, setSpots] = useState<Spot[]>(loadSpots);
@@ -112,7 +114,7 @@ export function useAppDataProvider(): AppData {
         if (r.distanceM != null && r.distanceM > 1500) throw new Error('outside lake model');
         return r;
       }, false, 2).then(setL),
-      loadSource('level', '/api/level', (j) => {
+      loadSource(`level-${lakeOf(s.lat, s.lng)?.id === 'zugersee' ? 'zug' : 'zh'}`, `/api/level?station=${lakeOf(s.lat, s.lng)?.id === 'zugersee' ? ZUG_STATION : '2209'}`, (j) => {
         const r = j as { level?: number; time?: string; stationName?: string };
         if (typeof r.level !== 'number') throw new Error('Seviye yok');
         return { level: r.level, time: r.time ?? null, stationName: r.stationName ?? null };
@@ -140,7 +142,7 @@ export function useAppDataProvider(): AppData {
     loadBathy().then((b) => { setBathy(b); setBState(b ? 'ok' : 'none'); });
   }, []);
 
-  const levelValue = level.data?.level ?? NOMINAL_LEVEL;
+  const levelValue = level.data?.level ?? (lakeInfo ? NOMINAL_BY_LAKE[lakeInfo.id] : NOMINAL_LEVEL);
   const levelIsLive = level.data != null;
   const geo = useMemo(() => (bathy ? spotGeo(bathy, spot.lat, spot.lng, levelValue) : null), [bathy, spot, levelValue]);
 

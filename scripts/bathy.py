@@ -36,7 +36,8 @@ def grid(name, lon0, lat0, lon1, lat1, ground_m):
     return dict(name=name, x0=x0, y1=y0 + h * px, px=px, w=w, h=h, ground_m=ground_m,
                 s=np.zeros(w * h, np.float64), n=np.zeros(w * h, np.int32))
 
-G = [grid('au', 8.620, 47.232, 8.675, 47.265, 2.0), grid('lake', 8.515, 47.190, 8.835, 47.372, 10.0)]
+MODE = sys.argv[2] if len(sys.argv) > 2 else 'zurich'
+G = [grid('au', 8.620, 47.232, 8.675, 47.265, 2.0), grid('lake', 8.515, 47.190, 8.835, 47.372, 10.0)] if MODE == 'zurich' else [grid('zug', 8.42, 47.03, 8.56, 47.20, 10.0)]
 
 stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='latin-1', newline='')
 first = stdin.readline()
@@ -59,6 +60,8 @@ for ch in reader:
         g['n'] += np.bincount(k, minlength=g['w'] * g['h']).astype(np.int32)
     print('points', total, file=sys.stderr, flush=True)
 
+import os
+prev = json.load(open(f'{OUT}/meta.json')) if MODE != 'zurich' and os.path.exists(f'{OUT}/meta.json') else None
 meta = {'source': 'swisstopo swissBATHY3D Zürichsee (Datenstand 2014), LV95/LN02', 'licence': 'Open Government Data, Quelle: swisstopo',
         'encoding': 'H_cm = R*256+G + 25000; A=0 no data', 'coverage_note': 'Nur Hauptsee, nur Tiefen ab ca. 5 m', 'points': int(total), 'grids': {}}
 for g in G:
@@ -74,5 +77,8 @@ for g in G:
     meta['grids'][g['name']] = {'file': f"{g['name']}.png", 'w': g['w'], 'h': g['h'], 'x0': g['x0'], 'y1': g['y1'], 'px': g['px'],
                                 'ground_m': g['ground_m'], 'bounds': [[lat0, lon0], [lat1, lon1]], 'cells': int(valid.sum()),
                                 'h_min': float(hv.min()) if hv.size else None, 'h_max': float(hv.max()) if hv.size else None}
+if prev:
+    prev['grids'].update(meta['grids']); prev.setdefault('extra', {})[MODE] = {'source': 'swisstopo swissBATHY3D Zugersee (Datenstand 2016)', 'points': meta['points']}
+    meta = prev
 json.dump(meta, open(f'{OUT}/meta.json', 'w'), indent=1)
 print(json.dumps(meta, indent=1))

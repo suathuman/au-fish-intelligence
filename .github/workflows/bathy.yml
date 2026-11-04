@@ -21,6 +21,10 @@ jobs:
           unzip -p z.zip | head -3
       - name: Grid
         run: unzip -p z.zip | python scripts/bathy.py public/bathy
+      - name: Zugersee
+        run: |
+          curl -fL --retry 3 -o zg.zip https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_zugersee/swissbathy3d_zugersee_2056_5728.xyz.zip
+          unzip -p zg.zip | python scripts/bathy.py public/bathy zug
       - name: Commit
         run: |
           ls -la public/bathy
