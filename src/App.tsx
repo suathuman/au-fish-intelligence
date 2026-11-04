@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { DataCtx, useAppDataProvider } from './hooks/useData';
 import { I18nProvider, useI18n } from './i18n';
@@ -28,6 +28,7 @@ function Shell() {
   const age = useAge();
   const [tab, setTab] = useState<Tab>('panel');
   const data = useAppDataProvider();
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
   });
