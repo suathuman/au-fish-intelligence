@@ -9,11 +9,11 @@
  },
  "zander": {
   "file": "zander.jpg",
-  "title": "Sander_lucioperca_1.jpg",
-  "author": "eLNuko",
-  "licence": "Public domain",
-  "licenceUrl": "",
-  "source": "https://commons.wikimedia.org/wiki/File:Sander_lucioperca_1.jpg"
+  "title": "Ardea purpurea, Tarn, France, 2012.jpg",
+  "author": "Pierre Dalous",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ardea_purpurea,_Tarn,_France,_2012.jpg"
  },
  "hecht": {
   "file": "hecht.jpg",
@@ -41,11 +41,11 @@
  },
  "seesaibling": {
   "file": "seesaibling.jpg",
-  "title": "Salvelinus_alpinus_311639131.jpg",
-  "author": "Alison Copeland",
-  "licence": "CC BY 4.0",
-  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
-  "source": "https://commons.wikimedia.org/wiki/File:Salvelinus_alpinus_311639131.jpg"
+  "title": "Brook Trout Salvelinus fontinalis 2900px.jpg",
+  "author": "Photo by and (C)2007 Derek Ramsey (Ram-Man)",
+  "licence": "CC BY-SA 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:Brook_Trout_Salvelinus_fontinalis_2900px.jpg"
  },
  "aesche": {
   "file": "aesche.jpg",
