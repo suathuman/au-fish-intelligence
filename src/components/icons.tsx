@@ -25,3 +25,9 @@ export const IcCamera = (p: I) => <S {...p}><path d="M4 8h3l1.5-2h7L17 8h3v11H4V
 export const IcBell = (p: I) => <S {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></S>;
 export const IcGlobe = (p: I) => <S {...p}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" /></S>;
 export const IcCheck = (p: I) => <S {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></S>;
+export const IcHeart = ({ filled, ...p }: I & { filled?: boolean }) => (
+  <svg width={p.size ?? 20} height={p.size ?? 20} viewBox="0 0 24 24" className={p.className} aria-hidden="true" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round">
+    <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" />
+  </svg>
+);
+export const IcLocate = (p: I) => <S {...p}><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" /><circle cx="12" cy="12" r="7" /></S>;

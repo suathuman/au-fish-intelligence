@@ -323,3 +323,25 @@ body{background:var(--bg)}
 .bite-why summary{color:var(--acc);font-size:13.5px;cursor:pointer}
 .bite-why p{margin:6px 0 0;color:var(--fg2)}
 .bite-others{border-top:1px solid var(--line);padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.heart{background:none;border:0;color:var(--mut);padding:6px;display:grid;place-items:center}
+.heart.on{color:#ff6b8a}
+.heartbtn{width:48px;display:grid;place-items:center;color:#ff6b8a}
+.fab.on{background:var(--acc);color:#04101c}
+.mk-fav span{background:#ff6b8a}
+.mk-me span{background:var(--good);box-shadow:0 0 0 6px rgba(91,214,160,.25)}
+/* fish photos + guide */
+.fish-ph{width:64px;height:44px;border-radius:10px;object-fit:cover;background:var(--surf2);flex:none}
+.fish-ph.empty{display:inline-block}
+.fish-ph.sm{width:72px;height:44px;margin-bottom:4px}
+.fish-ph.xs{width:40px;height:26px;border-radius:6px;margin-right:10px}
+.oth{display:inline-flex;align-items:center}
+.lake-sel{background:var(--surf);border:0;color:var(--fg);border-radius:10px;padding:6px 10px;font-size:14px!important}
+.guide .g-head{width:100%;display:grid;grid-template-columns:64px 1fr 16px;gap:12px;align-items:center;padding:12px 14px;background:none;border:0;color:var(--fg);text-align:left}
+.g-name{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.g-name b{font-size:16px}
+.g-chev{color:var(--mut);transform:rotate(90deg);transition:transform .15s}.g-chev.up{transform:rotate(-90deg)}
+.g-body{padding:0 14px 16px}
+.g-hero{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:12px;background:var(--surf2)}
+.g-body dl{display:grid;grid-template-columns:1fr;gap:2px;margin:0}
+.g-body dt{color:var(--mut);font-size:12px;margin-top:10px}.g-body dd{margin:0;font-size:14.5px;line-height:1.45}
+.g-credit{margin:10px 0 0;font-size:11px}.g-credit a{color:var(--mut)}
+.seg-top{margin-bottom:2px}

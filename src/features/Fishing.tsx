@@ -8,6 +8,7 @@ import type { SpeciesId } from '../fishing/rules';
 import { TECHNIQUES, rodById } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
+import Guide from './Guide';
 import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey } from '../components/day';
 
 export default function Fishing() {
@@ -15,12 +16,21 @@ export default function Fishing() {
   const { t } = useI18n();
   const dayName = useDayName();
   const [sp, setSp] = useState<SpeciesId>('egli');
+  const [view, setView] = useState<'days' | 'guide'>('days');
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, 7), [list]);
   const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
 
+  const switcher = (
+    <div className="seg seg-top">
+      <button className={view === 'days' ? 'on' : ''} onClick={() => setView('days')}>{t('fi.tabHours')}</button>
+      <button className={view === 'guide' ? 'on' : ''} onClick={() => setView('guide')}>{t('tab.guide')}</button>
+    </div>
+  );
+  if (view === 'guide') return <div className="stack">{switcher}<Guide /></div>;
   return (
     <div className="stack">
+      {switcher}
       <div className="seg">{ALL_SPECIES.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{t(spKey(s))}</button>)}</div>
 
       {days.map((d) => {

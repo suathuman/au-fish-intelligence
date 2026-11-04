@@ -390,6 +390,7 @@ export const tr = {
   'm.nearYou': 'Sana en yakın kayıtlı nokta: {name} ({d} m)',
   'm.follow': 'Konumumu takip et',
   'tab.guide': 'Rehber',
+  'fi.tabHours': 'Gün gün',
   'set.lang': 'Dil',
   'rules.title': 'Zürichsee kuralları (Ocak 2026)',
   'rules.species': 'Tür', 'rules.min': 'Min. boy', 'rules.closed': 'Yasak dönem', 'rules.daily': 'Günlük',

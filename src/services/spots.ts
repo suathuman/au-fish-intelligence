@@ -8,9 +8,10 @@ export interface Spot {
   lng: number;
   builtin?: boolean;
   cantonChecked: boolean; // true = swissBOUNDARIES3D confirmed Kanton ZH
+  fav?: boolean;
 }
 
-export const MAIN_SPOT: Spot = { id: AU_HARBOR.id, name: AU_HARBOR.nameTr, lat: AU_HARBOR.lat, lng: AU_HARBOR.lng, builtin: true, cantonChecked: true };
+export const MAIN_SPOT: Spot = { id: AU_HARBOR.id, name: AU_HARBOR.nameTr, lat: AU_HARBOR.lat, lng: AU_HARBOR.lng, builtin: true, cantonChecked: true, fav: true };
 
 const KEY = 'aufish:spots';
 const SEL = 'aufish:spot-selected';
@@ -18,13 +19,17 @@ const SEL = 'aufish:spot-selected';
 export function loadSpots(): Spot[] {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? '[]') as Spot[];
-    return [MAIN_SPOT, ...s.filter((x) => x.id !== MAIN_SPOT.id && Number.isFinite(x.lat) && Number.isFinite(x.lng))];
+    const favMain = (() => { try { return localStorage.getItem('aufish:main-fav') !== '0'; } catch { return true; } })();
+    return [{ ...MAIN_SPOT, fav: favMain }, ...s.filter((x) => x.id !== MAIN_SPOT.id && Number.isFinite(x.lat) && Number.isFinite(x.lng))];
   } catch {
     return [MAIN_SPOT];
   }
 }
 export function saveSpots(spots: Spot[]) {
-  try { localStorage.setItem(KEY, JSON.stringify(spots.filter((s) => !s.builtin))); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(spots.filter((s) => !s.builtin)));
+    localStorage.setItem('aufish:main-fav', spots.find((s) => s.builtin)?.fav === false ? '0' : '1');
+  } catch { /* ignore */ }
 }
 export function loadSelected(): string {
   try { return localStorage.getItem(SEL) ?? MAIN_SPOT.id; } catch { return MAIN_SPOT.id; }

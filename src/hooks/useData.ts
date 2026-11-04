@@ -21,6 +21,7 @@ export interface AppData {
   addSpot: (s: Spot) => void;
   removeSpot: (id: string) => void;
   renameSpot: (id: string, name: string) => void;
+  toggleFav: (id: string) => void;
   /** selected hour (epoch ms) or null = now */
   selT: number | null;
   setSelT: (t: number | null) => void;
@@ -207,6 +208,7 @@ export function useAppDataProvider(): AppData {
     addSpot: (s) => persist([...spots, s]),
     removeSpot: (id) => { persist(spots.filter((s) => s.id !== id || s.builtin)); if (id === spotId) { setSpotId(MAIN_SPOT.id); saveSelected(MAIN_SPOT.id); } },
     renameSpot: (id, name) => persist(spots.map((s) => (s.id === id ? { ...s, name } : s))),
+    toggleFav: (id) => persist(spots.map((s) => (s.id === id ? { ...s, fav: !s.fav } : s))),
     selT, setSelT, hourIdx,
     forecast, obs, lake, level, bathy, bathyState, geo, levelValue, levelIsLive, waterTempAt, waterIsExtrapolated, waterTrend, scores,
     selDay, setSelDay, catches, reloadCatches, personal,

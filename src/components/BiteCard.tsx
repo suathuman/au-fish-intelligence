@@ -9,6 +9,7 @@ import { sunTimes } from '../lib/sun';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
 import { spKey, spNameKey } from './day';
+import { FishPhoto, useFishCredits } from './fishPhoto';
 
 const dm = (s: string) => s.split('-').reverse().join('.');
 
@@ -18,6 +19,7 @@ export default function BiteCard({ t0 }: { t0: number }) {
   const { t } = useI18n();
   const f = app.forecast.data;
   const [sel, setSel] = useState<SpeciesId | null>(null);
+  const credits = useFishCredits();
   const h = f?.hours.find((x) => x.t === t0);
   if (!f || !h) return null;
   const ranked = ALL_SPECIES.map((sp) => app.scores[sp].find((x) => x.t === t0)).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.score - a.score);
@@ -47,6 +49,7 @@ export default function BiteCard({ t0 }: { t0: number }) {
         <div className="bite-sp">
           {ranked.map((r) => (
             <button key={r.species} className={`bite-b ${r.species === cur.species ? 'on' : ''}`} onClick={() => setSel(r.species)}>
+              <FishPhoto id={r.species} credits={credits} className="sm" />
               <span className="n">{t(spKey(r.species))}</span>
               <span className={`s t-${scoreLevel(r.score, r.blocked)}`}>{r.blocked ? '—' : r.score}</span>
               <span className="l">{t(scoreKey(r.score, r.blocked))}</span>
@@ -73,7 +76,7 @@ export default function BiteCard({ t0 }: { t0: number }) {
         </div>
         <div className="bite-others">
           <span className="small muted">{t('bite.others')}</span>
-          {others.map((r) => { const l = legalText(r.species); return <div key={r.species} className="row small"><span>{t(spNameKey(r.species))}</span><span className={`chip ${l.cls}`}>{l.txt}</span></div>; })}
+          {others.map((r) => { const l = legalText(r.species); return <div key={r.species} className="row small"><span className="oth"><FishPhoto id={r.species} credits={credits} className="xs" />{t(spNameKey(r.species))}</span><span className={`chip ${l.cls}`}>{l.txt}</span></div>; })}
         </div>
       </div>
       <p className="pn-legend">{t('leg.note')}</p>

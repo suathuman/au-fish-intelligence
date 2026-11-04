@@ -377,6 +377,7 @@ export const en: Record<TKey, string> = {
   'm.nearYou': 'Nearest saved spot: {name} ({d} m)',
   'm.follow': 'Follow my location',
   'tab.guide': 'Fish guide',
+  'fi.tabHours': 'Day by day',
   'set.lang': 'Language',
   'rules.title': 'Lake Zurich rules (January 2026)',
   'rules.species': 'Species', 'rules.min': 'Min. size', 'rules.closed': 'Closed season', 'rules.daily': 'Per day',

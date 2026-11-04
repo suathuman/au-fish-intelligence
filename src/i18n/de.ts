@@ -377,6 +377,7 @@ export const de: Record<TKey, string> = {
   'm.nearYou': 'Nächster gespeicherter Platz: {name} ({d} m)',
   'm.follow': 'Meinem Standort folgen',
   'tab.guide': 'Fischführer',
+  'fi.tabHours': 'Tag für Tag',
   'set.lang': 'Sprache',
   'rules.title': 'Regeln Zürichsee (Januar 2026)',
   'rules.species': 'Fischart', 'rules.min': 'Mindestmass', 'rules.closed': 'Schonzeit', 'rules.daily': 'Pro Tag',

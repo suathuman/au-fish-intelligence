@@ -4,8 +4,8 @@ import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { Card } from '../components/ui';
 import { bottomAt, renderGrid } from '../services/bathy';
-import { cantonOf, inZhBbox, type Spot } from '../services/spots';
-import { IcPin, IcStar, IcClose } from '../components/icons';
+import { cantonOf, inZhBbox, distanceM, type Spot } from '../services/spots';
+import { IcStar, IcClose, IcHeart, IcLocate } from '../components/icons';
 
 const WMTS = (layer: string, ext: string) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
 interface Pick { lat: number; lng: number; depth: number | null; grid: string | null; canton: string | null | 'checking' }
@@ -19,6 +19,10 @@ export default function MapView() {
   const spotLayer = useRef<L.LayerGroup | null>(null);
   const pickMarker = useRef<L.Marker | null>(null);
   const me = useRef<L.Marker | null>(null);
+  const meAcc = useRef<L.Circle | null>(null);
+  const watch = useRef<number | null>(null);
+  const [follow, setFollow] = useState(false);
+  const [myPos, setMyPos] = useState<{ lat: number; lng: number; acc: number } | null>(null);
   const depthLayer = useRef<L.LayerGroup | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
   const [name, setName] = useState('');
@@ -57,7 +61,7 @@ export default function MapView() {
     g.clearLayers();
     for (const s of app.spots) {
       const sel = s.id === app.spot.id;
-      L.marker([s.lat, s.lng], { icon: icon(`${s.builtin ? 'mk-main' : 'mk-spot'} ${sel ? 'mk-sel' : ''}`) })
+      L.marker([s.lat, s.lng], { icon: icon(`${s.builtin ? 'mk-main' : s.fav ? 'mk-fav' : 'mk-spot'} ${sel ? 'mk-sel' : ''}`) })
         .addTo(g)
         .bindTooltip(s.builtin ? t('spot.main') : s.name, { permanent: sel, direction: 'top', offset: [0, -12] })
         .on('click', () => appRef.current.selectSpot(s.id));
@@ -75,12 +79,12 @@ export default function MapView() {
     cantonOf(lat, lng).then((c) => setPick((cur) => (cur && cur.lat === lat && cur.lng === lng ? { ...cur, canton: c } : cur)));
   }
 
-  function addSpot() {
+  function addSpot(fav = false) {
     if (!pick) return;
     const zh = pick.canton === 'ZH';
     const fallback = pick.canton == null && inZhBbox(pick.lat, pick.lng);
     if (!zh && !fallback) { setMsg(t('m.outside')); return; }
-    const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || t('m.spotN', { n: app.spots.length }), lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), cantonChecked: zh };
+    const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || t('m.spotN', { n: app.spots.length }), lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), cantonChecked: zh, fav };
     app.addSpot(s);
     app.selectSpot(s.id);
     setMsg(zh ? t('m.added') : t('m.addedApprox'));
@@ -88,19 +92,39 @@ export default function MapView() {
     setPick(null);
   }
 
-  const locate = () => {
+  const showMe = (lat: number, lng: number, acc: number, center: boolean) => {
+    if (!map.current) return;
+    setMyPos({ lat, lng, acc });
+    if (!me.current) {
+      me.current = L.marker([lat, lng], { icon: icon('mk-me'), zIndexOffset: 1000 }).addTo(map.current).bindTooltip(t('fav.here'));
+      meAcc.current = L.circle([lat, lng], { radius: acc, color: '#5bd6a0', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(map.current);
+    } else {
+      me.current.setLatLng([lat, lng]);
+      meAcc.current?.setLatLng([lat, lng]).setRadius(acc);
+    }
+    if (center) map.current.setView([lat, lng], Math.max(map.current.getZoom(), 16));
+  };
+  const locate = (startFollow = true) => {
     if (!navigator.geolocation) return setMsg(t('m.noGeo'));
     setMsg(t('m.locating'));
     navigator.geolocation.getCurrentPosition((p) => {
-      const ll: [number, number] = [p.coords.latitude, p.coords.longitude];
-      if (!map.current) return;
-      me.current?.remove();
-      me.current = L.marker(ll, { icon: icon('mk-me') }).addTo(map.current).bindTooltip(t('m.you'));
-      map.current.setView(ll, 17);
-      onPick(ll[0], ll[1]);
+      showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, true);
       setMsg(t('m.geoAcc', { m: Math.round(p.coords.accuracy) }));
-    }, (e) => setMsg(t('m.geoErr', { e: e.message })), { enableHighAccuracy: true, timeout: 15000 });
+      if (startFollow) setFollow(true);
+    }, (e) => setMsg(t('m.geoErr', { e: e.message })), { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 });
   };
+  // keep following while enabled
+  useEffect(() => {
+    if (!follow || !navigator.geolocation) return;
+    watch.current = navigator.geolocation.watchPosition((p) => showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, true), () => setFollow(false), { enableHighAccuracy: true, maximumAge: 5000 });
+    return () => { if (watch.current != null) navigator.geolocation.clearWatch(watch.current); };
+  }, [follow]); // eslint-disable-line react-hooks/exhaustive-deps
+  // show position immediately if permission was already granted (no prompt)
+  useEffect(() => {
+    const q = navigator.permissions?.query?.({ name: 'geolocation' as PermissionName });
+    q?.then((st) => { if (st.state === 'granted') navigator.geolocation.getCurrentPosition((p) => showMe(p.coords.latitude, p.coords.longitude, p.coords.accuracy, false), () => undefined, { maximumAge: 60000, timeout: 10000 }); }).catch(() => undefined);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const nearest = myPos ? app.spots.map((s) => ({ s, d: distanceM(myPos.lat, myPos.lng, s.lat, s.lng) })).sort((a, b) => a.d - b.d)[0] : null;
   const goMain = () => { map.current?.setView([app.spots[0].lat, app.spots[0].lng], 17); app.selectSpot(app.spots[0].id); };
   const canton = !pick ? '' : pick.canton === 'checking' ? t('m.checking') : pick.canton === 'ZH' ? t('m.zh') : pick.canton ? t('m.otherCanton', { c: pick.canton }) : t('m.cantonUnknown');
 
@@ -110,10 +134,11 @@ export default function MapView() {
         <div ref={el} className="map" />
         <div className="mapbtns">
           <button className="fab" onClick={goMain} aria-label={t('m.main')}><IcStar /></button>
-          <button className="fab" onClick={locate} aria-label={t('m.locate')}><IcPin /></button>
+          <button className={`fab ${follow ? 'on' : ''}`} onClick={() => (follow ? setFollow(false) : locate(true))} aria-label={t('m.follow')}><IcLocate /></button>
         </div>
       </div>
       {msg && <p className="small">{msg}</p>}
+      {nearest && nearest.d < 5000 && <button className="pn-link" onClick={() => { app.selectSpot(nearest.s.id); map.current?.setView([nearest.s.lat, nearest.s.lng], 17); }}>{t('m.nearYou', { name: nearest.s.builtin ? t('spot.main') : nearest.s.name, d: Math.round(nearest.d) })}</button>}
 
       {pick ? (
         <Card title={t('m.picked')} kind={pick.depth != null ? 'MEASURED' : 'UNAVAILABLE'} right={<button className="icon-btn" onClick={() => { setPick(null); pickMarker.current?.remove(); }} aria-label={t('h.close')}><IcClose size={18} /></button>}>
@@ -122,16 +147,22 @@ export default function MapView() {
           <div className="muted small">{pick.lat.toFixed(5)}, {pick.lng.toFixed(5)} · {canton}</div>
           <div className="form" style={{ marginTop: 10 }}>
             <input placeholder={t('m.namePh')} value={name} onChange={(e) => setName(e.target.value)} />
-            <button className="btn" onClick={addSpot} disabled={pick.canton === 'checking' || (pick.canton != null && pick.canton !== 'ZH')}>{t('m.save')}</button>
+            <div className="btnrow" style={{ marginTop: 0 }}>
+              <button className="btn" style={{ flex: 1 }} onClick={() => addSpot(false)} disabled={pick.canton === 'checking' || (pick.canton != null && pick.canton !== 'ZH')}>{t('m.save')}</button>
+              <button className="btn-ghost heartbtn" onClick={() => addSpot(true)} disabled={pick.canton === 'checking' || (pick.canton != null && pick.canton !== 'ZH')} aria-label={t('fav.add')}><IcHeart size={18} /></button>
+            </div>
           </div>
         </Card>
       ) : <p className="muted small">{t('m.hint')}</p>}
 
       <Card title={t('m.saved')}>
-        {app.spots.map((s) => (
+        {[...app.spots].sort((a, b) => Number(!!b.fav) - Number(!!a.fav)).map((s) => (
           <div key={s.id} className="row line">
             <button className={`linkbtn ${s.id === app.spot.id ? 'on' : ''}`} onClick={() => { app.selectSpot(s.id); map.current?.setView([s.lat, s.lng], 17); }}>{s.builtin ? t('spot.main') : s.name}</button>
-            {!s.builtin && <button className="btn-ghost small" onClick={() => app.removeSpot(s.id)}>{t('m.delete')}</button>}
+            <span className="btnrow" style={{ marginTop: 0 }}>
+              <button className={`heart ${s.fav ? 'on' : ''}`} onClick={() => app.toggleFav(s.id)} aria-label={s.fav ? t('fav.remove') : t('fav.add')}><IcHeart size={18} filled={!!s.fav} /></button>
+              {!s.builtin && <button className="btn-ghost small" onClick={() => app.removeSpot(s.id)}>{t('m.delete')}</button>}
+            </span>
           </div>
         ))}
       </Card>
