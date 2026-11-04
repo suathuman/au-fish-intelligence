@@ -10,3 +10,14 @@
 | Au harbour coordinates | NOT verified | Approximate. |
 | Bathymetry, shoreline orientation | Not available | Not shown. |
 | Gust thresholds 40 / 55 km/h | App heuristic | Not an official warning. |
+
+## Added 2026-11-04
+| Source | Status |
+|---|---|
+| Zugersee rules — Kanton Zug, Infoblatt Angelfischerei (Stand Nov 2025) | Read from the official PDF; daily limits not stated in the document (shown as "not stated") |
+| Obersee rules — SG 854.351.3 (Stand 1.2.2019) | Official text, but older; labelled in the app |
+| Alplakes Zugersee — mitgcm/zug | Live response verified |
+| BAFU level station 2017 | Station name "Zug", ≈413.2 m — verified live |
+| swissBATHY3D Zugersee (2016) | Gridded by workflow (39.3 M points) |
+| Species photos — Wikimedia Commons lead images | Free licences only; author + licence shown in the guide |
+| Angler catch 2024 — Konkordat Zürichsee–Linthkanal–Walensee Jahresbericht 2024 | Read from the official PDF |

@@ -63,7 +63,7 @@ export const useApp = () => {
 
 const REFRESH_MS = 10 * 60e3;
 /** BAFU station for Zugersee — set once its station name has been verified; until then the nominal level is used. */
-const ZUG_STATION = 'none';
+const ZUG_STATION = '2017'; // verified: BAFU station name "Zug", level ≈ 413.2 m (2026-11-04)
 
 export function useAppDataProvider(): AppData {
   const [spots, setSpots] = useState<Spot[]>(loadSpots);

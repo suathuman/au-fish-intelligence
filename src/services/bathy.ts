@@ -15,7 +15,7 @@ export interface Bathy { meta: BathyMeta; au: Grid; lake: Grid; zug?: Grid }
 /** Nominal mean level, used only when the live BAFU level is unavailable. NOT verified. */
 export const NOMINAL_LEVEL = 405.9;
 /** Nominal levels per lake (NOT verified) used only when no live BAFU level is available. */
-export const NOMINAL_BY_LAKE: Record<string, number> = { zurichsee: 405.9, obersee: 405.9, zugersee: 413.6 };
+export const NOMINAL_BY_LAKE: Record<string, number> = { zurichsee: 405.9, obersee: 405.9, zugersee: 413.2 };
 
 const R = 6378137;
 export const merc = (lat: number, lng: number) => ({
