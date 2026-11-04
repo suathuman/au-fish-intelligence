@@ -70,12 +70,594 @@
    "cells": 323988,
    "h_min": 215.82582352941188,
    "h_max": 440.0152
+  },
+  "aegerisee": {
+   "file": "aegerisee.png",
+   "w": 1104,
+   "h": 1150,
+   "x0": 955305.4870274484,
+   "y1": 5965981.174165806,
+   "px": 7.347975328674323,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.0946129,
+     8.5816552
+    ],
+    [
+     47.14626601918648,
+     8.654528015937696
+    ]
+   ],
+   "cells": 301261,
+   "h_min": 641.3821599999998,
+   "h_max": 737.9792500000001
+  },
+  "baldeggersee": {
+   "file": "baldeggersee.png",
+   "w": 602,
+   "h": 1022,
+   "x0": 917295.2687848996,
+   "y1": 5978119.900175725,
+   "px": 7.358630433370418,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.174474399999994,
+     8.2402036
+    ],
+    [
+     47.22037830675192,
+     8.279998028534669
+    ]
+   ],
+   "cells": 210901,
+   "h_min": 396.9176399999999,
+   "h_max": 463.249
+  },
+  "bielersee": {
+   "file": "bielersee.png",
+   "w": 2695,
+   "h": 2547,
+   "x0": 786641.5973236179,
+   "y1": 5965421.153295153,
+   "px": 7.343172215687929,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.02844399999999,
+     7.0665217
+    ],
+    [
+     47.14284434739057,
+     7.244296939360641
+    ]
+   ],
+   "cells": 1807388,
+   "h_min": 355.02812,
+   "h_max": 483.65199999999993
+  },
+  "bodensee": {
+   "file": "bodensee.png",
+   "w": 3901,
+   "h": 2242,
+   "x0": 984291.446033502,
+   "y1": 6078121.517491148,
+   "px": 26.71759861789222,
+   "ground_m": 18,
+   "bounds": [
+    [
+     47.46447589999999,
+     8.8420405
+    ],
+    [
+     47.826997661696645,
+     9.778312768815438
+    ]
+   ],
+   "cells": 1461950,
+   "h_min": 144.42688888888893,
+   "h_max": 564.722
+  },
+  "brienzersee": {
+   "file": "brienzersee.png",
+   "w": 3098,
+   "h": 1956,
+   "x0": 874290.6793240128,
+   "y1": 5903706.844301773,
+   "px": 7.2933289311887135,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.676570999999996,
+     7.853886800000001
+    ],
+    [
+     46.76442619838332,
+     8.056858740203914
+    ]
+   ],
+   "cells": 1341084,
+   "h_min": 307.75587999999993,
+   "h_max": 743.5181304347825
+  },
+  "hallwilersee": {
+   "file": "hallwilersee.png",
+   "w": 889,
+   "h": 2124,
+   "x0": 910293.2728140028,
+   "y1": 5995216.15262638,
+   "px": 7.369672060008615,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.229182,
+     8.177303599999998
+    ],
+    [
+     47.324583031497546,
+     8.236157969658539
+    ]
+   ],
+   "cells": 410666,
+   "h_min": 402.4398800000001,
+   "h_max": 448.86433333333326
+  },
+  "lacdejoux": {
+   "file": "lacdejoux.png",
+   "w": 1510,
+   "h": 1556,
+   "x0": 695337.1617318406,
+   "y1": 5889824.003181449,
+   "px": 7.283007577641622,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.609042099999996,
+     6.24632
+    ],
+    [
+     46.678931009748595,
+     6.345110799022442
+    ]
+   ],
+   "cells": 0,
+   "h_min": 970.1794399999999,
+   "h_max": 1063.7812727272728
+  },
+  "lacleman": {
+   "file": "lacleman.png",
+   "w": 3692,
+   "h": 2203,
+   "x0": 681206.4325497786,
+   "y1": 5865739.51147413,
+   "px": 24.63412678187141,
+   "ground_m": 17,
+   "bounds": [
+    [
+     46.1938631,
+     6.119381499999999
+    ],
+    [
+     46.530289201809076,
+     6.936392029158518
+    ]
+   ],
+   "cells": 895982,
+   "h_min": 62.238233766233776,
+   "h_max": 372.041
+  },
+  "lacneuchatel": {
+   "file": "lacneuchatel.png",
+   "w": 3148,
+   "h": 2815,
+   "x0": 736903.5293202269,
+   "y1": 5950637.891020302,
+   "px": 16.102975878247978,
+   "ground_m": 11,
+   "bounds": [
+    [
+     46.77427802402064,
+     6.619717033099777
+    ],
+    [
+     47.05244043692161,
+     7.0750925266767535
+    ]
+   ],
+   "cells": 2008832,
+   "h_min": 279.73541666666677,
+   "h_max": 504.6836060606062
+  },
+  "lagomaggiore": {
+   "file": "lagomaggiore.png",
+   "w": 2452,
+   "h": 3431,
+   "x0": 925249.8145065657,
+   "y1": 5822505.360194496,
+   "px": 27.336548434790444,
+   "ground_m": 19,
+   "bounds": [
+    [
+     45.67684429999999,
+     8.3116605
+    ],
+    [
+     46.26243839355051,
+     8.913794198999604
+    ]
+   ],
+   "cells": 0,
+   "h_min": -107.39377777777777,
+   "h_max": 191.358
+  },
+  "lungernsee": {
+   "file": "lungernsee.png",
+   "w": 483,
+   "h": 817,
+   "x0": 906919.8803608506,
+   "y1": 5912162.612580775,
+   "px": 7.303837561218544,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.77973709999999,
+     8.146999899999999
+    ],
+    [
+     46.81643326848584,
+     8.178690249254467
+    ]
+   ],
+   "cells": 78668,
+   "h_min": 620.91748,
+   "h_max": 686.9979999999999
+  },
+  "murtensee": {
+   "file": "murtensee.png",
+   "w": 1694,
+   "h": 1343,
+   "x0": 782392.1204779227,
+   "y1": 5935988.1556551065,
+   "px": 7.322154401222456,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.9023798,
+     7.028348
+    ],
+    [
+     46.96270164811534,
+     7.139772598399442
+    ]
+   ],
+   "cells": 1261136,
+   "h_min": 384.74528,
+   "h_max": 514.8660769230769
+  },
+  "rotsee": {
+   "file": "rotsee.png",
+   "w": 524,
+   "h": 428,
+   "x0": 923613.2398807191,
+   "y1": 5955028.931737759,
+   "px": 7.340975464036092,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.060085,
+     8.296958899999998
+    ],
+    [
+     47.07930894152619,
+     8.331514134808774
+    ]
+   ],
+   "cells": 17193,
+   "h_min": 403.0256666666666,
+   "h_max": 418.47850000000005
+  },
+  "sarnersee": {
+   "file": "sarnersee.png",
+   "w": 931,
+   "h": 1124,
+   "x0": 911243.763154192,
+   "y1": 5924615.864969045,
+   "px": 7.3133040568330925,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.84244999999999,
+     8.185842
+    ],
+    [
+     46.89293530425231,
+     8.247005467676614
+    ]
+   ],
+   "cells": 295542,
+   "h_min": 419.4434399999999,
+   "h_max": 469.43107999999995
+  },
+  "sempachersee": {
+   "file": "sempachersee.png",
+   "w": 1163,
+   "h": 1381,
+   "x0": 903730.2986508964,
+   "y1": 5970994.48579495,
+   "px": 7.351488899249299,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.1148584,
+     8.1183474
+    ],
+    [
+     47.17688704405541,
+     8.19515139478025
+    ]
+   ],
+   "cells": 578178,
+   "h_min": 417.44756000000007,
+   "h_max": 503.878
+  },
+  "silsersee": {
+   "file": "silsersee.png",
+   "w": 1171,
+   "h": 1002,
+   "x0": 1078949.3924173757,
+   "y1": 5851879.816080833,
+   "px": 7.2533060683493495,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.39956110000001,
+     9.692367299999999
+    ],
+    [
+     46.44456667874011,
+     9.768666799265677
+    ]
+   ],
+   "cells": 0,
+   "h_min": 1726.3108000000002,
+   "h_max": 1794.354
+  },
+  "silvaplanersee": {
+   "file": "silvaplanersee.png",
+   "w": 693,
+   "h": 746,
+   "x0": 1087100.272324954,
+   "y1": 5854932.832392737,
+   "px": 7.256587936456665,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.4299541,
+     9.7655879
+    ],
+    [
+     46.46346125384149,
+     9.810762517707364
+    ]
+   ],
+   "cells": 0,
+   "h_min": 1713.7908000000002,
+   "h_max": 1789.6951333333334
+  },
+  "thunersee": {
+   "file": "thunersee.png",
+   "w": 3494,
+   "h": 2350,
+   "x0": 848091.0805683619,
+   "y1": 5902349.122196772,
+   "px": 7.2910030949080324,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     46.6505189,
+     7.6185317999999995
+    ],
+    [
+     46.75607086745229,
+     7.847375505914147
+    ]
+   ],
+   "cells": 2077327,
+   "h_min": 341.44904,
+   "h_max": 682.6320000000001
+  },
+  "vierwaldstaettersee": {
+   "file": "vierwaldstaettersee.png",
+   "w": 2973,
+   "h": 2471,
+   "x0": 921254.4466625041,
+   "y1": 5955994.922528132,
+   "px": 13.192888053396555,
+   "ground_m": 9,
+   "bounds": [
+    [
+     46.88544199999999,
+     8.2757695
+    ],
+    [
+     47.08521796166039,
+     8.628110818696705
+    ]
+   ],
+   "cells": 1173380,
+   "h_min": 219.39197530864197,
+   "h_max": 615.312
+  },
+  "walensee": {
+   "file": "walensee.png",
+   "w": 3522,
+   "h": 1863,
+   "x0": 1012156.484558962,
+   "y1": 5968314.103019204,
+   "px": 7.347729942718234,
+   "ground_m": 5.0,
+   "bounds": [
+    [
+     47.07683959999999,
+     9.0923564
+    ],
+    [
+     47.160517612647816,
+     9.324828761073872
+    ]
+   ],
+   "cells": 936752,
+   "h_min": 275.82756,
+   "h_max": 417.17825000000005
   }
  },
  "extra": {
   "zug": {
    "source": "swisstopo swissBATHY3D Zugersee (Datenstand 2016)",
    "points": 39290971
+  }
+ },
+ "lakes": {
+  "aegerisee": {
+   "stac": "swissbathy3d_aegerisee",
+   "title": null,
+   "updated": "2025-01-17T21:29:25.349594Z",
+   "points": 7487132,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_aegerisee/swissbathy3d_aegerisee_2056_5728.xyz.zip"
+  },
+  "baldeggersee": {
+   "stac": "swissbathy3d_baldeggersee",
+   "title": null,
+   "updated": "2025-01-26T07:08:07.933031Z",
+   "points": 5239210,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_baldeggersee/swissbathy3d_baldeggersee_2056_5728.xyz.zip"
+  },
+  "bielersee": {
+   "stac": "swissbathy3d_bielersee",
+   "title": null,
+   "updated": "2025-01-17T21:29:25.744600Z",
+   "points": 45126207,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_bielersee/swissbathy3d_bielersee_2056_5728.xyz.zip"
+  },
+  "bodensee": {
+   "stac": "swissbathy3d_bodensee",
+   "title": null,
+   "updated": "2025-01-17T21:29:26.367843Z",
+   "points": 67179854,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_bodensee/swissbathy3d_bodensee_2056_5728.xyz.zip"
+  },
+  "brienzersee": {
+   "stac": "swissbathy3d_brienzersee",
+   "title": null,
+   "updated": "2025-01-17T21:29:26.241930Z",
+   "points": 33443212,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_brienzersee/swissbathy3d_brienzersee_2056_5728.xyz.zip"
+  },
+  "hallwilersee": {
+   "stac": "swissbathy3d_hallwilersee",
+   "title": null,
+   "updated": "2025-01-18T23:58:16.926759Z",
+   "points": 10219190,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_hallwilersee/swissbathy3d_hallwilersee_2056_5728.xyz.zip"
+  },
+  "lacdejoux": {
+   "stac": "swissbathy3d_lacdejoux",
+   "title": null,
+   "updated": "2025-01-17T21:29:25.612687Z",
+   "points": 9276415,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lacdejoux/swissbathy3d_lacdejoux_2056_5728.xyz.zip"
+  },
+  "lacleman": {
+   "stac": "swissbathy3d_lacleman",
+   "title": null,
+   "updated": "2025-01-17T21:29:26.887179Z",
+   "points": 143967887,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lacleman/swissbathy3d_lacleman_2056_5728.xyz.zip"
+  },
+  "lacneuchatel": {
+   "stac": "swissbathy3d_lacneuchatel",
+   "title": null,
+   "updated": "2025-01-17T21:29:27.025584Z",
+   "points": 242499285,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lacneuchatel/swissbathy3d_lacneuchatel_2056_5728.xyz.zip"
+  },
+  "lagomaggiore": {
+   "stac": "swissbathy3d_lagomaggiore",
+   "title": null,
+   "updated": "2025-01-18T23:58:17.053671Z",
+   "points": 13504780,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lagomaggiore/swissbathy3d_lagomaggiore_2056_5728.xyz.zip"
+  },
+  "lungernsee": {
+   "stac": "swissbathy3d_lungernsee",
+   "title": null,
+   "updated": "2025-07-16T05:42:45.823825Z",
+   "points": 1941675,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_lungernsee/swissbathy3d_lungernsee_2056_5728.xyz.zip"
+  },
+  "murtensee": {
+   "stac": "swissbathy3d_murtensee",
+   "title": null,
+   "updated": "2025-01-17T21:29:25.480735Z",
+   "points": 31488000,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_murtensee/swissbathy3d_murtensee_2056_5728.xyz.zip"
+  },
+  "rotsee": {
+   "stac": "swissbathy3d_rotsee",
+   "title": null,
+   "updated": "2026-07-27T05:38:45.934434Z",
+   "points": 416511,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_rotsee/swissbathy3d_rotsee_2056_5728.xyz.zip"
+  },
+  "sarnersee": {
+   "stac": "swissbathy3d_sarnersee",
+   "title": null,
+   "updated": "2025-05-27T07:47:28.909044Z",
+   "points": 7347909,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_sarnersee/swissbathy3d_sarnersee_2056_5728.xyz.zip"
+  },
+  "sempachersee": {
+   "stac": "swissbathy3d_sempachersee",
+   "title": null,
+   "updated": "2025-01-26T07:08:08.063468Z",
+   "points": 14403900,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_sempachersee/swissbathy3d_sempachersee_2056_5728.xyz.zip"
+  },
+  "silsersee": {
+   "stac": "swissbathy3d_silsersee",
+   "title": null,
+   "updated": "2025-01-18T20:02:14.391168Z",
+   "points": 3629329,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_silsersee/swissbathy3d_silsersee_2056_5728.xyz.zip"
+  },
+  "silvaplanersee": {
+   "stac": "swissbathy3d_silvaplanersee",
+   "title": null,
+   "updated": "2025-01-18T20:02:14.523724Z",
+   "points": 2564018,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_silvaplanersee/swissbathy3d_silvaplanersee_2056_5728.xyz.zip"
+  },
+  "thunersee": {
+   "stac": "swissbathy3d_thunersee",
+   "title": null,
+   "updated": "2025-01-17T21:29:25.862205Z",
+   "points": 51862380,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_thunersee/swissbathy3d_thunersee_2056_5728.xyz.zip"
+  },
+  "vierwaldstaettersee": {
+   "stac": "swissbathy3d_vierwaldstaettersee",
+   "title": null,
+   "updated": "2025-01-17T21:29:26.502622Z",
+   "points": 118204899,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_vierwaldstaettersee/swissbathy3d_vierwaldstaettersee_2056_5728.xyz.zip"
+  },
+  "walensee": {
+   "stac": "swissbathy3d_walensee",
+   "title": null,
+   "updated": "2025-01-18T20:02:14.644014Z",
+   "points": 23334479,
+   "href": "https://data.geo.admin.ch/ch.swisstopo.swissbathy3d/swissbathy3d_walensee/swissbathy3d_walensee_2056_5728.xyz.zip"
   }
  }
 }
