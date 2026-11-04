@@ -49,6 +49,8 @@ export function nearestShore(mp: MultiPoly, lat: number, lng: number): { d: numb
   return { d: best.d, lat: P.lat(best.y), lng: P.lng(best.x) };
 }
 
+const EPS = 0.5; // m
+
 /** Water intervals [from, to] (m) along a ray, via exact edge intersections (fast for any polygon size). */
 export function waterIntervals(mp: MultiPoly, lat: number, lng: number, bearing: number, maxM = 20000): [number, number][] {
   const P = project(lat, lng);
@@ -61,11 +63,12 @@ export function waterIntervals(mp: MultiPoly, lat: number, lng: number, bearing:
       const ex = bx - ax, ey = by - ay, den = dx * ey - dy * ex;
       if (Math.abs(den) < 1e-12) continue;
       const t = (ax * ey - ay * ex) / den, u = (ax * dy - ay * dx) / den;
-      if (t > 0 && t <= maxM && u >= 0 && u < 1) ts.push(t);
+      if (t > EPS && t <= maxM && u >= 0 && u < 1) ts.push(t);
     }
   }
   ts.sort((a, b) => a - b);
-  let wet = inWater(mp, lat, lng), from = 0;
+  // start state is sampled just ahead along the ray, so a point exactly on the shoreline is unambiguous
+  let wet = inWater(mp, P.lat(dy * EPS), P.lng(dx * EPS)), from = 0;
   const out: [number, number][] = [];
   for (const t of ts) { if (wet) out.push([from, t]); else from = t; wet = !wet; }
   if (wet) out.push([from, maxM]);

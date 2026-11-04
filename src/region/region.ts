@@ -43,7 +43,8 @@ export async function findLake(lat: number, lng: number): Promise<{ lake: LakeSh
   const idx = await loadLakeIndex();
   const cands = idx.filter((l) => lat >= l.bbox[0] - PAD && lat <= l.bbox[2] + PAD && lng >= l.bbox[1] - PAD && lng <= l.bbox[3] + PAD);
   let best: { lake: LakeShape; d: number } | null = null;
-  for (const c of cands.slice(0, 6)) {
+  const ctr = (l: LakeIndexEntry) => ((l.bbox[0] + l.bbox[2]) / 2 - lat) ** 2 + ((l.bbox[1] + l.bbox[3]) / 2 - lng) ** 2;
+  for (const c of [...cands].sort((a, b) => ctr(a) - ctr(b)).slice(0, 8)) {
     const lake = await loadLake(c.gkz);
     const d = inWater(lake.poly, lat, lng) ? -nearestShore(lake.poly, lat, lng).d : nearestShore(lake.poly, lat, lng).d;
     if (d <= 600 && (!best || d < best.d)) best = { lake, d };

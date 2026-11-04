@@ -104,9 +104,9 @@ export function useAppDataProvider(): AppData {
   };
   const [forecast, setF] = useState<Loaded<ParsedForecast>>(() => cached(fk));
   const stAbbr = region?.station?.abbr ?? null, lvId = region?.level?.id ?? null;
-  const [obs, setO] = useState<Loaded<Observation[]>>(() => cached('obs'));
+  const [obs, setO] = useState<Loaded<Observation[]>>(init);
   const [lake, setL] = useState<Loaded<LakeSeries>>(() => cached(lk));
-  const [level, setLv] = useState<Loaded<Level>>(() => cached('level'));
+  const [level, setLv] = useState<Loaded<Level>>(init);
   const [refreshing, setR] = useState(false);
   const [lastRefresh, setLast] = useState<number | null>(null);
   const [bathy, setBathy] = useState<Bathy | null>(null);
@@ -230,7 +230,8 @@ export function useAppDataProvider(): AppData {
         out[sp].push(scoreHour(sp, {
           hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null,
           sunrise: s.sunrise, sunset: s.sunset, waterTemp: wt, waterTrendPerDay: waterTrend, spot: spotCtx,
-          allowed: lakeInfo?.allowed,
+          // rules known → their hours; lake without verified rules → no blocking (UI says hours unverified)
+          allowed: lakeInfo ? lakeInfo.allowed : region ? () => true : undefined,
           extra: personal.factor((sp[0].toUpperCase() + sp.slice(1)) as SpeciesKey, h),
         }));
       }

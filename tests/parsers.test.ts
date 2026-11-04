@@ -56,12 +56,19 @@ describe('Open-Meteo multi-model merge', () => {
   it('prefers CH1, falls back per hour, keeps wind fields from same model, marks missing model', () => {
     const f = parseForecast(json);
     expect(f.hours[0].source).toBe('meteoswiss_icon_ch1');
-    expect(f.hours[0].windGust).toBe(20);
+    // gusts are 'max of the preceding hour': slot t0…t0+1h takes the value stamped t0+1h (CH1 has none → ECMWF 30)
+    expect(f.hours[0].windGust).toBe(30);
     expect(f.hours[0].windSpread).toBe(4);
     expect(f.hours[1].source).toBe('ecmwf_ifs');
     expect(f.hours[1].windDir).toBe(220);
     expect(f.models.find((m) => m.model === 'meteoswiss_icon_ch2')!.available).toBe(false);
     expect(f.hours[0].temperature).toBe(7);
+  });
+  it('shifts preceding-hour sums onto the hour they describe', () => {
+    const f2 = parseForecast({ latitude: 47, longitude: 8, hourly: { time: [t0, t0 + 3600, t0 + 7200], precipitation_ecmwf_ifs: [0, 1.5, 0.2], wind_speed_10m_ecmwf_ifs: [5, 5, 5] } });
+    expect(f2.hours[0].precip).toBe(1.5); // rain that fell t0…t0+1h
+    expect(f2.hours[1].precip).toBe(0.2);
+    expect(f2.hours[2].precip).toBeNull();
   });
   it('URL requests km/h and all models', () => {
     const u = buildForecastUrl(47.2465, 8.6445);

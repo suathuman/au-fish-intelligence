@@ -73,7 +73,7 @@ export function parseSmnCsv(csv: string): Observation[] {
 export function latestValid(obs: Observation[]): Observation | null {
   for (let i = obs.length - 1; i >= 0; i--) {
     const o = obs[i];
-    if (o.windSpeed != null || o.temperature != null) return o;
+    if (o.windSpeed != null) return o; // the 'now' strip is about wind; a temperature-only row would show '—' for wind
   }
   return null;
 }

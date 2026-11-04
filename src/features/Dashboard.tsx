@@ -43,8 +43,10 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const selHours = hoursByDay.find((d) => d.date === sel?.date)?.items ?? [];
   const ds = sel ? dayScore(sel.items.map((b) => b.s)) : null;
   const top = sel ? [...sel.items].filter((b) => !b.blocked).sort((a, b) => b.score - a.score)[0] : null;
-  const dayScores = days.map((d) => dayScore(d.items.map((b) => b.s)).score);
-  const bestIdx = dayScores.indexOf(Math.max(...dayScores, -1));
+  // null = no allowed hour left on that day (e.g. today after the night ban starts) — shown as '—', never as a fake 0
+  const dayScores = days.map((d) => { const x = dayScore(d.items.map((b) => b.s)); return x.bestT == null ? null : x.score; });
+  const bestIdx = dayScores.indexOf(Math.max(...dayScores.map((x) => x ?? -1), -1));
+  const dsc = (x: number | null) => (x == null ? 'none' : scoreLevel(x, false));
   const o = app.obs.data ? latestValid(app.obs.data) : null;
   const gust1h = app.obs.data ? maxGustSince(app.obs.data, 3600e3) : null;
   const moon = moonPhaseIndex(Date.parse((sel?.date ?? zurichDateKey(Date.now())) + 'T22:00:00Z'));
@@ -56,7 +58,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   // "Now" strip: measured wind if today, else the day's forecast summary.
   const nowWind = isToday && o ? o.windSpeed : wx.wAvg;
   const nowDir = isToday && o ? o.windDir : wx.dir;
-  const nowGust = isToday && o ? Math.max(o.windGust ?? 0, gust1h ?? 0) : wx.gMax;
+  const nowGust = isToday && o ? (o.windGust == null && gust1h == null ? null : Math.max(o.windGust ?? 0, gust1h ?? 0)) : wx.gMax;
   const water = app.waterTempAt(isToday ? Date.now() : Date.parse((sel?.date ?? '') + 'T12:00:00Z'));
 
   return (
@@ -73,7 +75,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           <button key={d.date} className={`pn-dchip ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
             <span className="n">{k === 0 ? t('day.today') : k === 1 ? t('day.tomorrow') : fmtWeekdayShort(Date.parse(d.date + 'T12:00:00Z'))}</span>
             <span className="d">{dayShort(d.date)}</span>
-            <span className={`sc t-${scoreLevel(dayScores[k], false)}`}>{dayScores[k]}{k === bestIdx && <i />}</span>
+            <span className={`sc t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}{k === bestIdx && <i />}</span>
           </button>
         ))}
       </nav>
@@ -92,8 +94,10 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         <section className="pn-hero">
           <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
           <div className="pn-verdict">
-            <h1 className={`v-${scoreLevel(ds.score, false)}`}>{t(dayTitleKey(ds.score))}</h1>
-            <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ds.score}</span>
+            {ds.bestT == null
+              ? <h1 className="v-none">{isToday ? t('d.dayOver') : t('d.dayClosed')}</h1>
+              : <><h1 className={`v-${scoreLevel(ds.score, false)}`}>{t(dayTitleKey(ds.score))}</h1>
+                <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ds.score}</span></>}
           </div>
           <p className="pn-sum">{daySummary(t, sel.items, selHours)}{top ? `. ${t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}` : ''}</p>
 
@@ -125,7 +129,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
             <div className="pn-stat">
               <span className="k">{t('q.rain')}</span>
               <span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
-              <span className="s">{wx.rain.toFixed(1)} mm</span><span className="r">{t('rng.rain')}</span>
+              <span className="s">{t('rng.rainSum', { mm: wx.rain.toFixed(1), max: wx.maxRain.toFixed(1) })}</span><span className="r">{t('rng.rain')}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.water')}</span>
@@ -179,7 +183,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
               <button className={`pn-week ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
                 <span className="pn-wd"><b>{dayName(d.date)}</b>{k === bestIdx && <i>{t('d.bestTag')}</i>}</span>
                 <span className="pn-wt"><DayTimeline date={d.date} items={d.items} compact /></span>
-                <span className={`pn-ws t-${scoreLevel(dayScores[k], false)}`}>{dayScores[k]}</span>
+                <span className={`pn-ws t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}</span>
               </button>
             </li>
           ))}

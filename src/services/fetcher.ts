@@ -52,9 +52,12 @@ export async function loadSource<T>(key: string, url: string, parse: (json: unkn
     const res = await fetchWithTimeout(url, 15000, retries);
     const body = asText ? await res.text() : await res.json();
     const data = parse(body);
-    const fetchedAt = Date.now();
+    // our server may answer with its last good copy when the upstream is down: keep that copy's age and mark it
+    const b = body as { stale?: boolean; fetchedAt?: number } | null;
+    const srvStale = !asText && !!b && typeof b === 'object' && b.stale === true;
+    const fetchedAt = !asText && b && typeof b === 'object' && typeof b.fetchedAt === 'number' && b.fetchedAt <= Date.now() ? b.fetchedAt : Date.now();
     writeCache(key, data, fetchedAt);
-    return { data, fetchedAt, status: 'live' };
+    return { data, fetchedAt, status: srvStale ? 'cached' : 'live', error: srvStale ? 'upstream unavailable — last good copy' : undefined };
   } catch (e) {
     const c = readCache<T>(key);
     const error = e instanceof Error ? e.message : String(e);

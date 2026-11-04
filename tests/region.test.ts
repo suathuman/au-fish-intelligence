@@ -62,3 +62,25 @@ describe('best shore spots (outline only)', () => {
     expect(r[0].score.factors.some((f) => f.key === 'waves' && f.delta < 0)).toBe(false);
   });
 });
+
+describe('geometry edge cases (audit 2026-11-04)', () => {
+  const sq: [number, number][] = [[8.60, 47.20], [8.62, 47.20], [8.62, 47.22], [8.60, 47.22], [8.60, 47.20]]; // ~1.5 km × 2.2 km lake
+  const mp = [[sq]];
+  it('spot inland of the west shore faces east and has no fetch from the west', () => {
+    const g = shoreGeo(mp, 47.21, 8.596); // ~300 m west of the shore
+    expect(Math.abs(((g.shoreFacing ?? 0) - 90 + 540) % 360 - 180)).toBeLessThan(20);
+    expect(g.fetchFor(270)).toBe(0);
+    expect(g.fetchFor(90)).toBeGreaterThan(1300);
+  });
+  it('pin exactly on the shoreline', () => {
+    const g = shoreGeo(mp, 47.21, 8.60);
+    expect(Math.abs(((g.shoreFacing ?? 0) - 90 + 540) % 360 - 180)).toBeLessThan(20);
+    expect(g.fetchFor(270)).toBe(0);
+  });
+  it('Zürichsee: 470 m inland near Au has no 20 km fetch toward land', () => {
+    const z = lake(9050);
+    const g = shoreGeo(z.poly, 47.247, 8.644);
+    expect(g.fetchFor(180)).toBeLessThan(500);
+    expect(g.fetchFor(225)).toBeLessThan(500);
+  });
+});

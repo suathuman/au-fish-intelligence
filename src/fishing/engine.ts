@@ -73,7 +73,8 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   if (gs === 'tehlike') { blocked = true; add('gust', 'fx.safety', -100, 'fd.gustDanger', { v: n0(h.windGust!) }); }
   else if (gs === 'dikkat') add('gust', 'fx.gust', -12, 'fd.gustCare', { v: n0(h.windGust!) });
   else if ((h.windGust ?? 0) >= 22) add('gust', 'fx.gust', -5, 'fd.gustFeel', { v: n0(h.windGust!) });
-  if (!(inp.allowed ? inp.allowed(h.t) : withinFishingHours(lp.hour, isZurichSummerTime(h.t)))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
+  // the whole hour must be allowed (sunrise/sunset-based rules end mid-hour)
+  if (!(inp.allowed ? inp.allowed(h.t) && inp.allowed(h.t + 3599e3) : withinFishingHours(lp.hour, isZurichSummerTime(h.t)))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
 
   // Season
   const month = Number(lp.date.slice(5, 7));
@@ -180,11 +181,11 @@ export function dayScore(scores: Score[]): { score: number; bestT: number | null
 export interface WindWindow { start: number; end: number; avgWind: number; maxGust: number; dir: number | null; hours: number }
 
 /** Contiguous comfortable shore-fishing wind windows: 0–15 km/h, gust < 30, no thunder, no heavy rain, legal hour. */
-export function windWindows(hours: MergedHour[], minHours = 2): WindWindow[] {
+export function windWindows(hours: MergedHour[], minHours = 2, allowed?: (ms: number) => boolean): WindWindow[] {
   const ok = (h: MergedHour) => {
     const lp = zurichParts(h.t);
     return h.windSpeed != null && h.windSpeed <= 15 && (h.windGust ?? 0) < 30 && !isThunder(h.weatherCode) &&
-      (h.precip ?? 0) < 2 && withinFishingHours(lp.hour, isZurichSummerTime(h.t));
+      (h.precip ?? 0) < 2 && (allowed ? allowed(h.t) : withinFishingHours(lp.hour, isZurichSummerTime(h.t)));
   };
   const out: WindWindow[] = [];
   let cur: MergedHour[] = [];

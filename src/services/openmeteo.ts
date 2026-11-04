@@ -107,6 +107,8 @@ function seriesFor(raw: RawForecast, v: HourlyVar, model: string, single: boolea
   return undefined;
 }
 
+const PRECEDING = new Set<string>(['precipitation', 'precipitation_probability', 'wind_gusts_10m']);
+
 export function parseForecast(json: unknown, models: readonly ModelId[] = MODELS.map((m) => m.id)): ParsedForecast {
   const raw = RawSchema.parse(json);
   const times = raw.hourly.time.map((s) => s * 1000);
@@ -117,7 +119,9 @@ export function parseForecast(json: unknown, models: readonly ModelId[] = MODELS
     const values: ModelSeries['values'] = {};
     for (const v of HOURLY_VARS) {
       const arr = seriesFor(raw, v, model, single);
-      if (arr && arr.length === n) values[v] = arr;
+      // Open-Meteo: precipitation, its probability and gusts describe the PRECEDING hour (value at t covers t−1h…t).
+      // Our hour slot t means t…t+1h, so those series are shifted one step earlier (verified in the Open-Meteo docs 2026-11-04).
+      if (arr && arr.length === n) values[v] = PRECEDING.has(v) ? [...arr.slice(1), null] : arr;
     }
     const ws = values.wind_speed_10m ?? [];
     const coverageH = ws.filter((x) => x != null).length;
@@ -132,8 +136,14 @@ export function parseForecast(json: unknown, models: readonly ModelId[] = MODELS
     return { val: null, model: null };
   };
 
+  const fromModel = (i: number, v: HourlyVar, m: ModelId | null) => (m ? series.find((s) => s.model === m)!.values[v]?.[i] ?? null : null);
+  // Pressure from ONE model for the whole horizon, so a CH1→CH2→ECMWF hand-over never looks like a pressure change.
+  const pModel = [...series].filter((s) => s.values.pressure_msl?.some((x) => x != null))
+    .sort((a, b) => (b.values.pressure_msl!.filter((x) => x != null).length) - (a.values.pressure_msl!.filter((x) => x != null).length))[0]?.model ?? null;
+
   const hours: MergedHour[] = times.map((t, i) => {
     const wind = pick(i, 'wind_speed_10m');
+    const pr = pick(i, 'precipitation');
     const perModelWind: MergedHour['perModelWind'] = {};
     const perModelGust: MergedHour['perModelGust'] = {};
     const perModelDir: MergedHour['perModelDir'] = {};
@@ -153,14 +163,15 @@ export function parseForecast(json: unknown, models: readonly ModelId[] = MODELS
       temperature: pick(i, 'temperature_2m').val,
       apparent: pick(i, 'apparent_temperature').val,
       humidity: pick(i, 'relative_humidity_2m').val,
-      precip: pick(i, 'precipitation').val,
-      precipProb: pick(i, 'precipitation_probability').val,
+      precip: pr.val,
+      // probability from the same model as the amount when that model provides it
+      precipProb: fromModel(i, 'precipitation_probability', pr.model) ?? pick(i, 'precipitation_probability').val,
       weatherCode: pick(i, 'weather_code').val,
       cloud: pick(i, 'cloud_cover').val,
-      pressure: pick(i, 'pressure_msl').val,
+      pressure: fromModel(i, 'pressure_msl', pModel),
       windSpeed: wind.val,
       windDir: fromSrc('wind_direction_10m'),
-      windGust: fromSrc('wind_gusts_10m'),
+      windGust: fromSrc('wind_gusts_10m') ?? pick(i, 'wind_gusts_10m').val,
       source: src,
       windSpread: winds.length >= 2 ? Math.max(...winds) - Math.min(...winds) : null,
       modelsWithData: winds.length,

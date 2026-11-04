@@ -160,7 +160,7 @@ export function slotWeather(hours: MergedHour[]) {
     maxRain: Math.max(0, ...hours.map((h) => h.precip ?? 0)),
     prob: probs.length ? Math.max(...probs) : null,
     tMin: temps.length ? Math.min(...temps) : null, tMax: temps.length ? Math.max(...temps) : null,
-    sky: weatherKey(Math.max(...hours.map((h) => h.weatherCode ?? 0))),
+    sky: weatherKey(hours.some((h) => h.weatherCode != null) ? Math.max(...hours.map((h) => h.weatherCode ?? -1)) : null),
   };
 }
 
