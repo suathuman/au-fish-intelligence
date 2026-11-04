@@ -467,3 +467,12 @@ body{background:var(--bg)}
 .lake-sel{max-width:100%;min-width:0;text-overflow:ellipsis}
 .pn-h .lake-sel{max-width:48vw;flex:0 1 auto}
 html,body{max-width:100%;overflow-x:hidden}
+.welcome-bg{align-items:flex-end}
+.welcome{padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.welcome h2{font-size:23px;line-height:1.2;margin:4px 0 0;letter-spacing:-.01em}
+.w-lead{color:var(--fg2);margin:0;font-size:15px}
+.w-list{list-style:none;margin:6px 0 8px;padding:0;display:flex;flex-direction:column;gap:9px}
+.w-list li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--fg2)}.w-list svg{color:var(--good);flex:none;margin-top:2px}
+.w-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.w-skip{align-self:center;font-size:13.5px;color:var(--mut);margin-top:2px}
+.welcome .langsw{align-self:flex-end}

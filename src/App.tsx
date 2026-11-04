@@ -13,6 +13,7 @@ import Forecast from './features/Forecast';
 import Fishing from './features/Fishing';
 import MapView from './features/MapView';
 import More from './features/More';
+import Welcome, { welcomed } from './components/Welcome';
 
 const TABS = [
   { id: 'panel', key: 'tab.panel', Icon: IcOverview },
@@ -28,6 +29,7 @@ function Shell() {
   const age = useAge();
   const [tab, setTab] = useState<Tab>('panel');
   const data = useAppDataProvider();
+  const [welcome, setWelcome] = useState(() => !welcomed());
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
@@ -57,6 +59,7 @@ function Shell() {
           </ErrorBoundary>
         </main>
         <HourSheet />
+        {welcome && <Welcome onMap={() => { setWelcome(false); setTab('harita'); }} onClose={() => setWelcome(false)} />}
         {tab !== 'diger' && <QuickCatch />}
         <nav className="tabs">
           {TABS.map(({ id, key, Icon }) => (
