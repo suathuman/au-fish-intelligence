@@ -12,6 +12,8 @@ import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySumm
 import { DepthProfile } from '../components/sheets';
 import BiteCard from '../components/BiteCard';
 import { HealthLine } from '../components/Health';
+import { RegionFacts } from '../components/RegionCard';
+import { usePresenceVerified } from '../components/day';
 import PotentialSpots from '../components/PotentialSpots';
 import { TEMP_PREF } from '../fishing/engine';
 import type { MergedHour } from '../services/openmeteo';
@@ -33,6 +35,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const f = app.forecast.data;
   const best = useBestByHour();
   const present = useLakeSpecies();
+  const presenceOk = usePresenceVerified();
   const tgt = app.target !== 'all' && present.includes(app.target) ? app.target : null;
   const days = useMemo(() => groupDays(best).slice(0, 7), [best]);
   const hoursByDay = useMemo(() => groupDays(f?.hours ?? []), [f]);
@@ -81,6 +84,9 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           <button key={x} className={app.target === x || (x === 'all' && !present.includes(app.target as never)) ? 'on' : ''} onClick={() => app.setTarget(x)}>{x === 'all' ? t('tg.all') : t(spKey(x))}</button>
         ))}
       </div>
+      {app.region && (!presenceOk || !app.lakeInfo) && (
+        <p className="pn-note">{!app.region.lake ? t('d.noteNoLake') : !app.lakeInfo ? t('d.noteNoRules', { lake: app.region.lake.name }) : t('d.noteSpecies')}</p>
+      )}
 
       {sel && ds && (
         <section className="pn-hero">
@@ -181,7 +187,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         <p className="pn-legend"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
       </section>
 
-      <PotentialSpots hour={top ? f!.hours.find((h) => h.t === top.t) ?? null : null} species={top?.species ?? 'egli'} />
+      <PotentialSpots hour={(top ? f?.hours.find((h) => h.t === top.t) : null) ?? f?.hours[app.hourIdx] ?? null} species={top?.species ?? present[0] ?? 'egli'} />
 
       <section className="pn-sec">
         <div className="pn-h"><h2>{t('d.depth')}</h2></div>
@@ -191,6 +197,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       <details className="pn-src">
         <summary>{t('d.sources')}</summary>
         <HealthLine />
+        {app.region && <RegionFacts r={app.region} compact />}
         <SourceLine name="Open-Meteo" {...app.forecast} />
         {app.region?.station && <SourceLine name={`MeteoSwiss ${app.region.station.abbr}`} {...app.obs} />}
         {app.region?.waterModel && <SourceLine name="Alplakes" {...app.lake} />}

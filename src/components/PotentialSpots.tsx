@@ -29,10 +29,10 @@ export default function PotentialSpots({ hour, species }: { hour: MergedHour | n
       loadOsm().then((osm) => {
         if (!live) return;
         const i = app.forecast.data?.hours.findIndex((h) => h.t === hour.t) ?? -1;
-        setList(bestSpots({
+        const bsr = (bestSpots({
           poly: lake.poly, hour, prev3: i >= 3 ? app.forecast.data!.hours[i - 3].pressure : null, species, anchors,
           bathy: app.bathy, level: app.levelValue, waterTemp: app.waterTempAt(hour.t), osm, allowed: app.lakeInfo?.allowed, exclude: app.spots,
-        }));
+        })); setList(bsr);
       });
     }, 80);
     return () => { live = false; clearTimeout(id); };

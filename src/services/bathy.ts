@@ -129,7 +129,8 @@ export function spotGeo(b: Bathy, lat: number, lng: number, level: number, radiu
     }
   }
   const facing = sx.x || sx.y ? ((Math.atan2(sx.x, sx.y) * 180) / Math.PI + 360) % 360 : null;
-  return { maxDepthNear: maxNear, distTo5m: best?.dist ?? null, shoreFacing: facing };
+  // a negative depth means the level does not belong to this grid's lake — report nothing rather than nonsense
+  return { maxDepthNear: maxNear != null && maxNear > 0 ? maxNear : null, distTo5m: best?.dist ?? null, shoreFacing: facing };
 }
 
 /** Upwind fetch (m) over surveyed water (bathymetry). Prefer region shoreGeo().fetchFor (lake outline) when available. */

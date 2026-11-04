@@ -172,8 +172,11 @@ export function useAppDataProvider(): AppData {
   }, [spot.lat, spot.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // live BAFU level; otherwise the VECTOR25 nominal lake altitude (labelled as nominal in the UI)
-  const levelValue = (level.data && level.status !== 'error' ? level.data.level : null) ?? region?.lake?.alt ?? NOMINAL_LEVEL;
-  const levelIsLive = level.data != null && level.status !== 'error';
+  // a live level more than 4 m away from the lake's VECTOR25 altitude cannot belong to this lake → rejected (flagged in health)
+  const liveLevel = level.data && level.status !== 'error' ? level.data.level : null;
+  const levelPlausible = liveLevel != null && (region?.lake?.alt == null || Math.abs(liveLevel - region.lake.alt) <= 4);
+  const levelValue = (levelPlausible ? liveLevel : null) ?? region?.lake?.alt ?? NOMINAL_LEVEL;
+  const levelIsLive = levelPlausible;
   const geo = useMemo<SpotGeo | null>(() => {
     const b = bathy && bathy.grids.length ? spotGeo(bathy, spot.lat, spot.lng, levelValue) : null;
     if (b && b.maxDepthNear != null) return b;
@@ -248,8 +251,8 @@ export function useAppDataProvider(): AppData {
     ...checkForecast(forecast.data),
     ...(region?.station ? [...checkObservations(obs.data), ...crossCheck(forecast.data, obs.data)] : []),
     ...(region?.waterModel ? checkLake(lake.data) : []),
-    ...(region?.level ? checkLevel(level.data?.level ?? null, level.data?.time ?? null) : []),
-  ], [forecast.data, obs.data, lake.data, level.data, region]);
+    ...(region?.level ? [...checkLevel(level.data?.level ?? null, level.data?.time ?? null), ...(liveLevel != null ? [{ id: 'level.lake', ok: levelPlausible, detail: `station ${liveLevel.toFixed(2)} m vs lake ${region.lake?.alt ?? '?'} m` }] : [])] : []),
+  ], [forecast.data, obs.data, lake.data, level.data, region, liveLevel, levelPlausible]);
 
   const persist = (next: Spot[]) => { setSpots(next); saveSpots(next); };
   return {
