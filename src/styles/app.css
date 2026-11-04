@@ -308,3 +308,18 @@ body{background:var(--bg)}
 .pn-dchip.on{background:var(--surf2);border-color:rgba(111,195,232,.55)}
 .pn{gap:22px}
 .pn-stat .k{white-space:nowrap;font-size:11px}
+/* bite card */
+.pn-meta{font-size:13px;color:var(--mut)}
+.bite-sp{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.bite-b{background:none;border:0;color:var(--fg2);display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 4px 10px;border-bottom:2px solid transparent}
+.bite-b+.bite-b{border-left:1px solid var(--line)}
+.bite-b .n{font-size:13px;font-weight:600;color:var(--fg)}.bite-b .s{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.bite-b .l{font-size:11px;color:var(--mut)}
+.bite-b.on{background:rgba(111,195,232,.07);border-bottom-color:var(--acc)}
+.bite-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.bite-rig b{font-size:16px}
+.bite-rig dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 8px;font-size:13.5px}
+.bite-rig dt{color:var(--mut)}.bite-rig dd{margin:0}
+.bite-rig p{margin:4px 0 0}
+.bite-why summary{color:var(--acc);font-size:13.5px;cursor:pointer}
+.bite-why p{margin:6px 0 0;color:var(--fg2)}
+.bite-others{border-top:1px solid var(--line);padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px}

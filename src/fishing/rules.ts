@@ -1,3 +1,4 @@
+import { zurichParts } from '../lib/time';
 /**
  * Zürichsee fishing rules relevant to shore anglers.
  * Source (verified): Kanton Zürich, Fischerei- und Jagdverwaltung, "Merkblatt Fischerei Zürichsee", Stand Jan 2026,
@@ -38,8 +39,7 @@ export const SHORE_RODS_NOTE = { text: 'Kıyıdan en fazla 2 olta (2019 kaynağ�
 
 export function inClosedSeason(rule: LegalRule, ms: number): boolean {
   if (!rule.closed) return false;
-  const d = new Date(ms);
-  const md = `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  const md = zurichParts(ms).date.slice(5); // MM-DD in Zurich local time
   const { from, to } = rule.closed;
   return from <= to ? md >= from && md <= to : md >= from || md <= to;
 }

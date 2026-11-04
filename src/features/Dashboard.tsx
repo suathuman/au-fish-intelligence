@@ -10,6 +10,8 @@ import { dayScore } from '../fishing/engine';
 import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
 import { useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey } from '../components/day';
 import { DepthProfile } from '../components/sheets';
+import BiteCard from '../components/BiteCard';
+import { currentHourIndex } from '../lib/time';
 import { IcAlert, IcChevron } from '../components/icons';
 import type { TKey } from '../i18n/tr';
 
@@ -101,6 +103,8 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           {isToday && o && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t) })}</p>}
         </section>
       )}
+
+      {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} />}
 
       {sel && (
         <section className="pn-sec">
