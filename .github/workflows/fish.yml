@@ -1,0 +1,16 @@
+name: Fish images
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/fish_images.py', '.github/workflows/fish.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p public/fish && python3 scripts/fish_images.py && ls -la public/fish && cat public/fish/credits.json
+      - run: |
+          git config user.name "fish-bot"; git config user.email "actions@github.com"
+          git add public/fish && (git diff --cached --quiet || git commit -m "data: species photos from Wikimedia Commons") && git push
