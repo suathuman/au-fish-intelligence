@@ -54,5 +54,109 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "source": "https://commons.wikimedia.org/wiki/File:Thymallus_thymallus_P%C3%A9nzes_p%C3%A9r.jpg"
+ },
+ "truesche": {
+  "file": "truesche.jpg",
+  "title": "Trüsche_Walchensee.jpg",
+  "author": "",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Tr%C3%BCsche_Walchensee.jpg"
+ },
+ "rotauge": {
+  "file": "rotauge.jpg",
+  "title": "Rutilus_rutilus_by_Algirdas_cropped.jpg",
+  "author": "Scardinius_erythropthalmus1_resize.jpg: Original uploader was Algirdas at lt.wikipedia\nderivative work: George Chernilevsky talk",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Rutilus_rutilus_by_Algirdas_cropped.jpg"
+ },
+ "rotfeder": {
+  "file": "rotfeder.jpg",
+  "title": "Scardinius_erythropthalmus_2009_G1.jpg",
+  "author": "George Chernilevsky",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Scardinius_erythropthalmus_2009_G1.jpg"
+ },
+ "brachsmen": {
+  "file": "brachsmen.jpg",
+  "title": "Carp_bream1.jpg",
+  "author": "Микова Наталия",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Carp_bream1.jpg"
+ },
+ "schleie": {
+  "file": "schleie.jpg",
+  "title": "Tinca_tinca_Natural_History_Museum_University_of_Pisa.jpg",
+  "author": "Mattia Nocciola",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tinca_tinca_Natural_History_Museum_University_of_Pisa.jpg"
+ },
+ "karpfen": {
+  "file": "karpfen.jpg",
+  "title": "Cyprinus_carpio_2008_G1_(cropped).jpg",
+  "author": "George Chernilevsky",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Cyprinus_carpio_2008_G1_(cropped).jpg"
+ },
+ "alet": {
+  "file": "alet.jpg",
+  "title": "Squalius_cephalus_Prague_Vltava_2.jpg",
+  "author": "Karelj",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Squalius_cephalus_Prague_Vltava_2.jpg"
+ },
+ "hasel": {
+  "file": "hasel.jpg",
+  "title": "Leuciscus_leuciscus.jpg",
+  "author": "Alexander Suvorov",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Leuciscus_leuciscus.jpg"
+ },
+ "laube": {
+  "file": "laube.jpg",
+  "title": "AlburnusAlburnus1.JPG",
+  "author": "Piet Spaans",
+  "licence": "CC BY-SA 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "source": "https://commons.wikimedia.org/wiki/File:AlburnusAlburnus1.JPG"
+ },
+ "kaulbarsch": {
+  "file": "kaulbarsch.jpg",
+  "title": "Gymnocephalus_cernuus_Pärnu_River_Estonia_2010-01-06.jpg",
+  "author": "Tiit Hunt",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Gymnocephalus_cernuus_P%C3%A4rnu_River_Estonia_2010-01-06.jpg"
+ },
+ "wels": {
+  "file": "wels.jpg",
+  "title": "Silurus_glanis_02.jpg",
+  "author": "Dieter Florian (To contact the author, ask the uploader or take a look at tauchshop-florian.de.)",
+  "licence": "CC BY-SA 3.0 de",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Silurus_glanis_02.jpg"
+ },
+ "barbe": {
+  "file": "barbe.jpg",
+  "title": "Barbel.jpg",
+  "author": "Neil Phillips from uk",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Barbel.jpg"
+ },
+ "sonnenbarsch": {
+  "file": "sonnenbarsch.jpg",
+  "title": "Lepomis_adult.jpg",
+  "author": "Lorenz Seebauer",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Lepomis_adult.jpg"
  }
 }
