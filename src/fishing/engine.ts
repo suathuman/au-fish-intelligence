@@ -196,7 +196,9 @@ export function dayScore(scores: Score[]): { score: number; bestT: number | null
   const ok = scores.filter((s) => !s.blocked).sort((a, b) => b.score - a.score);
   if (!ok.length) return { score: 0, bestT: null };
   const mean = (n: number) => ok.slice(0, n).reduce((a, s) => a + s.score, 0) / n;
-  return { score: Math.round(0.6 * mean(Math.min(3, ok.length)) + 0.4 * mean(6)), bestT: ok[0].t };
+  // today after the morning only the remaining hours exist: judge those, don't count the hours already gone as 0
+  const session = scores.length < 20 ? Math.min(6, ok.length) : 6;
+  return { score: Math.round(0.6 * mean(Math.min(3, ok.length)) + 0.4 * mean(session)), bestT: ok[0].t };
 }
 
 export interface WindWindow { start: number; end: number; avgWind: number; maxGust: number; dir: number | null; hours: number }

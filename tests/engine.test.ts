@@ -57,8 +57,12 @@ describe('engine v2', () => {
   it('dayScore weighs the best window and a 6-hour session', () => {
     const mk = (score: number, blocked = false) => ({ species: 'egli' as const, t: score, score, blocked, factors: [] });
     // top3 = 70, six-hour mean = (80+70+60+10+0+0)/6 = 36.7 → 0.6·70 + 0.4·36.7 = 56.7
-    expect(dayScore([mk(80), mk(70), mk(60), mk(10), mk(99, true)]).score).toBe(57);
+    expect(dayScore([mk(80), mk(70), mk(60), mk(10), ...Array.from({ length: 20 }, () => mk(99, true))]).score).toBe(57);
     expect(dayScore([80, 80, 80, 80, 80, 80].map((x) => mk(x))).score).toBe(80);
+    // a full day (24 hours) with one good hour stays low; the evening of today with one hour left is judged on that hour
+    const full = [mk(80), ...Array.from({ length: 23 }, () => mk(0, true))];
+    expect(dayScore(full).score).toBe(53);
+    expect(dayScore([mk(80), mk(0, true), mk(0, true)]).score).toBe(80);
   });
   it('steady rain lowers the hour, drizzle does not', () => {
     const base = { prevPressure3h: null, prevPressure24h: null, sunrise: null, sunset: null, waterTemp: null, waterTrendPerDay: null, allowed: () => true };
