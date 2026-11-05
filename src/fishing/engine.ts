@@ -168,8 +168,14 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
 
   if (inp.extra) f.push(inp.extra);
 
+  // Context factors (season, modelled water temperature, depth at the spot, cloud) are the same on almost every day
+  // of a week; uncapped they lifted every calm day into "very good". Their combined plus is capped at +10 so the
+  // weather of the day (wind, gusts, waves, rain, light, pressure) decides between good and bad days.
+  const CONTEXT = new Set(['season', 'water', 'depth', 'cloud', 'wtrend']);
+  const ctxPlus = Math.min(10, f.filter((x) => CONTEXT.has(x.key) && x.delta > 0).reduce((a, x) => a + x.delta, 0));
+  const rest = f.filter((x) => !(CONTEXT.has(x.key) && x.delta > 0) && x.delta > -100).reduce((a, x) => a + x.delta, 0);
   // Sum of factors is damped (×0.7) so only genuinely aligned conditions reach the top band.
-  const raw = 50 + 0.7 * f.reduce((a, x) => a + (x.delta > -100 ? x.delta : 0), 0);
+  const raw = 50 + 0.7 * (ctxPlus + rest);
   return { species, t: h.t, score: blocked ? 0 : Math.max(0, Math.min(100, Math.round(raw))), blocked, factors: f };
 }
 
