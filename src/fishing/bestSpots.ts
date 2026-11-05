@@ -58,7 +58,7 @@ export function bestSpots(opts: {
   const radius = opts.radiusM ?? 4000;
   const sun = sunTimes(hour.t, anchors[0].lat, anchors[0].lng);
   const cands: { lat: number; lng: number; kind: Candidate['kind']; name?: string | null }[] = [ // OSM piers / fishing spots
-    ...opts.osm.filter((o) => anchors.some((a) => distanceM(a.lat, a.lng, o.lat, o.lng) <= radius * 2) && nearestShore(poly, o.lat, o.lng).d < 40),
+    ...opts.osm.filter((o) => anchors.some((a) => distanceM(a.lat, a.lng, o.lat, o.lng) <= radius) && nearestShore(poly, o.lat, o.lng).d < 40),
   ];
   const shore = shorelinePoints(poly, anchors, radius).filter((p) => p.facing != null);
   const out: Candidate[] = [];
@@ -76,7 +76,8 @@ export function bestSpots(opts: {
     out.push({ lat: c.lat, lng: c.lng, kind: c.kind, name: c.name, depth, facing: g.shoreFacing, score, distM: Math.min(...anchors.map((a) => distanceM(a.lat, a.lng, c.lat, c.lng))) });
   }
   // best first (piers win ties: they reach deeper water), spread ≥ 350 m apart, not on top of saved spots
-  out.sort((a, b) => b.score.score - a.score.score || Number(b.kind !== 'shore') - Number(a.kind !== 'shore') || (b.depth ?? 0) - (a.depth ?? 0));
+  // best score first; on equal scores the closer spot wins, then piers (reach deeper water), then depth
+  out.sort((a, b) => b.score.score - a.score.score || Math.round(a.distM / 500) - Math.round(b.distM / 500) || Number(b.kind !== 'shore') - Number(a.kind !== 'shore') || (b.depth ?? 0) - (a.depth ?? 0));
   const picked: Candidate[] = [];
   for (const o of out) {
     if (picked.some((p) => distanceM(p.lat, p.lng, o.lat, o.lng) < 350)) continue;
