@@ -121,8 +121,10 @@ export function useAppDataProvider(): AppData {
   useEffect(() => { if (region) setO(stAbbr ? cached(`obs-${stAbbr}`) : { ...init, status: 'error' as const }); }, [stAbbr, region]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (region) setLv(lvId ? cached(`level-${lvId}`) : { ...init, status: 'error' as const }); }, [lvId, region]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const again = useRef(false);
   const refresh = useCallback(async () => {
-    if (busy.current) return;
+    // a spot/region change while a refresh is running must not be dropped: run once more afterwards
+    if (busy.current) { again.current = true; return; }
     busy.current = true;
     setR(true);
     const s = spot;
@@ -151,7 +153,10 @@ export function useAppDataProvider(): AppData {
     setLast(Date.now());
     setR(false);
     busy.current = false;
+    if (again.current) { again.current = false; refreshRef.current(); }
   }, [spot, region]);
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
 
   useEffect(() => {
     if (!region) return;

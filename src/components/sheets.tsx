@@ -91,7 +91,7 @@ export function DepthProfile() {
     }
     return pts;
   }, [app.bathy, app.geo, app.spot, app.levelValue]);
-  if (!prof) return <p className="muted small">{app.bathyState === 'loading' ? t('p.loading') : t('p.none')}</p>;
+  if (!prof || !prof.some((p) => p.depth != null && p.depth > 0)) return <p className="muted small">{app.bathyState === 'loading' ? t('p.loading') : t('p.none')}</p>;
   const maxD = Math.max(10, ...prof.map((p) => p.depth ?? 0));
   const W = 320, H = 150, x = (d: number) => 24 + (d / 150) * (W - 34), y = (dep: number) => 16 + (dep / maxD) * (H - 36);
   const valid = prof.filter((p) => p.depth != null) as { d: number; depth: number }[];

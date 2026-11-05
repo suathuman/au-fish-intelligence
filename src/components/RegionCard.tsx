@@ -11,7 +11,8 @@ import { rulesForRegion } from '../fishing/lakes';
 export function RegionFacts({ r, compact }: { r: Region; compact?: boolean }) {
   const { t } = useI18n();
   const [depth, setDepth] = useState<boolean | null>(null);
-  useEffect(() => { hasBathy(r.lat, r.lng).then(setDepth).catch(() => setDepth(false)); }, [r.lat, r.lng]);
+  // a grid's rectangle also covers land around the lake — only a point on or at a lake counts
+  useEffect(() => { if (!r.lake) { setDepth(false); return; } hasBathy(r.lat, r.lng).then(setDepth).catch(() => setDepth(false)); }, [r.lat, r.lng, r.lake]);
   const rules = rulesForRegion(r, r.lat, r.lng);
   const rows: { ok: boolean | null; label: string; value: string }[] = [
     { ok: !!r.lake, label: t('rg.lake'), value: r.lake ? `${r.lake.name}${r.lake.km2 ? ` · ${r.lake.km2} km²` : ''}${r.lake.maxDepth ? ` · ${t('rg.max', { m: r.lake.maxDepth })}` : ''}` : t('rg.noLake') },

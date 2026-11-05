@@ -69,7 +69,7 @@ export function useDayName() {
 export const dayShort = (date: string) => fmtDayMonth(noon(date));
 
 const hh = (n: number) => String(n % 24).padStart(2, '0');
-export const rangeTxt = (r: { from: number; to: number }) => `${hh(r.from)}–${hh(r.to)}`;
+export const rangeTxt = (r: { from: number; to: number }) => `${hh(r.from)}–${r.to === 24 ? '24' : hh(r.to)}`;
 
 /** Contiguous local-hour ranges where predicate holds. */
 export function ranges(items: HourBest[], pred: (h: HourBest) => boolean): { from: number; to: number; t0: number }[] {

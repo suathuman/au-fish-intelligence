@@ -145,7 +145,10 @@ export default function MapView() {
     const lake = pick.region?.lake;
     const off = lake && pick.region!.shoreDist != null && pick.region!.shoreDist < -25 ? nearestShore(lake.poly, pick.lat, pick.lng) : null;
     const lat = off ? off.lat : pick.lat, lng = off ? off.lng : pick.lng;
-    const place = lastPlace.current && distanceM(lastPlace.current.lat, lastPlace.current.lng, lat, lng) < 3000 ? lastPlace.current.name : null;
+    const lp = lastPlace.current;
+    // the searched place names the spot when the spot lies in that place (municipality box, ~500 m margin) or within 3 km of it
+    const inBox = lp?.bbox ? lat >= lp.bbox[0] - 0.005 && lat <= lp.bbox[2] + 0.005 && lng >= lp.bbox[1] - 0.007 && lng <= lp.bbox[3] + 0.007 : false;
+    const place = lp && (inBox || distanceM(lp.lat, lp.lng, lat, lng) < 3000) ? lp.name : null;
     const auto = lake ? (place ? `${place} · ${lake.name}` : t('m.autoName', { lake: lake.name })) : place ?? t('m.spotN', { n: app.spots.length });
     const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || auto, lat: +lat.toFixed(6), lng: +lng.toFixed(6), cantonChecked: true, fav, canton: pick.canton as string };
     app.addSpot(s);
@@ -188,7 +191,7 @@ export default function MapView() {
 
   // search (debounced)
   const picked = useRef<string | null>(null);
-  const lastPlace = useRef<{ name: string; lat: number; lng: number } | null>(null);
+  const lastPlace = useRef<{ name: string; lat: number; lng: number; bbox: Place['bbox'] } | null>(null);
   useEffect(() => {
     if (q === picked.current) return; // the label of a chosen result — do not search again
     if (q.trim().length < 2) { setResults(null); return; }
@@ -206,7 +209,7 @@ export default function MapView() {
     else m.setView([p.lat, p.lng], 16);
     setResults(null);
     picked.current = p.label;
-    lastPlace.current = { name: p.label.replace(/\s*\([A-Z]{2}\)\s*$/, ''), lat: p.lat, lng: p.lng };
+    lastPlace.current = { name: p.label.replace(/\s*\([A-Z]{2}\)\s*$/, ''), lat: p.lat, lng: p.lng, bbox: p.bbox };
     setQ(p.label);
     (document.activeElement as HTMLElement | null)?.blur();
   };
