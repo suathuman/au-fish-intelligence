@@ -10,6 +10,7 @@
 [data-theme] .pn-hero::before{content:"";position:absolute;inset:-40% -30% auto auto;width:260px;height:260px;border-radius:50%;
   background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);pointer-events:none}
 [data-theme] .pn-hero > *{position:relative}
+[data-theme] .pn-hero :is(.pn-day,.pn-verdict h1,.pn-sum,.pn-why){text-shadow:0 1px 2px rgba(0,0,0,.18)}
 [data-theme] .pn-hero .pn-day{color:rgba(255,255,255,.82)}
 [data-theme] .pn-hero .pn-verdict h1{color:#fff}
 [data-theme] .pn-hero .pn-sum,[data-theme] .pn-hero .pn-why,[data-theme] .pn-hero .pn-why summary{color:rgba(255,255,255,.9)}
@@ -25,13 +26,13 @@
 [data-theme] .pn-hero .pn-stat .v.t-iyi{color:#c6ffe2}[data-theme] .pn-hero .pn-stat .v.t-orta{color:#ffe9a8}[data-theme] .pn-hero .pn-stat .v.t-kotu{color:#ffd0d0}
 [data-theme] .pn-hero .wxi{filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 
-[data-theme] .pn-hero{--sky1:#4cb0fa;--sky2:#2a7fd6}
-[data-theme] .pn-hero[data-sky="partly"]{--sky1:#5aa4e6;--sky2:#3a6fb0}
-[data-theme] .pn-hero[data-sky="cloud"]{--sky1:#7f8ea6;--sky2:#526078}
-[data-theme] .pn-hero[data-sky="fog"]{--sky1:#9aa7b7;--sky2:#677487}
+[data-theme] .pn-hero{--sky1:#2e7bcf;--sky2:#1d5fb3;--good:#5ee6a8;--ok:#ffcb5c;--bad:#ff6b7a;--none:rgba(255,255,255,.16)}
+[data-theme] .pn-hero[data-sky="partly"]{--sky1:#3a74b5;--sky2:#2a5690}
+[data-theme] .pn-hero[data-sky="cloud"]{--sky1:#66758c;--sky2:#4a566b}
+[data-theme] .pn-hero[data-sky="fog"]{--sky1:#6e7a8c;--sky2:#545f70}
 [data-theme] .pn-hero[data-sky="drizzle"]{--sky1:#5a7698;--sky2:#34496a}
 [data-theme] .pn-hero[data-sky="rain"],[data-theme] .pn-hero[data-sky="showers"]{--sky1:#4a6488;--sky2:#26354f}
-[data-theme] .pn-hero[data-sky="snow"]{--sky1:#9fb5d0;--sky2:#6d84a3}
+[data-theme] .pn-hero[data-sky="snow"]{--sky1:#6a81a1;--sky2:#516685}
 [data-theme] .pn-hero[data-sky="storm"]{--sky1:#4a3a6b;--sky2:#1d1632}
 [data-theme] .pn-hero[data-sky="night"]{--sky1:#26346e;--sky2:#0f1736}
 
@@ -67,9 +68,9 @@
 
 /* ── 1 · Alpine Morning — light, sky blue (Apple-Weather/CARROT clear-day family) ── */
 [data-theme="alpine"]{--bg:#f2f6fb;--bg2:#e9f0f8;--surf:#ffffff;--surf2:#eef3f9;--card:#fff;--card-solid:#fff;
-  --fg:#0d1b2e;--fg2:#3b4d66;--mut:#6a7b92;--acc:#0a7cff;--acc2:#5a5cff;--good:#0f9d63;--ok:#b97900;--bad:#e0464c;--none:#d5deea;
+  --fg:#0d1b2e;--fg2:#3b4d66;--mut:#5b6b82;--acc:#0066d6;--acc2:#5a5cff;--good:#0a7d4f;--ok:#8a5d00;--bad:#c62f38;--none:#d5deea;
   --line:rgba(13,27,46,.08);--line2:rgba(13,27,46,.14)}
-[data-theme="alpine"] .pn-dchip.on{background:#fff;border-color:var(--acc);box-shadow:0 0 0 2px rgba(10,124,255,.18)}
+[data-theme="alpine"] .pn-dchip.on{background:#fff;border-color:var(--acc);box-shadow:0 0 0 2px rgba(0,102,214,.18)}
 
 /* ── 2 · Lagoon — rich dark teal with mint accent and warm coral (fresh, not black) ── */
 [data-theme="lagoon"]{--bg:#05262c;--bg2:#073139;--surf:#0b3a42;--surf2:#0f4750;--card:#0b3a42;--card-solid:#0b3a42;
@@ -84,15 +85,15 @@
   --line:rgba(255,200,230,.10);--line2:rgba(255,200,230,.18)}
 [data-theme="sunset"] body{background:radial-gradient(900px 520px at 100% -10%,rgba(255,77,141,.20),transparent 60%),radial-gradient(800px 480px at -10% 0%,rgba(255,138,61,.14),transparent 60%),var(--bg)}
 [data-theme="sunset"] .top{background:rgba(22,17,42,.82)}[data-theme="sunset"] .tabs{background:rgba(26,20,50,.9)}
-[data-theme="sunset"] .pn-hero{--sky1:#ff8a3d;--sky2:#d9367a}
-[data-theme="sunset"] .pn-hero[data-sky="partly"]{--sky1:#f08a5d;--sky2:#9c3f86}
+[data-theme="sunset"] .pn-hero{--sky1:#c95a22;--sky2:#b9285f}
+[data-theme="sunset"] .pn-hero[data-sky="partly"]{--sky1:#b9573a;--sky2:#8a3478}
 
 /* ── 4 · Glacier — light mint with deep teal (calm, outdoorsy, AllTrails-like freshness) ── */
 [data-theme="glacier"]{--bg:#eaf4f1;--bg2:#e0eeea;--surf:#ffffff;--surf2:#e6f2ee;--card:#fff;--card-solid:#fff;
-  --fg:#0e2a28;--fg2:#355350;--mut:#64807d;--acc:#0b9a86;--acc2:#2f6bff;--good:#11995f;--ok:#b07a00;--bad:#d6455b;--none:#cfe0db;
+  --fg:#0e2a28;--fg2:#355350;--mut:#566f6c;--acc:#08796a;--acc2:#2f6bff;--good:#0b7a4c;--ok:#8a5d00;--bad:#b8324a;--none:#cfe0db;
   --line:rgba(14,42,40,.08);--line2:rgba(14,42,40,.14)}
-[data-theme="glacier"] .pn-hero{--sky1:#19b49c;--sky2:#0a7c8c}
-[data-theme="glacier"] .pn-hero[data-sky="partly"]{--sky1:#3aa7b5;--sky2:#2b6f97}
+[data-theme="glacier"] .pn-hero{--sky1:#0d8270;--sky2:#0a5f6d}
+[data-theme="glacier"] .pn-hero[data-sky="partly"]{--sky1:#2c7f8c;--sky2:#235a7d}
 [data-theme="glacier"] .pn-dchip.on{background:#fff;border-color:var(--acc);box-shadow:0 0 0 2px rgba(11,154,134,.18)}
 
 /* theme picker */
