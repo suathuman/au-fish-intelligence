@@ -93,7 +93,7 @@ export const tr = {
   'wx.variable': 'Değişken', 'wx.unknown': 'Bilinmiyor',
   'q.wind': 'Rüzgar', 'q.gust': 'Hamle', 'q.rain': 'Yağış', 'q.pressure': 'Basınç', 'q.air': 'Hava',
   'q.water': 'Su', 'q.waterModel': 'Su (model)', 'q.feels': 'hissedilen {v}°', 'q.cloud': 'bulut %{v}', 'q.time': 'Saat',
-  'u.kmh': 'km/saa',
+  'u.kmh': 'km/sa',
 
   // dashboard
   'd.bestHour': 'En iyi saat {time} · {species}',

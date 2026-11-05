@@ -1,5 +1,5 @@
 import { speciesInLake } from '../fishing/species';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { putCatch } from '../services/journal';
@@ -18,6 +18,14 @@ export default function QuickCatch() {
   const lakeList = speciesInLake(app.lakeInfo?.id ?? null).list.filter((x) => x.status !== 'listed').map((x) => x.rule).filter((r) => !(app.lakeInfo?.rules.find((q) => q.species === r)?.protectedAllYear));
   const SPECIES = [...(lakeList.length ? lakeList : FALLBACK).slice(0, 5), 'Diğer'];
   const [open, setOpen] = useState(false);
+  // the button steps aside while scrolling down (it covered scores at the right edge) and returns on scroll up
+  const [hide, setHide] = useState(false);
+  const lastY = useRef(0);
+  useEffect(() => {
+    const on = () => { const y = window.scrollY; if (Math.abs(y - lastY.current) > 8) { setHide(y > lastY.current && y > 120); lastY.current = y; } };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
   const [toast, setToast] = useState('');
   const last = (() => { try { return localStorage.getItem(LAST) ?? 'Egli'; } catch { return 'Egli'; } })();
 
@@ -50,7 +58,7 @@ export default function QuickCatch() {
           {SPECIES.map((s) => <button key={s} className={s === last ? 'on' : ''} onClick={() => save(s)}>{t(spNameKey(s))}</button>)}
         </div>
       )}
-      <button className="qc-fab" onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
+      <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
         {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
       </button>
       {toast && <div className="toast" role="status">{toast}</div>}

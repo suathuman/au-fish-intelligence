@@ -515,3 +515,4 @@ body{background:var(--bg)}
 
 /* Leaflet panes use z-index 400–1000; keep them inside the map so header, tab bar and sheets stay on top */
 .mapwrap{isolation:isolate;z-index:0}
+.qc-fab{transition:transform .25s ease,opacity .25s ease}.qc-fab.qc-hide{transform:translateY(140%);opacity:0;pointer-events:none}

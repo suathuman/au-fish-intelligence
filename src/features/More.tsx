@@ -28,17 +28,26 @@ const SECS: { id: Sec; key: TKey }[] = [
 export default function More() {
   const { t } = useI18n();
   const [s, setS] = useState<Sec>('gunluk');
+  // sections that need a server feature are only shown where the host provides it (no dead buttons)
+  const [off, setOff] = useState<Sec[]>([]);
+  useEffect(() => {
+    let alive = true;
+    Promise.all([fetch('/api/push').then((r) => r.ok).catch(() => false), fetch('/api/verification').then((r) => r.ok).catch(() => false)])
+      .then(([push, ver]) => { if (alive) setOff([...(push ? [] : ['bildirim' as Sec]), ...(ver ? [] : ['guvenilirlik' as Sec])]); });
+    return () => { alive = false; };
+  }, []);
+  const secs = SECS.filter((x) => !off.includes(x.id));
   return (
     <div className="stack">
       <LangSwitch />
       <ThemePicker />
-      <div className="chips">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
+      <div className="chips">{secs.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
       {s === 'gunluk' && <Journal />}
-      {s === 'bildirim' && <Notify />}
+      {s === 'bildirim' && !off.includes('bildirim') && <Notify />}
       {s === 'rehber' && <Guide />}
       {s === 'kurallar' && <Rules />}
       {s === 'ekipman' && <Tackle />}
-      {s === 'guvenilirlik' && <Reliability />}
+      {s === 'guvenilirlik' && !off.includes('guvenilirlik') && <Reliability />}
       {s === 'kaynaklar' && <Sources />}
     </div>
   );
@@ -123,8 +132,8 @@ function Sources() {
       <Card title={t('s.title')}>
         <SourceLine name="Open-Meteo (ICON-CH1/CH2, ECMWF IFS)" {...app.forecast} />
         {app.region?.station && <SourceLine name={`MeteoSwiss SwissMetNet ${app.region.station.abbr} (${app.region.station.name})`} {...app.obs} />}
-        <SourceLine name="Eawag Alplakes Delft3D" {...app.lake} />
-        <SourceLine name="BAFU (LINDAS)" {...app.level} />
+        {app.region?.waterModel && <SourceLine name={`Eawag Alplakes${app.lake.data ? (app.lake.data.model === '3d' ? ' 3D' : ' Simstrat 1D') : ''}`} {...app.lake} />}
+        {app.region?.level && <SourceLine name={`BAFU (LINDAS) · ${app.region.level.name}`} {...app.level} />}
         <p className="small muted">open-meteo.com (CC BY 4.0) · Quelle: MeteoSchweiz · Eawag Alplakes · © swisstopo (swissBATHY3D 2014) · opendata.ch</p>
       </Card>
       <Card title={t('hl.title')}><HealthCard /></Card>
