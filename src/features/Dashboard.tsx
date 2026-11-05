@@ -10,6 +10,7 @@ import { dayScore } from '../fishing/engine';
 import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
 import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey, tempRange } from '../components/day';
 import { DepthProfile } from '../components/sheets';
+import TargetCard from '../components/TargetCard';
 import BiteCard from '../components/BiteCard';
 import { HealthLine } from '../components/Health';
 import { RegionFacts } from '../components/RegionCard';
@@ -146,6 +147,8 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           {isToday && o && app.region?.station && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t), station: app.region.station.name, km: app.region.station.distKm.toFixed(0) })}</p>}
         </section>
       )}
+
+      {sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}
 
       {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} />}
 

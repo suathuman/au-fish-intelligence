@@ -45,6 +45,8 @@ export interface ScoreInput {
   extra?: Factor | null;
   /** lake-specific legal-hours check; defaults to Zürichsee hours */
   allowed?: (ms: number) => boolean;
+  /** lake-specific closed season / protection for this species at an instant */
+  closed?: (ms: number) => 'closed' | 'protected' | null;
 }
 
 /**
@@ -75,6 +77,9 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   else if ((h.windGust ?? 0) >= 22) add('gust', 'fx.gust', -5, 'fd.gustFeel', { v: n0(h.windGust!) });
   // the whole hour must be allowed (sunrise/sunset-based rules end mid-hour)
   if (!(inp.allowed ? inp.allowed(h.t) && inp.allowed(h.t + 3599e3) : withinFishingHours(lp.hour, isZurichSummerTime(h.t)))) { blocked = true; add('hours', 'fx.hours', -100, 'fd.hours'); }
+
+  const cl = inp.closed?.(h.t);
+  if (cl) { blocked = true; add('closed', 'fx.closed', -100, cl === 'protected' ? 'fd.protected' : 'fd.closed'); }
 
   // Season
   const month = Number(lp.date.slice(5, 7));

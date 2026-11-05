@@ -6,7 +6,8 @@ import type { Observation } from '../services/meteoswiss';
 import { loadSpots, saveSpots, loadSelected, saveSelected, MAIN_SPOT, type Spot } from '../services/spots';
 import { loadBathyFor, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } from '../services/bathy';
 import { resolveRegion, type Region } from '../region/region';
-import { scoreHour, type Score } from '../fishing/engine';
+import { scoreHour, SPECIES_TR, type Score } from '../fishing/engine';
+import { inClosedSeason } from '../fishing/rules';
 import type { SpeciesId } from '../fishing/rules';
 import { sunTimes } from '../lib/sun';
 import { currentHourIndex, zurichDateKey } from '../lib/time';
@@ -219,6 +220,12 @@ export function useAppDataProvider(): AppData {
         return fetchCache.get(k)!;
       },
     } : undefined;
+    // the lake's own closed season / full protection for the species (from the sourced rules)
+    const closedFor = (sp: SpeciesId) => {
+      const r = lakeInfo?.rules.find((x) => x.species === SPECIES_TR[sp]);
+      if (!r) return undefined;
+      return (ms: number) => (r.protectedAllYear ? 'protected' as const : inClosedSeason(r, ms) ? 'closed' as const : null);
+    };
     const sunByDay = new Map<string, { sunrise: number | null; sunset: number | null }>();
     f.hours.forEach((h, i) => {
       if (h.t < Date.now() - 2 * 3600e3) return;
@@ -232,6 +239,7 @@ export function useAppDataProvider(): AppData {
           sunrise: s.sunrise, sunset: s.sunset, waterTemp: wt, waterTrendPerDay: waterTrend, spot: spotCtx,
           // rules known → their hours; lake without verified rules → no blocking (UI says hours unverified)
           allowed: lakeInfo ? lakeInfo.allowed : region ? () => true : undefined,
+          closed: closedFor(sp),
           extra: personal.factor((sp[0].toUpperCase() + sp.slice(1)) as SpeciesKey, h),
         }));
       }

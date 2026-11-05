@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
-import { useI18n, LANG_NAMES, type Lang } from '../i18n';
+import { useI18n } from '../i18n';
+import LangPicker from './LangPicker';
 import { findLake } from '../region/region';
 import { nearestShore } from '../region/geometry';
 import { IcLocate, IcMap, IcCheck } from './icons';
@@ -12,7 +13,7 @@ const done = () => { try { localStorage.setItem(KEY, '1'); } catch { /* ignore *
 /** First-run sheet: what the app does, and pick a region (GPS → nearest lake shore, or the map). */
 export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose: () => void }) {
   const app = useApp();
-  const { t, lang, setLang } = useI18n();
+  const { t } = useI18n();
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -35,7 +36,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
   return (
     <div className="sheet-bg welcome-bg">
       <div className="sheet welcome" role="dialog" aria-label={t('w.title')}>
-        <div className="langsw">{(Object.keys(LANG_NAMES) as Lang[]).map((l) => <button key={l} className={l === lang ? 'on' : ''} onClick={() => setLang(l)}>{LANG_NAMES[l]}</button>)}</div>
+        <LangPicker compact />
         <h2>{t('w.title')}</h2>
         <p className="w-lead">{t('w.lead')}</p>
         <ul className="w-list">

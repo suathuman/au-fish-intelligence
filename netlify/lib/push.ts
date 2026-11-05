@@ -1,7 +1,7 @@
 import { getStore } from '@netlify/blobs';
 import webpush from 'web-push';
 
-export interface Sub { subscription: webpush.PushSubscription; prefs: { storm: boolean; daily: boolean; lang?: 'tr' | 'de' | 'en' }; createdAt: number; lastStorm?: number; lastDaily?: string }
+export interface Sub { subscription: webpush.PushSubscription; prefs: { storm: boolean; daily: boolean; lang?: import('../../src/i18n/core').Lang }; createdAt: number; lastStorm?: number; lastDaily?: string }
 
 /** VAPID keys are generated once and kept in Netlify Blobs (no manual env setup needed). */
 export async function vapid() {

@@ -4,8 +4,11 @@ import { setLocale } from '../lib/time';
 import { DICTS, translate, type Lang, type Vars } from './core';
 
 export { DICTS, translate, type Lang, type Vars };
-export const LOCALES: Record<Lang, string> = { tr: 'tr-TR', de: 'de-CH', en: 'en-GB' };
-export const LANG_NAMES: Record<Lang, string> = { tr: 'Türkçe', de: 'Deutsch', en: 'English' };
+export const LOCALES: Record<Lang, string> = { de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB', pt: 'pt-PT', sq: 'sq-AL', es: 'es-ES', sh: 'hr-HR', tr: 'tr-TR' };
+export const LANG_NAMES: Record<Lang, string> = { de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', pt: 'Português', sq: 'Shqip', es: 'Español', sh: 'Bosanski · Hrvatski · Srpski', tr: 'Türkçe' };
+export const LANG_FLAGS: Record<Lang, string> = { de: '🇨🇭', fr: '🇫🇷', it: '🇮🇹', en: '🇬🇧', pt: '🇵🇹', sq: '🇦🇱', es: '🇪🇸', sh: '🇧🇦🇭🇷🇷🇸', tr: '🇹🇷' };
+/** Order in the picker: national languages first, then by number of speakers in Switzerland (BFS 2023). */
+export const LANG_ORDER: Lang[] = ['de', 'fr', 'it', 'en', 'pt', 'sq', 'es', 'sh', 'tr'];
 export type T = (k: TKey, v?: Vars) => string;
 
 const KEY = 'aufish:lang';
@@ -14,18 +17,23 @@ function initial(): Lang {
     const s = localStorage.getItem(KEY) as Lang | null;
     if (s && s in DICTS) return s;
   } catch { /* ignore */ }
-  const n = (navigator.language || 'tr').slice(0, 2);
-  return n === 'de' ? 'de' : n === 'en' ? 'en' : 'tr';
+  // first-run default: the phone's language list (e.g. iOS "Preferred Languages"), else German
+  const map: Record<string, Lang> = { de: 'de', gsw: 'de', fr: 'fr', it: 'it', en: 'en', pt: 'pt', sq: 'sq', es: 'es', hr: 'sh', sr: 'sh', bs: 'sh', sh: 'sh', cnr: 'sh', tr: 'tr' };
+  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+    const k = (l || '').toLowerCase().split('-')[0];
+    if (map[k]) return map[k];
+  }
+  return 'de';
 }
 
 interface Ctx { lang: Lang; setLang: (l: Lang) => void; t: T; locale: string }
 const I18n = createContext<Ctx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setL] = useState<Lang>(() => { const l = initial(); setLocale(LOCALES[l]); return l; });
+  const [lang, setL] = useState<Lang>(() => { const l = initial(); setLocale(LOCALES[l]); document.documentElement.lang = LOCALES[l]; return l; });
   const setLang = useCallback((l: Lang) => {
     setLocale(LOCALES[l]);
-    document.documentElement.lang = l;
+    document.documentElement.lang = LOCALES[l];
     try { localStorage.setItem(KEY, l); } catch { /* ignore */ }
     setL(l);
   }, []);

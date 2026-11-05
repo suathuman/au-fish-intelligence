@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
-import { useI18n, LANG_NAMES, type Lang } from '../i18n';
+import { useI18n } from '../i18n';
+import LangPicker from '../components/LangPicker';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import Journal from './Journal';
@@ -15,7 +16,7 @@ import { fmtLong } from '../lib/time';
 import { leadBucket } from '../lib/metrics';
 import { pushSupported, isStandalone, currentSub, enablePush, disablePush, savePrefs, testPush, type Prefs } from '../services/push';
 import { spNameKey } from '../components/day';
-import { IcCheck, IcGlobe } from '../components/icons';
+import { IcCheck } from '../components/icons';
 
 type Sec = 'gunluk' | 'bildirim' | 'rehber' | 'kurallar' | 'ekipman' | 'guvenilirlik' | 'kaynaklar';
 const SECS: { id: Sec; key: TKey }[] = [
@@ -42,13 +43,7 @@ export default function More() {
 }
 
 function LangSwitch() {
-  const { lang, setLang, t } = useI18n();
-  return (
-    <div className="langsw" role="group" aria-label={t('set.lang')}>
-      <IcGlobe size={16} />
-      {(Object.keys(LANG_NAMES) as Lang[]).map((l) => <button key={l} className={l === lang ? 'on' : ''} onClick={() => setLang(l)}>{LANG_NAMES[l]}</button>)}
-    </div>
-  );
+  return <LangPicker />;
 }
 
 function Rules() {

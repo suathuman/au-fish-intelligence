@@ -481,3 +481,22 @@ body{background:var(--bg)}
 .pn-src .rg{margin-top:10px}
 .v-none{color:var(--fg2)!important}.t-none{color:var(--mut)!important;background:transparent!important}
 .pn-dchip .wx{display:flex;align-items:center;gap:2px;font-size:10.5px;color:var(--mut);min-height:13px;margin-top:1px}
+.ta-dl{display:grid;grid-template-columns:104px 1fr;gap:8px 10px;margin:4px 0 8px;font-size:13.5px}.ta-dl dt{color:var(--mut)}.ta-dl dd{margin:0}
+.ta-ok{color:var(--good)}.ta-warn{color:var(--ok)}
+.ta-why{margin:6px 0 4px;padding-left:18px;font-size:13px}.ta-why li{margin:3px 0}.ta-why .pos{color:var(--fg2)}.ta-why .neg{color:var(--ok)}
+.ta-cmp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ta-cmp button{width:100%;display:grid;grid-template-columns:72px 1fr auto 34px;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-align:left;font:inherit}
+.ta-cmp .n{font-weight:700}.ta-cmp .w{font-size:12.5px;color:var(--fg2)}.ta-cmp .s{font-weight:800;text-align:right}
+.lp{position:relative}
+.lp-btn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:600}
+.lp-btn .lp-name{flex:1;text-align:left}
+.lp-c{align-self:flex-end}.lp-c .lp-btn{width:auto;padding:7px 12px;font-size:13px}.lp-c .lp-name{flex:none}
+.lp-flag{font-size:20px;line-height:1;letter-spacing:1px}
+.lp-list{position:absolute;z-index:80;top:calc(100% + 6px);left:0;right:0;min-width:240px;margin:0;padding:6px;list-style:none;background:var(--card-solid);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);max-height:60vh;overflow-y:auto;animation:up .15s}
+.lp-c .lp-list{left:auto;right:0}
+.lp-list button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 10px;border:0;border-radius:11px;background:none;color:var(--fg2);font:inherit;font-size:15px;text-align:left}
+.lp-list button .lp-name{flex:1}
+.lp-list button.on{background:rgba(67,198,255,.14);color:#fff}
+.lp-list .lp-flag{min-width:66px;text-align:left;font-size:19px;letter-spacing:0}
+.lp-list button{gap:6px}
+.lp-list{max-height:min(70vh,560px)}
