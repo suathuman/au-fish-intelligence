@@ -50,7 +50,7 @@ export function parseLakePoint(json: unknown): LakeSeries {
     gridLng: r.lng ?? null,
     depthM: r.depth,
     distanceM: r.distance ?? null,
-    points: r.time.map((s, i) => ({ t: Date.parse(s), temp: temps[i] ?? null })).filter((p) => Number.isFinite(p.t)),
+    points: r.time.map((s, i) => ({ t: Date.parse(s.replace(/(\.\d{3})\d+/, '$1')), temp: temps[i] ?? null })).filter((p) => Number.isFinite(p.t)),
   };
 }
 

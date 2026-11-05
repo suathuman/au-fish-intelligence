@@ -1,3 +1,4 @@
+import { nearestShore } from '../region/geometry';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { useApp } from '../hooks/useData';
@@ -127,21 +128,29 @@ export default function MapView() {
     if (map.current) pickMarker.current = L.marker([lat, lng], { icon: icon('mk-pick') }).addTo(map.current);
     const same = (cur: Pick | null) => cur && cur.lat === lat && cur.lng === lng;
     cantonOf(lat, lng).then((c) => setPick((cur) => (same(cur) ? { ...cur!, canton: c } : cur)));
-    resolveRegion(lat, lng).then((r) => {
+    // the grid for this lake may not be loaded yet (lazy) — fetch it before deciding there is no depth map
+    const btP = bt ? Promise.resolve(bt) : loadBathyFor([{ lat, lng }]).then((nb) => (nb ? bottomAt(nb, lat, lng) : null)).catch(() => null);
+    Promise.all([resolveRegion(lat, lng), btP]).then(([r, b2]) => {
       const own = r.lake && a.region?.lake?.gkz === r.lake.gkz;
       const lvl = own ? a.levelValue : r.lake?.alt ?? null;
-      setPick((cur) => (same(cur) ? { ...cur!, region: r, depth: bt && lvl != null ? lvl - bt.elev : null } : cur));
+      const d = b2 && lvl != null ? lvl - b2.elev : null;
+      setPick((cur) => (same(cur) ? { ...cur!, region: r, grid: b2?.grid ?? null, depth: d != null && d > 0 ? d : null } : cur));
     }).catch(() => undefined);
   }
 
   const inCH = (p: Pick) => p.canton != null && p.canton !== 'checking';
   function addSpot(fav = false) {
     if (!pick || !inCH(pick)) { setMsg(t('m.outsideCH')); return; }
-    const auto = pick.region?.lake ? t('m.autoName', { lake: pick.region.lake.name }) : t('m.spotN', { n: app.spots.length });
-    const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || auto, lat: +pick.lat.toFixed(6), lng: +pick.lng.toFixed(6), cantonChecked: true, fav, canton: pick.canton as string };
+    // a tap out on the water is saved at the nearest bank — an angler stands on the shore
+    const lake = pick.region?.lake;
+    const off = lake && pick.region!.shoreDist != null && pick.region!.shoreDist < -25 ? nearestShore(lake.poly, pick.lat, pick.lng) : null;
+    const lat = off ? off.lat : pick.lat, lng = off ? off.lng : pick.lng;
+    const place = lastPlace.current && distanceM(lastPlace.current.lat, lastPlace.current.lng, lat, lng) < 3000 ? lastPlace.current.name : null;
+    const auto = lake ? (place ? `${place} · ${lake.name}` : t('m.autoName', { lake: lake.name })) : place ?? t('m.spotN', { n: app.spots.length });
+    const s: Spot = { id: `s-${Date.now().toString(36)}`, name: name.trim() || auto, lat: +lat.toFixed(6), lng: +lng.toFixed(6), cantonChecked: true, fav, canton: pick.canton as string };
     app.addSpot(s);
     app.selectSpot(s.id);
-    setMsg(t('m.added'));
+    setMsg(off ? t('m.addedSnapped', { m: Math.round(off.d) }) : t('m.added'));
     pickMarker.current?.remove();
     setPick(null);
   }
@@ -179,6 +188,7 @@ export default function MapView() {
 
   // search (debounced)
   const picked = useRef<string | null>(null);
+  const lastPlace = useRef<{ name: string; lat: number; lng: number } | null>(null);
   useEffect(() => {
     if (q === picked.current) return; // the label of a chosen result — do not search again
     if (q.trim().length < 2) { setResults(null); return; }
@@ -196,6 +206,7 @@ export default function MapView() {
     else m.setView([p.lat, p.lng], 16);
     setResults(null);
     picked.current = p.label;
+    lastPlace.current = { name: p.label.replace(/\s*\([A-Z]{2}\)\s*$/, ''), lat: p.lat, lng: p.lng };
     setQ(p.label);
     (document.activeElement as HTMLElement | null)?.blur();
   };
@@ -233,11 +244,12 @@ export default function MapView() {
       {pick ? (
         <Card title={pick.region?.lake ? pick.region.lake.name : t('m.picked')} right={<button className="icon-btn" onClick={() => { setPick(null); pickMarker.current?.remove(); }} aria-label={t('h.close')}><IcClose size={18} /></button>}>
           <div className="pick-h">
-            <div><div className="big">{pick.depth != null ? `${pick.depth.toFixed(1)} m` : '—'}</div><div className="small muted">{pick.depth != null ? t('m.depthHere') : pick.grid ? '…' : t('m.noDepthShort')}</div></div>
+            <div><div className="big">{pick.depth != null ? `${pick.depth.toFixed(1)} m` : '—'}</div><div className="small muted">{pick.depth != null ? t('m.depthHere') : !pick.region ? '…' : pick.grid ? t('m.noDepthHere') : t('m.noDepthShort')}</div></div>
             <div className="small muted" style={{ textAlign: 'right' }}>{cantonTxt}<br />{pick.lat.toFixed(5)}, {pick.lng.toFixed(5)}</div>
           </div>
           {pick.region ? <RegionFacts r={pick.region} compact /> : <p className="small muted">{t('m.resolving')}</p>}
           {pick.region && !pick.region.lake && <p className="alert alert-dikkat small">{t('m.notLake')}</p>}
+          {pick.region?.lake && pick.region.shoreDist != null && pick.region.shoreDist < -25 && <p className="alert small">{t('m.onWater', { m: Math.round(-pick.region.shoreDist) })}</p>}
           <div className="form" style={{ marginTop: 10 }}>
             <input placeholder={pick.region?.lake ? t('m.autoName', { lake: pick.region.lake.name }) : t('m.namePh')} value={name} onChange={(e) => setName(e.target.value)} />
             <div className="btnrow" style={{ marginTop: 0 }}>

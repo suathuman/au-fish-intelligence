@@ -134,7 +134,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
             <div className="pn-stat">
               <span className="k">{t('q.water')}</span>
               <span className="v">{fmt(water, 1)}<small>°C</small></span>
-              <span className="s">{t(`moon.${moon}` as TKey)}</span><span className="r">{tgt ? t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] }) : '—'}</span>
+              <span className="s">{t(`moon.${moon}` as TKey)}</span>{tgt ? <span className="r">{t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] })}</span> : null}
             </div>
           </div>
           {isToday && o && app.region?.station && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t), station: app.region.station.name, km: app.region.station.distKm.toFixed(0) })}</p>}
