@@ -1,5 +1,5 @@
 import { weatherKey } from '../services/openmeteo';
-import { WxIcon, blockCode, isNight } from '../components/WxIcon';
+import { WxIcon, blockCode, isNight, kindOf } from '../components/WxIcon';
 import { useMemo } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -45,6 +45,14 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const sel = days.find((d) => d.date === app.selDay) ?? days[0];
   const selHours = hoursByDay.find((d) => d.date === sel?.date)?.items ?? [];
   const ds = sel ? dayScore(sel.items.map((b) => b.s)) : null;
+  // sky of the selected day (daytime, or what is left of today) — drives the hero gradient in the themes
+  const heroSky = useMemo(() => {
+    const hs = selHours.filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19 && h.t >= Date.now() - 3600e3; });
+    const use = hs.length ? hs : selHours;
+    const k = kindOf(blockCode(use));
+    const night = use.length > 0 && isNight(use[0].t, app.spot.lat, app.spot.lng) && !hs.length;
+    return night && (k === 'clear' || k === 'partly') ? 'night' : k;
+  }, [selHours, app.spot.lat, app.spot.lng]);
   const top = sel ? [...sel.items].filter((b) => !b.blocked).sort((a, b) => b.score - a.score)[0] : null;
   // null = no allowed hour left on that day (e.g. today after the night ban starts) — shown as '—', never as a fake 0
   const dayScores = days.map((d) => { const x = dayScore(d.items.map((b) => b.s)); return x.bestT == null ? null : x.score; });
@@ -101,7 +109,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       )}
 
       {sel && ds && (
-        <section className="pn-hero">
+        <section className="pn-hero" data-sky={heroSky}>
           <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
           <div className="pn-verdict">
             {ds.bestT == null
@@ -167,7 +175,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
               const lvl = past || !tp ? 'yok' : scoreLevel(tp.score, false);
               return (
                 <li key={s.id}>
-                  <button className={`pn-row ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
+                  <button className={`pn-row has-wx ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
                     <span className={`dot l-${lvl}`} />
                     <WxIcon code={w.code} night={w.midT != null && isNight(w.midT, app.spot.lat, app.spot.lng)} size={30} title={t(w.sky)} />
                     <span className="pn-row-main">

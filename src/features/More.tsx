@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import LangPicker from '../components/LangPicker';
+import ThemePicker from '../components/ThemePicker';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import Journal from './Journal';
@@ -30,6 +31,7 @@ export default function More() {
   return (
     <div className="stack">
       <LangSwitch />
+      <ThemePicker />
       <div className="chips">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
       {s === 'gunluk' && <Journal />}
       {s === 'bildirim' && <Notify />}

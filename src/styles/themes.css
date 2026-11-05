@@ -1,0 +1,105 @@
+/*
+ * Colour themes. Each theme only redefines tokens + the few surfaces that were hard-coded dark.
+ * The hero (verdict + timeline + live stats) takes a sky gradient from the selected day's weather
+ * (data-sky = clear | partly | cloud | fog | drizzle | rain | showers | snow | storm | night).
+ */
+
+/* ── shared: weather-adaptive hero card (all new themes) ─────────────────────────── */
+[data-theme] .pn-hero{position:relative;border-radius:26px;padding:18px 16px 16px;color:#fff;overflow:hidden;
+  background:linear-gradient(160deg,var(--sky1),var(--sky2));box-shadow:0 18px 40px -18px var(--sky2)}
+[data-theme] .pn-hero::before{content:"";position:absolute;inset:-40% -30% auto auto;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);pointer-events:none}
+[data-theme] .pn-hero > *{position:relative}
+[data-theme] .pn-hero .pn-day{color:rgba(255,255,255,.82)}
+[data-theme] .pn-hero .pn-verdict h1{color:#fff}
+[data-theme] .pn-hero .pn-sum,[data-theme] .pn-hero .pn-why,[data-theme] .pn-hero .pn-why summary{color:rgba(255,255,255,.9)}
+[data-theme] .pn-hero .pn-score{background:rgba(255,255,255,.22)!important;color:#fff!important;backdrop-filter:blur(6px)}
+[data-theme] .pn-hero .tl-bar{background:rgba(255,255,255,.14);border-radius:9px;padding:3px}
+[data-theme] .pn-hero .tl-h.l-none{background:rgba(255,255,255,.12)}
+[data-theme] .pn-hero .tl-night{background:rgba(0,0,0,.22)}
+[data-theme] .pn-hero .tl-axis,[data-theme] .pn-hero .tl-sunrow,[data-theme] .pn-hero .tl-wx small{color:rgba(255,255,255,.85);opacity:1}
+[data-theme] .pn-hero .pn-now{background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22)}
+[data-theme] .pn-hero .pn-stat+.pn-stat{border-left-color:rgba(255,255,255,.22)}
+[data-theme] .pn-hero .pn-stat .k,[data-theme] .pn-hero .pn-stat .s,[data-theme] .pn-hero .pn-stat .v small{color:rgba(255,255,255,.82)}
+[data-theme] .pn-hero .pn-stat .v{color:#fff}
+[data-theme] .pn-hero .pn-stat .v.t-iyi{color:#c6ffe2}[data-theme] .pn-hero .pn-stat .v.t-orta{color:#ffe9a8}[data-theme] .pn-hero .pn-stat .v.t-kotu{color:#ffd0d0}
+[data-theme] .pn-hero .wxi{filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+
+[data-theme] .pn-hero{--sky1:#4cb0fa;--sky2:#2a7fd6}
+[data-theme] .pn-hero[data-sky="partly"]{--sky1:#5aa4e6;--sky2:#3a6fb0}
+[data-theme] .pn-hero[data-sky="cloud"]{--sky1:#7f8ea6;--sky2:#526078}
+[data-theme] .pn-hero[data-sky="fog"]{--sky1:#9aa7b7;--sky2:#677487}
+[data-theme] .pn-hero[data-sky="drizzle"]{--sky1:#5a7698;--sky2:#34496a}
+[data-theme] .pn-hero[data-sky="rain"],[data-theme] .pn-hero[data-sky="showers"]{--sky1:#4a6488;--sky2:#26354f}
+[data-theme] .pn-hero[data-sky="snow"]{--sky1:#9fb5d0;--sky2:#6d84a3}
+[data-theme] .pn-hero[data-sky="storm"]{--sky1:#4a3a6b;--sky2:#1d1632}
+[data-theme] .pn-hero[data-sky="night"]{--sky1:#26346e;--sky2:#0f1736}
+
+/* ── shared light-theme fixes (alpine, glacier) ─────────────────────────────────── */
+[data-theme="alpine"],[data-theme="glacier"]{color-scheme:light}
+[data-theme="alpine"] body,[data-theme="glacier"] body{background:var(--bg)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .brand,:is([data-theme="alpine"],[data-theme="glacier"]) .tabs .on,
+:is([data-theme="alpine"],[data-theme="glacier"]) .pn-verdict h1,:is([data-theme="alpine"],[data-theme="glacier"]) .lp-list button.on{color:var(--fg)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .top{background:rgba(255,255,255,.82);border-bottom-color:var(--line)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .tabs{background:rgba(255,255,255,.9);border-top-color:var(--line)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .tabs button svg{opacity:.7}
+:is([data-theme="alpine"],[data-theme="glacier"]) .pn-list,:is([data-theme="alpine"],[data-theme="glacier"]) .pn-panel,
+:is([data-theme="alpine"],[data-theme="glacier"]) .pn-now,:is([data-theme="alpine"],[data-theme="glacier"]) .card,
+:is([data-theme="alpine"],[data-theme="glacier"]) .spotsel,:is([data-theme="alpine"],[data-theme="glacier"]) .pn-dchip{box-shadow:0 1px 2px rgba(15,30,50,.06),0 6px 20px -12px rgba(15,30,50,.18)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .chip,:is([data-theme="alpine"],[data-theme="glacier"]) .c-yok,
+:is([data-theme="alpine"],[data-theme="glacier"]) .tag,:is([data-theme="alpine"],[data-theme="glacier"]) .fd,
+:is([data-theme="alpine"],[data-theme="glacier"]) .pn-badge.b-yok{background:var(--surf2);color:var(--fg2)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .c-iyi{color:var(--good)}:is([data-theme="alpine"],[data-theme="glacier"]) .c-orta{color:var(--ok)}:is([data-theme="alpine"],[data-theme="glacier"]) .c-kotu{color:var(--bad)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .msearch-in,:is([data-theme="alpine"],[data-theme="glacier"]) .msearch-res,
+:is([data-theme="alpine"],[data-theme="glacier"]) .fab,:is([data-theme="alpine"],[data-theme="glacier"]) .qc-menu button,
+:is([data-theme="alpine"],[data-theme="glacier"]) .leaflet-control-layers,:is([data-theme="alpine"],[data-theme="glacier"]) .lp-list,
+:is([data-theme="alpine"],[data-theme="glacier"]) .lp-btn{background:#fff!important;color:var(--fg)!important}
+:is([data-theme="alpine"],[data-theme="glacier"]) .sheet{background:var(--bg);color:var(--fg)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .form input,:is([data-theme="alpine"],[data-theme="glacier"]) .form select,
+:is([data-theme="alpine"],[data-theme="glacier"]) .form textarea,:is([data-theme="alpine"],[data-theme="glacier"]) .seg{background:#fff;color:var(--fg)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .icon-btn,:is([data-theme="alpine"],[data-theme="glacier"]) .btn-ghost{background:#fff;color:var(--fg)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .pn-alert{color:#8a1f1a;background:rgba(229,72,77,.10)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .alert-dikkat{color:#6b4a00}:is([data-theme="alpine"],[data-theme="glacier"]) .alert-tehlike{color:#8a1f1a}
+:is([data-theme="alpine"],[data-theme="glacier"]) .pn-note{color:var(--fg2)}
+:is([data-theme="alpine"],[data-theme="glacier"]) .qc-fab{background:var(--fg);color:#fff}
+:is([data-theme="alpine"],[data-theme="glacier"]) .wxi{filter:drop-shadow(0 1px 1px rgba(20,40,70,.25))}
+:is([data-theme="alpine"],[data-theme="glacier"]) .tl-night{background:rgba(20,40,70,.10)}
+
+/* ── 1 · Alpine Morning — light, sky blue (Apple-Weather/CARROT clear-day family) ── */
+[data-theme="alpine"]{--bg:#f2f6fb;--bg2:#e9f0f8;--surf:#ffffff;--surf2:#eef3f9;--card:#fff;--card-solid:#fff;
+  --fg:#0d1b2e;--fg2:#3b4d66;--mut:#6a7b92;--acc:#0a7cff;--acc2:#5a5cff;--good:#0f9d63;--ok:#b97900;--bad:#e0464c;--none:#d5deea;
+  --line:rgba(13,27,46,.08);--line2:rgba(13,27,46,.14)}
+[data-theme="alpine"] .pn-dchip.on{background:#fff;border-color:var(--acc);box-shadow:0 0 0 2px rgba(10,124,255,.18)}
+
+/* ── 2 · Lagoon — rich dark teal with mint accent and warm coral (fresh, not black) ── */
+[data-theme="lagoon"]{--bg:#05262c;--bg2:#073139;--surf:#0b3a42;--surf2:#0f4750;--card:#0b3a42;--card-solid:#0b3a42;
+  --fg:#effffb;--fg2:#b4dbd4;--mut:#7fb0a8;--acc:#2fe3c4;--acc2:#ffb35c;--good:#4fe3a2;--ok:#ffcb5c;--bad:#ff6f6f;--none:#174c55;
+  --line:rgba(160,255,235,.10);--line2:rgba(160,255,235,.18)}
+[data-theme="lagoon"] body{background:radial-gradient(900px 500px at 90% -10%,rgba(47,227,196,.18),transparent 60%),radial-gradient(700px 420px at -10% 0%,rgba(255,179,92,.10),transparent 60%),var(--bg)}
+[data-theme="lagoon"] .top{background:rgba(5,38,44,.82)}[data-theme="lagoon"] .tabs{background:rgba(6,42,48,.9)}
+
+/* ── 3 · Sunset — deep plum with orange→pink accent (energetic, CARROT/HYPE gradient family) ── */
+[data-theme="sunset"]{--bg:#16112a;--bg2:#1d1636;--surf:#231b3f;--surf2:#2c2350;--card:#231b3f;--card-solid:#231b3f;
+  --fg:#fff6f0;--fg2:#dccfe8;--mut:#9f92b8;--acc:#ff8a3d;--acc2:#ff4d8d;--good:#5ee6a8;--ok:#ffc24b;--bad:#ff5c7a;--none:#3a2f5e;
+  --line:rgba(255,200,230,.10);--line2:rgba(255,200,230,.18)}
+[data-theme="sunset"] body{background:radial-gradient(900px 520px at 100% -10%,rgba(255,77,141,.20),transparent 60%),radial-gradient(800px 480px at -10% 0%,rgba(255,138,61,.14),transparent 60%),var(--bg)}
+[data-theme="sunset"] .top{background:rgba(22,17,42,.82)}[data-theme="sunset"] .tabs{background:rgba(26,20,50,.9)}
+[data-theme="sunset"] .pn-hero{--sky1:#ff8a3d;--sky2:#d9367a}
+[data-theme="sunset"] .pn-hero[data-sky="partly"]{--sky1:#f08a5d;--sky2:#9c3f86}
+
+/* ── 4 · Glacier — light mint with deep teal (calm, outdoorsy, AllTrails-like freshness) ── */
+[data-theme="glacier"]{--bg:#eaf4f1;--bg2:#e0eeea;--surf:#ffffff;--surf2:#e6f2ee;--card:#fff;--card-solid:#fff;
+  --fg:#0e2a28;--fg2:#355350;--mut:#64807d;--acc:#0b9a86;--acc2:#2f6bff;--good:#11995f;--ok:#b07a00;--bad:#d6455b;--none:#cfe0db;
+  --line:rgba(14,42,40,.08);--line2:rgba(14,42,40,.14)}
+[data-theme="glacier"] .pn-hero{--sky1:#19b49c;--sky2:#0a7c8c}
+[data-theme="glacier"] .pn-hero[data-sky="partly"]{--sky1:#3aa7b5;--sky2:#2b6f97}
+[data-theme="glacier"] .pn-dchip.on{background:#fff;border-color:var(--acc);box-shadow:0 0 0 2px rgba(11,154,134,.18)}
+
+/* theme picker */
+.thp{display:flex;flex-direction:column;gap:8px}
+.thp-l{font-size:12.5px;color:var(--mut);font-weight:600;margin-left:2px}
+.thp-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.thp button{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--fg2);font-size:11.5px;font-weight:600;line-height:1.2;text-align:center}
+.thp button.on{border-color:var(--acc);color:var(--fg);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 22%,transparent)}
+.thp i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.thp i svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}

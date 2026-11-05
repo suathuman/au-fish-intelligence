@@ -3,19 +3,22 @@ import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card } from '../components/ui';
-import { SPECIES_TR, ALL_SPECIES, dayScore } from '../fishing/engine';
+import { SPECIES_TR, dayScore } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
 import { TECHNIQUES, rodById } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
 import Guide from './Guide';
-import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey } from '../components/day';
+import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey, useLakeSpecies } from '../components/day';
 
 export default function Fishing() {
   const app = useApp();
   const { t } = useI18n();
   const dayName = useDayName();
-  const [sp, setSp] = useState<SpeciesId>('egli');
+  const present = useLakeSpecies();
+  const [pick, setSp] = useState<SpeciesId>('egli');
+  // only species documented for this lake; fall back to the first one when the lake changes
+  const sp: SpeciesId = present.includes(pick) ? pick : present[0] ?? 'egli';
   const [view, setView] = useState<'days' | 'guide'>('days');
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, 7), [list]);
@@ -31,7 +34,7 @@ export default function Fishing() {
   return (
     <div className="stack">
       {switcher}
-      <div className="seg">{ALL_SPECIES.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{t(spKey(s))}</button>)}</div>
+      <div className="seg">{present.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{t(spKey(s))}</button>)}</div>
 
       {days.map((d) => {
         const s = dayScore(d.items.map((b) => b.s));
@@ -40,7 +43,7 @@ export default function Fishing() {
           <section key={d.date} className="fishday">
             <div className="fd-h">
               <div><b>{dayName(d.date)}</b> <span className="muted">{dayShort(d.date)}</span></div>
-              <span className={`badge b-${scoreLevel(s.score, false)}`}>{t(scoreKey(s.score, false))} · {s.score}</span>
+              {s.bestT == null ? <span className="badge b-yok">{t('score.blocked')}</span> : <span className={`badge b-${scoreLevel(s.score, false)}`}>{t(scoreKey(s.score, false))} · {s.score}</span>}
             </div>
             <DayTimeline date={d.date} items={d.items} onHour={app.setSelT} />
             <div className="small">

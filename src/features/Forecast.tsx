@@ -44,7 +44,7 @@ export default function Forecast() {
                 const worst = [rw, rg, rr].some((x) => x.level === 'kotu') ? 'kotu' : [rw, rg, rr].some((x) => x.level === 'orta') ? 'orta' : 'iyi';
                 return (
                   <li key={s.id}>
-                    <div className="pn-row fc-row">
+                    <div className="pn-row fc-row has-wx">
                       <span className={`dot l-${worst}`} />
                       <WxIcon code={wx.code} night={wx.midT != null && isNight(wx.midT, app.spot.lat, app.spot.lng)} size={30} title={t(wx.sky)} />
                       <span className="pn-row-main">
