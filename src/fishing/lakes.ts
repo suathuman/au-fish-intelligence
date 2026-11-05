@@ -20,7 +20,7 @@ interface DbRule { species: string; label: string; minSizeCm: number | null; clo
 interface DbLake {
   id: string; gkz: number[]; pos: { lngMin?: number; lngMax?: number } | null; name: string; part: string; cantons: string[]; authority: string | null;
   hoursText: string | null; hours: HoursSpec | null; free: { allowed: boolean | null; detail: string | null }; patent: string | null; buyUrl: string | null;
-  sana: boolean | null; gear: string | null; rules: DbRule[]; sources: { url: string; title: string; date: string }[]; unverified: string[]; limitsStated: boolean; stand: string;
+  sana: boolean | null; gear: string | null; rules: DbRule[]; sources: { url: string; title: string; date: string }[]; unverified: string[]; limitsStated: boolean; stand: string; oldText: boolean; standRaw: string;
 }
 export interface Presence { de: string; latin: string | null; survey: boolean | null; n: number | null; abundance: string | null }
 const LAKES_DB = (DB as unknown as { lakes: DbLake[] }).lakes;

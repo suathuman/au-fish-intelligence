@@ -96,7 +96,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           <div className="pn-verdict">
             {ds.bestT == null
               ? <h1 className="v-none">{isToday ? t('d.dayOver') : t('d.dayClosed')}</h1>
-              : <><h1 className={`v-${scoreLevel(ds.score, false)}`}>{t(dayTitleKey(ds.score))}</h1>
+              : <><h1 className={`v-${scoreLevel(ds.score, false)}`}>{t(dayTitleKey(ds.score, sel.items.filter((b) => !b.blocked && b.score >= 65).length))}</h1>
                 <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ds.score}</span></>}
           </div>
           <p className="pn-sum">{daySummary(t, sel.items, selHours)}{top ? `. ${t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}` : ''}</p>
@@ -129,7 +129,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
             <div className="pn-stat">
               <span className="k">{t('q.rain')}</span>
               <span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
-              <span className="s">{t('rng.rainSum', { mm: wx.rain.toFixed(1), max: wx.maxRain.toFixed(1) })}</span><span className="r">{t('rng.rain')}</span>
+              <span className="s">{wx.rain.toFixed(1)} mm</span><span className="r">{wx.maxRain >= 0.1 ? t('rng.rainMax', { max: wx.maxRain.toFixed(1) }) : t('rng.rain')}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.water')}</span>

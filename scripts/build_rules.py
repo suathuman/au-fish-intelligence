@@ -85,6 +85,20 @@ for f in sorted(glob.glob(os.path.join(D, 'rules_*.json'))):
                       'sana': lic.get('sana'), 'gear': lic.get('gear'), 'rules': rows, 'sources': L.get('sources', []), 'unverified': L.get('unverified', []),
                       'limitsStated': any(r['dailyLimit'] is not None for r in rows), 'stand': (dates[0] if dates else '')[:60]})
 
+# Display version of the document date ("Stand"), plus a flag when the text is older than 2024 (shown in the UI).
+STAND = {'zurichsee': ('gültig ab 01.01.2026', False), 'greifensee': ('gültig ab 01.01.2026', False), 'pfaeffikersee': ('gültig ab 01.01.2026', False), 'tuerlersee': ('gültig ab 01.01.2026', False),
+  'walensee': ('Stand 01.01.2011', True), 'zugersee': ('Stand 01.11.2021', True), 'aegerisee': ('in Kraft seit 29.10.2022', True), 'vierwaldstaettersee': ('Stand 01.09.2023', True),
+  'sempachersee': ('Stand 01.01.2021', True), 'baldeggersee': ('Stand 01.01.2021', True), 'hallwilersee': ('Stand 01.01.2022', True), 'sarnersee': ('Stand 01.01.2021 / 01.01.2026', True),
+  'lauerzersee': ('gültig ab 01.01.2025', False), 'sihlsee': ('gültig ab 01.01.2025', False), 'bodensee-obersee': ('gültig 2026', False), 'bodensee-untersee': ('gültig 2026', False),
+  'thunersee': ('Ausgabe 2026', False), 'brienzersee': ('Ausgabe 2026', False), 'bielersee': ('Ausgabe 2026', False), 'wohlensee': ('Ausgabe 2026', False),
+  'neuchatel': ('en vigueur 01.01.2025', False), 'murtensee': ('en vigueur 01.01.2025', False), 'gruyere': ('en vigueur 01.01.2025', False), 'schiffenensee': ('en vigueur 01.01.2025', False),
+  'leman': ('en vigueur 01.01.2026', False), 'joux': ('Édition 2026', False), 'lugano': ('stato 03.10.2025', False), 'maggiore': ('stato 03.10.2025', False),
+  'sils': ('Stand 01.01.2026', False), 'silvaplana': ('Stand 01.01.2026', False), 'stmoritz': ('Stand 01.01.2026', False), 'davos': ('Stand 01.01.2026', False), 'poschiavo': ('Stand 01.01.2026', False),
+  'kloental': ('Stand 15.01.2019', True), 'seealpsee': ('Stand 14.03.2023 (nicht 2026)', True), 'saemtisersee': ('Stand 14.03.2023 (nicht 2026)', True)}
+for l in lakes:
+    l['standRaw'] = l['stand']
+    l['stand'], l['oldText'] = STAND.get(l['id'], (l['stand'], False))
+
 # Zürichsee: the SZ/SG part follows the same Ausführungsbestimmungen (16.06.2025) — keep one entry, add the note
 for l in lakes:
     if l['id'] == 'zurichsee':
@@ -99,6 +113,11 @@ for L in sp['lakes']:
     if not lid or not L.get('species'): continue
     presence[lid] = {'source': L.get('source'), 'species': [{'de': s['de'], 'latin': s.get('latin'), 'survey': s.get('survey'), 'n': s.get('n_caught'), 'abundance': s.get('abundance')} for s in L['species']],
                      'notes': L.get('notes', []), 'unverified': L.get('unverified', [])}
+
+CLEAN_TITLE = {'zurichsee': 'Projet Lac Zürichsee', 'walensee': 'Projet Lac Walensee', 'zugersee': 'Projet Lac Zugersee',
+  'vierwaldstaettersee': 'Projet Lac Vierwaldstättersee', 'brienzersee': 'Projet Lac Brienzersee', 'sarnersee': 'Projet Lac Sarnersee'}
+for k, v in presence.items():
+    v['source'] = {**v['source'], 'titleRaw': v['source'].get('title'), 'title': CLEAN_TITLE.get(k, v['source'].get('title'))}
 
 out = {'built': 'from scripts/data (research 2026-11-04)', 'lakes': lakes, 'presence': presence}
 json.dump(out, open(os.path.join(os.path.dirname(__file__), '..', 'src', 'data', 'rulesCH.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

@@ -16,7 +16,8 @@ export function LakeRules({ lake }: { lake: Lake }) {
   const status = (r: LegalRule) => (r.conflict ? { c: 'c-dikkat', x: t('lr.conflict') } : r.protectedAllYear ? { c: 'c-kotu', x: t('leg.protected') } : r.closed && inClosedSeason(r, now) ? { c: 'c-kotu', x: t('lr.closedNow') } : { c: 'c-iyi', x: t('leg.open') });
   return (
     <div className="lr">
-      <p className="lr-auth">{lake.part ? `${lake.part} · ` : ''}{lake.authority}</p>
+      <p className="lr-auth">{lake.part ? `${lake.part} · ` : ''}{lake.authority} · {lake.stand}</p>
+      {lake.oldText && <p className="pn-note">{t('lr.oldText', { stand: lake.stand })}</p>}
       <ul className="lr-tab">
         {lake.rules.map((r, i) => {
           const st = status(r);

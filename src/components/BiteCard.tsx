@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
-import { useI18n } from '../i18n';
+import { DICTS, useI18n } from '../i18n';
 import { ALL_SPECIES, SPECIES_TR } from '../fishing/engine';
 import { inClosedSeason, type SpeciesId } from '../fishing/rules';
 import { advise } from '../fishing/advice';
@@ -80,7 +80,7 @@ export default function BiteCard({ t0 }: { t0: number }) {
         </div>
         <div className="bite-others">
           <span className="small muted">{t('bite.others')}</span>
-          {others.map((r) => { const l = legalText(r.species); return <div key={r.species} className="row small"><span className="oth"><FishPhoto id={r.species} credits={credits} className="xs" />{t(spNameKey(r.species))}</span><span className={`chip ${l.cls}`}>{l.txt}</span></div>; })}
+          {others.map((r) => { const l = legalText(r.species); return <div key={r.species} className="row small"><span className="oth"><FishPhoto id={r.species} credits={credits} className="xs" />{`sp.${r.species}` in DICTS.tr ? t(spNameKey(r.species)) : r.label ?? r.species}</span><span className={`chip ${l.cls}`}>{l.txt}</span></div>; })}
         </div>
       </div>
       <p className="pn-legend">{lake ? t('leg.noteLake', { lake: lake.name, stand: lake.stand }) : t('leg.lakeNoneCH')}</p>

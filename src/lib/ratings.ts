@@ -58,7 +58,12 @@ export function scoreLevel(score: number, blocked: boolean): Level {
 }
 export const scoreKey = (score: number, blocked: boolean): TKey =>
   blocked ? 'score.blocked' : score >= 80 ? 'score.veryGood' : score >= 70 ? 'score.good' : score >= 55 ? 'score.ok' : 'score.weak';
-export const dayTitleKey = (score: number): TKey => (score >= 80 ? 'dayT.veryGood' : score >= 70 ? 'dayT.good' : score >= 55 ? 'dayT.ok' : 'dayT.weak');
+/**
+ * Day headline. The score is the mean of the best 3 hours, so a day with only a short good window
+ * (e.g. calm morning, stormy afternoon) is called a "short window", never "a very good day".
+ */
+export const dayTitleKey = (score: number, goodHours = 99): TKey =>
+  score >= 70 && goodHours < 4 ? 'dayT.window' : score >= 80 ? 'dayT.veryGood' : score >= 70 ? 'dayT.good' : score >= 55 ? 'dayT.ok' : 'dayT.weak';
 
 export const SLOTS = [
   { id: 'sabah', key: 'slot.sabah', from: 5, to: 10 },

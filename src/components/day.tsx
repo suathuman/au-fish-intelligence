@@ -147,6 +147,19 @@ const circMean = (d: number[]) => {
   return ((Math.atan2(x, y) * 180) / Math.PI + 360) % 360;
 };
 
+/**
+ * Sky for a block of hours: precipitation/fog/thunder codes win (worst one), otherwise the mean cloud cover decides,
+ * so a block is never called "overcast" while showing 18 % cloud.
+ */
+function blockSky(hours: MergedHour[]) {
+  const codes = hours.map((h) => h.weatherCode).filter((c): c is number => c != null);
+  const wet = codes.filter((c) => c >= 45);
+  if (wet.length) return weatherKey(Math.max(...wet));
+  const cl = hours.map((h) => h.cloud).filter((c): c is number => c != null);
+  if (cl.length) { const m = cl.reduce((a, b) => a + b, 0) / cl.length; return weatherKey(m < 20 ? 0 : m < 70 ? 2 : 3); }
+  return weatherKey(codes.length ? Math.max(...codes) : null);
+}
+
 export function slotWeather(hours: MergedHour[]) {
   const w = hours.map((h) => h.windSpeed).filter((x): x is number => x != null);
   const g = hours.map((h) => h.windGust).filter((x): x is number => x != null);
@@ -160,7 +173,7 @@ export function slotWeather(hours: MergedHour[]) {
     maxRain: Math.max(0, ...hours.map((h) => h.precip ?? 0)),
     prob: probs.length ? Math.max(...probs) : null,
     tMin: temps.length ? Math.min(...temps) : null, tMax: temps.length ? Math.max(...temps) : null,
-    sky: weatherKey(hours.some((h) => h.weatherCode != null) ? Math.max(...hours.map((h) => h.weatherCode ?? -1)) : null),
+    sky: blockSky(hours),
   };
 }
 

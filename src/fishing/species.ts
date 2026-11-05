@@ -68,6 +68,7 @@ export function speciesInLake(lakeId: LakeId | null): { list: LakeSpecies[]; ver
       used.add(sp.id);
       list.push({ ...sp, status, n: p.n });
     }
+    list.sort((a, b) => SPECIES.indexOf(SPECIES.find((x) => x.id === a.id)!) - SPECIES.indexOf(SPECIES.find((x) => x.id === b.id)!));
     return { list, verified: true, minor };
   }
   if (!LAKES.some((l) => l.id === lakeId)) return { list: [], verified: false, minor: [] };
