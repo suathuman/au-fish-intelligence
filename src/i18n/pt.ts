@@ -594,6 +594,7 @@ export const pt: Record<TKey, string> = {
   'w.honest': "A pontuação de toque é uma estimativa, não uma garantia. Valem sempre as regras em vigor do cantão.",
   'd.noteNoLake': "Este ponto não está na margem de um lago: só vale a previsão do tempo.",
   'd.noteNoRules': "{lake}: regras e lista de espécies não verificadas na app. A pontuação usa o tempo e a orientação da margem; espécies assumidas perca/lúcio.",
+  'd.noteNoSpecies': "{lake}: o texto oficial não tem regras por espécie e a lista de espécies não está verificada. Pontuação calculada assumindo perca/lúcio.",
   'd.noteSpecies': "A lista de espécies deste lago não se baseia num levantamento (espécies das regras cantonais).",
   'd.dayOver': "Hoje já não há horas permitidas",
   'd.dayClosed': "Nenhuma hora permitida neste dia",

@@ -606,6 +606,7 @@ export const tr = {
   'w.honest': 'Balık aktivitesi puanı bir tahmindir; garanti değildir. Bağlayıcı kurallar her zaman kantonun güncel metnidir.',
   'd.noteNoLake': 'Bu nokta bir göl kıyısında değil: sadece hava tahmini geçerli.',
   'd.noteNoRules': '{lake}: kurallar ve tür listesi uygulamada doğrulanmadı. Puan hava ve kıyı yönüne dayanır; türler Egli/Hecht varsayımıdır.',
+  'd.noteNoSpecies': "{lake}: resmî metinde türlere özel kural yok ve tür listesi doğrulanmadı. Puan Egli/Hecht varsayımıyla hesaplanıyor.",
   'd.noteSpecies': 'Bu göl için tür listesi ankete dayanmıyor (kanton kurallarındaki türler gösteriliyor).',
   'd.dayOver': 'Bugün için uygun saat kalmadı',
   'd.dayClosed': 'Bu gün uygun saat yok',

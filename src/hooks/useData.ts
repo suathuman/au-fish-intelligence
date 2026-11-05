@@ -5,6 +5,7 @@ import { parseLakePoint, type LakeSeries } from '../services/alplakes';
 import type { Observation } from '../services/meteoswiss';
 import { loadSpots, saveSpots, loadSelected, saveSelected, MAIN_SPOT, type Spot } from '../services/spots';
 import { loadBathyFor, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } from '../services/bathy';
+import { simstratKey } from '../region/catalog';
 import { resolveRegion, type Region } from '../region/region';
 import { scoreHour, SPECIES_TR, type Score } from '../fishing/engine';
 import { inClosedSeason } from '../fishing/rules';
@@ -137,13 +138,22 @@ export function useAppDataProvider(): AppData {
         if (!Array.isArray(o) || !o.length) throw new Error('invalid response');
         return cleanObservations(o);
       }, false, 2).then(setO) : Promise.resolve(),
-      wm ? loadSource(`lake-${s.id}`, wm.kind === '3d'
-        ? `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${wm.model}&key=${wm.key}`
-        : `/api/lake?depth=1&model=simstrat&key=${wm.key}`, (j) => {
-        const x = cleanLake(parseLakePoint((j as { raw: unknown }).raw));
-        if (x.distanceM != null && x.distanceM > 1500) throw new Error('outside lake model');
-        return x;
-      }, false, 2).then(setL) : Promise.resolve(setL({ ...init, status: 'error' })),
+      (async () => {
+        if (!wm) return setL({ ...init, status: 'error' });
+        const parse = (j: unknown) => {
+          const x = cleanLake(parseLakePoint((j as { raw: unknown }).raw));
+          if (x.distanceM != null && x.distanceM > 1500) throw new Error('outside lake model');
+          // a 3D grid cell at the very shore can be masked (all values null) — then the 1D lake model is used
+          if (!x.points.some((p) => p.temp != null && Number.isFinite(p.temp))) throw new Error('no values at this point');
+          return x;
+        };
+        const oneD = r?.lake ? simstratKey(r.lake.gkz, s.lat, s.lng) : null;
+        const load1d = () => oneD ? loadSource(`lake1d-${s.id}`, `/api/lake?depth=1&model=simstrat&key=${oneD}`, parse, false, 2) : null;
+        if (wm.kind === '1d') return setL(await loadSource(`lake-${s.id}`, `/api/lake?depth=1&model=simstrat&key=${wm.key}`, parse, false, 2));
+        const res = await loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${wm.model}&key=${wm.key}`, parse, false, 2);
+        const fb = res.data ? null : load1d();
+        setL(fb ? await fb : res);
+      })(),
       r?.level ? loadSource(`level-${r.level.id}`, `/api/level?station=${r.level.id}`, (j) => {
         const x = j as { level?: number; time?: string; stationName?: string };
         if (typeof x.level !== 'number') throw new Error('Seviye yok');

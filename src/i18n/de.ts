@@ -593,6 +593,7 @@ export const de: Record<TKey, string> = {
   'w.honest': 'Der Beissindex ist eine Schätzung, keine Garantie. Verbindlich sind immer die aktuellen kantonalen Vorschriften.',
   'd.noteNoLake': 'Dieser Punkt liegt an keinem Seeufer: nur die Wetterprognose gilt.',
   'd.noteNoRules': '{lake}: Regeln und Artenliste in der App nicht geprüft. Der Index beruht auf Wetter und Uferausrichtung; Arten = Annahme Egli/Hecht.',
+  'd.noteNoSpecies': "{lake}: Im amtlichen Text gibt es keine artspezifischen Regeln, die Artenliste ist nicht verifiziert. Bewertet wird mit Egli/Hecht als Annahme.",
   'd.noteSpecies': 'Artenliste für diesen See beruht nicht auf einer Erhebung (Arten aus den kantonalen Regeln).',
   'd.dayOver': 'Heute keine erlaubte Zeit mehr',
   'd.dayClosed': 'An diesem Tag keine erlaubte Zeit',

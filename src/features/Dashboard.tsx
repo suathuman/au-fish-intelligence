@@ -105,7 +105,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         ))}
       </div>
       {app.region && (!presenceOk || !app.lakeInfo) && (
-        <p className="pn-note">{!app.region.lake ? t('d.noteNoLake') : !app.lakeInfo ? t('d.noteNoRules', { lake: app.region.lake.name }) : t('d.noteSpecies')}</p>
+        <p className="pn-note">{!app.region.lake ? t('d.noteNoLake') : !app.lakeInfo ? t('d.noteNoRules', { lake: app.region.lake.name }) : app.lakeInfo.rules.length === 0 ? t('d.noteNoSpecies', { lake: app.region.lake.name }) : t('d.noteSpecies')}</p>
       )}
 
       {sel && ds && (

@@ -594,6 +594,7 @@ export const es: Record<TKey, string> = {
   'w.honest': "La puntuación de picada es una estimación, no una garantía. Siempre prevalecen las normas vigentes del cantón.",
   'd.noteNoLake': "Este punto no está en la orilla de un lago: solo vale el pronóstico del tiempo.",
   'd.noteNoRules': "{lake}: normas y lista de especies no verificadas en la app. La puntuación usa el tiempo y la orientación de la orilla; especies supuestas perca/lucio.",
+  'd.noteNoSpecies': "{lake}: el texto oficial no tiene normas por especie y la lista de especies no está verificada. Puntuación calculada suponiendo perca/lucio.",
   'd.noteSpecies': "La lista de especies de este lago no se basa en un muestreo (especies de las normas cantonales).",
   'd.dayOver': "Hoy ya no quedan horas permitidas",
   'd.dayClosed': "Ninguna hora permitida este día",

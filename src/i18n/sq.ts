@@ -594,6 +594,7 @@ export const sq: Record<TKey, string> = {
   'w.honest': "Pikët e kafshimit janë vlerësim, jo garanci. Gjithmonë vlejnë rregullat aktuale të kantonit.",
   'd.noteNoLake': "Kjo pikë nuk është në bregun e një liqeni: vlen vetëm parashikimi i motit.",
   'd.noteNoRules': "{lake}: rregullat dhe lista e llojeve nuk janë verifikuar në aplikacion. Pikët përdorin motin dhe drejtimin e bregut; lloje të supozuara perka/mlyshi.",
+  'd.noteNoSpecies': "{lake}: teksti zyrtar nuk ka rregulla sipas llojit dhe lista e llojeve nuk është verifikuar. Pikët llogariten duke supozuar perkë/mlysh.",
   'd.noteSpecies': "Lista e llojeve të këtij liqeni nuk bazohet në anketim (lloje nga rregullat e kantonit).",
   'd.dayOver': "Sot nuk ka më orë të lejuara",
   'd.dayClosed': "Asnjë orë e lejuar këtë ditë",

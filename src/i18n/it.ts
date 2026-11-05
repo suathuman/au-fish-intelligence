@@ -594,6 +594,7 @@ export const it: Record<TKey, string> = {
   'w.honest': "Il punteggio di abboccata è una stima, non una garanzia. Fanno sempre fede le regole attuali del cantone.",
   'd.noteNoLake': "Questo punto non è sulla riva di un lago: vale solo la previsione meteo.",
   'd.noteNoRules': "{lake}: regole ed elenco delle specie non verificati nell'app. Il punteggio usa meteo e orientamento della riva; specie ipotizzate persico/luccio.",
+  'd.noteNoSpecies': "{lake}: il testo ufficiale non ha regole per specie e l'elenco delle specie non è verificato. Punteggio calcolato ipotizzando persico/luccio.",
   'd.noteSpecies': "L'elenco delle specie di questo lago non si basa su un censimento (specie dalle regole cantonali).",
   'd.dayOver': "Oggi non restano ore consentite",
   'd.dayClosed': "Nessuna ora consentita in questo giorno",

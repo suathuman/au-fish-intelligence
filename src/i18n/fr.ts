@@ -594,6 +594,7 @@ export const fr: Record<TKey, string> = {
   'w.honest': "Le score de touche est une estimation, pas une garantie. Les règles actuelles du canton font toujours foi.",
   'd.noteNoLake': "Ce point n'est pas sur une rive de lac : seule la prévision météo s'applique.",
   'd.noteNoRules': "{lake} : règles et liste des espèces non vérifiées dans l'app. Le score utilise la météo et l'orientation de la rive ; espèces supposées perche/brochet.",
+  'd.noteNoSpecies': "{lake} : le texte officiel n'a pas de règles par espèce et la liste des espèces n'est pas vérifiée. Score calculé en supposant perche/brochet.",
   'd.noteSpecies': "La liste des espèces de ce lac ne repose pas sur un inventaire (espèces des règles cantonales).",
   'd.dayOver': "Plus d'heures autorisées aujourd'hui",
   'd.dayClosed': "Aucune heure autorisée ce jour-là",

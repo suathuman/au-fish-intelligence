@@ -593,6 +593,7 @@ export const en: Record<TKey, string> = {
   'w.honest': 'The bite score is an estimate, not a guarantee. The canton’s current rules are always binding.',
   'd.noteNoLake': 'This point is not on a lake shore: only the weather forecast applies.',
   'd.noteNoRules': '{lake}: rules and species list not verified in the app. The score uses weather and shore orientation; species assumed perch/pike.',
+  'd.noteNoSpecies': "{lake}: the official text has no species-specific rules and the species list is not verified. Scored assuming perch/pike.",
   'd.noteSpecies': 'Species list for this lake is not survey-based (species from the cantonal rules).',
   'd.dayOver': 'No allowed hours left today',
   'd.dayClosed': 'No allowed hours on this day',

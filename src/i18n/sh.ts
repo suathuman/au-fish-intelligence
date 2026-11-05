@@ -595,6 +595,7 @@ export const sh: Record<TKey, string> = {
   'w.honest': "Ocjena grizenja je procjena, nije jamstvo. Uvijek vrijede aktualna pravila kantona.",
   'd.noteNoLake': "Ova točka nije na obali jezera: vrijedi samo vremenska prognoza.",
   'd.noteNoRules': "{lake}: pravila i popis vrsta nisu provjereni u aplikaciji. Ocjena koristi vrijeme i smjer obale; pretpostavljene vrste grgeč/štuka.",
+  'd.noteNoSpecies': "{lake}: službeni tekst nema pravila po vrstama, a popis vrsta nije provjeren. Ocjena pretpostavlja grgeča/štuku.",
   'd.noteSpecies': "Popis vrsta za ovo jezero ne temelji se na istraživanju (vrste iz kantonalnih pravila).",
   'd.dayOver': "Danas više nema dozvoljenih sati",
   'd.dayClosed': "Ovog dana nema dozvoljenih sati",
