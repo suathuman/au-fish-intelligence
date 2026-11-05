@@ -46,7 +46,7 @@ export default function Forecast() {
                   <li key={s.id}>
                     <div className="pn-row fc-row has-wx">
                       <span className={`dot l-${worst}`} />
-                      <WxIcon code={wx.code} night={wx.midT != null && isNight(wx.midT, app.spot.lat, app.spot.lng)} size={30} title={t(wx.sky)} />
+                      <WxIcon code={wx.code} night={s.hours.length > 0 && s.hours.every((h) => isNight(h.t + 1800e3, app.spot.lat, app.spot.lng))} size={30} title={t(wx.sky)} />
                       <span className="pn-row-main">
                         <b>{t(s.key)} <span className="slot-r">{s.range}</span></b>
                         <span className="wxline">{t(wx.sky)}, {wx.tMin != null && wx.tMax != null ? (Math.round(wx.tMin) === Math.round(wx.tMax) ? `${Math.round(wx.tMin)}°` : `${Math.round(wx.tMin)}–${Math.round(wx.tMax)}°`) : '—'}</span>

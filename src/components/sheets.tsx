@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
-import { ALL_SPECIES } from '../fishing/engine';
+import { useLakeSpecies } from './day';
 import type { SpeciesId } from '../fishing/rules';
 import { fmtDay, fmtTime } from '../lib/time';
 import { dirKey, ratePressureTrend, rateGust, rateRain, rateWind, windSide, scoreLevel, scoreKey, type Rated } from '../lib/ratings';
@@ -16,12 +16,13 @@ export function HourSheet() {
   const app = useApp();
   const { t } = useI18n();
   const [sp, setSp] = useState<SpeciesId | null>(null);
+  const present = useLakeSpecies();
   const f = app.forecast.data;
   if (app.selT == null || !f) return null;
   const i = f.hours.findIndex((h) => h.t === app.selT);
   if (i < 0) return null;
   const h = f.hours[i];
-  const scores = ALL_SPECIES.map((s) => app.scores[s].find((x) => x.t === h.t)).filter((x): x is NonNullable<typeof x> => !!x);
+  const scores = present.map((s) => app.scores[s].find((x) => x.t === h.t)).filter((x): x is NonNullable<typeof x> => !!x);
   const best = scores.length ? scores.reduce((a, b) => (b.score > a.score ? b : a)) : null;
   const shown = scores.find((x) => x.species === (sp ?? best?.species)) ?? best;
   const d3 = h.pressure != null && f.hours[i - 3]?.pressure != null ? h.pressure - f.hours[i - 3].pressure! : null;

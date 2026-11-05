@@ -126,12 +126,11 @@ export function DayTimeline({ date, items, onHour, selT, compact }: { date: stri
               // weather symbol + temperature for each 3-hour block, from the same forecast hours as the scores
               const hs = (app.forecast.data?.hours ?? []).filter((h) => zurichDateKey(h.t) === date && Math.floor(zurichParts(h.t).hour / 3) === k);
               if (!hs.length) return <span key={k} />;
-              const mid = hs[Math.floor(hs.length / 2)];
               const temps = hs.map((h) => h.temperature).filter((x): x is number => x != null);
               const code = blockCode(hs);
               return (
                 <span key={k}>
-                  <WxIcon code={code} night={isNight(mid.t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(code))} />
+                  <WxIcon code={code} night={hs.every((h) => isNight(h.t + 1800e3, app.spot.lat, app.spot.lng))} size={22} title={t(weatherKey(code))} />
                   <small>{temps.length ? `${Math.round(temps.reduce((a, b) => a + b, 0) / temps.length)}°` : ''}</small>
                 </span>
               );

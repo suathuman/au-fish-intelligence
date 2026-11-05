@@ -1,3 +1,4 @@
+import { speciesInLake } from '../fishing/species';
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -6,13 +7,16 @@ import { currentHourIndex } from '../lib/time';
 import { spNameKey } from './day';
 import { IcClose, IcFish } from './icons';
 
-const SPECIES = ['Egli', 'Zander', 'Hecht', 'Forelle', 'Felchen', 'Diğer'];
+const FALLBACK = ['Egli', 'Hecht', 'Zander', 'Forelle', 'Felchen'];
 const LAST = 'aufish:last-species';
 
 /** One-tap catch: time, spot and weather are filled in automatically; details can be added later. */
 export default function QuickCatch() {
   const app = useApp();
   const { t } = useI18n();
+  // species documented for this lake (survey or rules, not fully protected), angler-relevant first; max 5 + "other"
+  const lakeList = speciesInLake(app.lakeInfo?.id ?? null).list.filter((x) => x.status !== 'listed').map((x) => x.rule).filter((r) => !(app.lakeInfo?.rules.find((q) => q.species === r)?.protectedAllYear));
+  const SPECIES = [...(lakeList.length ? lakeList : FALLBACK).slice(0, 5), 'Diğer'];
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState('');
   const last = (() => { try { return localStorage.getItem(LAST) ?? 'Egli'; } catch { return 'Egli'; } })();

@@ -172,7 +172,7 @@ export const de: Record<TKey, string> = {
   'fd.wind.light': 'Leichter Wind ({v} km/h) — gut.',
   'fd.wind.fresh': 'Frischer Wind ({v} km/h) — Grundkontakt mit leichten Ködern schwieriger.',
   'fd.wind.strong': 'Sehr starker Wind ({v} km/h) — kaum Kontrolle.',
-  'fd.onshore': 'Der Wind weht vom See zum Ufer: Futterfische werden zum Steg gedrückt.',
+  'fd.onshore': 'Der Wind weht vom See zum Ufer: Futterfische werden ans Ufer gedrückt.',
   'fd.onshoreStrong': 'Starker auflandiger Wind: Wellen und Gischt, Vorsicht.',
   'fd.offshore': 'Der Wind weht vom Land auf den See: das Uferwasser bleibt ruhig.',
   'fd.cross': 'Seitenwind: leichte Abdrift, gut kontrollierbar.',

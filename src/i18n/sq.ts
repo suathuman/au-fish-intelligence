@@ -172,7 +172,7 @@ export const sq: Record<TKey, string> = {
   'fd.wind.light': "Erë e lehtë ({v} km/h) — mirë.",
   'fd.wind.fresh': "Erë e freskët ({v} km/h) — kontakti me fundin me karrem të lehtë vështirësohet.",
   'fd.wind.strong': "Erë shumë e fortë ({v} km/h) — e vështirë për t'u kontrolluar.",
-  'fd.onshore': "Era fryn nga liqeni drejt bregut: peshqit e vegjël shtyhen drejt skelës.",
+  'fd.onshore': "Era fryn nga liqeni drejt bregut: peshqit e vegjël shtyhen drejt bregut.",
   'fd.onshoreStrong': "Erë e fortë drejt bregut: valë dhe spërkatje, kujdes.",
   'fd.offshore': "Era fryn nga toka drejt liqenit: uji pranë bregut mbetet i qetë.",
   'fd.cross': "Erë anësore: zhvendosje e lehtë, kontroll i lehtë.",

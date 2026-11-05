@@ -173,7 +173,7 @@ export const sh: Record<TKey, string> = {
   'fd.wind.light': "Slab vjetar ({v} km/h) — dobro.",
   'fd.wind.fresh': "Svjež vjetar ({v} km/h) — kontakt s dnom s laganim mamcima postaje teži.",
   'fd.wind.strong': "Vrlo jak vjetar ({v} km/h) — teško za kontrolu.",
-  'fd.onshore': "Vjetar puše s jezera prema obali: sitna riba se gura prema molu.",
+  'fd.onshore': "Vjetar puše s jezera prema obali: sitna riba se gura prema obali.",
   'fd.onshoreStrong': "Jak vjetar prema obali: valovi i prskanje, oprez.",
   'fd.offshore': "Vjetar puše s kopna prema jezeru: voda uz obalu ostaje mirna.",
   'fd.cross': "Bočni vjetar: blago zanošenje, lako za kontrolu.",

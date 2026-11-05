@@ -182,7 +182,7 @@ export const tr = {
   'fd.wind.light': 'Hafif rüzgar ({v} km/sa) — iyi.',
   'fd.wind.fresh': 'Sertçe ({v} km/sa) — hafif yemlerde dip teması zorlaşır.',
   'fd.wind.strong': 'Çok sert ({v} km/sa) — kontrol zor.',
-  'fd.onshore': 'Rüzgar göl tarafından kıyıya esiyor: yem balığı iskeleye itilir.',
+  'fd.onshore': 'Rüzgar göl tarafından kıyıya esiyor: yem balığı kıyıya doğru itilir.',
   'fd.onshoreStrong': 'Gölden kıyıya sert rüzgar: dalga ve sıçrama, dikkat.',
   'fd.offshore': 'Rüzgar karadan göle esiyor: kıyı suyu durgun.',
   'fd.cross': 'Yan rüzgar: hafif sürüklenme, kontrol edilebilir.',

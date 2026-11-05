@@ -177,7 +177,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
                 <li key={s.id}>
                   <button className={`pn-row has-wx ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
                     <span className={`dot l-${lvl}`} />
-                    <WxIcon code={w.code} night={w.midT != null && isNight(w.midT, app.spot.lat, app.spot.lng)} size={30} title={t(w.sky)} />
+                    <WxIcon code={w.code} night={s.hours.length > 0 && s.hours.every((h) => isNight(h.t + 1800e3, app.spot.lat, app.spot.lng))} size={30} title={t(w.sky)} />
                     <span className="pn-row-main">
                       <b>{t(s.key)}</b>
                       <span>{s.range}{tp && !past ? `, ${t('slot.bestAt', { species: t(spKey(tp.species)), time: fmtTime(tp.t) })}` : ''}</span>

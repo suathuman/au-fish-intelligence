@@ -172,7 +172,7 @@ export const it: Record<TKey, string> = {
   'fd.wind.light': "Vento debole ({v} km/h) — buono.",
   'fd.wind.fresh': "Vento fresco ({v} km/h) — il contatto col fondo con esche leggere diventa difficile.",
   'fd.wind.strong': "Vento molto forte ({v} km/h) — difficile da controllare.",
-  'fd.onshore': "Il vento soffia dal lago verso la riva: i pesci foraggio vengono spinti verso il pontile.",
+  'fd.onshore': "Il vento soffia dal lago verso la riva: i pesci foraggio vengono spinti verso riva.",
   'fd.onshoreStrong': "Forte vento verso riva: onde e spruzzi, attenzione.",
   'fd.offshore': "Il vento soffia da terra verso il lago: l'acqua sotto riva resta calma.",
   'fd.cross': "Vento laterale: leggera deriva, facile da controllare.",

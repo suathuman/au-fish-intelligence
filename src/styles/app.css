@@ -512,3 +512,6 @@ body{background:var(--bg)}
 .hg{grid-template-columns:48px 24px 1fr 1fr 1fr 36px}
 .pn-row.has-wx{grid-template-columns:8px 30px 1fr auto 44px;gap:10px}
 .fc-row.has-wx{grid-template-columns:8px 30px 1fr auto}
+
+/* Leaflet panes use z-index 400–1000; keep them inside the map so header, tab bar and sheets stay on top */
+.mapwrap{isolation:isolate;z-index:0}
