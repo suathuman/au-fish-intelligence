@@ -17,8 +17,8 @@ import { usePresenceVerified } from '../components/day';
 import PotentialSpots from '../components/PotentialSpots';
 import { TEMP_PREF } from '../fishing/engine';
 import type { MergedHour } from '../services/openmeteo';
-import { currentHourIndex } from '../lib/time';
-import { IcAlert, IcChevron } from '../components/icons';
+import { currentHourIndex, zurichParts } from '../lib/time';
+import { IcAlert, IcChevron, IcDrop, IcWind } from '../components/icons';
 import type { TKey } from '../i18n/tr';
 
 /**
@@ -76,6 +76,12 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
             <span className="n">{k === 0 ? t('day.today') : k === 1 ? t('day.tomorrow') : fmtWeekdayShort(Date.parse(d.date + 'T12:00:00Z'))}</span>
             <span className="d">{dayShort(d.date)}</span>
             <span className={`sc t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}{k === bestIdx && <i />}</span>
+            {(() => {
+              // daytime weather (07–19) so a rainy or gusty day is visible before tapping it
+              const dh = (hoursByDay.find((x) => x.date === d.date)?.items ?? []).filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; });
+              const mm = dh.reduce((a, h) => a + (h.precip ?? 0), 0), g = Math.max(0, ...dh.map((h) => h.windGust ?? 0));
+              return <span className="wx">{g >= 30 ? <><IcWind size={11} />{g.toFixed(0)}</> : mm >= 0.3 ? <><IcDrop size={11} />{mm < 10 ? mm.toFixed(1) : mm.toFixed(0)}</> : <>&nbsp;</>}</span>;
+            })()}
           </button>
         ))}
       </nav>

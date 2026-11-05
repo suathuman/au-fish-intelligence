@@ -10,7 +10,7 @@ import DB from '../data/rulesCH.json';
  */
 export type LakeId = string;
 
-type HoursSpec =
+export type HoursSpec =
   | { kind: 'window'; summer: [number, number]; winter: [number, number] }
   | { kind: 'ban'; periods: { from: string; to: string; ban: [number, number] }[] }
   | { kind: 'sun'; before: number; after: number }
@@ -31,6 +31,7 @@ export interface Lake extends Omit<DbLake, 'rules' | 'hours'> {
   /** is angling allowed at this instant at (lat,lng)? true when the text sets no hours */
   allowed: (ms: number) => boolean;
   hoursKnown: boolean;
+  hoursSpec: HoursSpec | null;
 }
 
 const inRange = (md: string, from: string, to: string) => (from <= to ? md >= from && md <= to : md >= from || md <= to);
@@ -59,6 +60,7 @@ function build(d: DbLake, lat: number, lng: number): Lake {
       conflict: r.conflict, note: r.note, quote: r.quote, sourceUrl: r.sourceUrl, sourceDate: r.sourceDate, verified: true })),
     allowed: hoursFn(d.hours, lat, lng),
     hoursKnown: d.hours != null,
+    hoursSpec: d.hours,
   };
 }
 

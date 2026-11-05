@@ -6,6 +6,17 @@ import type { Lake } from '../fishing/lakes';
 import { IcChevron } from './icons';
 
 const dm = (s: string) => s.split('-').reverse().join('.');
+const hh = (h: number) => `${String(h).padStart(2, '0')}:00`;
+
+/** Legal hours in the reader's language, built from the machine-readable spec (the source text is under "notes"). */
+function hoursLine(lake: Lake, t: (k: TKey, v?: Record<string, string | number>) => string): string {
+  const h = lake.hoursSpec;
+  if (!h) return t('lr.hoursNA');
+  if (h.kind === 'any') return t('lr.hAny');
+  if (h.kind === 'window') return t('lr.hWindow', { s1: hh(h.summer[0]), s2: hh(h.summer[1]), w1: hh(h.winter[0]), w2: hh(h.winter[1]) });
+  if (h.kind === 'sun') return h.before === 0 && h.after === 0 ? t('lr.hSun0') : t('lr.hSun', { b: h.before, a: h.after });
+  return h.periods.map((p) => (p.from === '01-01' && p.to === '12-31' ? t('lr.hBanAll', { a: hh(p.ban[0]), b: hh(p.ban[1]) }) : t('lr.hBan', { f: dm(p.from), to: dm(p.to), a: hh(p.ban[0]), b: hh(p.ban[1]) }))).join(' · ');
+}
 
 /** Full, sourced rule sheet for one lake: species table, hours, licence, gear, sources and open points. */
 export function LakeRules({ lake }: { lake: Lake }) {
@@ -41,12 +52,22 @@ export function LakeRules({ lake }: { lake: Lake }) {
         })}
       </ul>
       <dl className="lr-dl">
-        <dt>{t('lr.hours')}</dt><dd>{lake.hoursText ?? t('lr.hoursNA')}{lake.hoursKnown ? <span className="muted"> · {t('lr.hoursApp')}</span> : null}</dd>
-        <dt>{t('lr.free')}</dt><dd>{lake.free.allowed === true ? t('lr.freeYes') : lake.free.allowed === false ? t('lr.freeNo') : t('lr.freeNA')}{lake.free.detail ? <span className="muted"> — {lake.free.detail}</span> : null}</dd>
-        <dt>{t('lr.patent')}</dt><dd>{lake.patent || '—'}{lake.buyUrl ? <> · <a href={lake.buyUrl} target="_blank" rel="noreferrer">{t('lr.buy')}</a></> : null}</dd>
+        <dt>{t('lr.hours')}</dt><dd>{hoursLine(lake, t)}{lake.hoursKnown ? <span className="muted"> · {t('lr.hoursApp')}</span> : null}</dd>
+        <dt>{t('lr.free')}</dt><dd>{lake.free.allowed === true ? t('lr.freeYes') : lake.free.allowed === false ? t('lr.freeNo') : t('lr.freeNA')}</dd>
         <dt>SaNa</dt><dd>{lake.sana === true ? t('lr.sanaYes') : lake.sana === false ? t('lr.sanaNo') : t('lr.sanaNA')}</dd>
-        {lake.gear && <><dt>{t('lr.gear')}</dt><dd>{lake.gear}</dd></>}
+        {lake.buyUrl && <><dt>{t('lr.patent')}</dt><dd><a href={lake.buyUrl} target="_blank" rel="noreferrer">{t('lr.buy')}</a></dd></>}
       </dl>
+      {(lake.hoursText || lake.free.detail || lake.patent || lake.gear) && (
+        <details className="lr-open"><summary>{t('lr.notes')}</summary>
+          <p className="muted small">{t('lr.notesHint')}</p>
+          <dl className="lr-dl">
+            {lake.hoursText && <><dt>{t('lr.hours')}</dt><dd>{lake.hoursText}</dd></>}
+            {lake.free.detail && <><dt>{t('lr.free')}</dt><dd>{lake.free.detail}</dd></>}
+            {lake.patent && <><dt>{t('lr.patent')}</dt><dd>{lake.patent}</dd></>}
+            {lake.gear && <><dt>{t('lr.gear')}</dt><dd>{lake.gear}</dd></>}
+          </dl>
+        </details>
+      )}
       {lake.unverified.length > 0 && (
         <details className="lr-open"><summary>{t('lr.open', { n: lake.unverified.length })}</summary><ul>{lake.unverified.map((u, i) => <li key={i}>{u}</li>)}</ul></details>
       )}

@@ -142,10 +142,16 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
 
   // Clouds / rain
   if (h.cloud != null && h.cloud >= 70) add('cloud', 'fx.cloud', species === 'hecht' ? 2 : 5, 'fd.cloud', { v: n0(h.cloud) });
-  if (h.precip != null) {
-    if (h.precip >= 3) add('rain', 'fx.rain', -7, 'fd.rain.heavy', { v: n1(h.precip) });
-    else if (h.precip >= 0.2) add('rain', 'fx.rain', 2, 'fd.rain.light', { v: n1(h.precip) });
-  }
+  // Light drizzle on a calm day does not hurt the bite, but steady rain costs the angler control and hours on the bank,
+  // and showers (WMO 80–82) mean unstable air with sudden gusts. Values in mm per hour.
+  const shower = h.weatherCode != null && h.weatherCode >= 80 && h.weatherCode <= 82;
+  if (h.precip != null && h.precip >= 0.1) {
+    if (h.precip >= 6) add('rain', 'fx.rain', -18, 'fd.rain.heavy', { v: n1(h.precip) });
+    else if (h.precip >= 2.5) add('rain', 'fx.rain', -12, 'fd.rain.heavy', { v: n1(h.precip) });
+    else if (h.precip >= 1) add('rain', 'fx.rain', -6, 'fd.rain.mod', { v: n1(h.precip) });
+    else add('rain', 'fx.rain', shower ? -2 : 0, 'fd.rain.light', { v: n1(h.precip) });
+    if (shower) add('shower', 'fx.rain', -4, 'fd.rain.shower');
+  } else if ((h.precipProb ?? 0) >= 60) add('rain', 'fx.rain', -2, 'fd.rain.risk', { v: n0(h.precipProb!) });
 
   // Structure: depth reachable from shore
   if (inp.spot) {
@@ -170,12 +176,16 @@ export function scoreLabelTr(s: number, blocked: boolean): string {
   return 'Zayıf';
 }
 
-/** Day summary: mean of the best 3 non-blocked hours. */
+/**
+ * Day summary for an angler: the best short window (top 3 hours) counts most, but a day only rates high if a
+ * realistic session (~6 hours) is good too — a day with one bright hour between rain bands is not "very good".
+ * Missing hours (blocked: night ban, storm) count as 0 in the 6-hour mean.
+ */
 export function dayScore(scores: Score[]): { score: number; bestT: number | null } {
   const ok = scores.filter((s) => !s.blocked).sort((a, b) => b.score - a.score);
   if (!ok.length) return { score: 0, bestT: null };
-  const top = ok.slice(0, 3);
-  return { score: Math.round(top.reduce((a, s) => a + s.score, 0) / top.length), bestT: ok[0].t };
+  const mean = (n: number) => ok.slice(0, n).reduce((a, s) => a + s.score, 0) / n;
+  return { score: Math.round(0.6 * mean(Math.min(3, ok.length)) + 0.4 * mean(6)), bestT: ok[0].t };
 }
 
 export interface WindWindow { start: number; end: number; avgWind: number; maxGust: number; dir: number | null; hours: number }

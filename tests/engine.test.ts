@@ -54,9 +54,22 @@ describe('engine v2', () => {
     const off = scoreHour('zander', { ...base, spot, hour: hour({ windDir: 190, windSpeed: 12 }) });
     expect(on.score).toBeGreaterThan(off.score);
   });
-  it('dayScore averages best 3 unblocked hours', () => {
+  it('dayScore weighs the best window and a 6-hour session', () => {
     const mk = (score: number, blocked = false) => ({ species: 'egli' as const, t: score, score, blocked, factors: [] });
-    expect(dayScore([mk(80), mk(70), mk(60), mk(10), mk(99, true)]).score).toBe(70);
+    // top3 = 70, six-hour mean = (80+70+60+10+0+0)/6 = 36.7 → 0.6·70 + 0.4·36.7 = 56.7
+    expect(dayScore([mk(80), mk(70), mk(60), mk(10), mk(99, true)]).score).toBe(57);
+    expect(dayScore([80, 80, 80, 80, 80, 80].map((x) => mk(x))).score).toBe(80);
+  });
+  it('steady rain lowers the hour, drizzle does not', () => {
+    const base = { prevPressure3h: null, prevPressure24h: null, sunrise: null, sunset: null, waterTemp: null, waterTrendPerDay: null, allowed: () => true };
+    const t = Date.UTC(2026, 10, 6, 12);
+    const dry = scoreHour('egli', { ...base, hour: hour({ t, windSpeed: 6, windGust: 10, weatherCode: 3, precip: 0 }) }).score;
+    const drizzle = scoreHour('egli', { ...base, hour: hour({ t, windSpeed: 6, windGust: 10, weatherCode: 61, precip: 0.3 }) }).score;
+    const rain = scoreHour('egli', { ...base, hour: hour({ t, windSpeed: 6, windGust: 10, weatherCode: 63, precip: 3 }) }).score;
+    const shower = scoreHour('egli', { ...base, hour: hour({ t, windSpeed: 6, windGust: 10, weatherCode: 81, precip: 1.5 }) }).score;
+    expect(drizzle).toBe(dry);
+    expect(rain).toBeLessThan(dry - 7);
+    expect(shower).toBeLessThan(dry - 5);
   });
   it('windWindows finds contiguous comfortable hours', () => {
     const t0 = Date.UTC(2026, 10, 3, 8);

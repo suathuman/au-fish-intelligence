@@ -8,7 +8,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(1200px 600px at 80% -10%,rgba(67,198,255,.10),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(124,140,255,.08),transparent 60%),var(--bg);background-attachment:fixed}
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(67,198,255,.10),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(124,140,255,.08),transparent 60%),var(--bg);}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px!important}
 button{cursor:pointer}
@@ -466,7 +466,8 @@ body{background:var(--bg)}
 .lr-open{margin-top:8px;font-size:12.5px}.lr-open summary{cursor:pointer;color:var(--acc)}.lr-open ul{margin:6px 0 0;padding-left:18px;color:var(--fg2)}.lr-open li{margin:3px 0}
 .lake-sel{max-width:100%;min-width:0;text-overflow:ellipsis}
 .pn-h .lake-sel{max-width:48vw;flex:0 1 auto}
-html,body{max-width:100%;overflow-x:hidden}
+/* overflow on html/body turns body into the scroller on iOS Safari and un-pins position:fixed bars — clip the app instead */
+.app{max-width:100%;overflow-x:hidden}@supports (overflow:clip){.app{overflow-x:clip}}
 .welcome-bg{align-items:flex-end}
 .welcome{padding:22px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 .welcome h2{font-size:23px;line-height:1.2;margin:4px 0 0;letter-spacing:-.01em}
@@ -479,3 +480,4 @@ html,body{max-width:100%;overflow-x:hidden}
 .pn-note{margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.22);color:var(--fg2);font-size:12.5px;line-height:1.45}
 .pn-src .rg{margin-top:10px}
 .v-none{color:var(--fg2)!important}.t-none{color:var(--mut)!important;background:transparent!important}
+.pn-dchip .wx{display:flex;align-items:center;gap:2px;font-size:10.5px;color:var(--mut);min-height:13px;margin-top:1px}
