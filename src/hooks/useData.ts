@@ -151,7 +151,9 @@ export function useAppDataProvider(): AppData {
         const load1d = () => oneD ? loadSource(`lake1d-${s.id}`, `/api/lake?depth=1&model=simstrat&key=${oneD}`, parse, false, 2) : null;
         if (wm.kind === '1d') return setL(await loadSource(`lake-${s.id}`, `/api/lake?depth=1&model=simstrat&key=${wm.key}`, parse, false, 2));
         const res = await loadSource(`lake-${s.id}`, `/api/lake?depth=1&lat=${s.lat.toFixed(4)}&lng=${s.lng.toFixed(4)}&model=${wm.model}&key=${wm.key}`, parse, false, 2);
-        const fb = res.data ? null : load1d();
+        // a cached copy from before this check may hold an empty cell too — only real values count
+        const ok = !!res.data?.points.some((p) => p.temp != null && Number.isFinite(p.temp));
+        const fb = ok ? null : load1d();
         setL(fb ? await fb : res);
       })(),
       r?.level ? loadSource(`level-${r.level.id}`, `/api/level?station=${r.level.id}`, (j) => {
