@@ -1,3 +1,4 @@
+import { WxIcon, blockCode, isNight } from './WxIcon';
 import { useMemo } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n, type T } from '../i18n';
@@ -100,6 +101,7 @@ export function daySummary(t: T, items: HourBest[], hours: MergedHour[]): string
 /** 24-hour colour strip with night shading and sunrise/sunset ticks. */
 export function DayTimeline({ date, items, onHour, selT, compact }: { date: string; items: HourBest[]; onHour?: (t: number) => void; selT?: number | null; compact?: boolean }) {
   const app = useApp();
+  const { t } = useI18n();
   const sun = sunTimes(noon(date), app.spot.lat, app.spot.lng);
   const pos = (ms: number | null) => { if (!ms) return null; const p = zurichParts(ms); return ((p.hour + p.minute / 60) / 24) * 100; };
   const sr = pos(sun.sunrise), ss = pos(sun.sunset);
@@ -119,6 +121,22 @@ export function DayTimeline({ date, items, onHour, selT, compact }: { date: stri
       </div>
       {!compact && (
         <>
+          <div className="tl-wx" aria-label={t('d.wxStrip')}>
+            {Array.from({ length: 8 }, (_, k) => {
+              // weather symbol + temperature for each 3-hour block, from the same forecast hours as the scores
+              const hs = (app.forecast.data?.hours ?? []).filter((h) => zurichDateKey(h.t) === date && Math.floor(zurichParts(h.t).hour / 3) === k);
+              if (!hs.length) return <span key={k} />;
+              const mid = hs[Math.floor(hs.length / 2)];
+              const temps = hs.map((h) => h.temperature).filter((x): x is number => x != null);
+              const code = blockCode(hs);
+              return (
+                <span key={k}>
+                  <WxIcon code={code} night={isNight(mid.t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(code))} />
+                  <small>{temps.length ? `${Math.round(temps.reduce((a, b) => a + b, 0) / temps.length)}°` : ''}</small>
+                </span>
+              );
+            })}
+          </div>
           <div className="tl-axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
           <div className="tl-sunrow">
             <span><IcSunrise size={15} /> {sun.sunrise ? fmtTime(sun.sunrise) : '—'}</span>
@@ -152,12 +170,7 @@ const circMean = (d: number[]) => {
  * so a block is never called "overcast" while showing 18 % cloud.
  */
 function blockSky(hours: MergedHour[]) {
-  const codes = hours.map((h) => h.weatherCode).filter((c): c is number => c != null);
-  const wet = codes.filter((c) => c >= 45);
-  if (wet.length) return weatherKey(Math.max(...wet));
-  const cl = hours.map((h) => h.cloud).filter((c): c is number => c != null);
-  if (cl.length) { const m = cl.reduce((a, b) => a + b, 0) / cl.length; return weatherKey(m < 20 ? 0 : m < 70 ? 2 : 3); }
-  return weatherKey(codes.length ? Math.max(...codes) : null);
+  return weatherKey(blockCode(hours));
 }
 
 export function slotWeather(hours: MergedHour[]) {
@@ -174,6 +187,8 @@ export function slotWeather(hours: MergedHour[]) {
     prob: probs.length ? Math.max(...probs) : null,
     tMin: temps.length ? Math.min(...temps) : null, tMax: temps.length ? Math.max(...temps) : null,
     sky: blockSky(hours),
+    code: blockCode(hours),
+    midT: hours.length ? hours[Math.floor(hours.length / 2)].t : null,
   };
 }
 

@@ -94,6 +94,7 @@ export const sh: Record<TKey, string> = {
 
   'd.bestHour': "Najbolje vrijeme {time} · {species}",
   'd.legend.good': "Dobro", 'd.legend.ok': "Srednje", 'd.legend.weak': "Slabo", 'd.legend.none': "Nije pogodno / noć",
+  'd.wxStrip': "Vrijeme po satima",
   'd.week': "7 dana",
   'd.hourly': "Dijelovi dana",
   'd.bestTag': "Najbolji dan",

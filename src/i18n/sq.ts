@@ -93,6 +93,7 @@ export const sq: Record<TKey, string> = {
 
   'd.bestHour': "Ora më e mirë {time} · {species}",
   'd.legend.good': "Mirë", 'd.legend.ok': "Mesatar", 'd.legend.weak': "Dobët", 'd.legend.none': "Jo i përshtatshëm / natë",
+  'd.wxStrip': "Moti sipas orës",
   'd.week': "7 ditë",
   'd.hourly': "Pjesët e ditës",
   'd.bestTag': "Dita më e mirë",

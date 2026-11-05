@@ -98,6 +98,7 @@ export const tr = {
   // dashboard
   'd.bestHour': 'En iyi saat {time} · {species}',
   'd.legend.good': 'İyi', 'd.legend.ok': 'Orta', 'd.legend.weak': 'Zayıf', 'd.legend.none': 'Uygun değil / gece',
+  'd.wxStrip': 'Saatlere göre hava',
   'd.week': '7 gün',
   'd.hourly': 'Saat dilimleri',
   'd.bestTag': 'En iyi gün',

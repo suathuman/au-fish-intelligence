@@ -1,3 +1,5 @@
+import { weatherKey } from '../services/openmeteo';
+import { WxIcon, blockCode, isNight } from '../components/WxIcon';
 import { useMemo } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -76,6 +78,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           <button key={d.date} className={`pn-dchip ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
             <span className="n">{k === 0 ? t('day.today') : k === 1 ? t('day.tomorrow') : fmtWeekdayShort(Date.parse(d.date + 'T12:00:00Z'))}</span>
             <span className="d">{dayShort(d.date)}</span>
+            {(() => { const dh = (hoursByDay.find((x) => x.date === d.date)?.items ?? []).filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; }); const all = hoursByDay.find((x) => x.date === d.date)?.items ?? []; const hs = dh.length ? dh : all; const c = blockCode(hs); return <WxIcon code={c} night={!dh.length && hs.length > 0 && isNight(hs[0].t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(c))} />; })()}
             <span className={`sc t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}{k === bestIdx && <i />}</span>
             {(() => {
               // daytime weather (07–19) so a rainy or gusty day is visible before tapping it
@@ -166,6 +169,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
                 <li key={s.id}>
                   <button className={`pn-row ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
                     <span className={`dot l-${lvl}`} />
+                    <WxIcon code={w.code} night={w.midT != null && isNight(w.midT, app.spot.lat, app.spot.lng)} size={30} title={t(w.sky)} />
                     <span className="pn-row-main">
                       <b>{t(s.key)}</b>
                       <span>{s.range}{tp && !past ? `, ${t('slot.bestAt', { species: t(spKey(tp.species)), time: fmtTime(tp.t) })}` : ''}</span>

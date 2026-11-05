@@ -93,6 +93,7 @@ export const it: Record<TKey, string> = {
 
   'd.bestHour': "Ora migliore {time} · {species}",
   'd.legend.good': "Buono", 'd.legend.ok': "Medio", 'd.legend.weak': "Debole", 'd.legend.none': "Non adatto / notte",
+  'd.wxStrip': "Meteo per ora",
   'd.week': "7 giorni",
   'd.hourly': "Fasce orarie",
   'd.bestTag': "Giorno migliore",
