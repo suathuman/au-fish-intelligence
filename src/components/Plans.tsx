@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { communityConfig, getMe, getSub, manageSub, onMe, startTrial } from '../services/community';
 import { SignIn } from '../features/Community';
+import SwissBadge from './SwissBadge';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { IcCheck } from './icons';
@@ -31,7 +32,7 @@ export default function Plans() {
   return (
     <div className="pro">
       <div className="pro-head">
-        <span className="pro-badge">PRO</span>
+        <span className="pro-badge">PRO</span> <SwissBadge />
         <h3>{name ? t('pro.titleName', { name }) : t('pro.title')}</h3>
         <p className="small muted">{t('pro.sub', { n: TRIAL_DAYS })}</p>
       </div>

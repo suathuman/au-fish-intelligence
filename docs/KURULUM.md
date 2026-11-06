@@ -55,7 +55,7 @@ Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abon
 2. **Stripe → Settings → Payment methods:** Kart, Apple Pay, Google Pay ve TWINT'i aç.
 3. **Stripe → Developers → Webhooks → Add endpoint**
    - URL: `https://au-fish-intelligence.pages.dev/api/billing/webhook`
-   - Olaylar: `checkout.session.completed`, `invoice.paid`, `charge.refunded`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Olaylar: `checkout.session.completed`, `invoice.paid`, `charge.refunded`, `charge.dispute.created`, `customer.subscription.updated`, `customer.subscription.deleted`
    - Signing secret'ı (`whsec_…`) kopyala.
 4. **Stripe → Settings → Billing → Customer portal:** Aç. İptal butonu orada.
 5. **Cloudflare → Pages → Variables and Secrets:**

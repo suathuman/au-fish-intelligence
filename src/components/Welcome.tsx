@@ -1,3 +1,4 @@
+import SwissBadge from './SwissBadge';
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -37,6 +38,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
     <div className="sheet-bg welcome-bg">
       <div className="sheet welcome" role="dialog" aria-label={t('w.title')}>
         <LangPicker compact />
+        <SwissBadge />
         <h2>{t('w.title')}</h2>
         <p className="w-lead">{t('w.lead')}</p>
         <ul className="w-list">

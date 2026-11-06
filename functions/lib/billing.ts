@@ -79,10 +79,26 @@ export async function verifyStripe(body: string, header: string | null, secret: 
   return sigs.some((s) => s.length === hex.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ hex.charCodeAt(i)), 0) === 0);
 }
 
-/** Credit the referrer (15 %) and the friend's welcome bonus for one paid invoice. Idempotent per invoice. */
-export async function creditPayment(DB: D1, friend: UserRow, invoiceId: string, amountRp: number) {
+/**
+ * Why a referral cannot be gamed for profit:
+ *  - credit exists only for money actually captured (trial invoices are CHF 0), never for sign-ups;
+ *  - 15 % < 100 %: paying for a fake friend always costs more than it earns (CHF 14.95 → CHF 2.24 + CHF 5 once);
+ *  - the same card as the referrer, or as another friend of the same referrer, earns nothing (Stripe card fingerprint);
+ *  - 14-day hold, then refund or chargeback reverses it; credit is never paid out, only spent on gear the developer
+ *    orders and ships by hand (a human looks at every order);
+ *  - one level, one code per account, only within 7 days of sign-up and before the first payment; idempotent per invoice.
+ */
+export async function creditPayment(DB: D1, friend: UserRow, invoiceId: string, amountRp: number, fp: string | null = null) {
   if (!friend.referred_by || amountRp <= 0) return;
   const at = now();
+  if (fp) {
+    const clash = await DB.prepare('SELECT 1 FROM users WHERE pay_fp = ? AND id != ? AND (id = ? OR referred_by = ?) LIMIT 1').bind(fp, friend.id, friend.referred_by, friend.referred_by).first();
+    if (clash) {
+      await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, friend_id, created, available_at) VALUES (?, ?, 0, ?, ?, ?, ?, ?)')
+        .bind(rid(10), friend.referred_by, 'blocked_same_card', invoiceId, friend.id, at, at).run();
+      return;
+    }
+  }
   await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, friend_id, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(rid(10), friend.referred_by, Math.round(amountRp * REF_PCT), 'referral', invoiceId, friend.id, at, at + HOLD_DAYS * DAY).run();
   const had = await DB.prepare("SELECT 1 FROM ledger WHERE user_id = ? AND kind = 'welcome'").bind(friend.id).first();
@@ -118,12 +134,24 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     } else if (ev.type === 'invoice.paid') {
       const u = await byCustomer(o.customer);
       const amount = Number(o.amount_paid ?? 0);
-      if (u) {
-        if (amount > 0) await DB.prepare("UPDATE users SET sub_status = 'active' WHERE id = ?").bind(u.id).run();
-        await creditPayment(DB, u, String(o.id), amount);
+      if (u && amount > 0) {
+        // card fingerprint of this payment (best effort; TWINT and wallets may have none)
+        const chargeId = typeof o.charge === 'string' ? o.charge : null;
+        let fp: string | null = null;
+        if (chargeId && env.STRIPE_SECRET_KEY) {
+          try {
+            const ch = (await (await fetch(`https://api.stripe.com/v1/charges/${chargeId}`, { headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}` } })).json()) as { payment_method_details?: { card?: { fingerprint?: string } } };
+            fp = ch.payment_method_details?.card?.fingerprint ?? null;
+          } catch { fp = null; }
+        }
+        await DB.prepare('INSERT OR IGNORE INTO payments (invoice_id, charge_id, user_id, amount_rp, fp, created) VALUES (?, ?, ?, ?, ?, ?)').bind(String(o.id), chargeId, u.id, amount, fp, now()).run();
+        await DB.prepare("UPDATE users SET sub_status = 'active', pay_fp = COALESCE(?, pay_fp) WHERE id = ?").bind(fp, u.id).run();
+        await creditPayment(DB, { ...u, pay_fp: fp ?? u.pay_fp }, String(o.id), amount, fp ?? u.pay_fp ?? null);
       }
-    } else if (ev.type === 'charge.refunded') {
-      const inv = typeof o.invoice === 'string' ? o.invoice : null;
+    } else if (ev.type === 'charge.refunded' || ev.type === 'charge.dispute.created') {
+      const chargeId = ev.type === 'charge.refunded' ? String(o.id ?? '') : String(o.charge ?? '');
+      const byCharge = chargeId ? await DB.prepare('SELECT invoice_id FROM payments WHERE charge_id = ?').bind(chargeId).first<{ invoice_id: string }>() : null;
+      const inv = byCharge?.invoice_id ?? (typeof o.invoice === 'string' ? o.invoice : null);
       if (inv) await reversePayment(DB, inv);
     } else if (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') {
       const u = await byCustomer(o.customer);

@@ -10,6 +10,8 @@ import Plans from './Plans';
 import ShareApp from './ShareApp';
 import Wallet from './Wallet';
 import AdminOrders from './AdminOrders';
+import InviteMath from './InviteMath';
+import SwissBadge from './SwissBadge';
 
 type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
@@ -60,7 +62,9 @@ export default function Settings({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
+          <InviteMath />
           <ShareApp />
+          <SwissBadge />
           <a className="pn-legend set-priv" href="/privacy.html" target="_blank" rel="noreferrer">{t('set.privacy')}</a>
         </div>
       </div>

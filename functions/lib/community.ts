@@ -31,12 +31,18 @@ export const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.rep
 
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, google_sub TEXT UNIQUE, email TEXT, name TEXT NOT NULL, photo_key TEXT, phone TEXT, show_phone INTEGER NOT NULL DEFAULT 0, spot TEXT, verified INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL,
-  ref_code TEXT UNIQUE, referred_by TEXT, stripe_customer TEXT UNIQUE, sub_status TEXT NOT NULL DEFAULT 'none', sub_plan TEXT, sub_until INTEGER);
+  ref_code TEXT UNIQUE, referred_by TEXT, stripe_customer TEXT UNIQUE, sub_status TEXT NOT NULL DEFAULT 'none', sub_plan TEXT, sub_until INTEGER, pay_fp TEXT);
+CREATE TABLE IF NOT EXISTS payments (invoice_id TEXT PRIMARY KEY, charge_id TEXT, user_id TEXT NOT NULL, amount_rp INTEGER NOT NULL, fp TEXT, created INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS payments_charge ON payments(charge_id);
 CREATE TABLE IF NOT EXISTS ledger (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, amount_rp INTEGER NOT NULL, kind TEXT NOT NULL, source TEXT, friend_id TEXT, created INTEGER NOT NULL, available_at INTEGER NOT NULL, UNIQUE (kind, source, user_id));
 CREATE INDEX IF NOT EXISTS ledger_user ON ledger(user_id);
 CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, items TEXT NOT NULL, total_rp INTEGER NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, species TEXT NOT NULL, caught_on TEXT NOT NULL, place TEXT, lake TEXT, img_key TEXT NOT NULL, created INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, reports INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, species TEXT NOT NULL, caught_on TEXT NOT NULL, place TEXT, lake TEXT, img_key TEXT NOT NULL, created INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, reports INTEGER NOT NULL DEFAULT 0, caption TEXT, length_cm INTEGER);
+CREATE TABLE IF NOT EXISTS likes (post_id TEXT NOT NULL, user_id TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (post_id, user_id));
+CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, post_id TEXT NOT NULL, user_id TEXT NOT NULL, body TEXT NOT NULL, created INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, reports INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS comments_post ON comments(post_id, created);
+CREATE TABLE IF NOT EXISTS comment_reports (comment_id TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (comment_id, user_id));
 CREATE INDEX IF NOT EXISTS posts_created ON posts(created DESC);
 CREATE INDEX IF NOT EXISTS posts_user ON posts(user_id, created DESC);
 CREATE TABLE IF NOT EXISTS reports (post_id TEXT NOT NULL, user_id TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (post_id, user_id));
@@ -87,7 +93,7 @@ function tokenFrom(req: Request): string | null {
 const cookie = (tok: string, maxAge: number) => `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
 export interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number;
-  ref_code?: string | null; referred_by?: string | null; stripe_customer?: string | null; sub_status?: string; sub_plan?: string | null; sub_until?: number | null }
+  ref_code?: string | null; referred_by?: string | null; stripe_customer?: string | null; sub_status?: string; sub_plan?: string | null; sub_until?: number | null; pay_fp?: string | null }
 export async function currentUser(env: Env, req: Request): Promise<UserRow | null> {
   const tok = tokenFrom(req);
   if (!tok || !env.DB) return null;
@@ -204,6 +210,9 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       if (keys.length) await MEDIA.delete(keys).catch(() => undefined);
       await DB.batch([
         DB.prepare('DELETE FROM reports WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)').bind(me.id, me.id),
+        DB.prepare('DELETE FROM likes WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)').bind(me.id, me.id),
+        DB.prepare('DELETE FROM comment_reports WHERE user_id = ? OR comment_id IN (SELECT id FROM comments WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?))').bind(me.id, me.id, me.id),
+        DB.prepare('DELETE FROM comments WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)').bind(me.id, me.id),
         DB.prepare('DELETE FROM posts WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM users WHERE id = ?').bind(me.id),
@@ -213,21 +222,53 @@ export async function community(req: Request, env: Env, path: string[]): Promise
     return err(405, 'method');
   }
 
+  // posts with author, like/comment counts and whether I liked it
+  const FEED = `SELECT p.*, u.name AS u_name, u.photo_key AS u_photo, u.verified AS u_verified,
+    (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS n_likes,
+    (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.hidden = 0) AS n_comments,
+    (SELECT COUNT(*) FROM likes l2 WHERE l2.post_id = p.id AND l2.user_id = ?) AS liked
+    FROM posts p JOIN users u ON u.id = p.user_id`;
+  const out = (p: FeedRow) => ({ ...postOut(p), likes: p.n_likes, comments: p.n_comments, liked: !!p.liked, author: { id: p.user_id, name: p.u_name, photo: media(p.u_photo), verified: !!p.u_verified } });
+
   // /api/u/<id> public profile with posts
   if (area === 'u' && a1 && m === 'GET') {
     const u = await DB.prepare('SELECT * FROM users WHERE id = ?').bind(a1).first<UserRow>();
     if (!u) return err(404, 'not found');
-    const posts = (await DB.prepare('SELECT * FROM posts WHERE user_id = ? AND hidden = 0 ORDER BY created DESC LIMIT 60').bind(u.id).all<PostRow>()).results;
-    return J({ user: publicUser(u, me?.id === u.id), posts: posts.map((p) => postOut(p, u)) });
+    const posts = (await DB.prepare(`${FEED} WHERE p.user_id = ? AND p.hidden = 0 ORDER BY p.created DESC LIMIT 60`).bind(me?.id ?? '', u.id).all<FeedRow>()).results;
+    return J({ user: publicUser(u, me?.id === u.id), posts: posts.map(out) });
+  }
+
+  // /api/comments/<id> (delete own / report)
+  if (area === 'comments' && a1) {
+    if (!me) return err(401, 'not signed in');
+    const c = await DB.prepare('SELECT * FROM comments WHERE id = ?').bind(a1).first<{ id: string; user_id: string; post_id: string }>();
+    if (!c) return err(404, 'not found');
+    if (m === 'DELETE') {
+      const owner = await DB.prepare('SELECT user_id FROM posts WHERE id = ?').bind(c.post_id).first<{ user_id: string }>();
+      if (c.user_id !== me.id && owner?.user_id !== me.id && !isAdmin(env, me)) return err(403, 'forbidden');
+      await DB.batch([DB.prepare('DELETE FROM comment_reports WHERE comment_id = ?').bind(a1), DB.prepare('DELETE FROM comments WHERE id = ?').bind(a1)]);
+      return J({ ok: true });
+    }
+    if (m === 'POST' && a2 === 'report') {
+      const had = await DB.prepare('SELECT 1 FROM comment_reports WHERE comment_id = ? AND user_id = ?').bind(a1, me.id).first();
+      if (!had) await DB.batch([
+        DB.prepare('INSERT INTO comment_reports (comment_id, user_id) VALUES (?, ?)').bind(a1, me.id),
+        DB.prepare('UPDATE comments SET reports = reports + 1, hidden = CASE WHEN reports + 1 >= 3 OR ? = 1 THEN 1 ELSE hidden END WHERE id = ?').bind(isAdmin(env, me) ? 1 : 0, a1),
+      ]);
+      return J({ ok: true });
+    }
+    return err(405, 'method');
   }
 
   // /api/posts
   if (area === 'posts') {
     if (!a1 && m === 'GET') {
-      const before = Number(new URL(req.url).searchParams.get('before')) || now() + 1;
-      const rows = (await DB.prepare(`SELECT p.*, u.name AS u_name, u.photo_key AS u_photo, u.verified AS u_verified FROM posts p JOIN users u ON u.id = p.user_id
-        WHERE p.hidden = 0 AND p.created < ? ORDER BY p.created DESC LIMIT 30`).bind(before).all<PostRow & { u_name: string; u_photo: string | null; u_verified: number }>()).results;
-      return J({ posts: rows.map((p) => ({ ...postOut(p), author: { id: p.user_id, name: p.u_name, photo: media(p.u_photo), verified: !!p.u_verified } })) });
+      const q = new URL(req.url).searchParams;
+      const before = Number(q.get('before')) || now() + 1;
+      const lake = clean(q.get('lake'), 40);
+      const rows = (await DB.prepare(`${FEED} WHERE p.hidden = 0 AND p.created < ?${lake ? ' AND p.lake = ?' : ''} ORDER BY p.created DESC LIMIT 30`)
+        .bind(...[me?.id ?? '', before, ...(lake ? [lake] : [])]).all<FeedRow>()).results;
+      return J({ posts: rows.map(out) });
     }
     if (!a1 && m === 'POST') {
       if (!me) return err(401, 'not signed in');
@@ -239,14 +280,44 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const species = clean(fd.get('species'), 40);
       const caught = clean(fd.get('caughtOn'), 10);
       if (!species) return err(400, 'species');
-      if (!/^\d{4}-\d{2}(-\d{2})?$/.test(caught)) return err(400, 'date');
+      if (!/^\d{4}-\d{2}(-\d{2})?$/.test(caught) || caught > new Date(now() + 86400e3).toISOString().slice(0, 10)) return err(400, 'date');
+      const len = Number(fd.get('lengthCm'));
+      const lengthCm = Number.isFinite(len) && len >= 3 && len <= 250 ? Math.round(len) : null;
       const id = rid(10);
       const key = `p/${id}.${img.type.split('/')[1] === 'jpeg' ? 'jpg' : img.type.split('/')[1]}`;
       await MEDIA.put(key, img.buf, { httpMetadata: { contentType: img.type } });
-      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now()).run();
-      const p = (await DB.prepare('SELECT * FROM posts WHERE id = ?').bind(id).first<PostRow>())!;
-      return J({ post: postOut(p, me) }, 201);
+      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), clean(fd.get('caption'), 500) || null, lengthCm).run();
+      const p = (await DB.prepare(`${FEED} WHERE p.id = ?`).bind(me.id, id).first<FeedRow>())!;
+      return J({ post: out(p) }, 201);
+    }
+    if (a1 && a2 === 'like' && m === 'POST') {
+      if (!me) return err(401, 'not signed in');
+      const p = await DB.prepare('SELECT id FROM posts WHERE id = ? AND hidden = 0').bind(a1).first();
+      if (!p) return err(404, 'not found');
+      const had = await DB.prepare('SELECT 1 FROM likes WHERE post_id = ? AND user_id = ?').bind(a1, me.id).first();
+      if (had) await DB.prepare('DELETE FROM likes WHERE post_id = ? AND user_id = ?').bind(a1, me.id).run();
+      else await DB.prepare('INSERT OR IGNORE INTO likes (post_id, user_id, created) VALUES (?, ?, ?)').bind(a1, me.id, now()).run();
+      const n = await DB.prepare('SELECT COUNT(*) AS n FROM likes WHERE post_id = ?').bind(a1).first<{ n: number }>();
+      return J({ liked: !had, likes: n?.n ?? 0 });
+    }
+    if (a1 && a2 === 'comments' && m === 'GET') {
+      const rows = (await DB.prepare(`SELECT c.id, c.body, c.created, c.user_id, u.name, u.photo_key, u.verified FROM comments c JOIN users u ON u.id = c.user_id
+        WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.created ASC LIMIT 200`).bind(a1).all<{ id: string; body: string; created: number; user_id: string; name: string; photo_key: string | null; verified: number }>()).results;
+      return J({ comments: rows.map((c) => ({ id: c.id, body: c.body, created: c.created, mine: c.user_id === me?.id, author: { id: c.user_id, name: c.name, photo: media(c.photo_key), verified: !!c.verified } })) });
+    }
+    if (a1 && a2 === 'comments' && m === 'POST') {
+      if (!me) return err(401, 'not signed in');
+      const p = await DB.prepare('SELECT id FROM posts WHERE id = ? AND hidden = 0').bind(a1).first();
+      if (!p) return err(404, 'not found');
+      const b = (await req.json().catch(() => ({}))) as { body?: string };
+      const body = clean(b.body, 500);
+      if (!body) return err(400, 'empty');
+      const today = await DB.prepare('SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND created > ?').bind(me.id, now() - 86400e3).first<{ n: number }>();
+      if ((today?.n ?? 0) >= 100) return err(429, 'daily limit');
+      const id = rid(10);
+      await DB.prepare('INSERT INTO comments (id, post_id, user_id, body, created) VALUES (?, ?, ?, ?, ?)').bind(id, a1, me.id, body, now()).run();
+      return J({ comment: { id, body, created: now(), mine: true, author: { id: me.id, name: me.name, photo: media(me.photo_key), verified: !!me.verified } } }, 201);
     }
     if (a1 && a2 === 'report' && m === 'POST') {
       if (!me) return err(401, 'not signed in');
@@ -268,15 +339,20 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       if (!p) return err(404, 'not found');
       if (p.user_id !== me.id && !isAdmin(env, me)) return err(403, 'forbidden');
       await MEDIA.delete(p.img_key).catch(() => undefined);
-      await DB.batch([DB.prepare('DELETE FROM reports WHERE post_id = ?').bind(a1), DB.prepare('DELETE FROM posts WHERE id = ?').bind(a1)]);
+      await DB.batch([
+        DB.prepare('DELETE FROM reports WHERE post_id = ?').bind(a1), DB.prepare('DELETE FROM likes WHERE post_id = ?').bind(a1),
+        DB.prepare('DELETE FROM comment_reports WHERE comment_id IN (SELECT id FROM comments WHERE post_id = ?)').bind(a1), DB.prepare('DELETE FROM comments WHERE post_id = ?').bind(a1),
+        DB.prepare('DELETE FROM posts WHERE id = ?').bind(a1),
+      ]);
       return J({ ok: true });
     }
   }
   return err(404, 'not found');
 }
 
-interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number }
+interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number; caption: string | null; length_cm: number | null }
+interface FeedRow extends PostRow { u_name: string; u_photo: string | null; u_verified: number; n_likes: number; n_comments: number; liked: number }
 const postOut = (p: PostRow, u?: UserRow) => ({
-  id: p.id, species: p.species, caughtOn: p.caught_on, place: p.place, lake: p.lake, img: media(p.img_key), created: p.created,
+  id: p.id, species: p.species, caughtOn: p.caught_on, place: p.place, lake: p.lake, img: media(p.img_key), created: p.created, caption: p.caption ?? null, lengthCm: p.length_cm ?? null,
   ...(u ? { author: { id: u.id, name: u.name, photo: media(u.photo_key), verified: !!u.verified } } : {}),
 });

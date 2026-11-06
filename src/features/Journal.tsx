@@ -1,3 +1,4 @@
+import type { Draft } from './Community';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -42,7 +43,7 @@ const OFFICIAL_APPS = [
   { c: 'ZH', name: 'eFJ2', url: 'https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/efj2-app.html' },
 ];
 
-export default function Journal() {
+export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = {}) {
   const app = useApp();
   const { t } = useI18n();
   const credits = useFishCredits();
@@ -184,7 +185,7 @@ export default function Journal() {
           <button onClick={() => { setEdit(toast.c); setToast(null); }}>{t('jr.details')}</button>
         </div>
       )}
-      {edit && <Editor c={edit} isNew={!list.some((x) => x.id === edit.id)} rods={rods} onRods={() => setRods(listRods())} onClose={() => setEdit(null)} onSaved={async () => { setEdit(null); await reload(); }} />}
+      {edit && <Editor c={edit} isNew={!list.some((x) => x.id === edit.id)} rods={rods} onRods={() => setRods(listRods())} onClose={() => setEdit(null)} onSaved={async () => { setEdit(null); await reload(); }} onShare={onShare ? (d) => { setEdit(null); onShare(d); } : undefined} />}
     </>
   );
 }
@@ -217,7 +218,7 @@ function CatchRow({ c, rod, credits, onOpen }: { c: Catch; rod?: string; credits
   );
 }
 
-function Editor({ c, isNew, rods, onRods, onClose, onSaved }: { c: Catch; isNew: boolean; rods: Rod[]; onRods: () => void; onClose: () => void; onSaved: () => void }) {
+function Editor({ c, isNew, rods, onRods, onClose, onSaved, onShare }: { c: Catch; isNew: boolean; rods: Rod[]; onRods: () => void; onClose: () => void; onSaved: () => void; onShare?: (d: Draft) => void }) {
   const app = useApp();
   const { t } = useI18n();
   const [f, setF] = useState({
@@ -281,6 +282,9 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved }: { c: Catch; isNew:
           <label className="fld"><span>{t('j.when')}</span><input type="datetime-local" value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} /></label>
           <p className="small muted">{c.spotName}</p>
           <button className="btn" onClick={save}>{isNew ? t('j.save') : t('jr.save')}</button>
+          {!isNew && c.photo && c.species !== NO_CATCH && onShare && (
+            <button className="btn-ghost" onClick={() => onShare({ photo: c.photo!, species: c.species, caughtOn: new Date(c.t).toISOString().slice(0, 10), place: c.spotName, lengthCm: c.lengthCm })}>{t('jr.shareCommunity')}</button>
+          )}
           {!isNew && (confirm
             ? <div className="row"><button className="btn-ghost danger" onClick={async () => { await deleteCatch(c.id); onSaved(); }}>{t('j.confirm')}</button><button className="btn-ghost" onClick={() => setConfirm(false)}>{t('j.cancel')}</button></div>
             : <button className="btn-ghost danger" onClick={() => setConfirm(true)}>{t('j.delete')}</button>)}

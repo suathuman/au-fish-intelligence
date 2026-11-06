@@ -5,7 +5,7 @@ import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import Journal, { MyRods } from './Journal';
 import { listRods } from '../services/rods';
-import Community from './Community';
+import Community, { type Draft } from './Community';
 import GearShop from '../components/GearShop';
 import { LakeRules } from '../components/LakeRules';
 import { HealthCard } from '../components/Health';
@@ -26,11 +26,12 @@ const SECS: { id: Sec; key: TKey }[] = [{ id: 'gunluk', key: 'mo.journal' }, { i
 export default function More() {
   const { t } = useI18n();
   const [s, setS] = useState<Sec>('gunluk');
+  const [draft, setDraft] = useState<Draft | null>(null);
   return (
     <div className="stack">
       <div className="seg seg-top">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
-      {s === 'gunluk' && <Journal />}
-      {s === 'topluluk' && <Community onLog={() => setS('gunluk')} />}
+      {s === 'gunluk' && <Journal onShare={(d) => { setDraft(d); setS('topluluk'); }} />}
+      {s === 'topluluk' && <Community onLog={() => setS('gunluk')} draft={draft} onDraftUsed={() => setDraft(null)} />}
       {s === 'ekipman' && <Tackle />}
     </div>
   );

@@ -41,7 +41,7 @@ const routes: Record<string, (r: Request) => Promise<Response> | Response> = {
   push: () => json({ error: 'notifications not available on this host yet' }, 503),
 };
 
-const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media', 'wallet', 'referral', 'billing', 'orders', 'admin']);
+const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media', 'wallet', 'referral', 'billing', 'orders', 'admin', 'comments']);
 
 export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv }) => {
   setStoreImpl(makeStore(ctx.env.KV));

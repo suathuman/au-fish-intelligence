@@ -1,6 +1,7 @@
 /** Client for accounts + community posts (/api/auth, /api/me, /api/posts, /api/u). Off until the host enables it. */
 export interface Author { id: string; name: string; photo: string | null; verified: boolean }
-export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; author?: Author }
+export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; likes?: number; comments?: number; liked?: boolean; author?: Author }
+export interface CComment { id: string; body: string; created: number; mine: boolean; author: Author }
 export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean }
 export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled'; plan: 'yearly' | 'monthly' | null; until: number | null }
 
@@ -51,11 +52,21 @@ export async function updateMe(f: { name: string; phone: string; showPhone: bool
   me = (await call<{ user: Me }>('/api/me', { method: 'PUT', body: fd })).user; emit(); return me;
 }
 export async function deleteAccount() { await call('/api/me', { method: 'DELETE' }); setTok(null); me = null; emit(); }
-export const listPosts = (before?: number) => call<{ posts: CPost[] }>(`/api/posts${before ? `?before=${before}` : ''}`).then((r) => r.posts);
+export const listPosts = (before?: number, lake?: string) => {
+  const q = new URLSearchParams(); if (before) q.set('before', String(before)); if (lake) q.set('lake', lake);
+  const s = q.toString();
+  return call<{ posts: CPost[] }>(`/api/posts${s ? `?${s}` : ''}`).then((r) => r.posts);
+};
+export const toggleLike = (id: string) => call<{ liked: boolean; likes: number }>(`/api/posts/${encodeURIComponent(id)}/like`, { method: 'POST' });
+export const listComments = (id: string) => call<{ comments: CComment[] }>(`/api/posts/${encodeURIComponent(id)}/comments`).then((r) => r.comments);
+export const addComment = (id: string, body: string) => call<{ comment: CComment }>(`/api/posts/${encodeURIComponent(id)}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) }).then((r) => r.comment);
+export const deleteComment = (id: string) => call(`/api/comments/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const reportComment = (id: string) => call(`/api/comments/${encodeURIComponent(id)}/report`, { method: 'POST' });
 export const userProfile = (id: string) => call<{ user: Me; posts: CPost[] }>(`/api/u/${encodeURIComponent(id)}`);
-export async function createPost(p: { photo: Blob; species: string; caughtOn: string; place: string; lake: string }) {
+export async function createPost(p: { photo: Blob; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null }) {
   const fd = new FormData();
   fd.append('photo', p.photo, 'catch.jpg'); fd.append('species', p.species); fd.append('caughtOn', p.caughtOn); fd.append('place', p.place); fd.append('lake', p.lake);
+  if (p.caption) fd.append('caption', p.caption); if (p.lengthCm) fd.append('lengthCm', String(p.lengthCm));
   return (await call<{ post: CPost }>('/api/posts', { method: 'POST', body: fd })).post;
 }
 export const reportPost = (id: string) => call(`/api/posts/${encodeURIComponent(id)}/report`, { method: 'POST' });
