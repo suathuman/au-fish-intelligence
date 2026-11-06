@@ -335,3 +335,6 @@
 .adm-st button.on{background:var(--accent,#2563eb);border-color:transparent;color:#fff}
 .trial-b{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 16px;padding:10px 12px;border-radius:12px;background:var(--card,rgba(127,127,127,.12));font-size:13px;line-height:1.35}
 .trial-b button{flex:none;font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;border:0;background:var(--accent,#2563eb);color:#fff}
+.gs-txt a{color:var(--acc);font-weight:600;text-decoration:none;width:max-content}
+.gs-txt a:active{opacity:.6}
+.cm-ver{margin-left:4px}

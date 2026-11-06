@@ -20,12 +20,12 @@ import { spNameKey } from '../components/day';
 import { IcCheck } from '../components/icons';
 
 type Sec = 'gunluk' | 'topluluk' | 'ekipman';
-const SECS: { id: Sec; key: TKey }[] = [{ id: 'gunluk', key: 'mo.journal' }, { id: 'topluluk', key: 'cm.tab' }, { id: 'ekipman', key: 'mo.tackle' }];
+const SECS: { id: Sec; key: TKey }[] = [{ id: 'topluluk', key: 'cm.tab' }, { id: 'gunluk', key: 'mo.journal' }, { id: 'ekipman', key: 'mo.tackle' }];
 
 /** Log tab: catches and the angler's own gear. Settings, values, sources live behind the gear icon; rules in the Fish tab. */
 export default function More() {
   const { t } = useI18n();
-  const [s, setS] = useState<Sec>('gunluk');
+  const [s, setS] = useState<Sec>('topluluk');
   const [draft, setDraft] = useState<Draft | null>(null);
   return (
     <div className="stack">

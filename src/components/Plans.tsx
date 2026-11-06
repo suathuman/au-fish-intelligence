@@ -1,3 +1,4 @@
+import { gearById } from '../data/gear';
 import { useEffect, useState } from 'react';
 import { communityConfig, getMe, getSub, manageSub, onMe, startTrial } from '../services/community';
 import { SignIn } from '../features/Community';
@@ -50,7 +51,7 @@ export default function Plans() {
           <span className="small muted">{t('pro.flex')}</span>
         </button>
       </div>
-      <p className="pro-value">{t('pro.value')}</p>
+      <p className="pro-value">{t('pro.value', { m: `CHF ${(PLANS.yearly.chf / 12).toFixed(2)}`, p: `CHF ${gearById('shad-box').chf.toFixed(2)}` })}</p>
       <ul className="pro-feat">{FEATURES.map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}</ul>
       <ol className="pro-tl">
         <li><b>{t('pro.tl.today')}</b><span>{t('pro.tl.todayB')}</span></li>

@@ -7,7 +7,7 @@ import SpotBar from './components/SpotBar';
 import { HourSheet } from './components/sheets';
 import QuickCatch from './components/QuickCatch';
 import { useAge } from './components/ui';
-import { IcBook, IcFish, IcGear, IcMap, IcOverview, IcRefresh, IcWind } from './components/icons';
+import { IcPeople, IcFish, IcGear, IcMap, IcOverview, IcRefresh, IcWind } from './components/icons';
 import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
@@ -27,7 +27,7 @@ const TABS = [
   { id: 'tahmin', key: 'tab.forecast', Icon: IcWind },
   { id: 'balik', key: 'tab.fish', Icon: IcFish },
   { id: 'harita', key: 'tab.map', Icon: IcMap },
-  { id: 'diger', key: 'tab.more', Icon: IcBook },
+  { id: 'diger', key: 'cm.tab', Icon: IcPeople },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 

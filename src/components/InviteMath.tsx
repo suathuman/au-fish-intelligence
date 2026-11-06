@@ -11,7 +11,7 @@ const dropshot = lineTotal(SETS.find((s) => s.tech === 'e-dropshot')!.items); //
 export default function InviteMath() {
   const { t } = useI18n();
   const rows = [5, 10, 20, 50];
-  const f = (v: number) => `CHF ${v.toFixed(2)}`;
+  const f = (v: number) => `CHF ${new Intl.NumberFormat("de-CH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)}`;
   return (
     <section className="im">
       <b>{t('im.title')}</b>

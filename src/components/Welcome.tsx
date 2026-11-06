@@ -37,7 +37,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
   return (
     <div className="sheet-bg welcome-bg">
       <div className="sheet welcome" role="dialog" aria-label={t('w.title')}>
-        <LangPicker compact />
+        <div className="w-top"><span className="w-brand"><img src="/icons/icon.svg" alt="" width="34" height="34" />Bisszyt</span><LangPicker compact /></div>
         <SwissBadge />
         <h2>{t('w.title')}</h2>
         <p className="w-lead">{t('w.lead')}</p>

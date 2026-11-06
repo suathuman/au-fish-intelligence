@@ -132,7 +132,8 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
         <div className="cm-who">
           <h2>{p.name} <Verified label={t('cm.verified')} /></h2>
           <p className="cm-role">{t('cm.dev')}</p>
-          <p className="cm-meta">{t('cm.spot')}: <b>{p.topSpot}</b> · {t('cm.posts', { n: p.posts.length })}</p>
+          <p className="cm-meta">{t('cm.spot')}: <b>{p.topSpot}</b></p>
+          <p className="cm-meta">{t('cm.posts', { n: p.posts.length })}</p>
         </div>
       </section>
       <ul className="cm-grid">
@@ -235,7 +236,7 @@ function ProfileSheet({ id, onClose, onComments }: { id: string; onClose: () => 
               <div className="cm-who">
                 <h2>{d.user.name} {d.user.verified && <Verified label={t('cm.verified')} />}</h2>
                 {d.user.verified && <p className="cm-role">{t('cm.dev')}</p>}
-                <p className="cm-meta">{d.user.spot ? <>{t('cm.spot')}: <b>{d.user.spot}</b> · </> : null}{t('cm.posts', { n: d.posts.length })}</p>
+                {d.user.spot ? <p className="cm-meta">{t('cm.spot')}: <b>{d.user.spot}</b></p> : null}<p className="cm-meta">{t('cm.posts', { n: d.posts.length })}</p>
                 {d.user.phone && <a className="small" href={`tel:${d.user.phone.replace(/[^+0-9]/g, '')}`}>{d.user.phone}</a>}
               </div>
             </section>

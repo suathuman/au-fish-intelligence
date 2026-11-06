@@ -9,6 +9,7 @@ export const IcWind = (p: I) => <S {...p}><path d="M3 8h11a3 3 0 1 0-3-3" /><pat
 export const IcFish = (p: I) => <S {...p}><path d="M3 12c3-4.5 8-6 12-3.5L20 6v12l-5-2.5C11 18 6 16.5 3 12Z" /><circle cx="14" cy="11" r=".6" fill="currentColor" /></S>;
 export const IcMap = (p: I) => <S {...p}><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z" /><path d="M9 4v14M15 6v14" /></S>;
 export const IcBook = (p: I) => <S {...p}><path d="M5 4.5h10a4 4 0 0 1 4 4v11H9a4 4 0 0 1-4-4v-11Z" /><path d="M9 9h6M9 13h4" /></S>;
+export const IcPeople = (p: I) => <S {...p}><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><circle cx="16.5" cy="9.5" r="2.6" /><path d="M15.5 14.2a4.6 4.6 0 0 1 5 4.8" /></S>;
 export const IcRefresh = (p: I) => <S {...p}><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></S>;
 export const IcSunrise = (p: I) => <S {...p}><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 4v4M5.6 7.6l1.4 1.4M18.4 7.6 17 9" /></S>;
 export const IcSunset = (p: I) => <S {...p}><path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 8V4M10 6l2 2 2-2" /></S>;

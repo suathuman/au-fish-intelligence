@@ -13,7 +13,7 @@ import { IcChevron, IcDrop } from '../components/icons';
 /** Weather view in the same calm style as the panel: per day a short summary and four time-of-day rows. */
 export default function Forecast() {
   const app = useApp();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const dayName = useDayName();
   const f = app.forecast.data;
   const best = useBestByHour();
@@ -55,7 +55,7 @@ export default function Forecast() {
                       <span className="pn-row-main">
                         <b>{t(s.key)} <span className="slot-r">{s.range}</span></b>
                         <span className="wxline">{t(wx.sky)}, {wx.tMin != null && wx.tMax != null ? (Math.round(wx.tMin) === Math.round(wx.tMax) ? `${Math.round(wx.tMin)}°` : `${Math.round(wx.tMin)}–${Math.round(wx.tMax)}°`) : '—'}</span>
-                        <span><WindArrow dir={wx.dir} size={12} /> {wx.dir != null ? t(dirKey(wx.dir)) : t('dir.variable')}, {t(rw.label).toLowerCase()}{rg.level !== 'iyi' ? `, ${t('q.gust').toLowerCase()} ${t(rg.label).toLowerCase()}` : ''}</span>
+                        <span><WindArrow dir={wx.dir} size={12} /> {wx.dir != null ? t(dirKey(wx.dir)) : t('dir.variable')}, {t(rw.label).toLowerCase()}{rg.level !== 'iyi' ? `, ${locale === 'de' ? t('q.gust') : t('q.gust').toLowerCase()}: ${rg.level === 'yok' ? t('f.noData') : t(rg.label).toLowerCase()}` : ''}</span>
                       </span>
                       <span className="pn-row-wx">
                         <span className={`t-${rw.level}`}>{wx.wMax?.toFixed(0)} <small>{kmh}</small></span>
