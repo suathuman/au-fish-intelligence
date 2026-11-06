@@ -481,6 +481,8 @@ export const pt: Record<TKey, string> = {
   'jr.blankHours': "Quantas horas?",
   'jr.blankSaved': "Saída sem peixe guardada ({h} h).",
   'jr.blankWhy': "Registe também os dias sem peixe: a app aprende que condições não funcionaram.",
+  'jr.official': 'Este diário fica só neste dispositivo e não substitui a estatística oficial de capturas do cantão. Se o cantão exigir a declaração das capturas, faça-a também pela via oficial.',
+  'jr.officialApp': 'App oficial do cantão',
   'jr.noFish': "Sem peixe",
   'jr.hours': "{h} h",
   'm.layerOsm': "Pontões e pesqueiros (OSM)",

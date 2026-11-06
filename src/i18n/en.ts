@@ -480,6 +480,8 @@ export const en: Record<TKey, string> = {
   'jr.blankHours': 'How many hours?',
   'jr.blankSaved': 'Blank session saved ({h} h).',
   'jr.blankWhy': 'Log blank days too: the app learns which conditions did not work.',
+  'jr.official': "This log stays on this device and does not replace the canton's official catch statistics. If the canton requires a catch report, file it separately through the official channel.",
+  'jr.officialApp': "Canton's official app",
   'jr.noFish': 'No fish',
   'jr.hours': '{h} h',
   'm.layerOsm': 'Piers & fishing spots (OSM)',

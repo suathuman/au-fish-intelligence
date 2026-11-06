@@ -345,6 +345,11 @@
 "url": "https://sg.lexwork.naz.ch/de/dta/854.351.1.pdf",
 "title": "sGS 854.351.1 Ausführungsbestimmungen über die Fischerei im Walensee vom 14. Juni 2010",
 "date": "Stand 1. Januar 2011"
+},
+{
+"title": "Kanton St.Gallen – Patentgewässer",
+"url": "https://www.sg.ch/umwelt-natur/jagd-fischerei/fischerei/fischereipatente/patentgewaesser-kanton-st-gallen.html",
+"date": "abgerufen 06.11.2026"
 }
 ],
 "unverified": [
@@ -355,7 +360,13 @@
 "limitsStated": true,
 "stand": "Stand 01.01.2011",
 "standRaw": "Stand 1. Januar 2011 — OLDER than 2024; identical SG copy sG",
-"oldText": true
+"oldText": true,
+"buyLinks": [
+{
+"label": "SG",
+"url": "https://webshop.efj.sg.ch/"
+}
+]
 },
 {
 "id": "greifensee",
@@ -2435,9 +2446,9 @@
 },
 "free": {
 "allowed": true,
-"detail": "'Soweit nicht Fischenzen entgegenstehen, ist die Uferfischerei (Freiangelei) am Bodensee, Untersee und Rhein für jedermann frei.' Nur eine Rute mit festem Zapfen, einfacher Haken ohne Widerhaken; künstliche Köder und Köderfische untersagt (jfv.tg.ch). (TG shore; SG shore not verified)"
+"detail": "'Soweit nicht Fischenzen entgegenstehen, ist die Uferfischerei (Freiangelei) am Bodensee, Untersee und Rhein für jedermann frei.' Nur eine Rute mit festem Zapfen, einfacher Haken ohne Widerhaken; künstliche Köder und Köderfische untersagt (jfv.tg.ch). (TG) SG (sinngemäss, sg.ch Freiangelrecht): Fischen vom Ufer und von Ufermauern aus «ohne Patent gestattet»; Rute bzw. Schnur mit Zapfen und ein natürlicher Köder, keine Köderfische."
 },
-"patent": "TG: Sportfischerei Jahrespatent CHF 120+20 Abgabe, Monat 60+10, Tag 15; Uferpatent Jahr 60+10, Monat 30+5; Jugendpatent. 'Patentbezüger, die in den Kantonen Thurgau oder St. Gallen wohnhaft sind, müssen die Patente im Wohnsitzkanton lösen.'",
+"patent": "TG: Sportfischerei Jahrespatent CHF 120+20 Abgabe, Monat 60+10, Tag 15; Uferpatent Jahr 60+10, Monat 30+5; Jugendpatent. 'Patentbezüger, die in den Kantonen Thurgau oder St. Gallen wohnhaft sind, müssen die Patente im Wohnsitzkanton lösen.' SG (sinngemäss, sg.ch Patentgewässer): St.Galler Uferpatent gilt für das st.gallische und thurgauische Ufer; Bootspatent für das ganze Schweizer Ufer, Halde und Hoher See. Bezug SG: webshop.efj.sg.ch oder Stadtverwaltung Rorschach; SaNa-Ausweis Voraussetzung; auswärtiger Wohnsitz: doppelte Taxe.",
 "buyUrl": "https://jfv.tg.ch/webshop-produktbezug.html/14774",
 "sana": true,
 "gear": "'Ein Fischer darf gleichzeitig höchstens zwei Angeln auslegen.' Angel max. 2 Anbissstellen; Hegene max. 5; vom Boot Einzelhaken-Hakenweite min. 6 mm bei >1 Anbissstelle; Schlepp max. 8 Anbissstellen; Schleppen 1.11. 12 Uhr–10.1. 12 Uhr verboten. 'Es ist verboten, lebende Köderfische zu verwenden.' Köderfische nur Kaulbarsche/Weissfische aus dem Bodensee. Fische sofort töten, Hältern verboten. Künstliche Lockleuchten verboten.",
@@ -2649,6 +2660,16 @@
 "url": "https://jfv.tg.ch/fischerei/berufsfischerei/obersee.html/8722",
 "title": "Obersee – Jagd- und Fischereiverwaltung TG",
 "date": "read 2026-11-04"
+},
+{
+"title": "Kanton St.Gallen – Patentgewässer",
+"url": "https://www.sg.ch/umwelt-natur/jagd-fischerei/fischerei/fischereipatente/patentgewaesser-kanton-st-gallen.html",
+"date": "abgerufen 06.11.2026"
+},
+{
+"title": "Kanton St.Gallen – Freiangelrecht",
+"url": "https://www.sg.ch/umwelt-natur/jagd-fischerei/fischerei/fischereipatente/freiangelrecht.html",
+"date": "abgerufen 06.11.2026"
 }
 ],
 "unverified": [
@@ -2658,7 +2679,17 @@
 "limitsStated": true,
 "stand": "gültig 2026",
 "standRaw": "Stand Dezember 2025, gültig 2026",
-"oldText": false
+"oldText": false,
+"buyLinks": [
+{
+"label": "SG",
+"url": "https://webshop.efj.sg.ch/"
+},
+{
+"label": "TG",
+"url": "https://jfv.tg.ch/webshop-produktbezug.html/14774"
+}
+]
 },
 {
 "id": "bodensee-untersee",

@@ -493,6 +493,8 @@ export const tr = {
   'jr.blankHours': 'Kaç saat?',
   'jr.blankSaved': 'Boş seans kaydedildi ({h} sa).',
   'jr.blankWhy': 'Boş günleri de kaydet: uygulama hangi koşulların işe yaramadığını da öğrenir.',
+  'jr.official': 'Bu günlük yalnızca bu cihazda tutulur ve kantonun resmî fang istatistiğinin yerine geçmez. Kanton istiyorsa fangını ayrıca resmî yoldan bildir.',
+  'jr.officialApp': 'Kantonun resmî uygulaması',
   'jr.noFish': 'Balık yok',
   'jr.hours': '{h} sa',
   'm.layerOsm': 'İskele ve balık noktaları (OSM)',

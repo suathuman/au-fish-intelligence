@@ -481,6 +481,8 @@ export const it: Record<TKey, string> = {
   'jr.blankHours': "Quante ore?",
   'jr.blankSaved': "Uscita a vuoto salvata ({h} h).",
   'jr.blankWhy': "Registra anche i giorni a vuoto: l'app impara quali condizioni non hanno funzionato.",
+  'jr.official': 'Questo diario resta su questo dispositivo e non sostituisce la statistica di cattura ufficiale del cantone. Se il cantone richiede la notifica delle catture, falla anche per la via ufficiale.',
+  'jr.officialApp': 'App ufficiale del cantone',
   'jr.noFish': "Nessun pesce",
   'jr.hours': "{h} h",
   'm.layerOsm': "Pontili e posti di pesca (OSM)",

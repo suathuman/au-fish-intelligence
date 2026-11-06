@@ -480,6 +480,8 @@ export const de: Record<TKey, string> = {
   'jr.blankHours': 'Wie viele Stunden?',
   'jr.blankSaved': 'Schneidertag gespeichert ({h} h).',
   'jr.blankWhy': 'Auch Tage ohne Fang erfassen: so lernt die App, welche Bedingungen nicht funktionieren.',
+  'jr.official': 'Dieses Fangbuch liegt nur auf diesem Gerät und ersetzt die amtliche Fangstatistik des Kantons nicht. Verlangt der Kanton eine Fangmeldung, mach sie zusätzlich auf dem offiziellen Weg.',
+  'jr.officialApp': 'Offizielle App des Kantons',
   'jr.noFish': 'Kein Fang',
   'jr.hours': '{h} h',
   'm.layerOsm': 'Stege & Angelplätze (OSM)',

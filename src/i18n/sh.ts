@@ -482,6 +482,8 @@ export const sh: Record<TKey, string> = {
   'jr.blankHours': "Koliko sati?",
   'jr.blankSaved': "Izlazak bez ulova spremljen ({h} h).",
   'jr.blankWhy': "Zapiši i dane bez ulova: aplikacija uči koji uvjeti nisu uspjeli.",
+  'jr.official': 'Ovaj dnevnik je samo na ovom uređaju i ne zamjenjuje službenu statistiku ulova kantona. Ako kanton traži prijavu ulova, napravi je dodatno službenim putem.',
+  'jr.officialApp': 'Službena aplikacija kantona',
   'jr.noFish': "Bez ribe",
   'jr.hours': "{h} h",
   'm.layerOsm': "Molovi i ribolovna mjesta (OSM)",

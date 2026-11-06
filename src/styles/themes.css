@@ -132,3 +132,5 @@
 .pn-verdict .pn-score{flex:none}
 .gr.th span{font-size:10px;letter-spacing:0;overflow-wrap:anywhere}
 @media (max-width:360px){.pn-verdict h1{font-size:30px}}
+.lr-buy{display:flex;flex-wrap:wrap;gap:4px 12px}
+.jr-official a{overflow-wrap:anywhere}

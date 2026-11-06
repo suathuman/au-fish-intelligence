@@ -481,6 +481,8 @@ export const es: Record<TKey, string> = {
   'jr.blankHours': "¿Cuántas horas?",
   'jr.blankSaved': "Jornada en blanco guardada ({h} h).",
   'jr.blankWhy': "Anota también los días en blanco: la app aprende qué condiciones no funcionaron.",
+  'jr.official': 'Este diario se guarda solo en este dispositivo y no sustituye la estadística oficial de capturas del cantón. Si el cantón exige declarar las capturas, hazlo además por la vía oficial.',
+  'jr.officialApp': 'App oficial del cantón',
   'jr.noFish': "Sin peces",
   'jr.hours': "{h} h",
   'm.layerOsm': "Muelles y puestos de pesca (OSM)",

@@ -36,6 +36,12 @@ function usePhotoUrl(b?: Blob | null) {
   return url;
 }
 
+/** Cantonal apps for patents and the official catch report (read on zh.ch / sg.ch, 06.11.2026). */
+const OFFICIAL_APPS = [
+  { c: 'SG', name: 'Fischen SG', url: 'https://www.sg.ch/umwelt-natur/jagd-fischerei/fischerei/fischen-sg.html' },
+  { c: 'ZH', name: 'eFJ2', url: 'https://www.zh.ch/de/umwelt-tiere/tiere/fischerei/efj2-app.html' },
+];
+
 export default function Journal() {
   const app = useApp();
   const { t } = useI18n();
@@ -52,6 +58,7 @@ export default function Journal() {
   useEffect(() => { reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lake = app.lakeInfo?.id;
+  const officialApps = OFFICIAL_APPS.filter((o) => app.lakeInfo?.cantons.includes(o.c));
   const quick = useMemo(() => { const l = speciesInLake(lake ?? null).list.filter((s) => s.status !== 'listed'); return (l.length ? l : SPECIES).slice(0, 8); }, [lake]);
   const spotName = app.spot.builtin ? t('spot.main') : app.spot.name;
 
@@ -117,6 +124,9 @@ export default function Journal() {
           ? <button className="jr-blank" onClick={() => setBlankOpen(true)}>{t('jr.blank')}</button>
           : <div className="jr-blank-h"><span>{t('jr.blankHours')}</span>{[1, 2, 3, 4, 6, 8].map((h) => <button key={h} onClick={() => saveBlank(h)}>{h}</button>)}</div>}
         <p className="pn-legend">{t('jr.quickHint')} {t('jr.blankWhy')}</p>
+        <p className="pn-legend jr-official">{t('jr.official')}
+          {officialApps.map((o) => <span key={o.c}> <a href={o.url} target="_blank" rel="noreferrer">{t('jr.officialApp')} {o.c}: {o.name}</a></span>)}
+        </p>
       </section>
 
       {list.length > 0 && (

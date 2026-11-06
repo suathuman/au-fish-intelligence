@@ -481,6 +481,8 @@ export const fr: Record<TKey, string> = {
   'jr.blankHours': "Combien d'heures ?",
   'jr.blankSaved': "Sortie bredouille enregistrée ({h} h).",
   'jr.blankWhy': "Notez aussi les jours bredouilles : l'app apprend quelles conditions n'ont pas marché.",
+  'jr.official': 'Ce carnet reste sur cet appareil et ne remplace pas la statistique de pêche officielle du canton. Si le canton exige une déclaration des captures, faites-la en plus par la voie officielle.',
+  'jr.officialApp': 'App officielle du canton',
   'jr.noFish': "Pas de poisson",
   'jr.hours': "{h} h",
   'm.layerOsm': "Pontons et coins de pêche (OSM)",

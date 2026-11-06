@@ -481,6 +481,8 @@ export const sq: Record<TKey, string> = {
   'jr.blankHours': "Sa orë?",
   'jr.blankSaved': "Dalja pa peshk u ruajt ({h} orë).",
   'jr.blankWhy': "Regjistro edhe ditët pa peshk: aplikacioni mëson cilat kushte nuk funksionuan.",
+  'jr.official': 'Ky ditar ruhet vetëm në këtë pajisje dhe nuk zëvendëson statistikën zyrtare të kapjeve të kantonit. Nëse kantoni kërkon raportim të kapjeve, bëje edhe në rrugën zyrtare.',
+  'jr.officialApp': 'Aplikacioni zyrtar i kantonit',
   'jr.noFish': "Pa peshk",
   'jr.hours': "{h} orë",
   'm.layerOsm': "Skela dhe vende peshkimi (OSM)",

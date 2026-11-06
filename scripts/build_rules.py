@@ -105,6 +105,20 @@ for l in lakes:
         l['part'] = 'ganzer See inkl. Obersee (ZH/SZ/SG)'
         l['unverified'].append('Obersee/SZ/SG-Teil: gleiche Ausführungsbestimmungen vom 16.06.2025 (gelesen im ZH-Auszug); die SZ-Gesetzessammlung zeigt noch die Fassung 2017 (Äsche-Schonzeit 1.1.–30.4., Seesaibling 10/Tag) — die Werte 2025 gelten.')
 
+# St.Gallen shore of the Bodensee and SG patents for Walensee (sg.ch, read 06.11.2026) — paraphrased, labelled as such
+SGW = 'https://webshop.efj.sg.ch/'
+SG_SRC = [{'title': 'Kanton St.Gallen – Patentgewässer', 'url': 'https://www.sg.ch/umwelt-natur/jagd-fischerei/fischerei/fischereipatente/patentgewaesser-kanton-st-gallen.html', 'date': 'abgerufen 06.11.2026'},
+          {'title': 'Kanton St.Gallen – Freiangelrecht', 'url': 'https://www.sg.ch/umwelt-natur/jagd-fischerei/fischerei/fischereipatente/freiangelrecht.html', 'date': 'abgerufen 06.11.2026'}]
+for l in lakes:
+    if l['id'] == 'bodensee-obersee':
+        l['free']['detail'] = l['free']['detail'].replace(' (TG shore; SG shore not verified)', ' (TG)') + ' ' + 'SG (sinngemäss, sg.ch Freiangelrecht): Fischen vom Ufer und von Ufermauern aus «ohne Patent gestattet»; Rute bzw. Schnur mit Zapfen und ein natürlicher Köder, keine Köderfische.'
+        l['patent'] = l['patent'] + ' ' + 'SG (sinngemäss, sg.ch Patentgewässer): St.Galler Uferpatent gilt für das st.gallische und thurgauische Ufer; Bootspatent für das ganze Schweizer Ufer, Halde und Hoher See. Bezug SG: webshop.efj.sg.ch oder Stadtverwaltung Rorschach; SaNa-Ausweis Voraussetzung; auswärtiger Wohnsitz: doppelte Taxe.'
+        l['sources'] += SG_SRC
+        l['buyLinks'] = [{'label': 'SG', 'url': SGW}, {'label': 'TG', 'url': l['buyUrl']}]
+    if l['id'] == 'walensee':
+        l['sources'] += SG_SRC[:1]
+        l['buyLinks'] = [{'label': 'SG', 'url': SGW}]
+
 sp = json.load(open(os.path.join(D, 'species_lakes.json'), encoding='utf-8'))
 presence = {}
 SPMAP = {'Zürichsee': 'zurichsee', 'Walensee': 'walensee', 'Zugersee': 'zugersee', 'Vierwaldstättersee': 'vierwaldstaettersee', 'Brienzersee': 'brienzersee', 'Sarnersee': 'sarnersee'}

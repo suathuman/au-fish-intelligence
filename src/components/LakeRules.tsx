@@ -55,7 +55,9 @@ export function LakeRules({ lake }: { lake: Lake }) {
         <dt>{t('lr.hours')}</dt><dd>{hoursLine(lake, t)}{lake.hoursKnown ? <span className="muted"> · {t('lr.hoursApp')}</span> : null}</dd>
         <dt>{t('lr.free')}</dt><dd>{lake.free.allowed === true ? t('lr.freeYes') : lake.free.allowed === false ? t('lr.freeNo') : t('lr.freeNA')}</dd>
         <dt>SaNa</dt><dd>{lake.sana === true ? t('lr.sanaYes') : lake.sana === false ? t('lr.sanaNo') : t('lr.sanaNA')}</dd>
-        {lake.buyUrl && <><dt>{t('lr.patent')}</dt><dd><a href={lake.buyUrl} target="_blank" rel="noreferrer">{t('lr.buy')}</a></dd></>}
+        {lake.buyLinks?.length
+          ? <><dt>{t('lr.patent')}</dt><dd className="lr-buy">{lake.buyLinks.map((b) => <a key={b.url} href={b.url} target="_blank" rel="noreferrer">{t('lr.buy')} · {b.label}</a>)}</dd></>
+          : lake.buyUrl && <><dt>{t('lr.patent')}</dt><dd><a href={lake.buyUrl} target="_blank" rel="noreferrer">{t('lr.buy')}</a></dd></>}
       </dl>
       {(lake.hoursText || lake.free.detail || lake.patent || lake.gear) && (
         <details className="lr-open"><summary>{t('lr.notes')}</summary>
