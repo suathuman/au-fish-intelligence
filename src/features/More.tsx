@@ -4,6 +4,7 @@ import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import Journal from './Journal';
+import Community from './Community';
 import { LakeRules } from '../components/LakeRules';
 import { HealthCard } from '../components/Health';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
@@ -17,8 +18,8 @@ import { pushSupported, isStandalone, currentSub, enablePush, disablePush, saveP
 import { spNameKey } from '../components/day';
 import { IcCheck } from '../components/icons';
 
-type Sec = 'gunluk' | 'ekipman';
-const SECS: { id: Sec; key: TKey }[] = [{ id: 'gunluk', key: 'mo.journal' }, { id: 'ekipman', key: 'mo.tackle' }];
+type Sec = 'gunluk' | 'topluluk' | 'ekipman';
+const SECS: { id: Sec; key: TKey }[] = [{ id: 'gunluk', key: 'mo.journal' }, { id: 'topluluk', key: 'cm.tab' }, { id: 'ekipman', key: 'mo.tackle' }];
 
 /** Log tab: catches and the angler's own gear. Settings, values, sources live behind the gear icon; rules in the Fish tab. */
 export default function More() {
@@ -28,6 +29,7 @@ export default function More() {
     <div className="stack">
       <div className="seg seg-top">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
       {s === 'gunluk' && <Journal />}
+      {s === 'topluluk' && <Community onLog={() => setS('gunluk')} />}
       {s === 'ekipman' && <Tackle />}
     </div>
   );
