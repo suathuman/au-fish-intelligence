@@ -8,6 +8,7 @@ import { Guide, Notify, Reliability, Sources } from '../features/More';
 import ProfileEditor from './ProfileEditor';
 import Plans from './Plans';
 import ShareApp from './ShareApp';
+import Wallet from './Wallet';
 
 type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
@@ -36,6 +37,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <div className="row"><h2>{t('set.title')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
         <div className="stack">
           <ProfileEditor />
+          <Wallet />
           <div className="set-blk"><span className="thp-l">{t('set.lang')}</span><LangPicker /></div>
           <ThemePicker />
           <ul className="pn-list set-list">

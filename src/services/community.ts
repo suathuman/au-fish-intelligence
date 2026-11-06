@@ -2,6 +2,7 @@
 export interface Author { id: string; name: string; photo: string | null; verified: boolean }
 export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; author?: Author }
 export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean }
+export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled'; plan: 'yearly' | 'monthly' | null; until: number | null }
 
 const TOK = 'aufish:session';
 const tok = () => { try { return localStorage.getItem(TOK); } catch { return null; } };
@@ -16,21 +17,29 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return b as T;
 }
 
-let cfg: Promise<{ enabled: boolean; google: string | null }> | null = null;
-export const communityConfig = () => (cfg ??= fetch('/api/auth/config').then((r) => (r.ok ? r.json() : { enabled: false, google: null })).catch(() => ({ enabled: false, google: null })));
+export interface Config { enabled: boolean; google: string | null; billing?: boolean; paywall?: boolean }
+const OFF: Config = { enabled: false, google: null, billing: false, paywall: false };
+let cfg: Promise<Config> | null = null;
+export const communityConfig = () => (cfg ??= fetch('/api/auth/config').then((r) => (r.ok ? r.json() : OFF)).catch(() => OFF));
 
 let me: Me | null = null;
+let sub: Sub = { status: 'none', plan: null, until: null };
 export const getMe = () => me;
+export const getSub = () => sub;
+export const entitled = () => sub.status === 'trial' || sub.status === 'active' || sub.status === 'past_due';
 const emit = () => window.dispatchEvent(new Event(EVT));
 export const onMe = (f: () => void) => { window.addEventListener(EVT, f); return () => window.removeEventListener(EVT, f); };
 export async function loadMe(): Promise<Me | null> {
   if (!tok()) { me = null; return null; }
-  try { me = (await call<{ user: Me }>('/api/me')).user; } catch (e) { if ((e as { status?: number }).status === 401) setTok(null); me = null; }
+  try { const r = await call<{ user: Me; sub?: Sub }>('/api/me'); me = r.user; sub = r.sub ?? sub; } catch (e) { if ((e as { status?: number }).status === 401) setTok(null); me = null; }
   emit(); return me;
 }
 export async function signInGoogle(credential: string): Promise<Me> {
   const r = await call<{ user: Me; token: string }>('/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential }) });
-  setTok(r.token); me = r.user; emit(); return r.user;
+  setTok(r.token); me = r.user;
+  const ref = pendingRef();
+  if (ref) { try { await claimRef(ref); } catch { /* shown in the wallet */ } clearRef(); }
+  await loadMe(); return r.user;
 }
 export async function signOut() { try { await call('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ } setTok(null); me = null; emit(); }
 export async function updateMe(f: { name: string; phone: string; showPhone: boolean; spot: string; photo?: Blob | null }) {
@@ -60,3 +69,20 @@ export function loadGsi(): Promise<void> {
     document.head.appendChild(s);
   }));
 }
+
+// ---------------- referral + wallet + subscription ----------------
+const REF = 'aufish:ref';
+/** A link like /r/SUAT12 stores the code for sign-up and cleans the address bar. */
+export function captureRef() {
+  const m = /^\/r\/([A-Za-z0-9]{4,16})\/?$/.exec(location.pathname);
+  if (!m) return;
+  try { localStorage.setItem(REF, m[1]!.toUpperCase()); } catch { /* ignore */ }
+  history.replaceState(null, '', '/');
+}
+export const pendingRef = () => { try { return localStorage.getItem(REF); } catch { return null; } };
+export const clearRef = () => { try { localStorage.removeItem(REF); } catch { /* ignore */ } };
+export interface Wallet { code: string; link: string; availableRp: number; pendingRp: number; minOrderRp: number; friends: { name: string; status: string }[]; activeFriends: number; monthlyRp: number; canClaim: boolean }
+export const wallet = () => call<Wallet>('/api/wallet');
+export const claimRef = (code: string) => call('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
+export async function startTrial(plan: 'yearly' | 'monthly') { const r = await call<{ url: string }>('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) }); location.href = r.url; }
+export async function manageSub() { const r = await call<{ url: string }>('/api/billing/portal', { method: 'POST' }); location.href = r.url; }

@@ -127,7 +127,7 @@ function Grid({ items, onOpen, t }: { items: Shown[]; onOpen: (s: Shown) => void
 }
 
 /** Sign-in sheet: asked only when the angler wants to share. Google only receives a sign-in; we keep name + email. */
-function SignIn({ clientId, onDone, onClose }: { clientId: string; onDone: () => void; onClose: () => void }) {
+export function SignIn({ clientId, onDone, onClose }: { clientId: string; onDone: () => void; onClose: () => void }) {
   const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState('');

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { communityConfig, getMe, getSub, manageSub, onMe, startTrial } from '../services/community';
+import { SignIn } from '../features/Community';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { IcCheck } from './icons';
@@ -13,6 +15,19 @@ export default function Plans() {
   const p = useProfile();
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
   const name = firstName(p);
+  const [cfg, setCfg] = useState<{ billing?: boolean; google: string | null }>({ google: null });
+  const [me, setMe] = useState(getMe());
+  const [signIn, setSignIn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { communityConfig().then(setCfg); return onMe(() => setMe(getMe())); }, []);
+  const sub = getSub();
+  const on = !!cfg.billing;
+  const go = async () => {
+    if (!me) return setSignIn(true);
+    setBusy(true); setErr('');
+    try { await startTrial(plan); } catch { setErr(t('pro.fail')); setBusy(false); }
+  };
   return (
     <div className="pro">
       <div className="pro-head">
@@ -36,8 +51,17 @@ export default function Plans() {
       </div>
       <p className="pro-value">{t('pro.value')}</p>
       <ul className="pro-feat">{FEATURES.map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}</ul>
-      <button className="btn pro-cta" disabled aria-describedby="pro-soon">{t('pro.cta', { n: TRIAL_DAYS })}</button>
-      <p id="pro-soon" className="pn-legend">{t('pro.soon')}</p>
+      <ol className="pro-tl">
+        <li><b>{t('pro.tl.today')}</b><span>{t('pro.tl.todayB')}</span></li>
+        <li><b>{t('pro.tl.day5')}</b><span>{t('pro.tl.day5B')}</span></li>
+        <li><b>{t('pro.tl.day7')}</b><span>{t('pro.tl.day7B', { v: plan === 'yearly' ? `${chf(PLANS.yearly.chf)} / ${t('pro.year')}` : `${chf(PLANS.monthly.chf)} / ${t('pro.month')}` })}</span></li>
+      </ol>
+      {on && (sub.status === 'trial' || sub.status === 'active' || sub.status === 'past_due')
+        ? <button className="btn pro-cta" onClick={() => manageSub().catch(() => setErr(t('pro.fail')))}>{t('pro.manage')}</button>
+        : <button className="btn pro-cta" disabled={!on || busy} aria-describedby="pro-soon" onClick={go}>{t('pro.cta', { n: TRIAL_DAYS })}</button>}
+      {err && <p className="alert alert-dikkat small">{err}</p>}
+      {!on && <p id="pro-soon" className="pn-legend">{t('pro.soon')}</p>}
+      {signIn && cfg.google && <SignIn clientId={cfg.google} onDone={() => { setSignIn(false); }} onClose={() => setSignIn(false)} />}
       <p className="pn-legend">{t('pro.terms', { n: TRIAL_DAYS })}</p>
     </div>
   );

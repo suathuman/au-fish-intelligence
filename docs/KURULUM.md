@@ -44,23 +44,38 @@ Uygulama bunlar olmadan da çalışır: Topluluk sekmesi senin profilini göster
 - **Google Play Console** hesabı: play.google.com/console. Tek seferlik kayıt ücretini oradan kontrol et.
 - Abonelikte servis ücreti ilk günden %15.
 
-## 3. Ödeme
+## 3. Ödeme (Stripe) – kod hazır, anahtarları sen gireceksin
 
-**Fiyatlar** (senin kararın):
-- Yıllık **CHF 90**, yani ayda CHF 7.50
-- Aylık **CHF 14.95**
-- Herkese **7 gün ücretsiz**
+Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abonelik durumu, %15 tavsiye cüzdanı, iade olunca kazancın geri alınması ve cüzdanla sipariş.
 
-**Stripe:** Tavsiye linkinden ve web sitesinden gelenler için. Mağaza komisyonu olmaz, yalnızca Stripe işlem ücreti kesilir.
+1. **Stripe → Products:** "AU Fish Pro" ürünü, iki fiyat:
+   - **CHF 90 yıllık** (recurring yearly)
+   - **CHF 14.95 aylık** (recurring monthly)
+   - Fiyat ID'lerini kopyala (`price_…`).
+2. **Stripe → Settings → Payment methods:** Kart, Apple Pay, Google Pay ve TWINT'i aç.
+3. **Stripe → Developers → Webhooks → Add endpoint**
+   - URL: `https://au-fish-intelligence.pages.dev/api/billing/webhook`
+   - Olaylar: `checkout.session.completed`, `invoice.paid`, `charge.refunded`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Signing secret'ı (`whsec_…`) kopyala.
+4. **Stripe → Settings → Billing → Customer portal:** Aç. İptal butonu orada.
+5. **Cloudflare → Pages → Variables and Secrets:**
+   - `STRIPE_SECRET_KEY` (önce test anahtarı `sk_test_…`)
+   - `STRIPE_WEBHOOK_SECRET`
+   - `STRIPE_PRICE_YEARLY`
+   - `STRIPE_PRICE_MONTHLY`
+6. **Önce test modunda dene:** Ayarlar → AU Fish Pro → "7 gün ücretsiz başla". Stripe'ın test kartıyla dene. Sonra canlı anahtarlara geç.
+7. **Herkesi deneme ekranından geçirmek için:** `PAYWALL` = `on`. Bunu ancak ödeme canlıda çalışınca aç. Kapatmak için değeri sil.
 
-**Mağaza:** App Store ve Google Play'de aynı abonelik uygulama içi satın almayla satılmak zorunda. Bu yüzden iki yol birlikte olacak.
+**Deneme hatırlatması:** Uygulama "5. gün hatırlatırız" diyor. Stripe'ın deneme bitiş e-postası ayarını kontrol et (nicht verifiziert: ayarın tam adını ve gün sayısını görmedim). Bildirimle hatırlatmayı mağaza sürümüyle ben bağlayacağım.
 
-**Uygulamada:** Ödeme ekranı (Ayarlar → AU Fish Pro) hazır ama kapalı. `src/lib/plans.ts` dosyasındaki `PAYWALL` ancak ödeme canlıya geçince `true` yapılır. Kimse ödeyemeden kilitlenmesin diye böyle bıraktım.
+**Davet linki:** `https://au-fish-intelligence.pages.dev/r/KOD`. Uygulamanın adı ve alan adı belli olunca linkler kendiliğinden o adresi kullanır. Bunun için Cloudflare'de `APP_URL` = yeni adres değişkenini ekle.
 
-**İndirim gösterimi:** Yalnızca gerçek fiyatlarla yapılır.
-- Yıllık plan, gerçekten satılan aylık planla karşılaştırılır: 12 × 14.95 = CHF 179.40 → **−%49**.
-- Uydurma bir "eski fiyat" ya da her kullanıcıda yeniden başlayan sayaç kullanılmaz. SECO'nun bilgi notuna göre (PBV Madde 16) karşılaştırma fiyatı yalnızca gerçekten uygulanmış bir fiyat olabilir.
-- Gerçek bir kampanya istersen bitiş tarihi herkes için aynı olmalı. Örnek: "31.01.2027'ye kadar kurucu fiyatı".
+**Siparişler:**
+- Cüzdanı yeten kişi sipariş verebilir (en az CHF 30).
+- Siparişleri şimdilik `/api/admin/orders` adresinden yalnızca sen görürsün (giriş yapmış olarak). Yönetim ekranı sonra gelecek.
+- Kartla tamamlama (cüzdan yetmezse) Stripe canlıya geçince eklenecek.
+
+**Hukuk:** Tavsiye sistemini (UWG Madde 3 F.1 bent r) ve kullanım şartlarını (iade, garanti, cüzdan kuralları) yayından önce bir avukata kontrol ettir.
 
 ## 4. Bildirimler (isimle)
 

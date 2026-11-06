@@ -16,7 +16,10 @@ import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
-import { communityConfig, loadMe } from './services/community';
+import { captureRef, communityConfig, loadMe } from './services/community';
+import Gate from './components/Gate';
+
+captureRef();
 
 const TABS = [
   { id: 'panel', key: 'tab.panel', Icon: IcOverview },
@@ -68,6 +71,7 @@ function Shell() {
         </main>
         <HourSheet />
         {settings && <Settings onClose={() => setSettings(false)} />}
+        {!welcome && <Gate />}
         {welcome && <Welcome onMap={() => { setWelcome(false); setTab('harita'); }} onClose={() => setWelcome(false)} />}
         {tab !== 'diger' && <QuickCatch />}
         <nav className="tabs">

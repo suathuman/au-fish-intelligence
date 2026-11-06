@@ -8,26 +8,33 @@
  *  - users can delete their account and all posts (also an App Store requirement).
  */
 
+import { billing } from './billing';
+
 // ---- minimal Cloudflare binding types (no extra dependency) ----
 export interface D1Stmt { bind(...v: unknown[]): D1Stmt; first<T = Record<string, unknown>>(): Promise<T | null>; all<T = Record<string, unknown>>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
 export interface D1 { prepare(q: string): D1Stmt; batch(s: D1Stmt[]): Promise<unknown> }
 export interface R2Obj { body: ReadableStream; httpMetadata?: { contentType?: string } }
 export interface R2 { put(k: string, v: ArrayBuffer, o?: { httpMetadata?: { contentType?: string } }): Promise<unknown>; get(k: string): Promise<R2Obj | null>; delete(k: string | string[]): Promise<void> }
-export interface Env { DB?: D1; MEDIA?: R2; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string }
+export interface Env { DB?: D1; MEDIA?: R2; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string;
+  STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; PAYWALL?: string; APP_URL?: string }
 
-const J = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
+export const J = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
-const err = (status: number, error: string) => J({ error }, status);
+export const err = (status: number, error: string) => J({ error }, status);
 
-const now = () => Date.now();
+export const now = () => Date.now();
 const b64url = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b instanceof Uint8Array ? b : new Uint8Array(b)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
-const rid = (n = 16) => b64url(crypto.getRandomValues(new Uint8Array(n)));
+export const rid = (n = 16) => b64url(crypto.getRandomValues(new Uint8Array(n)));
 const sha = async (s: string) => b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
-const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '');
+export const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '');
 
 export const SCHEMA = `
-CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, google_sub TEXT UNIQUE, email TEXT, name TEXT NOT NULL, photo_key TEXT, phone TEXT, show_phone INTEGER NOT NULL DEFAULT 0, spot TEXT, verified INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, google_sub TEXT UNIQUE, email TEXT, name TEXT NOT NULL, photo_key TEXT, phone TEXT, show_phone INTEGER NOT NULL DEFAULT 0, spot TEXT, verified INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL,
+  ref_code TEXT UNIQUE, referred_by TEXT, stripe_customer TEXT UNIQUE, sub_status TEXT NOT NULL DEFAULT 'none', sub_plan TEXT, sub_until INTEGER);
+CREATE TABLE IF NOT EXISTS ledger (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, amount_rp INTEGER NOT NULL, kind TEXT NOT NULL, source TEXT, friend_id TEXT, created INTEGER NOT NULL, available_at INTEGER NOT NULL, UNIQUE (kind, source, user_id));
+CREATE INDEX IF NOT EXISTS ledger_user ON ledger(user_id);
+CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, items TEXT NOT NULL, total_rp INTEGER NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS posts (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, species TEXT NOT NULL, caught_on TEXT NOT NULL, place TEXT, lake TEXT, img_key TEXT NOT NULL, created INTEGER NOT NULL, hidden INTEGER NOT NULL DEFAULT 0, reports INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS posts_created ON posts(created DESC);
@@ -79,15 +86,16 @@ function tokenFrom(req: Request): string | null {
 }
 const cookie = (tok: string, maxAge: number) => `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
-interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number }
-async function currentUser(env: Env, req: Request): Promise<UserRow | null> {
+export interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number;
+  ref_code?: string | null; referred_by?: string | null; stripe_customer?: string | null; sub_status?: string; sub_plan?: string | null; sub_until?: number | null }
+export async function currentUser(env: Env, req: Request): Promise<UserRow | null> {
   const tok = tokenFrom(req);
   if (!tok || !env.DB) return null;
   const s = await env.DB.prepare('SELECT user_id, expires FROM sessions WHERE token_hash = ?').bind(await sha(tok)).first<{ user_id: string; expires: number }>();
   if (!s || s.expires < now()) return null;
   return env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(s.user_id).first<UserRow>();
 }
-const isAdmin = (env: Env, u: UserRow | null) => !!u?.email && (env.ADMIN_EMAILS ?? '').toLowerCase().split(',').map((x) => x.trim()).includes(u.email.toLowerCase());
+export const isAdmin = (env: Env, u: UserRow | null) => !!u?.email && (env.ADMIN_EMAILS ?? '').toLowerCase().split(',').map((x) => x.trim()).includes(u.email.toLowerCase());
 const media = (k: string | null) => (k ? `/api/media/${k}` : null);
 const publicUser = (u: UserRow, self = false) => ({
   id: u.id, name: u.name, photo: media(u.photo_key), spot: u.spot, verified: !!u.verified,
@@ -115,11 +123,13 @@ let schemaReady = false;
 export async function community(req: Request, env: Env, path: string[]): Promise<Response> {
   const [area, a1, a2] = path;
   const enabled = !!(env.DB && env.MEDIA && env.GOOGLE_CLIENT_ID);
-  if (area === 'auth' && a1 === 'config') return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID : null });
+  const billingOn = !!(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_YEARLY && env.STRIPE_PRICE_MONTHLY);
+  if (area === 'auth' && a1 === 'config') return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID : null, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on' });
   if (!enabled) return err(503, 'community not enabled on this host yet');
   const DB = env.DB!, MEDIA = env.MEDIA!;
   if (!schemaReady) { await DB.batch(SCHEMA.split(';').map((q) => q.trim()).filter(Boolean).map((q) => DB.prepare(q))); schemaReady = true; }
   const m = req.method;
+  if (['wallet', 'referral', 'billing', 'orders', 'admin'].includes(area ?? '')) return billing(req, env, path);
 
   // POST /api/auth/google {credential}
   if (area === 'auth' && a1 === 'google' && m === 'POST') {
@@ -162,7 +172,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   // /api/me
   if (area === 'me') {
     if (!me) return err(401, 'not signed in');
-    if (m === 'GET') return J({ user: publicUser(me, true), admin: isAdmin(env, me) });
+    if (m === 'GET') return J({ user: publicUser(me, true), admin: isAdmin(env, me), sub: { status: me.sub_status ?? 'none', plan: me.sub_plan ?? null, until: me.sub_until ?? null } });
     if (m === 'PUT') {
       const ct = req.headers.get('content-type') ?? '';
       let photoKey = me.photo_key;

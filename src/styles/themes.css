@@ -248,3 +248,34 @@
 .gs-bar{height:8px;border-radius:999px;background:rgba(127,127,127,.18);overflow:hidden}
 .gs-bar i{display:block;height:100%;background:linear-gradient(90deg,#0a84ff,#30c48d)}
 .tk-shop{margin-top:8px;width:100%}
+/* wallet */
+.wal{display:grid;gap:10px;padding:14px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#0a84ff 10%,var(--card,#fff)),color-mix(in srgb,#30c48d 12%,var(--card,#fff)))}
+.wal p{margin:0}
+.wal-h{display:flex;justify-content:space-between;align-items:center}
+.wal-bal{font-size:22px;font-weight:800}
+.wal-code{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wal-code b{font-size:20px;letter-spacing:.06em}
+.wal-code .btn{margin-left:auto}
+.wal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.wal-stats div{display:grid;gap:2px;padding:8px 4px;border-radius:12px;background:var(--bg)}
+.wal-stats span{font-size:11px;color:var(--mut)}
+.wal-fr{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.wal-fr li{display:flex;justify-content:space-between;font-size:14px}
+.wal-claim{display:flex;gap:6px}
+.wal-claim input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--bg);color:var(--fg);font:inherit;text-transform:uppercase}
+/* trial timeline + gate */
+.pro-tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--acc);display:grid;gap:10px}
+.pro-tl li{display:grid;gap:2px;position:relative}
+.pro-tl li::before{content:'';position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--bg)}
+.pro-tl span{font-size:13px;color:var(--mut)}
+.gate{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px}
+.gate-in{max-width:520px;margin:0 auto;display:grid;gap:14px}
+.gate-kicker{margin:8px 0 0;font-size:15px;font-weight:700}
+.gate-live{display:grid;gap:2px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#0a84ff,#30c48d);color:#fff}
+.gate-live b{font-size:24px}
+.wal{min-width:0;max-width:100%;box-sizing:border-box}
+.wal>*{min-width:0}
+.wal-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wal-stats b,.wal-stats span{overflow-wrap:anywhere}
+.wal p{overflow-wrap:anywhere}
+.wal-claim input::placeholder{text-transform:none}

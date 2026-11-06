@@ -1,0 +1,207 @@
+/**
+ * Subscription (Stripe, web), referral wallet and gear orders.
+ * Off until the owner sets STRIPE_* (subscription) — the wallet and codes work as soon as accounts are on.
+ *
+ * Referral rules (see the plan doc): the referrer earns 15 % of every payment the invited friend actually makes,
+ * one level only, held 14 days before it can be spent, reversed on refund; the friend gets CHF 5 on their first payment.
+ * Credit is never paid out as cash: it is spent on gear orders (minimum CHF 30).
+ */
+import { GEAR, SHOP_MIN_CHF } from '../../src/data/gear';
+import { J, err, now, rid, clean, currentUser, isAdmin, type D1, type Env, type UserRow } from './community';
+
+export const REF_PCT = 0.15;
+export const WELCOME_RP = 500;
+export const HOLD_DAYS = 14;
+export const CODE_WINDOW_DAYS = 7;
+const DAY = 86400e3;
+
+// ---------------- codes ----------------
+const ascii = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
+export async function ensureCode(DB: D1, u: UserRow): Promise<string> {
+  if (u.ref_code) return u.ref_code;
+  const base = (ascii(u.name).slice(0, 5) || 'FISCH').padEnd(4, 'X');
+  for (let i = 0; i < 20; i++) {
+    const code = base + String(10 + Math.floor(Math.random() * 90));
+    const taken = await DB.prepare('SELECT 1 FROM users WHERE ref_code = ?').bind(code).first();
+    if (!taken) { await DB.prepare('UPDATE users SET ref_code = ? WHERE id = ?').bind(code, u.id).run(); return code; }
+  }
+  const code = base + rid(3).toUpperCase().replace(/[^A-Z0-9]/g, '7');
+  await DB.prepare('UPDATE users SET ref_code = ? WHERE id = ?').bind(code, u.id).run();
+  return code;
+}
+
+/** Attach an invite code to a new account. Returns an error code or null. */
+export async function claimCode(DB: D1, u: UserRow, raw: string): Promise<string | null> {
+  const code = clean(raw, 16).toUpperCase();
+  if (!/^[A-Z0-9]{4,16}$/.test(code)) return 'code';
+  if (u.referred_by) return 'already';
+  if (now() - u.created > CODE_WINDOW_DAYS * DAY) return 'too_late';
+  if (u.sub_status === 'active') return 'already_paying';
+  const r = await DB.prepare('SELECT id, google_sub, stripe_customer FROM users WHERE ref_code = ?').bind(code).first<{ id: string; google_sub: string | null; stripe_customer: string | null }>();
+  if (!r) return 'unknown';
+  if (r.id === u.id || (r.google_sub && r.google_sub === u.google_sub)) return 'self';
+  await DB.prepare('UPDATE users SET referred_by = ? WHERE id = ?').bind(r.id, u.id).run();
+  return null;
+}
+
+// ---------------- wallet ----------------
+export async function balances(DB: D1, userId: string) {
+  const rows = (await DB.prepare('SELECT amount_rp, available_at FROM ledger WHERE user_id = ?').bind(userId).all<{ amount_rp: number; available_at: number }>()).results;
+  const t = now();
+  // a reversal carries the release date of what it reverses, so it nets out in the same bucket
+  const available = rows.filter((r) => r.available_at <= t).reduce((a, r) => a + r.amount_rp, 0);
+  const pending = rows.filter((r) => r.available_at > t).reduce((a, r) => a + r.amount_rp, 0);
+  return { available: Math.max(0, available), pending: Math.max(0, pending) };
+}
+
+// ---------------- Stripe ----------------
+async function stripe(env: Env, path: string, form: Record<string, string>) {
+  const r = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${env.STRIPE_SECRET_KEY}`, 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(form).toString(),
+  });
+  const j = (await r.json()) as Record<string, unknown>;
+  if (!r.ok) throw new Error(String((j.error as { message?: string })?.message ?? r.status));
+  return j;
+}
+
+/** Stripe-Signature: t=<ts>,v1=<hex hmac of "<ts>.<body>">; 5-minute tolerance. */
+export async function verifyStripe(body: string, header: string | null, secret: string, at = Date.now()): Promise<boolean> {
+  if (!header) return false;
+  const parts = Object.fromEntries(header.split(',').map((p) => p.split('=') as [string, string]));
+  const ts = Number(parts.t);
+  const sigs = header.split(',').filter((p) => p.startsWith('v1=')).map((p) => p.slice(3));
+  if (!ts || !sigs.length || Math.abs(at / 1000 - ts) > 300) return false;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${ts}.${body}`)));
+  const hex = [...mac].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return sigs.some((s) => s.length === hex.length && [...s].reduce((d, c, i) => d | (c.charCodeAt(0) ^ hex.charCodeAt(i)), 0) === 0);
+}
+
+/** Credit the referrer (15 %) and the friend's welcome bonus for one paid invoice. Idempotent per invoice. */
+export async function creditPayment(DB: D1, friend: UserRow, invoiceId: string, amountRp: number) {
+  if (!friend.referred_by || amountRp <= 0) return;
+  const at = now();
+  await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, friend_id, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(rid(10), friend.referred_by, Math.round(amountRp * REF_PCT), 'referral', invoiceId, friend.id, at, at + HOLD_DAYS * DAY).run();
+  const had = await DB.prepare("SELECT 1 FROM ledger WHERE user_id = ? AND kind = 'welcome'").bind(friend.id).first();
+  if (!had) await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, friend_id, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(rid(10), friend.id, WELCOME_RP, 'welcome', invoiceId, friend.referred_by, at, at + HOLD_DAYS * DAY).run();
+}
+/** Refund: reverse everything credited for that invoice. */
+export async function reversePayment(DB: D1, invoiceId: string) {
+  const rows = (await DB.prepare("SELECT user_id, amount_rp, kind, friend_id, available_at FROM ledger WHERE source = ? AND kind IN ('referral', 'welcome')").bind(invoiceId).all<{ user_id: string; amount_rp: number; kind: string; friend_id: string; available_at: number }>()).results;
+  for (const r of rows) await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, friend_id, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(rid(10), r.user_id, -r.amount_rp, 'reversal', `${r.kind}:${invoiceId}`, r.friend_id, now(), r.available_at).run();
+}
+
+// ---------------- router ----------------
+export async function billing(req: Request, env: Env, path: string[]): Promise<Response> {
+  const [area, a1] = path;
+  const DB = env.DB!;
+  const m = req.method;
+  const stripeOn = !!(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_YEARLY && env.STRIPE_PRICE_MONTHLY);
+  const app = env.APP_URL ?? new URL(req.url).origin;
+
+  // Stripe webhook (no session)
+  if (area === 'billing' && a1 === 'webhook' && m === 'POST') {
+    if (!env.STRIPE_WEBHOOK_SECRET) return err(503, 'webhook not configured');
+    const body = await req.text();
+    if (!(await verifyStripe(body, req.headers.get('stripe-signature'), env.STRIPE_WEBHOOK_SECRET))) return err(400, 'bad signature');
+    const ev = JSON.parse(body) as { type: string; data: { object: Record<string, unknown> } };
+    const o = ev.data.object;
+    const byCustomer = (c: unknown) => (typeof c === 'string' ? DB.prepare('SELECT * FROM users WHERE stripe_customer = ?').bind(c).first<UserRow>() : Promise.resolve(null));
+    if (ev.type === 'checkout.session.completed') {
+      const uid = String(o.client_reference_id ?? '');
+      if (uid && typeof o.customer === 'string') await DB.prepare("UPDATE users SET stripe_customer = ?, sub_status = CASE WHEN sub_status = 'active' THEN 'active' ELSE 'trial' END WHERE id = ?").bind(o.customer, uid).run();
+    } else if (ev.type === 'invoice.paid') {
+      const u = await byCustomer(o.customer);
+      const amount = Number(o.amount_paid ?? 0);
+      if (u) {
+        if (amount > 0) await DB.prepare("UPDATE users SET sub_status = 'active' WHERE id = ?").bind(u.id).run();
+        await creditPayment(DB, u, String(o.id), amount);
+      }
+    } else if (ev.type === 'charge.refunded') {
+      const inv = typeof o.invoice === 'string' ? o.invoice : null;
+      if (inv) await reversePayment(DB, inv);
+    } else if (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.deleted') {
+      const u = await byCustomer(o.customer);
+      if (u) {
+        const st = String(o.status ?? '');
+        const status = ev.type === 'customer.subscription.deleted' ? 'canceled' : st === 'trialing' ? 'trial' : st === 'active' ? 'active' : st === 'past_due' || st === 'unpaid' ? 'past_due' : 'canceled';
+        const until = Number(o.current_period_end ?? (o.items as { data?: { current_period_end?: number }[] })?.data?.[0]?.current_period_end ?? 0) * 1000 || null;
+        const interval = (o.items as { data?: { price?: { recurring?: { interval?: string } } }[] })?.data?.[0]?.price?.recurring?.interval;
+        await DB.prepare('UPDATE users SET sub_status = ?, sub_until = ?, sub_plan = COALESCE(?, sub_plan) WHERE id = ?').bind(status, until, interval === 'year' ? 'yearly' : interval === 'month' ? 'monthly' : null, u.id).run();
+      }
+    }
+    return J({ received: true });
+  }
+
+  const me = await currentUser(env, req);
+  if (!me) return err(401, 'not signed in');
+
+  if (area === 'wallet' && m === 'GET') {
+    const code = await ensureCode(DB, me);
+    const b = await balances(DB, me.id);
+    const friends = (await DB.prepare('SELECT name, sub_status, sub_plan FROM users WHERE referred_by = ? ORDER BY created DESC LIMIT 200').bind(me.id).all<{ name: string; sub_status: string; sub_plan: string | null }>()).results;
+    const active = friends.filter((f) => f.sub_status === 'active');
+    const perMonthRp = active.reduce((a, f) => a + (f.sub_plan === 'yearly' ? 0 : Math.round(1495 * REF_PCT)), 0);
+    return J({
+      code, link: `${app}/r/${code}`, availableRp: b.available, pendingRp: b.pending, minOrderRp: SHOP_MIN_CHF * 100,
+      friends: friends.map((f) => ({ name: f.name.split(/\s+/)[0], status: f.sub_status })), activeFriends: active.length, monthlyRp: perMonthRp,
+      canClaim: !me.referred_by && now() - me.created <= CODE_WINDOW_DAYS * DAY && me.sub_status !== 'active',
+    });
+  }
+  if (area === 'referral' && m === 'POST') {
+    const b = (await req.json().catch(() => ({}))) as { code?: string };
+    const e = await claimCode(DB, me, String(b.code ?? ''));
+    return e ? err(400, e) : J({ ok: true });
+  }
+
+  if (area === 'billing' && a1 === 'checkout' && m === 'POST') {
+    if (!stripeOn) return err(503, 'billing not configured');
+    const b = (await req.json().catch(() => ({}))) as { plan?: string };
+    const price = b.plan === 'monthly' ? env.STRIPE_PRICE_MONTHLY! : env.STRIPE_PRICE_YEARLY!;
+    const form: Record<string, string> = {
+      mode: 'subscription', 'line_items[0][price]': price, 'line_items[0][quantity]': '1',
+      'subscription_data[trial_period_days]': '7', 'subscription_data[metadata][user_id]': me.id,
+      payment_method_collection: 'always', client_reference_id: me.id,
+      success_url: `${app}/?trial=started`, cancel_url: `${app}/?trial=cancelled`, locale: 'auto',
+    };
+    if (me.stripe_customer) form.customer = me.stripe_customer; else if (me.email) form.customer_email = me.email;
+    const s = await stripe(env, 'checkout/sessions', form);
+    return J({ url: s.url });
+  }
+  if (area === 'billing' && a1 === 'portal' && m === 'POST') {
+    if (!stripeOn || !me.stripe_customer) return err(400, 'no subscription');
+    const s = await stripe(env, 'billing_portal/sessions', { customer: me.stripe_customer, return_url: app });
+    return J({ url: s.url });
+  }
+
+  // gear orders paid with wallet credit (any remainder by card comes with checkout later)
+  if (area === 'orders' && !a1 && m === 'POST') {
+    const b = (await req.json().catch(() => ({}))) as { items?: { id: string; qty: number }[]; address?: Record<string, unknown> };
+    const items = (b.items ?? []).filter((x) => GEAR.some((g) => g.id === x.id) && Number.isInteger(x.qty) && x.qty > 0 && x.qty <= 20);
+    if (!items.length) return err(400, 'items');
+    const totalRp = Math.round(items.reduce((a, x) => a + GEAR.find((g) => g.id === x.id)!.chf * 100 * x.qty, 0));
+    if (totalRp < SHOP_MIN_CHF * 100) return err(400, 'minimum');
+    const ad = b.address ?? {};
+    const address = { name: clean(ad.name, 80), street: clean(ad.street, 120), zip: clean(ad.zip, 10), city: clean(ad.city, 60), phone: clean(ad.phone, 20) };
+    if (!address.name || !address.street || !/^\d{4}$/.test(address.zip) || !address.city) return err(400, 'address');
+    const bal = await balances(DB, me.id);
+    if (bal.available < totalRp) return J({ error: 'needs_payment', missingRp: totalRp - bal.available }, 402);
+    const id = rid(8);
+    await DB.batch([
+      DB.prepare('INSERT INTO orders (id, user_id, items, total_rp, address, status, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, me.id, JSON.stringify(items), totalRp, JSON.stringify(address), 'new', now()),
+      DB.prepare('INSERT INTO ledger (id, user_id, amount_rp, kind, source, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(rid(10), me.id, -totalRp, 'order', id, now(), now()),
+    ]);
+    return J({ order: { id, totalRp, status: 'new' } }, 201);
+  }
+  if (area === 'admin' && a1 === 'orders' && m === 'GET') {
+    if (!isAdmin(env, me)) return err(403, 'forbidden');
+    const rows = (await DB.prepare('SELECT o.*, u.name AS u_name, u.email AS u_email FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.created DESC LIMIT 200').all()).results;
+    return J({ orders: rows.map((r) => ({ ...r, items: JSON.parse(String(r.items)), address: JSON.parse(String(r.address)) })) });
+  }
+  return err(404, 'not found');
+}
