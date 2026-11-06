@@ -7,7 +7,8 @@ import SpotBar from './components/SpotBar';
 import { HourSheet } from './components/sheets';
 import QuickCatch from './components/QuickCatch';
 import { useAge } from './components/ui';
-import { IcBook, IcFish, IcMap, IcOverview, IcRefresh, IcWind } from './components/icons';
+import { IcBook, IcFish, IcGear, IcMap, IcOverview, IcRefresh, IcWind } from './components/icons';
+import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
 import Fishing from './features/Fishing';
@@ -30,6 +31,7 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('panel');
   const data = useAppDataProvider();
   const [welcome, setWelcome] = useState(() => !welcomed());
+  const [settings, setSettings] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
@@ -43,9 +45,12 @@ function Shell() {
             <div className="brand">AU Fish</div>
             <div className="sub">{data.lastRefresh ? t('app.updated', { age: age(data.lastRefresh) }) : t('app.loading')} · {t('app.auto')}</div>
           </div>
-          <button className="icon-btn" onClick={data.refresh} disabled={data.refreshing} aria-label={t('app.refresh')}>
-            <span className={data.refreshing ? 'spin' : ''}><IcRefresh /></span>
-          </button>
+          <div className="top-r">
+            <button className="icon-btn" onClick={data.refresh} disabled={data.refreshing} aria-label={t('app.refresh')}>
+              <span className={data.refreshing ? 'spin' : ''}><IcRefresh /></span>
+            </button>
+            <button className="icon-btn" onClick={() => setSettings(true)} aria-label={t('set.title')}><IcGear /></button>
+          </div>
         </header>
         {needRefresh && <div className="banner">{t('app.newVersion')} <button onClick={() => updateServiceWorker(true)}>{t('app.update')}</button></div>}
         {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
@@ -59,6 +64,7 @@ function Shell() {
           </ErrorBoundary>
         </main>
         <HourSheet />
+        {settings && <Settings onClose={() => setSettings(false)} />}
         {welcome && <Welcome onMap={() => { setWelcome(false); setTab('harita'); }} onClose={() => setWelcome(false)} />}
         {tab !== 'diger' && <QuickCatch />}
         <nav className="tabs">

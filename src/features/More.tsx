@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
-import LangPicker from '../components/LangPicker';
-import ThemePicker from '../components/ThemePicker';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import Journal from './Journal';
@@ -19,45 +17,23 @@ import { pushSupported, isStandalone, currentSub, enablePush, disablePush, saveP
 import { spNameKey } from '../components/day';
 import { IcCheck } from '../components/icons';
 
-type Sec = 'gunluk' | 'bildirim' | 'rehber' | 'kurallar' | 'ekipman' | 'guvenilirlik' | 'kaynaklar';
-const SECS: { id: Sec; key: TKey }[] = [
-  { id: 'gunluk', key: 'mo.journal' }, { id: 'rehber', key: 'mo.guide' }, { id: 'bildirim', key: 'mo.notify' }, { id: 'kurallar', key: 'mo.rules' },
-  { id: 'ekipman', key: 'mo.tackle' }, { id: 'guvenilirlik', key: 'mo.reliability' }, { id: 'kaynaklar', key: 'mo.sources' },
-];
+type Sec = 'gunluk' | 'ekipman';
+const SECS: { id: Sec; key: TKey }[] = [{ id: 'gunluk', key: 'mo.journal' }, { id: 'ekipman', key: 'mo.tackle' }];
 
+/** Log tab: catches and the angler's own gear. Settings, values, sources live behind the gear icon; rules in the Fish tab. */
 export default function More() {
   const { t } = useI18n();
   const [s, setS] = useState<Sec>('gunluk');
-  // sections that need a server feature are only shown where the host provides it (no dead buttons)
-  const [off, setOff] = useState<Sec[]>([]);
-  useEffect(() => {
-    let alive = true;
-    Promise.all([fetch('/api/push').then((r) => r.ok).catch(() => false), fetch('/api/verification').then((r) => r.ok).catch(() => false)])
-      .then(([push, ver]) => { if (alive) setOff([...(push ? [] : ['bildirim' as Sec]), ...(ver ? [] : ['guvenilirlik' as Sec])]); });
-    return () => { alive = false; };
-  }, []);
-  const secs = SECS.filter((x) => !off.includes(x.id));
   return (
     <div className="stack">
-      <LangSwitch />
-      <ThemePicker />
-      <div className="chips">{secs.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
+      <div className="seg seg-top">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
       {s === 'gunluk' && <Journal />}
-      {s === 'bildirim' && !off.includes('bildirim') && <Notify />}
-      {s === 'rehber' && <Guide />}
-      {s === 'kurallar' && <Rules />}
       {s === 'ekipman' && <Tackle />}
-      {s === 'guvenilirlik' && !off.includes('guvenilirlik') && <Reliability />}
-      {s === 'kaynaklar' && <Sources />}
     </div>
   );
 }
 
-function LangSwitch() {
-  return <LangPicker />;
-}
-
-function Rules() {
+export function Rules() {
   const { t } = useI18n();
   const app = useApp();
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
@@ -75,7 +51,7 @@ function Rules() {
   );
 }
 
-function Tackle() {
+export function Tackle() {
   const { t } = useI18n();
   const txt: Record<string, [TKey, TKey]> = { 'bigl-perch': ['rod.bigl', 'rod.biglFor'], 'caperlan-wxm500': ['rod.wxm', 'rod.wxmFor'] };
   return (
@@ -93,7 +69,7 @@ function Tackle() {
   );
 }
 
-function Reliability() {
+export function Reliability() {
   const { t } = useI18n();
   const [st, setSt] = useState<{ loading: boolean; err?: string; rows?: VerifyRow[]; snaps?: number; obs?: number }>({ loading: true });
   useEffect(() => {
@@ -124,7 +100,7 @@ function Reliability() {
   );
 }
 
-function Sources() {
+export function Sources() {
   const app = useApp();
   const { t } = useI18n();
   return (
@@ -145,7 +121,7 @@ function Sources() {
   );
 }
 
-function Notify() {
+export function Notify() {
   const { t, lang } = useI18n();
   const [on, setOn] = useState<boolean | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(() => { try { return JSON.parse(localStorage.getItem('aufish:push-prefs') ?? '') as Prefs; } catch { return { storm: true, daily: true }; } });
@@ -179,7 +155,7 @@ function Notify() {
   );
 }
 
-function Guide() {
+export function Guide() {
   const { t } = useI18n();
   const kmh = t('u.kmh');
   const row = (k: string, g: string, o: string, b: string) => (

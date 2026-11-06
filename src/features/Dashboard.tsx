@@ -10,7 +10,7 @@ import { latestValid, maxGustSince } from '../services/meteoswiss';
 import { moonPhaseIndex } from '../lib/moon';
 import { dayScore } from '../fishing/engine';
 import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
-import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey, tempRange } from '../components/day';
+import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey, tempRange, ranges, rangeTxt } from '../components/day';
 import { DepthProfile } from '../components/sheets';
 import TargetCard from '../components/TargetCard';
 import BiteCard from '../components/BiteCard';
@@ -89,6 +89,14 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
             {(() => { const dh = (hoursByDay.find((x) => x.date === d.date)?.items ?? []).filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; }); const all = hoursByDay.find((x) => x.date === d.date)?.items ?? []; const hs = dh.length ? dh : all; const c = blockCode(hs); return <WxIcon code={c} night={!dh.length && hs.length > 0 && isNight(hs[0].t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(c))} />; })()}
             <span className={`sc t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}{k === bestIdx && <i />}</span>
             {(() => {
+              // best window of the day (≥ 65), the one holding the day's best hour
+              const good = ranges(d.items, (h) => !h.blocked && h.score >= 65);
+              const bestT = d.items.filter((h) => !h.blocked).sort((a, b) => b.score - a.score)[0]?.t;
+              const bh = bestT != null ? zurichParts(bestT).hour : null;
+              const win = good.find((r) => bh != null && bh >= r.from && bh < r.to) ?? good[0];
+              return <span className="win">{win ? rangeTxt(win) : '\u00a0'}</span>;
+            })()}
+            {(() => {
               // daytime weather (07–19) so a rainy or gusty day is visible before tapping it
               const dh = (hoursByDay.find((x) => x.date === d.date)?.items ?? []).filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; });
               const mm = dh.reduce((a, h) => a + (h.precip ?? 0), 0), g = Math.max(0, ...dh.map((h) => h.windGust ?? 0));
@@ -132,6 +140,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
           })()}
 
           <div className="pn-tl"><DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} /></div>
+          <p className="pn-legend pn-legend-hero"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
 
           <div className="pn-now">
             <div className="pn-stat">
@@ -161,7 +170,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
 
       {sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}
 
-      {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} />}
+      {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} species={tgt} />}
 
       {sel && (
         <section className="pn-sec">
@@ -196,28 +205,12 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         </section>
       )}
 
-      <section className="pn-sec">
-        <div className="pn-h"><h2>{t('d.week')}</h2></div>
-        <ul className="pn-list">
-          {days.map((d, k) => (
-            <li key={d.date}>
-              <button className={`pn-week ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
-                <span className="pn-wd"><b>{dayName(d.date)}</b>{k === bestIdx && <i>{t('d.bestTag')}</i>}</span>
-                <span className="pn-wt"><DayTimeline date={d.date} items={d.items} compact /></span>
-                <span className={`pn-ws t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="pn-legend"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
-      </section>
-
       <PotentialSpots hour={(top ? f?.hours.find((h) => h.t === top.t) : null) ?? f?.hours[app.hourIdx] ?? null} species={top?.species ?? present[0] ?? 'egli'} />
 
-      <section className="pn-sec">
-        <div className="pn-h"><h2>{t('d.depth')}</h2></div>
+      <details className="pn-sec pn-fold">
+        <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
         <div className="pn-panel"><DepthProfile /></div>
-      </section>
+      </details>
 
       <details className="pn-src">
         <summary>{t('d.sources')}</summary>

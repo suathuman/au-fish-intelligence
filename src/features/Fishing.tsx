@@ -9,6 +9,7 @@ import { TECHNIQUES, rodById } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
 import Guide from './Guide';
+import { Rules } from './More';
 import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey, useLakeSpecies } from '../components/day';
 
 export default function Fishing() {
@@ -19,7 +20,7 @@ export default function Fishing() {
   const [pick, setSp] = useState<SpeciesId>('egli');
   // only species documented for this lake; fall back to the first one when the lake changes
   const sp: SpeciesId = present.includes(pick) ? pick : present[0] ?? 'egli';
-  const [view, setView] = useState<'days' | 'guide'>('days');
+  const [view, setView] = useState<'days' | 'guide' | 'rules'>('days');
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, 7), [list]);
   const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
@@ -28,9 +29,11 @@ export default function Fishing() {
     <div className="seg seg-top">
       <button className={view === 'days' ? 'on' : ''} onClick={() => setView('days')}>{t('fi.tabHours')}</button>
       <button className={view === 'guide' ? 'on' : ''} onClick={() => setView('guide')}>{t('tab.guide')}</button>
+      <button className={view === 'rules' ? 'on' : ''} onClick={() => setView('rules')}>{t('mo.rules')}</button>
     </div>
   );
   if (view === 'guide') return <div className="stack">{switcher}<Guide /></div>;
+  if (view === 'rules') return <div className="stack">{switcher}<Rules /></div>;
   return (
     <div className="stack">
       {switcher}

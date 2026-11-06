@@ -9,7 +9,8 @@ import { cantonOf, distanceM, type Spot } from '../services/spots';
 import { resolveRegion, findLake, type Region } from '../region/region';
 import { searchPlaces, type Place } from '../services/search';
 import { RegionFacts } from '../components/RegionCard';
-import { IcStar, IcClose, IcHeart, IcLocate, IcSearch } from '../components/icons';
+import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav } from '../components/icons';
+import { navUrl } from '../lib/nav';
 
 const WMTS = (layer: string, ext: string) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
 interface Pick { lat: number; lng: number; depth: number | null; grid: string | null; canton: string | null | 'checking'; region: Region | null }
@@ -257,6 +258,7 @@ export default function MapView() {
             <input placeholder={pick.region?.lake ? t('m.autoName', { lake: pick.region.lake.name }) : t('m.namePh')} value={name} onChange={(e) => setName(e.target.value)} />
             <div className="btnrow" style={{ marginTop: 0 }}>
               <button className="btn" style={{ flex: 1 }} onClick={() => addSpot(false)} disabled={!inCH(pick)}>{t('m.save')}</button>
+              <a className="nav-btn" href={navUrl(pick.lat, pick.lng)} target="_blank" rel="noreferrer" aria-label={t('nav.go')} title={t('nav.go')}><IcNav size={18} /></a>
               <button className="btn-ghost heartbtn" onClick={() => addSpot(true)} disabled={!inCH(pick)} aria-label={t('fav.add')}><IcHeart size={18} /></button>
             </div>
           </div>
@@ -269,6 +271,7 @@ export default function MapView() {
             <button className={`linkbtn ${s.id === app.spot.id ? 'on' : ''}`} onClick={() => { app.selectSpot(s.id); map.current?.setView([s.lat, s.lng], 17); }}>{s.builtin ? t('spot.main') : s.name}</button>
             <span className="btnrow" style={{ marginTop: 0 }}>
               <button className={`heart ${s.fav ? 'on' : ''}`} onClick={() => app.toggleFav(s.id)} aria-label={s.fav ? t('fav.remove') : t('fav.add')}><IcHeart size={18} filled={!!s.fav} /></button>
+              <a className="nav-btn sm" href={navUrl(s.lat, s.lng)} target="_blank" rel="noreferrer" aria-label={t('nav.go')} title={t('nav.go')}><IcNav size={16} /></a>
               {!s.builtin && <button className="btn-ghost small" onClick={() => app.removeSpot(s.id)}>{t('m.delete')}</button>}
             </span>
           </div>

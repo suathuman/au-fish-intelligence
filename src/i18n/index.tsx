@@ -6,7 +6,7 @@ import { DICTS, translate, type Lang, type Vars } from './core';
 export { DICTS, translate, type Lang, type Vars };
 export const LOCALES: Record<Lang, string> = { de: 'de-CH', fr: 'fr-CH', it: 'it-CH', en: 'en-GB', pt: 'pt-PT', sq: 'sq-AL', es: 'es-ES', sh: 'hr-HR', tr: 'tr-TR' };
 export const LANG_NAMES: Record<Lang, string> = { de: 'Deutsch', fr: 'Français', it: 'Italiano', en: 'English', pt: 'Português', sq: 'Shqip', es: 'Español', sh: 'Bosanski · Hrvatski · Srpski', tr: 'Türkçe' };
-export const LANG_FLAGS: Record<Lang, string> = { de: '🇨🇭', fr: '🇫🇷', it: '🇮🇹', en: '🇬🇧', pt: '🇵🇹', sq: '🇦🇱', es: '🇪🇸', sh: '🇧🇦🇭🇷🇷🇸', tr: '🇹🇷' };
+export const LANG_FLAGS: Record<Lang, string> = { de: '🇩🇪', fr: '🇫🇷', it: '🇮🇹', en: '🇬🇧', pt: '🇵🇹', sq: '🇦🇱', es: '🇪🇸', sh: '🇧🇦🇭🇷🇷🇸', tr: '🇹🇷' };
 /** Order in the picker: national languages first, then by number of speakers in Switzerland (BFS 2023). */
 export const LANG_ORDER: Lang[] = ['de', 'fr', 'it', 'en', 'pt', 'sq', 'es', 'sh', 'tr'];
 export type T = (k: TKey, v?: Vars) => string;

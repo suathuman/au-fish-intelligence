@@ -5,6 +5,7 @@ import { SourceLine, WindArrow, fmt } from '../components/ui';
 import { fmtTime, zurichParts } from '../lib/time';
 import { MODELS, modelLabel, weatherKey } from '../services/openmeteo';
 import { WxIcon, blockCode, isNight } from '../components/WxIcon';
+import TrendChart from '../components/TrendChart';
 import { dirKey, rateGust, rateRain, rateWind } from '../lib/ratings';
 import { useBestByHour, groupDays, useDayName, dayShort, daySlots, slotWeather } from '../components/day';
 import { IcChevron, IcDrop } from '../components/icons';
@@ -24,6 +25,10 @@ export default function Forecast() {
 
   return (
     <div className="pn">
+      <section className="pn-sec">
+        <div className="pn-h"><h2>{t('tr.title')}</h2></div>
+        <div className="pn-panel"><TrendChart hours={f.hours} /></div>
+      </section>
       {days.map((d) => {
         const all = slotWeather(d.items);
         return (

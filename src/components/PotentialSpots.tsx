@@ -6,7 +6,8 @@ import type { MergedHour } from '../services/openmeteo';
 import type { SpeciesId } from '../fishing/rules';
 import { scoreLevel, compassKey } from '../lib/ratings';
 import { spKey } from './day';
-import { IcChevron } from './icons';
+import { IcNav } from './icons';
+import { navUrl } from '../lib/nav';
 import { distanceM } from '../services/spots';
 
 const distTxt = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
@@ -56,16 +57,16 @@ export default function PotentialSpots({ hour, species }: { hour: MergedHour | n
             const lvl = scoreLevel(c.score.score, c.score.blocked);
             const why = c.score.factors.filter((f) => ['waves', 'onshore', 'depth'].includes(f.key)).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))[0];
             return (
-              <li key={`${c.lat},${c.lng}`}>
+              <li key={`${c.lat},${c.lng}`} className="pot-li">
                 <button className="pn-row pot-row" onClick={() => go(c)} aria-label={t('pot.go')}>
                   <span className={`dot l-${lvl}`} />
                   <span className="pn-row-main">
                     <b>{c.name || (c.kind === 'pier' ? t('bs.pier') : t('bs.shoreShort'))}{c.depth != null ? ` · ${t('bs.depth', { d: c.depth.toFixed(0) })}` : ''}</b>
                     <span>{distTxt(c.distM)} · {t('bs.faces', { dir: c.facing != null ? t(compassKey(c.facing)) : '—' })}{why ? ` · ${t(why.label)}` : ''}</span>
                   </span>
-                  <IcChevron size={16} className="muted" />
                   <span className={`pn-badge b-${lvl}`}>{c.score.blocked ? '—' : c.score.score}</span>
                 </button>
+                <a className="nav-btn" href={navUrl(c.lat, c.lng)} target="_blank" rel="noreferrer" aria-label={t('nav.go')} title={t('nav.go')}><IcNav size={18} /></a>
               </li>
             );
           })}

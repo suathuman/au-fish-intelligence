@@ -118,7 +118,7 @@ export default function Guide() {
         </ul>
       )}
 
-      <p className="pn-legend">{t('sg.rulesFrom', { lake: lake.name, stand: lake.stand })}</p>
+      <p className="pn-legend">{t('sg.rulesFrom', { lake: lake.name, stand: lake.stand, path: `${t('tab.fish')} › ${t('mo.rules')}` })}</p>
       <p className="pn-legend">{t('sg.general')} {lakeId === 'zurichsee' ? t('sg.catchSrc') : ''}</p>
     </div>
   );
