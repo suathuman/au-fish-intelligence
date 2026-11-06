@@ -24,6 +24,8 @@ export const communityConfig = () => (cfg ??= fetch('/api/auth/config').then((r)
 
 let me: Me | null = null;
 let sub: Sub = { status: 'none', plan: null, until: null };
+let admin = false;
+export const isAdminMe = () => admin;
 export const getMe = () => me;
 export const getSub = () => sub;
 export const entitled = () => sub.status === 'trial' || sub.status === 'active' || sub.status === 'past_due';
@@ -31,7 +33,7 @@ const emit = () => window.dispatchEvent(new Event(EVT));
 export const onMe = (f: () => void) => { window.addEventListener(EVT, f); return () => window.removeEventListener(EVT, f); };
 export async function loadMe(): Promise<Me | null> {
   if (!tok()) { me = null; return null; }
-  try { const r = await call<{ user: Me; sub?: Sub }>('/api/me'); me = r.user; sub = r.sub ?? sub; } catch (e) { if ((e as { status?: number }).status === 401) setTok(null); me = null; }
+  try { const r = await call<{ user: Me; sub?: Sub; admin?: boolean }>('/api/me'); me = r.user; sub = r.sub ?? sub; admin = !!r.admin; } catch (e) { if ((e as { status?: number }).status === 401) setTok(null); me = null; }
   emit(); return me;
 }
 export async function signInGoogle(credential: string): Promise<Me> {
@@ -86,3 +88,7 @@ export const wallet = () => call<Wallet>('/api/wallet');
 export const claimRef = (code: string) => call('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
 export async function startTrial(plan: 'yearly' | 'monthly') { const r = await call<{ url: string }>('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) }); location.href = r.url; }
 export async function manageSub() { const r = await call<{ url: string }>('/api/billing/portal', { method: 'POST' }); location.href = r.url; }
+export interface Address { name: string; street: string; zip: string; city: string; phone: string }
+export const placeOrder = (items: { id: string; qty: number }[], address: Address) => call<{ order: { id: string; totalRp: number } }>('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items, address }) });
+export interface AdminOrder { id: string; u_name: string; u_email: string | null; items: { id: string; qty: number }[]; total_rp: number; address: Address; status: string; created: number }
+export const adminOrders = () => call<{ orders: AdminOrder[] }>('/api/admin/orders').then((r) => r.orders);

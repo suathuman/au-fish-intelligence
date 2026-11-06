@@ -1,3 +1,5 @@
+import ShareApp from './ShareApp';
+import { firstName, useProfile } from '../lib/profile';
 import { speciesInLake } from '../fishing/species';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../hooks/useData';
@@ -27,6 +29,8 @@ export default function QuickCatch() {
     return () => window.removeEventListener('scroll', on);
   }, []);
   const [toast, setToast] = useState('');
+  const [ok, setOk] = useState(false);
+  const prof = useProfile();
   const last = (() => { try { return localStorage.getItem(LAST) ?? 'Egli'; } catch { return 'Egli'; } })();
 
   const save = async (species: string) => {
@@ -42,11 +46,11 @@ export default function QuickCatch() {
       try { localStorage.setItem(LAST, species); } catch { /* ignore */ }
       navigator.vibrate?.(25);
       app.reloadCatches();
-      setToast(t('qc.saved', { species: t(spNameKey(species)) }));
+      setToast(t('qc.saved', { species: t(spNameKey(species)) })); setOk(true);
     } catch (e) {
-      setToast(t('qc.failed', { e: e instanceof Error ? e.message : String(e) }));
+      setToast(t('qc.failed', { e: e instanceof Error ? e.message : String(e) })); setOk(false);
     }
-    setTimeout(() => setToast(''), 3500);
+    setTimeout(() => setToast(''), 7000);
     setOpen(false);
   };
 
@@ -61,7 +65,7 @@ export default function QuickCatch() {
       <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
         {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
       </button>
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {toast && <div className="toast qc-toast" role="status"><span>{toast}</span>{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
     </>
   );
 }

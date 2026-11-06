@@ -9,6 +9,7 @@ import ProfileEditor from './ProfileEditor';
 import Plans from './Plans';
 import ShareApp from './ShareApp';
 import Wallet from './Wallet';
+import AdminOrders from './AdminOrders';
 
 type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
@@ -38,6 +39,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <div className="stack">
           <ProfileEditor />
           <Wallet />
+          <AdminOrders />
           <div className="set-blk"><span className="thp-l">{t('set.lang')}</span><LangPicker /></div>
           <ThemePicker />
           <ul className="pn-list set-list">

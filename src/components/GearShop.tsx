@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import GearArt from './GearArt';
 import { IcClose } from './icons';
+import { getMe, onMe, placeOrder, wallet, type Address } from '../services/community';
 import { GEAR, PRICES_AS_OF, SETS, SHOP_MIN_CHF, decathlonSearch, gearById, lineTotal, type GearSet } from '../data/gear';
 
 const KEY = 'aufish:cart';
@@ -52,10 +53,22 @@ export function SetCard({ set, onAdded }: { set: GearSet; onAdded?: () => void }
 function CartView() {
   const { t } = useI18n();
   const c = useCart();
+  const [me, setMe] = useState(getMe());
+  const [credit, setCredit] = useState<number | null>(null);
+  const [form, setForm] = useState(false);
+  const [a, setA] = useState<Address>({ name: getMe()?.name ?? '', street: '', zip: '', city: '', phone: '' });
+  const [msg, setMsg] = useState('');
+  useEffect(() => onMe(() => setMe(getMe())), []);
+  useEffect(() => { if (me) wallet().then((w) => setCredit(w.availableRp)).catch(() => setCredit(null)); }, [me]);
+  const send = async () => {
+    try { await placeOrder(cartLines(c), a); saveCart({}); setForm(false); setMsg(t('shop.ordered')); }
+    catch { setMsg(t('shop.orderFail')); }
+  };
   const lines = cartLines(c);
-  if (!lines.length) return null;
+  if (!lines.length) return msg ? <p className="toast" role="status">{msg}</p> : null;
   const total = lineTotal(lines);
   const left = Math.max(0, Math.round((SHOP_MIN_CHF - total) * 100) / 100);
+  const enough = left === 0 && credit != null && credit >= Math.round(total * 100);
   return (
     <section className="gs-cart">
       <div className="gs-h"><b>{t('shop.cart')}</b><button className="btn-ghost small" onClick={() => saveCart({})}>{t('shop.clear')}</button></div>
@@ -69,8 +82,19 @@ function CartView() {
       <div className="gs-sum"><span>{t('shop.total')}</span><b>{chf2(total)}</b></div>
       <div className="gs-bar" role="progressbar" aria-valuemin={0} aria-valuemax={SHOP_MIN_CHF} aria-valuenow={Math.min(total, SHOP_MIN_CHF)}><i style={{ width: `${Math.min(100, (total / SHOP_MIN_CHF) * 100)}%` }} /></div>
       <p className="small">{left > 0 ? t('shop.left', { v: chf2(left) }) : t('shop.ready')}</p>
-      <button className="btn" disabled>{t('shop.order')}</button>
-      <p className="pn-legend">{t('shop.soon')}</p>
+      {credit != null && <p className="small">{t('shop.walletHas', { v: chf2(credit / 100) })}</p>}
+      {enough && form ? (
+        <div className="pf-form">
+          <label>{t('shop.a.name')}<input value={a.name} onChange={(e) => setA({ ...a, name: e.target.value })} autoComplete="name" /></label>
+          <label>{t('shop.a.street')}<input value={a.street} onChange={(e) => setA({ ...a, street: e.target.value })} autoComplete="street-address" /></label>
+          <span className="pf-row"><label>{t('shop.a.zip')}<input value={a.zip} onChange={(e) => setA({ ...a, zip: e.target.value })} inputMode="numeric" autoComplete="postal-code" maxLength={4} /></label>
+          <label>{t('shop.a.city')}<input value={a.city} onChange={(e) => setA({ ...a, city: e.target.value })} autoComplete="address-level2" /></label></span>
+          <label>{t('pf.phone')} <span className="muted small">({t('pf.optional')})</span><input value={a.phone} onChange={(e) => setA({ ...a, phone: e.target.value })} type="tel" autoComplete="tel" /></label>
+          <button className="btn" onClick={send}>{t('shop.payWallet', { v: chf2(total) })}</button>
+        </div>
+      ) : <button className="btn" disabled={!enough} onClick={() => setForm(true)}>{t('shop.order')}</button>}
+      {!enough && <p className="pn-legend">{t('shop.soon')}</p>}
+      {msg && <p className="small">{msg}</p>}
     </section>
   );
 }
