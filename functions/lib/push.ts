@@ -4,13 +4,13 @@
  *   POST   /api/push {subscription, prefs} → save / update (prefs: storm, daily, lang, name, spot, lat, lng)
  *   POST   /api/push?test=1 {subscription} → test message with the angler's name
  *   DELETE /api/push {endpoint}            → remove
- *   POST   /api/push/run  (x-cron-secret)  → hourly job: storm warning (max every 6 h) + at 19:00 tomorrow's best window
+ *   POST   /api/push/run  (GitHub OIDC token or x-cron-secret) → hourly job: storm warning (max every 6 h) + at 19:00 tomorrow's best window
  *          ?force=daily sends tomorrow's summary now (owner test)
  * The hourly call comes from .github/workflows/push.yml (Pages Functions have no cron of their own).
  */
 import type { D1 } from './community';
 import { J, err, clean } from './community';
-import { b64u, newVapid, sendPush, type Vapid } from './webpush';
+import { b64u, newVapid, sendPush, unb64u, type Vapid } from './webpush';
 import { buildForecastUrl, parseForecast, isThunder } from '../../src/services/openmeteo';
 import { scoreHour } from '../../src/fishing/engine';
 import { sunTimes } from '../../src/lib/sun';
@@ -18,7 +18,40 @@ import { zurichParts } from '../../src/lib/time';
 import { translate, type Lang } from '../../src/i18n/core';
 import type { TKey } from '../../src/i18n/tr';
 
-export interface PushEnv { DB?: D1; PUSH_CRON_SECRET?: string; PUSH_SUBJECT?: string }
+export interface PushEnv { DB?: D1; PUSH_CRON_SECRET?: string; PUSH_SUBJECT?: string; PUSH_REPO?: string; GH_JWKS_URL?: string }
+
+/**
+ * Who may start the hourly job: GitHub Actions of this repository, proven by GitHub's signed OIDC token
+ * (no shared secret to set up). PUSH_CRON_SECRET still works as an alternative.
+ */
+const GH_ISS = 'https://token.actions.githubusercontent.com';
+export const PUSH_AUD = 'bisszyt-push';
+let ghKeys: { at: number; url: string; keys: { kid: string; n: string; e: string }[] } | null = null;
+export async function verifyGithubOidc(token: string, repo: string, jwksUrl = GH_ISS + '/.well-known/jwks'): Promise<boolean> {
+  const p = token.split('.');
+  if (p.length !== 3) return false;
+  const dec = (x: string) => JSON.parse(new TextDecoder().decode(unb64u(x))) as Record<string, unknown>;
+  const head = dec(p[0]!);
+  if (head.alg !== 'RS256') return false;
+  if (!ghKeys || ghKeys.url !== jwksUrl || Date.now() - ghKeys.at > 3600e3) {
+    const r = await fetch(jwksUrl); if (!r.ok) return false;
+    ghKeys = { at: Date.now(), url: jwksUrl, keys: ((await r.json()) as { keys: { kid: string; n: string; e: string }[] }).keys };
+  }
+  const jwk = ghKeys.keys.find((k) => k.kid === head.kid);
+  if (!jwk) return false;
+  const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64u(p[2]!), new TextEncoder().encode(`${p[0]}.${p[1]}`)))) return false;
+  const c = dec(p[1]!);
+  const t = Date.now() / 1000;
+  return c.iss === GH_ISS && c.aud === PUSH_AUD && c.repository === repo && c.ref === 'refs/heads/main'
+    && typeof c.job_workflow_ref === 'string' && c.job_workflow_ref.startsWith(`${repo}/.github/workflows/push.yml@`)
+    && typeof c.exp === 'number' && c.exp > t && (typeof c.nbf !== 'number' || c.nbf <= t + 60);
+}
+async function cronAllowed(req: Request, env: PushEnv) {
+  if (env.PUSH_CRON_SECRET && req.headers.get('x-cron-secret') === env.PUSH_CRON_SECRET) return true;
+  const a = req.headers.get('authorization');
+  return !!a?.startsWith('Bearer ') && verifyGithubOidc(a.slice(7), env.PUSH_REPO || 'suathuman/au-fish-intelligence', env.GH_JWKS_URL).catch(() => false);
+}
 
 const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
@@ -88,7 +121,7 @@ export async function push(req: Request, env: PushEnv, path: string[]): Promise<
 
 /** Hourly job. Server-side scores have no water temperature or depth → the message says "about". */
 async function run(req: Request, env: PushEnv, DB: D1, v: Vapid, subject: string): Promise<Response> {
-  if (!env.PUSH_CRON_SECRET || req.headers.get('x-cron-secret') !== env.PUSH_CRON_SECRET) return err(401, 'no');
+  if (!(await cronAllowed(req, env))) return err(401, 'no');
   const subs = (await DB.prepare('SELECT * FROM push_subs WHERE storm = 1 OR daily = 1').all<Row>()).results;
   const now = Date.now();
   const local = zurichParts(now);

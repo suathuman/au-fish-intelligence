@@ -3,7 +3,8 @@ import { createRequire } from 'node:module';
 import { createECDH, randomBytes } from 'node:crypto';
 // @ts-expect-error no types
 import ece from 'http_ece';
-import { push } from '../functions/lib/push';
+import { push, verifyGithubOidc } from '../functions/lib/push';
+import { generateKeyPairSync, createSign } from 'node:crypto';
 import type { D1 } from '../functions/lib/community';
 
 // node:sqlite is loaded at runtime (vite cannot resolve it statically)
@@ -40,7 +41,18 @@ const forecast = {
   },
 };
 
+const gh = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const ghJwk = { ...gh.publicKey.export({ format: 'jwk' }), kid: 'gh1' };
+const ghToken = (over: Record<string, unknown> = {}) => {
+  const e = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const t = Math.floor(Date.now() / 1000);
+  const body = e({ iss: 'https://token.actions.githubusercontent.com', aud: 'bisszyt-push', repository: 'suathuman/au-fish-intelligence', ref: 'refs/heads/main',
+    job_workflow_ref: 'suathuman/au-fish-intelligence/.github/workflows/push.yml@refs/heads/main', nbf: t - 5, exp: t + 300, ...over });
+  const head = e({ alg: 'RS256', kid: 'gh1' });
+  return `${head}.${body}.${createSign('RSA-SHA256').update(`${head}.${body}`).sign(gh.privateKey).toString('base64url')}`;
+};
 vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+  if (String(url) === 'https://gh.test/jwks') return new Response(JSON.stringify({ keys: [ghJwk] }));
   if (String(url).startsWith('https://api.open-meteo.com/')) return new Response(JSON.stringify(forecast));
   if (String(url) === sub.endpoint) {
     if (gone) return new Response('', { status: 410 });
@@ -51,9 +63,26 @@ vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
   throw new Error('unexpected fetch ' + url);
 });
 
-const env = { DB: d1(), PUSH_CRON_SECRET: 's3cret' };
+const env = { DB: d1(), PUSH_CRON_SECRET: 's3cret', GH_JWKS_URL: 'https://gh.test/jwks' };
 const call = (path: string, method: string, body?: unknown, headers: Record<string, string> = {}) =>
   push(new Request('https://bisszyt.test/api/' + path, { method, headers: { 'content-type': 'application/json', ...headers }, body: body ? JSON.stringify(body) : undefined }), env, path.split('?')[0]!.split('/'));
+
+describe('GitHub OIDC for the hourly job', () => {
+  const R = 'suathuman/au-fish-intelligence', U = 'https://gh.test/jwks';
+  it('accepts this repo\'s push workflow on main', async () => expect(await verifyGithubOidc(ghToken(), R, U)).toBe(true));
+  it('rejects another repository', async () => expect(await verifyGithubOidc(ghToken({ repository: 'evil/fork' }), R, U)).toBe(false));
+  it('rejects another workflow', async () => expect(await verifyGithubOidc(ghToken({ job_workflow_ref: R + '/.github/workflows/ci.yml@refs/heads/main' }), R, U)).toBe(false));
+  it('rejects another branch', async () => expect(await verifyGithubOidc(ghToken({ ref: 'refs/heads/x' }), R, U)).toBe(false));
+  it('rejects wrong audience and expired tokens', async () => {
+    expect(await verifyGithubOidc(ghToken({ aud: 'other' }), R, U)).toBe(false);
+    expect(await verifyGithubOidc(ghToken({ exp: Math.floor(Date.now() / 1000) - 10 }), R, U)).toBe(false);
+  });
+  it('rejects a tampered token', async () => {
+    const [h, , sg] = ghToken().split('.');
+    const b = Buffer.from(JSON.stringify({ iss: 'https://token.actions.githubusercontent.com', aud: 'bisszyt-push', repository: R })).toString('base64url');
+    expect(await verifyGithubOidc(`${h}.${b}.${sg}`, R, U)).toBe(false);
+  });
+});
 
 describe('push notifications (Cloudflare)', () => {
   it('gives a stable VAPID key', async () => {
@@ -84,6 +113,10 @@ describe('push notifications (Cloudflare)', () => {
     const r2 = await (await call('push/run', 'POST', undefined, { 'x-cron-secret': 's3cret' })).json() as { sent: number };
     expect(r2.sent).toBe(got.filter((m) => m.tag === 'daily').length); // no second storm message
     expect(got.some((m) => m.tag === 'storm')).toBe(false);
+  });
+  it('hourly job also accepts the GitHub OIDC token', async () => {
+    expect((await call('push/run', 'POST', undefined, { authorization: 'Bearer ' + ghToken() })).status).toBe(200);
+    expect((await call('push/run', 'POST', undefined, { authorization: 'Bearer ' + ghToken({ repository: 'evil/fork' }) })).status).toBe(401);
   });
   it('drops a subscription the push service says is gone', async () => {
     gone = true;
