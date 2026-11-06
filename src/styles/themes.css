@@ -227,3 +227,24 @@
 .pf-acct{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line,rgba(127,127,127,.2));padding-top:8px}
 .pf-acct-b{display:flex;gap:6px;flex-wrap:wrap}
 .pf-acct .btn-ghost{padding:6px 10px;font-size:13px}
+/* gear shop */
+.gs-intro p{margin:4px 0 0}
+.gs-set,.gs-cart{display:grid;gap:10px;padding:14px;border-radius:18px;background:var(--card,rgba(127,127,127,.06))}
+.gs-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gs-h b{overflow-wrap:anywhere}
+.gs-tot{font-weight:800;white-space:nowrap}
+.gs-seg{margin:0}
+.gs-items,.gs-cl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gs-items li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.gs-items li svg{background:var(--bg);border-radius:12px;padding:2px}
+.gs-txt{display:grid;gap:2px;min-width:0}
+.gs-txt b{font-size:14px;overflow-wrap:anywhere}
+.gs-p{font-weight:700;white-space:nowrap;font-size:14px}
+.gs-cl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}
+.gs-cl li>span:first-child{overflow-wrap:anywhere}
+.gs-q{display:inline-flex;align-items:center;gap:6px}
+.gs-q button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line,rgba(127,127,127,.35));background:var(--bg);color:var(--fg);font-weight:800}
+.gs-sum{display:flex;justify-content:space-between;font-size:16px}
+.gs-bar{height:8px;border-radius:999px;background:rgba(127,127,127,.18);overflow:hidden}
+.gs-bar i{display:block;height:100%;background:linear-gradient(90deg,#0a84ff,#30c48d)}
+.tk-shop{margin-top:8px;width:100%}

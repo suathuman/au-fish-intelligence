@@ -4,7 +4,9 @@ import { SPECIES_TR } from '../fishing/engine';
 import { inClosedSeason, type SpeciesId } from '../fishing/rules';
 import { advise, type Rated } from '../fishing/advice';
 import type { TKey } from '../i18n/tr';
-import { RODS } from '../fishing/tackle';
+import { useState } from 'react';
+import { setForTech, lineTotal } from '../data/gear';
+import { SetSheet, chf2 } from './GearShop';
 import { sunTimes } from '../lib/sun';
 import { fmtTime } from '../lib/time';
 import { spKey, useLakeSpecies } from './day';
@@ -17,6 +19,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
   const { t } = useI18n();
   const f = app.forecast.data;
   const present = useLakeSpecies();
+  const [shop, setShop] = useState(false);
   const h = f?.hours.find((x) => x.t === t0);
   if (!f || !h) return null;
   const ranked = present.map((sp) => app.scores[sp].find((x) => x.t === t0)).filter((x): x is NonNullable<typeof x> => !!x).sort((a, b) => b.score - a.score);
@@ -31,7 +34,6 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
   const top = (a: Rated) => [...a.reasons].filter((x) => x.d > 0).sort((x, y) => y.d - x.d)[0] ?? null;
   const neg = (a: Rated) => [...a.reasons].filter((x) => x.d < 0).sort((x, y) => x.d - y.d)[0] ?? null;
   const fitCls = (n: number) => (n >= 70 ? 'c-iyi' : n >= 50 ? 'c-orta' : 'c-kotu');
-  const rod = adv.rodId ? RODS.find((r) => r.id === adv.rodId) : null;
   const lake = app.lakeInfo;
   const RULES = lake?.rules ?? [];
   const legal = (name: string) => RULES.find((r) => r.species === name);
@@ -63,7 +65,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
             </dl>
             <p className="small muted">{t(`techS.${adv.techniqueId}` as TKey)}</p>
             <p className="small muted">{t(`techR.${adv.techniqueId}` as TKey)}</p>
-            <p className="small">{rod ? t('bite.rodYours', { rod: rod.name }) : t('bite.rodGeneric', { range: `${adv.weightG[0]}–${adv.weightG[1]}` })}</p>
+            <p className="small">{t('bite.rodGeneric', { range: `${adv.weightG[0]}–${adv.weightG[1]}` })}</p>
           </div>
           <details className="bite-why">
             <summary>{t('bite.why')}</summary>
@@ -81,6 +83,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
               <ul className="tk-weak">{weak.map((a) => <li key={a.tech.id}><b className="small">{t(`tech.${a.tech.id}` as TKey)}</b> <span className="small muted">{neg(a) ? t(neg(a)!.key, neg(a)!.vars) : ''}</span></li>)}</ul>
             </details>
           )}
+          {(() => { const st = setForTech(adv.techniqueId); return st ? <><button className="btn-ghost tk-shop" onClick={() => setShop(true)}>{t('shop.openSet', { v: chf2(lineTotal(st.items)) })}</button>{shop && <SetSheet set={st} onClose={() => setShop(false)} />}</> : null; })()}
           <p className="small tk-free">{adv.natural === 'worm' ? t('tk.freeNatural') : t('tk.freeArtificial')}</p>
           {lake && (lake.free.detail || lake.gear) && (
             <details className="bite-why">

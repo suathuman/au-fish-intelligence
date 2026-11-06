@@ -3,13 +3,14 @@ import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
-import Journal from './Journal';
+import Journal, { MyRods } from './Journal';
+import { listRods } from '../services/rods';
 import Community from './Community';
+import GearShop from '../components/GearShop';
 import { LakeRules } from '../components/LakeRules';
 import { HealthCard } from '../components/Health';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
 import { TEMP_PREF, SPECIES_TR } from '../fishing/engine';
-import { RODS } from '../fishing/tackle';
 import { MODELS } from '../services/openmeteo';
 import type { VerifyRow } from '../services/verify';
 import { fmtLong } from '../lib/time';
@@ -55,17 +56,12 @@ export function Rules() {
 
 export function Tackle() {
   const { t } = useI18n();
-  const txt: Record<string, [TKey, TKey]> = { 'bigl-perch': ['rod.bigl', 'rod.biglFor'], 'caperlan-wxm500': ['rod.wxm', 'rod.wxmFor'] };
+  const [rods, setRods] = useState(() => listRods());
   return (
     <>
-      {RODS.map((r) => (
-        <Card key={r.id} title={r.name}>
-          <div className="row line"><span className="muted">{t('t.length')}</span><b>{r.lengthM.toFixed(2)} m</b></div>
-          <div className="row line"><span className="muted">{t('t.cast')}</span><b>{r.castMinG}–{r.castMaxG} g</b></div>
-          <p className="small">{t(txt[r.id][0])}</p>
-          <p className="small muted">{t('t.suits', { list: t(txt[r.id][1]) })}</p>
-        </Card>
-      ))}
+      <GearShop />
+      <h3 className="cm-h">{t('shop.myRods')}</h3>
+      <MyRods rods={rods} onChange={() => setRods(listRods())} />
       <p className="note">{t('t.note')}</p>
     </>
   );
