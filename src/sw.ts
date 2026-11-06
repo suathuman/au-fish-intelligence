@@ -12,7 +12,7 @@ precacheAndRoute(self.__WB_MANIFEST);
 clientsClaim();
 
 // App shell offline; /api is never answered from the SW (the app keeps its own labelled last-good copy).
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//, /^\/privacy\.html$/] }));
 // Depth grids: available offline after first load.
 registerRoute(({ url }) => url.pathname.startsWith('/bathy/'), new StaleWhileRevalidate({ cacheName: 'bathy', plugins: [new ExpirationPlugin({ maxEntries: 12 })] }));
 // Lake outlines and OSM spots (static reference data): offline after first use.

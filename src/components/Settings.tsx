@@ -57,6 +57,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
             ))}
           </ul>
           <ShareApp />
+          <a className="pn-legend set-priv" href="/privacy.html" target="_blank" rel="noreferrer">{t('set.privacy')}</a>
         </div>
       </div>
     </div>

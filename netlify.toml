@@ -37,4 +37,4 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "geolocation=(self), camera=(), microphone=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://wmts.geo.admin.ch; connect-src 'self' https://api.open-meteo.com https://api3.geo.admin.ch https://wmts.geo.admin.ch; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://wmts.geo.admin.ch; connect-src 'self' https://accounts.google.com/gsi/ https://api.open-meteo.com https://api3.geo.admin.ch https://wmts.geo.admin.ch; font-src 'self'; frame-src https://accounts.google.com/gsi/; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'"

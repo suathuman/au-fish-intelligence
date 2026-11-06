@@ -1,0 +1,62 @@
+/** Client for accounts + community posts (/api/auth, /api/me, /api/posts, /api/u). Off until the host enables it. */
+export interface Author { id: string; name: string; photo: string | null; verified: boolean }
+export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; author?: Author }
+export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean }
+
+const TOK = 'aufish:session';
+const tok = () => { try { return localStorage.getItem(TOK); } catch { return null; } };
+const setTok = (t: string | null) => { try { if (t) localStorage.setItem(TOK, t); else localStorage.removeItem(TOK); } catch { /* ignore */ } };
+const EVT = 'aufish-me';
+
+async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const t = tok();
+  const r = await fetch(path, { credentials: 'same-origin', ...init, headers: { ...(init.headers ?? {}), ...(t ? { authorization: `Bearer ${t}` } : {}) } });
+  const b = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error((b as { error?: string }).error ?? `HTTP ${r.status}`), { status: r.status });
+  return b as T;
+}
+
+let cfg: Promise<{ enabled: boolean; google: string | null }> | null = null;
+export const communityConfig = () => (cfg ??= fetch('/api/auth/config').then((r) => (r.ok ? r.json() : { enabled: false, google: null })).catch(() => ({ enabled: false, google: null })));
+
+let me: Me | null = null;
+export const getMe = () => me;
+const emit = () => window.dispatchEvent(new Event(EVT));
+export const onMe = (f: () => void) => { window.addEventListener(EVT, f); return () => window.removeEventListener(EVT, f); };
+export async function loadMe(): Promise<Me | null> {
+  if (!tok()) { me = null; return null; }
+  try { me = (await call<{ user: Me }>('/api/me')).user; } catch (e) { if ((e as { status?: number }).status === 401) setTok(null); me = null; }
+  emit(); return me;
+}
+export async function signInGoogle(credential: string): Promise<Me> {
+  const r = await call<{ user: Me; token: string }>('/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential }) });
+  setTok(r.token); me = r.user; emit(); return r.user;
+}
+export async function signOut() { try { await call('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ } setTok(null); me = null; emit(); }
+export async function updateMe(f: { name: string; phone: string; showPhone: boolean; spot: string; photo?: Blob | null }) {
+  const fd = new FormData();
+  fd.append('name', f.name); fd.append('phone', f.phone); fd.append('showPhone', String(f.showPhone)); fd.append('spot', f.spot);
+  if (f.photo) fd.append('photo', f.photo, 'avatar.jpg');
+  me = (await call<{ user: Me }>('/api/me', { method: 'PUT', body: fd })).user; emit(); return me;
+}
+export async function deleteAccount() { await call('/api/me', { method: 'DELETE' }); setTok(null); me = null; emit(); }
+export const listPosts = (before?: number) => call<{ posts: CPost[] }>(`/api/posts${before ? `?before=${before}` : ''}`).then((r) => r.posts);
+export const userProfile = (id: string) => call<{ user: Me; posts: CPost[] }>(`/api/u/${encodeURIComponent(id)}`);
+export async function createPost(p: { photo: Blob; species: string; caughtOn: string; place: string; lake: string }) {
+  const fd = new FormData();
+  fd.append('photo', p.photo, 'catch.jpg'); fd.append('species', p.species); fd.append('caughtOn', p.caughtOn); fd.append('place', p.place); fd.append('lake', p.lake);
+  return (await call<{ post: CPost }>('/api/posts', { method: 'POST', body: fd })).post;
+}
+export const reportPost = (id: string) => call(`/api/posts/${encodeURIComponent(id)}/report`, { method: 'POST' });
+export const deletePost = (id: string) => call(`/api/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Google Identity Services button (script loaded only when sign-in is enabled). */
+declare global { interface Window { google?: { accounts: { id: { initialize(o: { client_id: string; callback: (r: { credential: string }) => void; auto_select?: boolean }): void; renderButton(el: HTMLElement, o: Record<string, unknown>): void } } } } }
+let gsi: Promise<void> | null = null;
+export function loadGsi(): Promise<void> {
+  return (gsi ??= new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => res(); s.onerror = () => { gsi = null; rej(new Error('gsi')); };
+    document.head.appendChild(s);
+  }));
+}

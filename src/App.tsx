@@ -16,6 +16,7 @@ import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
+import { communityConfig, loadMe } from './services/community';
 
 const TABS = [
   { id: 'panel', key: 'tab.panel', Icon: IcOverview },
@@ -34,7 +35,7 @@ function Shell() {
   const [welcome, setWelcome] = useState(() => !welcomed());
   const [settings, setSettings] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
-  useEffect(() => { markActiveDay(); }, []);
+  useEffect(() => { markActiveDay(); communityConfig().then((c) => { if (c.enabled) loadMe(); }); }, []);
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
   });

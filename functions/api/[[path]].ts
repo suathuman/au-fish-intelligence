@@ -10,6 +10,7 @@ import level from '../../netlify/functions/level.mts';
 import observations from '../../netlify/functions/observations.mts';
 import { setStoreImpl, type LastGoodStore } from '../../netlify/lib/cache';
 import { json } from '../../netlify/lib/http';
+import { community, type Env as CEnv } from '../lib/community';
 
 interface KV { get(k: string, t: 'json'): Promise<unknown>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> }
 const mem = new Map<string, { data: unknown; savedAt: number }>();
@@ -40,10 +41,16 @@ const routes: Record<string, (r: Request) => Promise<Response> | Response> = {
   push: () => json({ error: 'notifications not available on this host yet' }, 503),
 };
 
-export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } }) => {
+const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media']);
+
+export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv }) => {
   setStoreImpl(makeStore(ctx.env.KV));
   const p = ctx.params.path;
-  const name = Array.isArray(p) ? p[0] : p;
+  const parts = Array.isArray(p) ? p : p ? [p] : [];
+  const name = parts[0];
+  if (name && COMMUNITY.has(name)) {
+    try { return await community(ctx.request, ctx.env, parts); } catch (e) { return json({ error: String(e instanceof Error ? e.message : e) }, 500); }
+  }
   const h = name ? routes[name] : undefined;
   if (!h) return json({ error: 'not found' }, 404);
   try { return await h(ctx.request); } catch (e) { return json({ error: String(e instanceof Error ? e.message : e) }, 500); }

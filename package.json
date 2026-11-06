@@ -39,6 +39,6 @@
     "workbox-precaching": "7.4.1",
     "workbox-routing": "7.4.1",
     "workbox-strategies": "7.4.1",
-    "wrangler": "^3.114.17"
+    "wrangler": "^3.114.0"
   }
 }
