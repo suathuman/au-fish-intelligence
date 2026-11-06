@@ -18,6 +18,7 @@ import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
 import { captureRef, communityConfig, loadMe } from './services/community';
 import Gate from './components/Gate';
+import TrialBanner from './components/TrialBanner';
 
 captureRef();
 
@@ -59,6 +60,7 @@ function Shell() {
           </div>
         </header>
         {needRefresh && <div className="banner">{t('app.newVersion')} <button onClick={() => updateServiceWorker(true)}>{t('app.update')}</button></div>}
+        <TrialBanner />
         {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>

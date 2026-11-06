@@ -100,6 +100,7 @@ export const claimRef = (code: string) => call('/api/referral', { method: 'POST'
 export async function startTrial(plan: 'yearly' | 'monthly') { const r = await call<{ url: string }>('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) }); location.href = r.url; }
 export async function manageSub() { const r = await call<{ url: string }>('/api/billing/portal', { method: 'POST' }); location.href = r.url; }
 export interface Address { name: string; street: string; zip: string; city: string; phone: string }
-export const placeOrder = (items: { id: string; qty: number }[], address: Address) => call<{ order: { id: string; totalRp: number } }>('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items, address }) });
+export const placeOrder = (items: { id: string; qty: number }[], address: Address) => call<{ order: { id: string; totalRp: number }; payUrl?: string }>('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items, address }) });
 export interface AdminOrder { id: string; u_name: string; u_email: string | null; items: { id: string; qty: number }[]; total_rp: number; address: Address; status: string; created: number }
+export const setOrderStatus = (id: string, status: 'new' | 'ordered' | 'shipped' | 'cancelled') => call(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status }) });
 export const adminOrders = () => call<{ orders: AdminOrder[] }>('/api/admin/orders').then((r) => r.orders);

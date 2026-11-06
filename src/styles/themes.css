@@ -326,3 +326,12 @@
 .pf-form textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--bg);color:var(--fg);font:inherit;font-weight:400;resize:vertical}
 .pf-row label{flex:1;min-width:0}
 .cm-me{background:none;border:0;color:var(--fg);font:inherit}
+.adm-st{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.adm-st button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.35));background:var(--bg);color:var(--fg)}
+.adm-st button.on{background:var(--fg);color:var(--bg)}
+.trial-b{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.adm-st{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.adm-st button{font:inherit;font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;color:inherit}
+.adm-st button.on{background:var(--accent,#2563eb);border-color:transparent;color:#fff}
+.trial-b{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 16px;padding:10px 12px;border-radius:12px;background:var(--card,rgba(127,127,127,.12));font-size:13px;line-height:1.35}
+.trial-b button{flex:none;font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;border:0;background:var(--accent,#2563eb);color:#fff}

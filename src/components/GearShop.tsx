@@ -3,7 +3,7 @@ import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import GearArt from './GearArt';
 import { IcClose } from './icons';
-import { getMe, onMe, placeOrder, wallet, type Address } from '../services/community';
+import { communityConfig, getMe, onMe, placeOrder, wallet, type Address } from '../services/community';
 import { GEAR, PRICES_AS_OF, SETS, SHOP_MIN_CHF, decathlonSearch, gearById, lineTotal, type GearSet } from '../data/gear';
 
 const KEY = 'aufish:cart';
@@ -58,17 +58,19 @@ function CartView() {
   const [form, setForm] = useState(false);
   const [a, setA] = useState<Address>({ name: getMe()?.name ?? '', street: '', zip: '', city: '', phone: '' });
   const [msg, setMsg] = useState('');
-  useEffect(() => onMe(() => setMe(getMe())), []);
+  const [billing, setBilling] = useState(false);
+  useEffect(() => { communityConfig().then((x) => setBilling(!!x.billing)); return onMe(() => setMe(getMe())); }, []);
   useEffect(() => { if (me) wallet().then((w) => setCredit(w.availableRp)).catch(() => setCredit(null)); }, [me]);
   const send = async () => {
-    try { await placeOrder(cartLines(c), a); saveCart({}); setForm(false); setMsg(t('shop.ordered')); }
+    try { const r = await placeOrder(cartLines(c), a); saveCart({}); setForm(false); if (r.payUrl) { location.href = r.payUrl; return; } setMsg(t('shop.ordered')); }
     catch { setMsg(t('shop.orderFail')); }
   };
   const lines = cartLines(c);
   if (!lines.length) return msg ? <p className="toast" role="status">{msg}</p> : null;
   const total = lineTotal(lines);
   const left = Math.max(0, Math.round((SHOP_MIN_CHF - total) * 100) / 100);
-  const enough = left === 0 && credit != null && credit >= Math.round(total * 100);
+  const enough = left === 0 && !!me && (billing || (credit != null && credit >= Math.round(total * 100)));
+  const cardPart = Math.max(0, Math.round(total * 100) - (credit ?? 0)) / 100;
   return (
     <section className="gs-cart">
       <div className="gs-h"><b>{t('shop.cart')}</b><button className="btn-ghost small" onClick={() => saveCart({})}>{t('shop.clear')}</button></div>
@@ -90,7 +92,7 @@ function CartView() {
           <span className="pf-row"><label>{t('shop.a.zip')}<input value={a.zip} onChange={(e) => setA({ ...a, zip: e.target.value })} inputMode="numeric" autoComplete="postal-code" maxLength={4} /></label>
           <label>{t('shop.a.city')}<input value={a.city} onChange={(e) => setA({ ...a, city: e.target.value })} autoComplete="address-level2" /></label></span>
           <label>{t('pf.phone')} <span className="muted small">({t('pf.optional')})</span><input value={a.phone} onChange={(e) => setA({ ...a, phone: e.target.value })} type="tel" autoComplete="tel" /></label>
-          <button className="btn" onClick={send}>{t('shop.payWallet', { v: chf2(total) })}</button>
+          <button className="btn" onClick={send}>{cardPart > 0 ? t('shop.payMixed', { w: chf2(total - cardPart), c: chf2(cardPart) }) : t('shop.payWallet', { v: chf2(total) })}</button>
         </div>
       ) : <button className="btn" disabled={!enough} onClick={() => setForm(true)}>{t('shop.order')}</button>}
       {!enough && <p className="pn-legend">{t('shop.soon')}</p>}

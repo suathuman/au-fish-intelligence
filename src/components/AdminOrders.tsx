@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
-import { adminOrders, getMe, isAdminMe, onMe, type AdminOrder } from '../services/community';
+import { adminOrders, getMe, isAdminMe, onMe, setOrderStatus, type AdminOrder } from '../services/community';
 import { gearById } from '../data/gear';
 import { fmtLong } from '../lib/time';
 
@@ -21,6 +21,9 @@ export default function AdminOrders() {
           <span className="small muted">{fmtLong(o.created)} · {o.u_email ?? ''}</span>
           <span className="small">{o.address.street}, {o.address.zip} {o.address.city}{o.address.phone ? ` · ${o.address.phone}` : ''}</span>
           <ul className="small">{o.items.map((i) => <li key={i.id}>{i.qty} × {gearById(i.id)?.name ?? i.id}</li>)}</ul>
+          <span className="adm-st">{(['new', 'ordered', 'shipped', 'cancelled'] as const).map((s) => (
+            <button key={s} className={o.status === s ? 'on' : ''} onClick={async () => { await setOrderStatus(o.id, s).catch(() => undefined); setList(list.map((x) => (x.id === o.id ? { ...x, status: s } : x))); }}>{t(`adm.st.${s}` as never)}</button>
+          ))}</span>
         </div>
       ))}
     </section>

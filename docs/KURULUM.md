@@ -55,7 +55,7 @@ Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abon
 2. **Stripe → Settings → Payment methods:** Kart, Apple Pay, Google Pay ve TWINT'i aç.
 3. **Stripe → Developers → Webhooks → Add endpoint**
    - URL: `https://au-fish-intelligence.pages.dev/api/billing/webhook`
-   - Olaylar: `checkout.session.completed`, `invoice.paid`, `charge.refunded`, `charge.dispute.created`, `customer.subscription.updated`, `customer.subscription.deleted`
+   - Olaylar: `checkout.session.completed`, `checkout.session.expired`, `invoice.paid`, `charge.refunded`, `charge.dispute.created`, `customer.subscription.updated`, `customer.subscription.deleted`
    - Signing secret'ı (`whsec_…`) kopyala.
 4. **Stripe → Settings → Billing → Customer portal:** Aç. İptal butonu orada.
 5. **Cloudflare → Pages → Variables and Secrets:**
@@ -73,7 +73,8 @@ Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abon
 **Siparişler:**
 - Cüzdanı yeten kişi sipariş verebilir (en az CHF 30).
 - Siparişleri şimdilik `/api/admin/orders` adresinden yalnızca sen görürsün (giriş yapmış olarak). Yönetim ekranı sonra gelecek.
-- Kartla tamamlama (cüzdan yetmezse) Stripe canlıya geçince eklenecek.
+- Cüzdan yetmezse kalan tutar kartla ödenir (Stripe açıkken). Ödeme yapılmazsa sipariş iptal edilir ve cüzdandan ayrılan kısım geri yüklenir.
+- Ayarlar'daki sipariş listesinde her siparişi "sipariş verildi", "gönderildi" ya da "iptal" olarak işaretleyebilirsin. İptalde cüzdan kısmı otomatik iade edilir.
 
 **Hukuk:** Tavsiye sistemini (UWG Madde 3 F.1 bent r) ve kullanım şartlarını (iade, garanti, cüzdan kuralları) yayından önce bir avukata kontrol ettir.
 

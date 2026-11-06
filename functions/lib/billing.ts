@@ -128,7 +128,20 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     const ev = JSON.parse(body) as { type: string; data: { object: Record<string, unknown> } };
     const o = ev.data.object;
     const byCustomer = (c: unknown) => (typeof c === 'string' ? DB.prepare('SELECT * FROM users WHERE stripe_customer = ?').bind(c).first<UserRow>() : Promise.resolve(null));
-    if (ev.type === 'checkout.session.completed') {
+    if (ev.type === 'checkout.session.completed' && o.mode === 'payment') {
+      // gear order: wallet part was reserved when the order was created; mark the card part paid
+      const orderId = String((o.metadata as { order_id?: string } | undefined)?.order_id ?? '');
+      if (orderId && o.payment_status === 'paid') await DB.prepare("UPDATE orders SET status = 'new' WHERE id = ? AND status = 'awaiting_payment'").bind(orderId).run();
+    } else if (ev.type === 'checkout.session.expired' && o.mode === 'payment') {
+      // abandoned card payment: cancel the order and give the reserved wallet part back
+      const orderId = String((o.metadata as { order_id?: string } | undefined)?.order_id ?? '');
+      const ord = orderId ? await DB.prepare("SELECT id, user_id FROM orders WHERE id = ? AND status = 'awaiting_payment'").bind(orderId).first<{ id: string; user_id: string }>() : null;
+      if (ord) {
+        await DB.prepare("UPDATE orders SET status = 'cancelled' WHERE id = ?").bind(ord.id).run();
+        const used = await DB.prepare("SELECT COALESCE(SUM(amount_rp), 0) AS s FROM ledger WHERE source = ? AND kind = 'order'").bind(ord.id).first<{ s: number }>();
+        if ((used?.s ?? 0) < 0) await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(rid(10), ord.user_id, -(used!.s), 'order_refund', ord.id, now(), now()).run();
+      }
+    } else if (ev.type === 'checkout.session.completed') {
       const uid = String(o.client_reference_id ?? '');
       if (uid && typeof o.customer === 'string') await DB.prepare("UPDATE users SET stripe_customer = ?, sub_status = CASE WHEN sub_status = 'active' THEN 'active' ELSE 'trial' END WHERE id = ?").bind(o.customer, uid).run();
     } else if (ev.type === 'invoice.paid') {
@@ -158,7 +171,7 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
       if (u) {
         const st = String(o.status ?? '');
         const status = ev.type === 'customer.subscription.deleted' ? 'canceled' : st === 'trialing' ? 'trial' : st === 'active' ? 'active' : st === 'past_due' || st === 'unpaid' ? 'past_due' : 'canceled';
-        const until = Number(o.current_period_end ?? (o.items as { data?: { current_period_end?: number }[] })?.data?.[0]?.current_period_end ?? 0) * 1000 || null;
+        const until = Number((st === 'trialing' ? o.trial_end : null) ?? o.current_period_end ?? (o.items as { data?: { current_period_end?: number }[] })?.data?.[0]?.current_period_end ?? 0) * 1000 || null;
         const interval = (o.items as { data?: { price?: { recurring?: { interval?: string } } }[] })?.data?.[0]?.price?.recurring?.interval;
         await DB.prepare('UPDATE users SET sub_status = ?, sub_until = ?, sub_plan = COALESCE(?, sub_plan) WHERE id = ?').bind(status, until, interval === 'year' ? 'yearly' : interval === 'month' ? 'monthly' : null, u.id).run();
       }
@@ -218,17 +231,41 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     const address = { name: clean(ad.name, 80), street: clean(ad.street, 120), zip: clean(ad.zip, 10), city: clean(ad.city, 60), phone: clean(ad.phone, 20) };
     if (!address.name || !address.street || !/^\d{4}$/.test(address.zip) || !address.city) return err(400, 'address');
     const bal = await balances(DB, me.id);
-    if (bal.available < totalRp) return J({ error: 'needs_payment', missingRp: totalRp - bal.available }, 402);
+    const useRp = Math.min(bal.available, totalRp);
+    const cardRp = totalRp - useRp;
+    if (cardRp > 0 && !stripeOn) return J({ error: 'needs_payment', missingRp: cardRp }, 402);
     const id = rid(8);
+    const st = cardRp > 0 ? 'awaiting_payment' : 'new';
     await DB.batch([
-      DB.prepare('INSERT INTO orders (id, user_id, items, total_rp, address, status, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, me.id, JSON.stringify(items), totalRp, JSON.stringify(address), 'new', now()),
-      DB.prepare('INSERT INTO ledger (id, user_id, amount_rp, kind, source, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(rid(10), me.id, -totalRp, 'order', id, now(), now()),
+      DB.prepare('INSERT INTO orders (id, user_id, items, total_rp, address, status, created) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, me.id, JSON.stringify(items), totalRp, JSON.stringify(address), st, now()),
+      ...(useRp > 0 ? [DB.prepare('INSERT INTO ledger (id, user_id, amount_rp, kind, source, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(rid(10), me.id, -useRp, 'order', id, now(), now())] : []),
     ]);
-    return J({ order: { id, totalRp, status: 'new' } }, 201);
+    if (cardRp === 0) return J({ order: { id, totalRp, status: 'new' } }, 201);
+    const s = await stripe(env, 'checkout/sessions', {
+      mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'chf', 'line_items[0][price_data][unit_amount]': String(cardRp),
+      'line_items[0][price_data][product_data][name]': `AU Fish – Bestellung ${id}`, 'metadata[order_id]': id, client_reference_id: me.id,
+      success_url: `${app}/?order=paid`, cancel_url: `${app}/?order=cancelled`, locale: 'auto',
+      ...(me.stripe_customer ? { customer: me.stripe_customer } : me.email ? { customer_email: me.email } : {}),
+    });
+    return J({ order: { id, totalRp, status: st, walletRp: useRp, cardRp }, payUrl: s.url }, 201);
+  }
+  if (area === 'admin' && a1 === 'orders' && path[2] && m === 'PUT') {
+    if (!isAdmin(env, me)) return err(403, 'forbidden');
+    const b = (await req.json().catch(() => ({}))) as { status?: string };
+    if (!['new', 'ordered', 'shipped', 'cancelled'].includes(String(b.status))) return err(400, 'status');
+    const o = await DB.prepare('SELECT * FROM orders WHERE id = ?').bind(path[2]).first<{ id: string; user_id: string; status: string }>();
+    if (!o) return err(404, 'not found');
+    await DB.prepare('UPDATE orders SET status = ? WHERE id = ?').bind(b.status, o.id).run();
+    // cancelling gives the wallet part back
+    if (b.status === 'cancelled' && o.status !== 'cancelled') {
+      const used = await DB.prepare("SELECT COALESCE(SUM(amount_rp), 0) AS s FROM ledger WHERE source = ? AND kind = 'order'").bind(o.id).first<{ s: number }>();
+      if ((used?.s ?? 0) < 0) await DB.prepare('INSERT OR IGNORE INTO ledger (id, user_id, amount_rp, kind, source, created, available_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(rid(10), o.user_id, -(used!.s), 'order_refund', o.id, now(), now()).run();
+    }
+    return J({ ok: true });
   }
   if (area === 'admin' && a1 === 'orders' && m === 'GET') {
     if (!isAdmin(env, me)) return err(403, 'forbidden');
-    const rows = (await DB.prepare('SELECT o.*, u.name AS u_name, u.email AS u_email FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.created DESC LIMIT 200').all()).results;
+    const rows = (await DB.prepare("SELECT o.*, u.name AS u_name, u.email AS u_email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.status != 'awaiting_payment' ORDER BY o.created DESC LIMIT 200").all()).results;
     return J({ orders: rows.map((r) => ({ ...r, items: JSON.parse(String(r.items)), address: JSON.parse(String(r.address)) })) });
   }
   return err(404, 'not found');
