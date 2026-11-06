@@ -176,6 +176,10 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       {sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}
 
       {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} species={tgt} />}
+      <details className="pn-sec pn-fold" open>
+        <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
+        <div className="pn-panel"><DepthProfile /></div>
+      </details>
 
       {sel && (
         <section className="pn-sec">
@@ -212,10 +216,6 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
 
       <PotentialSpots hour={(top ? f?.hours.find((h) => h.t === top.t) : null) ?? f?.hours[app.hourIdx] ?? null} species={top?.species ?? present[0] ?? 'egli'} />
 
-      <details className="pn-sec pn-fold">
-        <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
-        <div className="pn-panel"><DepthProfile /></div>
-      </details>
 
       <details className="pn-src">
         <summary>{t('d.sources')}</summary>

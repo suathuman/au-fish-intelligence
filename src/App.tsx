@@ -41,7 +41,12 @@ function Shell() {
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   useEffect(() => { markActiveDay(); communityConfig().then((c) => { if (c.enabled) loadMe(); }); }, []);
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
-    onRegisteredSW(_u, r) { if (r) setInterval(() => r.update(), 60 * 60e3); },
+    onRegisteredSW(_u, r) {
+      if (!r) return;
+      setInterval(() => r.update(), 60 * 60e3);
+      // iPhone home-screen apps resume instead of reloading: look for a new version each time the app comes back.
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => undefined); });
+    },
   });
 
   return (

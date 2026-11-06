@@ -21,6 +21,8 @@ registerRoute(({ url }) => url.pathname.startsWith('/meta/'), new StaleWhileReva
 registerRoute(({ url }) => url.hostname === 'wmts.geo.admin.ch', new CacheFirst({ cacheName: 'map-tiles', plugins: [new ExpirationPlugin({ maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 60 })] }));
 
 self.addEventListener('message', (e) => { if (e.data?.type === 'SKIP_WAITING') self.skipWaiting(); });
+// New versions take over at once, so nobody keeps using an old copy.
+self.addEventListener('install', () => { self.skipWaiting(); });
 
 self.addEventListener('push', (e) => {
   let d: { title?: string; body?: string; tag?: string } = {};
