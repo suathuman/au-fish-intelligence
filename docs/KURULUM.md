@@ -7,16 +7,16 @@ Her adım bitince bana yaz; bir sonraki kod parçasını (Apple girişi, ödeme)
 
 Uygulama bunlar olmadan da çalışır: Topluluk sekmesi senin profilini gösterir, paylaşım kapalıdır.
 
-### 1a. Cloudflare (dash.cloudflare.com)
-1. **Storage & Databases → D1 → Create** – ad: `aufish`.
-2. **R2 → Create bucket** – ad: `aufish-media`. R2 ilk kullanımda ödeme bilgisi isteyebilir; ücretsiz kotası var.
-3. **Workers & Pages → au-fish-intelligence → Settings → Bindings**
-   - D1 database → değişken adı **`DB`** → `aufish`
-   - R2 bucket → değişken adı **`MEDIA`** → `aufish-media`
-4. **Settings → Variables and Secrets**
-   - `GOOGLE_CLIENT_ID` = 1b'de alacağın Client ID
-   - `ADMIN_EMAILS` = `humansuat@gmail.com` (mavi tik ve silme yetkisi bu e-postaya verilir)
-5. **Deployments → son deploy → Retry deployment.** Tablolar ilk istekte kendiliğinden oluşur, ayrıca bir şey çalıştırman gerekmez.
+### 1a. Cloudflare – ✅ 06.11.2026'da yapıldı
+- D1 `bisszyt` → binding **`DB`**
+- D1 `bisszyt-media` → binding **`MEDIA_DB`**: fotoğraflar burada; R2 gerekmiyor
+- KV `bisszyt-cache` → binding **`KV`**
+- Değişken `ADMIN_EMAILS` = `humansuat@gmail.com`
+- Kalan tek adım: 1b'deki Client ID'yi **Settings → Variables and Secrets → `GOOGLE_CLIENT_ID`** olarak ekle (tür: Text). Değişiklik bir sonraki yayında geçerli olur; hemen istiyorsan **Deployments → Retry deployment**.
+
+Sınırlar ve büyüme:
+- `bisszyt-media` ücretsiz planda en fazla 500 MB; fotoğraf başına en fazla 2 MB (Cloudflare D1 limitleri, 06.11.2026'da okundu).
+- Dolmaya yakınsa R2 aç ve bucket'ı **`MEDIA`** olarak bağla; kod R2 bağlıysa onu kullanır. R2 ödeme bilgisi istiyor.
 
 ### 1b. Google Cloud (console.cloud.google.com)
 1. Yeni proje: `Bisszyt`.
@@ -78,19 +78,16 @@ Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abon
 
 **Hukuk:** Tavsiye sistemini (UWG Art. 3 Abs. 1 lit. r, Schneeball-/Pyramidensystem — nicht verifiziert, Fedlex'te güncel metni kontrol et) ve kullanım şartlarını (iade, garanti, cüzdan kuralları) yayından önce bir avukata kontrol ettir.
 
-## 4. Bildirimler (isimle) – kod hazır, yaklaşık 5 dakika
+## 4. Bildirimler (isimle) – ✅ hazır, senden adım yok
 
 Mesajlar adla gelir, örneğin "Suat, morgen am besten gegen 07:00 Uhr: Egli — Gut (72)." ya da "Halbinsel Au: Sturmwarnung". İçerik:
 - Fırtına veya tehlikeli rüzgâr uyarısı: önümüzdeki 12 saat için, en fazla 6 saatte bir.
 - Saat 19:00'da ertesi günün en iyi zamanı.
 
 Mesaj kullanıcının seçili yerine ve diline göre hazırlanır, hesap gerekmez. iPhone'da bildirimler, uygulama ana ekrana eklenmişse çalışır (iOS 16.4 ve sonrası).
-
-1. Cloudflare → Pages projesi → Settings → Variables: `PUSH_CRON_SECRET` = uzun rastgele bir metin. D1 bağlantısı (`DB`) 1a'da zaten yapılıyor. Anahtar (VAPID) ilk çağrıda otomatik üretilir ve D1'de saklanır.
-2. GitHub → repo → Settings → Secrets and variables → Actions:
-   - Secret `PUSH_CRON_SECRET`: Cloudflare'dekiyle aynı değer.
-   - İstersen variable `APP_URL`: kendi domainin, örneğin https://bisszyt.ch.
-3. Test: GitHub → Actions → "push" → Run workflow → "Send tomorrow summary now" kutusunu işaretle. Önce telefonda bildirimleri aç: Ayarlar → Mitteilungen.
+- D1 `DB` bağlı. Anahtar (VAPID) ilk çağrıda otomatik üretilir.
+- GitHub Actions "push" görevi her saat çalışır. GitHub'ın imzalı OIDC belgesiyle kimliğini kanıtlar; gizli anahtar gerekmez.
+- Test: telefonda Ayarlar → Mitteilungen → Einschalten → Test. Sonra GitHub → Actions → push → Run workflow → "Send tomorrow summary now".
 
 ## 5. E-posta ile giriş (sihirli bağlantı) – yaklaşık 10 dakika
 
