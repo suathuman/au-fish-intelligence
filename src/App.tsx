@@ -19,6 +19,8 @@ import { markActiveDay } from './lib/profile';
 import { captureRef, communityConfig, loadMe, signInEmailLink } from './services/community';
 import Gate from './components/Gate';
 import TrialBanner from './components/TrialBanner';
+import Tour from './components/Tour';
+import { tourDone } from './lib/journey';
 import { startAccountSync } from './lib/accountSync';
 
 captureRef();
@@ -58,6 +60,14 @@ function Shell() {
   const [tab, setTab] = useState<Tab>('panel');
   const data = useAppDataProvider();
   const [welcome, setWelcome] = useState(() => !welcomed());
+  const [tour, setTour] = useState(false);
+  // the tour starts once the live panel is on screen (after the welcome, first time only)
+  useEffect(() => {
+    if (welcome || tourDone() || tab !== 'panel') return;
+    const id = setInterval(() => { if (document.querySelector('[data-tour="score"]')) { clearInterval(id); setTour(true); } }, 400);
+    const stop = setTimeout(() => clearInterval(id), 20000);
+    return () => { clearInterval(id); clearTimeout(stop); };
+  }, [welcome, tab]);
   const [settings, setSettings] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const [loginMsg, setLoginMsg] = useState('');
@@ -103,11 +113,12 @@ function Shell() {
         <HourSheet />
         {settings && <Settings onClose={() => setSettings(false)} />}
         {!welcome && <Gate />}
+        {tour && !welcome && <Tour onDone={() => setTour(false)} />}
         {welcome && <Welcome onMap={() => { setWelcome(false); setTab('harita'); }} onClose={() => setWelcome(false)} />}
         {tab !== 'diger' && <QuickCatch />}
         <nav className="tabs">
           {TABS.map(({ id, key, Icon }) => (
-            <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+            <button key={id} data-tour={`tab-${id}`} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
               <Icon size={22} />
               <span>{t(key)}</span>
             </button>

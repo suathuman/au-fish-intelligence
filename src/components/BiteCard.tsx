@@ -49,7 +49,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
   };
 
   return (
-    <section className="pn-sec">
+    <section className="pn-sec" data-tour="tackle">
       <div className="pn-h"><h2>{t('bite.tackleFor', { species: t(spKey(cur.species)) })}</h2><span className="pn-meta">{t('bite.at', { time: fmtTime(t0) })}</span></div>
       <div className="pn-list">
         <div className="bite-body">

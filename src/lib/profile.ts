@@ -60,7 +60,7 @@ export const firstSeen = () => read<number | null>(FIRST, null);
 
 /** Ask for a profile only after ≥ 3 days of use, at most twice, and not again within 7 days of "not now". */
 export function shouldAskProfile(now = Date.now()) {
-  if (mem) return false;
+  if (mem && (mem.photo || mem.spot)) return false; // a first name from the welcome alone still gets the friendly profile ask later
   const a = read<{ n: number; t: number }>(ASKED, { n: 0, t: 0 });
   return activeDays() >= 3 && a.n < 2 && now - a.t > 7 * DAY;
 }

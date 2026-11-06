@@ -6,17 +6,30 @@ import LangPicker from './LangPicker';
 import { findLake } from '../region/region';
 import { nearestShore } from '../region/geometry';
 import { IcLocate, IcMap, IcCheck } from './icons';
+import { getProfile, saveProfile } from '../lib/profile';
+import { pendingRef } from '../services/community';
+import type { SpeciesId } from '../fishing/rules';
 
 const KEY = 'aufish:welcomed';
 export const welcomed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
 const done = () => { try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ } };
+const FISH: (SpeciesId | 'all')[] = ['egli', 'hecht', 'zander', 'all'];
+const FISH_KEY = { egli: 'sp.Egli', hecht: 'sp.Hecht', zander: 'sp.Zander', all: 'w.fishAll' } as const;
 
-/** First-run sheet: what the app does, and pick a region (GPS → nearest lake shore, or the map). */
+/**
+ * First run in three short steps — value first, no account, no card:
+ *  1 the promise (what Bisszyt does, from which Swiss data)  2 where you fish (GPS → nearest shore, or the map)
+ *  3 what you fish for + your first name (optional, only so we can greet you)  → the live panel, then the tour.
+ */
 export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose: () => void }) {
   const app = useApp();
   const { t } = useI18n();
+  const [step, setStep] = useState(0);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fish, setFish] = useState<SpeciesId | 'all'>(app.target ?? 'all');
+  const [name, setName] = useState(getProfile()?.name ?? '');
+  const ref = pendingRef();
 
   const useGps = () => {
     if (!navigator.geolocation) { setMsg(t('m.noGeo')); return; }
@@ -30,25 +43,54 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
       const s = f.d > 30 ? nearestShore(f.lake.poly, lat, lng) : { lat, lng };
       const spot = { id: `s-${Date.now().toString(36)}`, name: t('m.autoName', { lake: f.lake.name }), lat: +s.lat.toFixed(6), lng: +s.lng.toFixed(6), cantonChecked: true, fav: true };
       app.addSpot(spot); app.selectSpot(spot.id);
-      done(); onClose();
+      setMsg(''); setStep(2);
     }, (e) => { setBusy(false); setMsg(e.code === 1 ? t('m.geoDenied') : t('m.geoErr', { e: e.message })); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  };
+  const finish = () => {
+    app.setTarget(fish);
+    const n = name.trim();
+    if (n && !getProfile()) saveProfile({ name: n, email: '', phone: '', showPhone: false, spot: '', photo: null });
+    done(); onClose();
   };
 
   return (
     <div className="sheet-bg welcome-bg">
       <div className="sheet welcome" role="dialog" aria-label={t('w.title')}>
         <div className="w-top"><span className="w-brand"><img src="/icons/icon.svg" alt="" width="34" height="34" />Bisszyt</span><LangPicker compact /></div>
-        <SwissBadge />
-        <h2>{t('w.title')}</h2>
-        <p className="w-lead">{t('w.lead')}</p>
-        <ul className="w-list">
-          {(['w.b1', 'w.b2', 'w.b3', 'w.b4'] as const).map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}
-        </ul>
-        <button className="btn w-btn" onClick={useGps} disabled={busy}><IcLocate size={18} /> {t('w.gps')}</button>
-        <button className="btn-ghost w-btn" onClick={() => { done(); onMap(); }}><IcMap size={18} /> {t('w.map')}</button>
-        <button className="linkbtn w-skip" onClick={() => { done(); onClose(); }}>{t('w.skip')}</button>
-        {msg && <p className="small muted">{msg}</p>}
-        <p className="pn-legend">{t('w.honest')}</p>
+        <div className="w-dots" aria-label={t('w.step', { n: step + 1 })}>{[0, 1, 2].map((i) => <i key={i} className={i === step ? 'on' : i < step ? 'done' : ''} />)}</div>
+
+        {step === 0 && <>
+          <SwissBadge />
+          <h2>{t('w.title')}</h2>
+          <p className="w-lead">{t('w.lead')}</p>
+          <ul className="w-list">
+            {(['w.b1', 'w.b2', 'w.b3', 'w.b4'] as const).map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}
+          </ul>
+          {ref && <p className="alert alert-iyi small w-ref">{t('w.invited', { code: ref })}</p>}
+          <button className="btn w-btn" onClick={() => setStep(1)}>{t('w.start')}</button>
+          <p className="pn-legend">{t('w.free')}</p>
+        </>}
+
+        {step === 1 && <>
+          <h2>{t('w.spotT')}</h2>
+          <p className="w-lead">{t('w.spotB')}</p>
+          <button className="btn w-btn" onClick={useGps} disabled={busy}><IcLocate size={18} /> {t('w.gps')}</button>
+          <button className="btn-ghost w-btn" onClick={() => { app.setTarget(fish); done(); onMap(); }}><IcMap size={18} /> {t('w.map')}</button>
+          <button className="linkbtn w-skip" onClick={() => { setMsg(''); setStep(2); }}>{t('w.skip')}</button>
+          {msg && <p className="small muted">{msg}</p>}
+          <p className="pn-legend">{t('w.honest')}</p>
+        </>}
+
+        {step === 2 && <>
+          <h2>{t('w.fishT')}</h2>
+          <p className="w-lead">{t('w.fishB')}</p>
+          <div className="w-fish" role="radiogroup" aria-label={t('w.fishT')}>
+            {FISH.map((f) => <button key={f} role="radio" aria-checked={fish === f} className={fish === f ? 'on' : ''} onClick={() => setFish(f)}>{t(FISH_KEY[f])}</button>)}
+          </div>
+          <label className="w-name">{t('w.nameL')}<input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('w.namePh')} autoComplete="given-name" maxLength={40} enterKeyHint="go" onKeyDown={(e) => { if (e.key === 'Enter') finish(); }} /></label>
+          <button className="btn w-btn" onClick={finish}>{t('w.go')}</button>
+          <p className="pn-legend">{t('w.nameWhy')}</p>
+        </>}
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ import { HealthLine } from '../components/Health';
 import { RegionFacts } from '../components/RegionCard';
 import { usePresenceVerified } from '../components/day';
 import PotentialSpots from '../components/PotentialSpots';
+import TrialInvite from '../components/TrialInvite';
 import { TEMP_PREF } from '../fishing/engine';
 import type { MergedHour } from '../services/openmeteo';
 import { currentHourIndex, zurichParts } from '../lib/time';
@@ -78,6 +79,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   return (
     <div className="pn">
       <Hello />
+      <TrialInvite />
       {danger && (
         <div className="pn-alert">
           <IcAlert size={18} />
@@ -121,7 +123,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       )}
 
       {sel && ds && (
-        <section className="pn-hero" data-sky={heroSky}>
+        <section className="pn-hero" data-tour="score" data-sky={heroSky}>
           <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
           {farDays.has(sel.date) && <p className="pn-far">{t('d.farNote')}</p>}
           <div className="pn-verdict">
@@ -144,7 +146,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
             );
           })()}
 
-          <div className="pn-tl"><DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} /></div>
+          <div className="pn-tl" data-tour="time"><DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} /></div>
           <p className="pn-legend pn-legend-hero"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
 
           <div className="pn-now">
@@ -176,7 +178,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       {sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}
 
       {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} species={tgt} />}
-      <details className="pn-sec pn-fold" open>
+      <details className="pn-sec pn-fold" open data-tour="depth">
         <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
         <div className="pn-panel"><DepthProfile /></div>
       </details>
@@ -238,15 +240,15 @@ function Hello() {
   const [ask, setAsk] = useState(() => shouldAskProfile());
   const h = zurichParts(Date.now()).hour;
   const k = h >= 5 && h < 11 ? 'gr.m' : h >= 11 && h < 17 ? 'gr.d' : h >= 17 && h < 22 ? 'gr.e' : 'gr.n';
-  if (p?.name) return <p className="pn-hello">{t(k, { name: firstName(p) })}</p>;
-  if (!ask) return null;
-  return (
+  const hello = p?.name ? <p className="pn-hello">{t(k, { name: firstName(p) })}</p> : null;
+  if (!ask) return hello;
+  return (<>{hello}
     <div className="pn-ask">
       <div><b>{t('pf.askT')}</b><p className="small">{t('pf.askB')}</p></div>
       <div className="pn-ask-b">
         <button className="btn" onClick={() => { setAsk(false); document.querySelector<HTMLButtonElement>('.top-r .icon-btn:last-child')?.click(); }}>{t('pf.create')}</button>
         <button className="btn-ghost" onClick={() => { dismissProfileAsk(); setAsk(false); }}>{t('pf.later')}</button>
       </div>
-    </div>
+    </div></>
   );
 }

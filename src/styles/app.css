@@ -566,3 +566,31 @@ body{background:var(--bg)}
 .welcome h2{font-size:30px;line-height:1.1;letter-spacing:-.025em}
 .has-wx .pn-row-main span{white-space:normal;overflow:visible;text-overflow:clip}
 .w-top{flex-wrap:wrap}.w-top .langsw{margin-left:auto;max-width:100%}
+/* ---- welcome steps ---- */
+.w-dots{display:flex;gap:6px;justify-content:center;margin:2px 0}
+.w-dots i{width:22px;height:4px;border-radius:2px;background:var(--line2)}
+.w-dots i.on{background:var(--acc)} .w-dots i.done{background:var(--acc);opacity:.45}
+.w-fish{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.w-fish button{font:inherit;font-weight:600;padding:14px 10px;border-radius:14px;border:1.5px solid var(--line2);background:var(--surf);color:var(--fg)}
+.w-fish button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surf));color:var(--fg)}
+.w-name{display:grid;gap:6px;font-size:14px;font-weight:600;margin-top:4px}
+.w-name input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--surf);color:var(--fg)}
+.w-ref{margin:0}
+/* ---- first-run tour ---- */
+.tour{position:fixed;inset:0;z-index:80}
+.tour-dim{position:absolute;inset:0;background:rgba(3,10,20,.62)}
+.tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,10,20,.62),0 0 0 3px var(--acc);transition:all .25s ease;pointer-events:none}
+.tour-card{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;background:var(--card-solid);color:var(--fg);border-radius:18px;padding:16px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35);display:grid;gap:6px}
+.tour-card.tour-low{bottom:auto}
+.tour-card b{font-size:17px;letter-spacing:-.01em}
+.tour-card p{margin:0;font-size:14px;line-height:1.45;color:var(--fg2)}
+.tour-n{font-size:12px;color:var(--mut);font-weight:600}
+.tour-b{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:6px}
+.tour-b .linkbtn{margin-right:auto}
+/* ---- trial invitation ---- */
+.ti{position:relative;display:grid;gap:6px;padding:16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 16%,var(--card-solid)),var(--card-solid));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.ti b{font-size:16px;padding-right:34px}
+.ti p{margin:0}
+.ti .btn{justify-self:start;margin-top:4px}
+.ti-x{position:absolute;top:8px;right:8px}
+.gate-used{margin:2px 0 8px;opacity:.85}
