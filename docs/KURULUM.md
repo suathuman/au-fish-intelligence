@@ -12,21 +12,19 @@ Uygulama bunlar olmadan da çalışır: Topluluk sekmesi senin profilini göster
 - D1 `bisszyt-media` → binding **`MEDIA_DB`**: fotoğraflar burada; R2 gerekmiyor
 - KV `bisszyt-cache` → binding **`KV`**
 - Değişken `ADMIN_EMAILS` = `humansuat@gmail.com`
-- Kalan tek adım: 1b'deki Client ID'yi **Settings → Variables and Secrets → `GOOGLE_CLIENT_ID`** olarak ekle (tür: Text). Değişiklik bir sonraki yayında geçerli olur; hemen istiyorsan **Deployments → Retry deployment**.
+- Değişken `GOOGLE_CLIENT_ID` eklendi (1b).
 
 Sınırlar ve büyüme:
 - `bisszyt-media` ücretsiz planda en fazla 500 MB; fotoğraf başına en fazla 2 MB (Cloudflare D1 limitleri, 06.11.2026'da okundu).
 - Dolmaya yakınsa R2 aç ve bucket'ı **`MEDIA`** olarak bağla; kod R2 bağlıysa onu kullanır. R2 ödeme bilgisi istiyor.
 
-### 1b. Google Cloud (console.cloud.google.com)
-1. Yeni proje: `Bisszyt`.
-2. **APIs & Services → OAuth consent screen**
-   - External
-   - Uygulama adı Bisszyt, destek e-postası
-   - Privacy policy: `https://au-fish-intelligence.pages.dev/privacy.html`
-3. **Credentials → Create credentials → OAuth client ID → Web application**
-   - Authorized JavaScript origins: `https://au-fish-intelligence.pages.dev`
-4. Çıkan **Client ID**'yi 1a-4'e yapıştır.
+### 1b. Google Cloud – ✅ 06.11.2026'da yapıldı, senden 1 tık kaldı
+- Hesap humansuat@gmail.com, proje "My First Project" (`elevated-web-502020-h7`).
+- Google Auth Platform: uygulama adı Bisszyt, Extern, destek ve iletişim e-postası humansuat@gmail.com, ana sayfa ve gizlilik sayfası girildi. Google API Services User Data Policy senin onayınla kabul edildi.
+- Web client "Bisszyt Web", JavaScript origin `https://au-fish-intelligence.pages.dev`.
+- **Senin tıklaman gereken:** console.cloud.google.com → (humansuat hesabı, My First Project) → Google Auth Platform → **Zielgruppe → "App veröffentlichen" → Bestätigen**. Bu yapılmadan yalnızca "Testnutzer" listesindekiler Google ile girebilir. Sadece ad ve e-posta istendiği için Google incelemesi gerekmez.
+- Kendi domainine geçince (örneğin bisszyt.ch) aynı client'a yeni origin ekle.
+- Yanlışlıkla suatilepubgkeyfi@gmail.com hesabında boş bir "Bisszyt" projesi de oluştu; istersen silebilirsin.
 
 **Test:** Uygulamada Kayıt → Topluluk → **Avını paylaş** → Google ile giriş → fotoğraf → Paylaş.
 
