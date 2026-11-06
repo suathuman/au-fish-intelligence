@@ -7,7 +7,7 @@ import SpotBar from './components/SpotBar';
 import { HourSheet } from './components/sheets';
 import QuickCatch from './components/QuickCatch';
 import { useAge } from './components/ui';
-import { IcPeople, IcFish, IcGear, IcMap, IcOverview, IcRefresh, IcWind } from './components/icons';
+import { IcPeople, IcFish, IcGear, IcMap, IcOverview, IcWind } from './components/icons';
 import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
@@ -19,8 +19,22 @@ import { markActiveDay } from './lib/profile';
 import { captureRef, communityConfig, loadMe, signInEmailLink } from './services/community';
 import Gate from './components/Gate';
 import TrialBanner from './components/TrialBanner';
+import { startAccountSync } from './lib/accountSync';
 
 captureRef();
+/**
+ * New versions install by themselves (the service worker takes over at once). The page switches to it without a button:
+ * right away if nobody is typing, otherwise as soon as the app goes to the background — so a half-written comment is never lost.
+ */
+if ('serviceWorker' in navigator) {
+  let pending = false;
+  const busy = () => { const a = document.activeElement; return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') || !!document.querySelector('.sheet'); };
+  const go = () => { if (pending && (document.visibilityState === 'hidden' || !busy())) location.reload(); };
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController) return; pending = true; go(); });
+  document.addEventListener('visibilitychange', go);
+  document.addEventListener('focusout', () => setTimeout(go, 500));
+}
 /** Sign-in link from the e-mail (?login=…): taken out of the address bar at once so it is not kept in history. */
 const loginToken = (() => {
   const u = new URL(location.href); const tk = u.searchParams.get('login');
@@ -47,12 +61,13 @@ function Shell() {
   const [settings, setSettings] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const [loginMsg, setLoginMsg] = useState('');
+  useEffect(() => startAccountSync(), []);
   useEffect(() => {
     markActiveDay();
     if (loginToken) signInEmailLink(loginToken).then(() => setLoginMsg(t('cm.loginOk'))).catch(() => setLoginMsg(t('cm.loginBad')));
     else communityConfig().then((c) => { if (c.enabled) loadMe(); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
+  useRegisterSW({
     onRegisteredSW(_u, r) {
       if (!r) return;
       setInterval(() => r.update(), 60 * 60e3);
@@ -70,13 +85,9 @@ function Shell() {
             <div className="sub">{data.lastRefresh ? t('app.updated', { age: age(data.lastRefresh) }) : t('app.loading')} · {t('app.auto')}</div>
           </div>
           <div className="top-r">
-            <button className="icon-btn" onClick={data.refresh} disabled={data.refreshing} aria-label={t('app.refresh')}>
-              <span className={data.refreshing ? 'spin' : ''}><IcRefresh /></span>
-            </button>
             <button className="icon-btn" onClick={() => setSettings(true)} aria-label={t('set.title')}><IcGear /></button>
           </div>
         </header>
-        {needRefresh && <div className="banner">{t('app.newVersion')} <button onClick={() => updateServiceWorker(true)}>{t('app.update')}</button></div>}
         {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
         {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}

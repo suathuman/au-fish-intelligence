@@ -17,7 +17,7 @@ export interface D1Stmt { bind(...v: unknown[]): D1Stmt; first<T = Record<string
 export interface D1 { prepare(q: string): D1Stmt; batch(s: D1Stmt[]): Promise<unknown> }
 export interface R2Obj { body: ReadableStream; httpMetadata?: { contentType?: string } }
 export interface R2 { put(k: string, v: ArrayBuffer, o?: { httpMetadata?: { contentType?: string } }): Promise<unknown>; get(k: string): Promise<R2Obj | null>; delete(k: string | string[]): Promise<void> }
-export interface Env { DB?: D1; MEDIA?: R2; MEDIA_DB?: D1; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string;
+export interface Env { DB?: D1; MEDIA?: R2; MEDIA_DB?: D1; ASSETS?: { fetch(r: Request | string): Promise<Response> }; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string;
   STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; PAYWALL?: string; APP_URL?: string;
   RESEND_API_KEY?: string; MAIL_FROM?: string; RESEND_URL?: string }
 
@@ -80,6 +80,13 @@ export function d1Media(db: D1): R2 {
     },
   };
 }
+
+/** The developer's launch catches (dates as he stated them; month only where he gave no day). `order` keeps them below newer posts. */
+const FEATURED = [
+  { n: 1, species: 'Hecht', date: '2026-11-03', order: Date.UTC(2026, 10, 3, 12, 0) },
+  { n: 2, species: 'Egli', date: '2026-11-03', order: Date.UTC(2026, 10, 3, 11, 59) },
+  ...[3, 4, 5, 6, 7, 8, 9].map((n) => ({ n, species: 'Egli', date: '2026-10', order: Date.UTC(2026, 9, 31, 12, 0) - n * 60e3 })),
+];
 
 // ---------------- Google ID token ----------------
 interface Jwk { kid: string; n: string; e: string; kty: string; alg?: string }
@@ -171,13 +178,17 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   const store = env.MEDIA ?? (env.MEDIA_DB ? d1Media(env.MEDIA_DB) : undefined);
   const enabled = !!(env.DB && store && (env.GOOGLE_CLIENT_ID || mail));
   const billingOn = !!(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_YEARLY && env.STRIPE_PRICE_MONTHLY);
-  if (area === 'auth' && a1 === 'config') return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID ?? null : null, email: enabled && mail, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on' });
+  if (area === 'auth' && a1 === 'config') {
+    // featured: the developer's launch photos already live in his account (then the app hides its built-in copy)
+    const featured = enabled ? !!(await env.DB!.prepare("SELECT 1 FROM posts WHERE id = 'su-1' AND hidden = 0").first().catch(() => null)) : false;
+    return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID ?? null : null, email: enabled && mail, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on', featured });
+  }
   if (!enabled) return err(503, 'community not enabled on this host yet');
   const DB = env.DB!, MEDIA = store!;
   const imgMax = env.MEDIA ? MAX_IMG : D1_MEDIA_MAX;
   if (!schemaReady) { await DB.batch(SCHEMA.split(';').map((q) => q.trim()).filter(Boolean).map((q) => DB.prepare(q))); schemaReady = true; }
   const m = req.method;
-  if (['wallet', 'referral', 'billing', 'orders', 'admin'].includes(area ?? '')) return billing(req, env, path);
+  if (['wallet', 'referral', 'billing', 'orders'].includes(area ?? '') || (area === 'admin' && a1 !== 'import-featured')) return billing(req, env, path);
 
   // POST /api/auth/google {credential}
   if (area === 'auth' && a1 === 'google' && m === 'POST') {
@@ -261,6 +272,24 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   }
 
   const me = await currentUser(env, req);
+  // POST /api/admin/import-featured: the developer's 9 launch photos (public/community) become real posts of his own account, once.
+  if (area === 'admin' && a1 === 'import-featured' && m === 'POST') {
+    if (!me || !isAdmin(env, me)) return err(403, 'admin only');
+    let added = 0;
+    for (const f of FEATURED) {
+      const id = `su-${f.n}`;
+      if (await DB.prepare('SELECT 1 FROM posts WHERE id = ?').bind(id).first()) continue;
+      const u = new URL(`/community/su-${f.n}.webp`, req.url);
+      const r = await (env.ASSETS ? env.ASSETS.fetch(new Request(u)) : fetch(u)).catch(() => null);
+      if (!r || !r.ok) continue;
+      const key = `p/${id}.webp`;
+      await MEDIA.put(key, await r.arrayBuffer(), { httpMetadata: { contentType: 'image/webp' } });
+      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, me.id, f.species, f.date, 'Halbinsel Au', 'Zürichsee', key, f.order).run();
+      added++;
+    }
+    return J({ added });
+  }
 
   // /api/me
   if (area === 'me') {
@@ -282,6 +311,9 @@ export async function community(req: Request, env: Env, path: string[]): Promise
           photoKey = k;
         }
       } else b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+      if ((b.removePhoto === 'true' || b.removePhoto === true) && photoKey && photoKey === me.photo_key) {
+        await MEDIA.delete(photoKey).catch(() => undefined); photoKey = null;
+      }
       const name = clean(b.name, 60) || me.name;
       const phone = clean(b.phone, 20);
       if (phone && !/^\+?[0-9 ()-]{6,20}$/.test(phone)) return err(400, 'phone');

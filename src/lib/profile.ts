@@ -78,3 +78,13 @@ export async function avatarFromFile(file: File): Promise<string> {
   c.getContext('2d')!.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 256, 256);
   return c.toDataURL('image/jpeg', 0.82);
 }
+
+/** data: URL → Blob without fetch() (the app's CSP does not allow fetching data: URLs). */
+export function dataUrlToBlob(d: string): Blob {
+  const [head, b64] = d.split(',', 2);
+  const type = /data:([^;]+)/.exec(head ?? '')?.[1] ?? 'image/jpeg';
+  const bin = atob(b64 ?? '');
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], { type });
+}

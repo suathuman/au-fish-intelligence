@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
-import { avatarFromFile, clearProfile, initials, saveProfile, useProfile } from '../lib/profile';
+import { avatarFromFile, clearProfile, dataUrlToBlob, initials, saveProfile, useProfile } from '../lib/profile';
 import { IcCamera } from './icons';
 import { deleteAccount, getMe, onMe, signOut, updateMe } from '../services/community';
 
-const blobOf = async (dataUrl: string) => (await fetch(dataUrl)).blob();
 
 /** Profile card + editor in Settings. Only the name is needed; everything else is optional. */
 export default function ProfileEditor() {
@@ -23,8 +22,14 @@ export default function ProfileEditor() {
     if (!f.name.trim()) return setErr(t('pf.needName'));
     if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return setErr(t('pf.badEmail'));
     if (f.phone.trim() && !/^\+?[0-9 ()-]{6,20}$/.test(f.phone.trim())) return setErr(t('pf.badPhone'));
-    saveProfile(f); setEdit(false);
-    if (acct) updateMe({ name: f.name.trim(), phone: f.phone.trim(), showPhone: f.showPhone, spot: f.spot.trim(), photo: f.photo && f.photo !== p?.photo ? await blobOf(f.photo) : null }).catch(() => setErr(t('pf.syncFail')));
+    saveProfile(f); setEdit(false); setErr('');
+    if (acct) {
+      try {
+        const u = await updateMe({ name: f.name.trim(), phone: f.showPhone ? f.phone.trim() : '', showPhone: f.showPhone, spot: f.spot.trim(),
+          photo: f.photo?.startsWith('data:') ? dataUrlToBlob(f.photo) : null, removePhoto: !f.photo && !!acct.photo });
+        saveProfile({ ...f, name: u.name, photo: u.photo ?? null }); // keep the account's photo address, not the big local copy
+      } catch { setErr(t('pf.syncFail')); }
+    }
   };
   const pick = async (file?: File) => { if (!file) return; try { setF({ ...f, photo: await avatarFromFile(file) }); } catch { setErr(t('pf.badPhoto')); } };
 
@@ -45,6 +50,7 @@ export default function ProfileEditor() {
           {p.spot && <span className="small muted">{t('cm.spot')}: {p.spot}</span>}
         </div>
         <button className="btn-ghost pf-edit" onClick={open}>{t('pf.edit')}</button>
+        {err && <p className="alert alert-dikkat small pf-err">{err}</p>}
         {acct && (
           <div className="pf-acct">
             <span className="small muted">{t('pf.account', { email: acct.email ?? '' })}</span>

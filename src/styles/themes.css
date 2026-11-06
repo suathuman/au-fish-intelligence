@@ -343,3 +343,4 @@
 .cm-mail{display:grid;gap:10px}
 .cm-mail label{display:grid;gap:6px;font-size:14px;font-weight:600}
 .cm-mail input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit}
+.pf-err{grid-column:1/-1;margin:6px 0 0}

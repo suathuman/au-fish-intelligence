@@ -62,7 +62,8 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
   const lake = app.lakeInfo?.name ?? '';
   const flash = (s: string) => { setMsg(s); setTimeout(() => setMsg(''), 2500); };
 
-  useEffect(() => { communityConfig().then((c) => { setEnabled(c.enabled); }); }, []);
+  const [imported, setImported] = useState(false);
+  useEffect(() => { communityConfig().then((c) => { setEnabled(c.enabled); setImported(!!c.featured); }); }, []);
   useEffect(() => {
     if (!enabled) return;
     listPosts(undefined, scope === 'lake' ? lake : undefined).then((l) => { setFeed(l); setMore(l.length === 30); }).catch(() => undefined);
@@ -126,6 +127,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
         </>
       )}
 
+      {!(enabled && (imported || feed.some((x) => x.id.startsWith('su-')))) && <>
       <h3 className="cm-h">{t('cm.featured')}</h3>
       <section className="cm-prof">
         <div className="cm-av" aria-hidden="true">{p.initials}</div>
@@ -143,6 +145,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
           </button></li>
         ))}
       </ul>
+      </>}
 
       <section className="cm-cta">
         <b>{t('cm.ctaT')}</b>

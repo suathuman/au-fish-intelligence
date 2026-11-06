@@ -18,7 +18,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return b as T;
 }
 
-export interface Config { enabled: boolean; google: string | null; email?: boolean; billing?: boolean; paywall?: boolean }
+export interface Config { enabled: boolean; google: string | null; email?: boolean; billing?: boolean; paywall?: boolean; featured?: boolean }
 const OFF: Config = { enabled: false, google: null, billing: false, paywall: false };
 let cfg: Promise<Config> | null = null;
 export const communityConfig = () => (cfg ??= fetch('/api/auth/config').then((r) => (r.ok ? r.json() : OFF)).catch(() => OFF));
@@ -60,12 +60,14 @@ export async function signInGoogle(credential: string): Promise<Me> {
   await loadMe(); return r.user;
 }
 export async function signOut() { try { await call('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ } setTok(null); me = null; emit(); }
-export async function updateMe(f: { name: string; phone: string; showPhone: boolean; spot: string; photo?: Blob | null }) {
+export async function updateMe(f: { name: string; phone: string; showPhone: boolean; spot: string; photo?: Blob | null; removePhoto?: boolean }) {
   const fd = new FormData();
   fd.append('name', f.name); fd.append('phone', f.phone); fd.append('showPhone', String(f.showPhone)); fd.append('spot', f.spot);
   if (f.photo) fd.append('photo', f.photo, 'avatar.jpg');
+  else if (f.removePhoto) fd.append('removePhoto', 'true');
   me = (await call<{ user: Me }>('/api/me', { method: 'PUT', body: fd })).user; emit(); return me;
 }
+export const importFeatured = () => call<{ added: number }>('/api/admin/import-featured', { method: 'POST' });
 export async function deleteAccount() { await call('/api/me', { method: 'DELETE' }); setTok(null); me = null; emit(); }
 export const listPosts = (before?: number, lake?: string) => {
   const q = new URLSearchParams(); if (before) q.set('before', String(before)); if (lake) q.set('lake', lake);
