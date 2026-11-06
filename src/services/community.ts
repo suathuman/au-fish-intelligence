@@ -18,7 +18,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return b as T;
 }
 
-export interface Config { enabled: boolean; google: string | null; billing?: boolean; paywall?: boolean }
+export interface Config { enabled: boolean; google: string | null; email?: boolean; billing?: boolean; paywall?: boolean }
 const OFF: Config = { enabled: false, google: null, billing: false, paywall: false };
 let cfg: Promise<Config> | null = null;
 export const communityConfig = () => (cfg ??= fetch('/api/auth/config').then((r) => (r.ok ? r.json() : OFF)).catch(() => OFF));
@@ -37,6 +37,21 @@ export async function loadMe(): Promise<Me | null> {
   try { const r = await call<{ user: Me; sub?: Sub; admin?: boolean }>('/api/me'); me = r.user; sub = r.sub ?? sub; admin = !!r.admin; } catch (e) { if ((e as { status?: number }).status === 401) setTok(null); me = null; }
   emit(); return me;
 }
+/** Sends a one-time sign-in link. Throws 'many' when rate-limited. */
+export async function sendEmailLink(email: string, lang: string, name?: string) {
+  const r = await fetch('/api/auth/email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, lang, name }) });
+  if (r.status === 429) throw new Error('many');
+  if (!r.ok) throw new Error('fail');
+}
+/** Finishes sign-in from the link (?login=…). */
+export async function signInEmailLink(token: string): Promise<Me> {
+  const r = await call<{ user: Me; token: string }>('/api/auth/email/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
+  setTok(r.token); me = r.user;
+  const ref = pendingRef();
+  if (ref) { try { await claimRef(ref); } catch { /* shown in the wallet */ } clearRef(); }
+  await loadMe(); return r.user;
+}
+
 export async function signInGoogle(credential: string): Promise<Me> {
   const r = await call<{ user: Me; token: string }>('/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential }) });
   setTok(r.token); me = r.user;

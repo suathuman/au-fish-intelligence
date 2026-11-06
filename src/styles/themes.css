@@ -338,3 +338,8 @@
 .gs-txt a{color:var(--acc);font-weight:600;text-decoration:none;width:max-content}
 .gs-txt a:active{opacity:.6}
 .cm-ver{margin-left:4px}
+.cm-or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:4px 0}
+.cm-or::before,.cm-or::after{content:"";flex:1;height:1px;background:var(--line,rgba(127,127,127,.3))}
+.cm-mail{display:grid;gap:10px}
+.cm-mail label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.cm-mail input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit}

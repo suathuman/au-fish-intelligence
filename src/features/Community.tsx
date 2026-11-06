@@ -7,9 +7,10 @@ import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { compressPhoto } from '../services/journal';
+import { getProfile } from '../lib/profile';
 import {
   addComment, communityConfig, createPost, deleteComment, deletePost, getMe, listComments, listPosts, loadGsi, onMe,
-  reportComment, reportPost, signInGoogle, toggleLike, userProfile, type CComment, type CPost, type Me,
+  reportComment, reportPost, sendEmailLink, signInGoogle, toggleLike, userProfile, type CComment, type CPost, type Me,
 } from '../services/community';
 
 /** Small verified mark (blue disc with a check) shown next to the developer's name. */
@@ -48,7 +49,6 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
   const me = useMe();
   const date = useDate();
   const [enabled, setEnabled] = useState(false);
-  const [google, setGoogle] = useState<string | null>(null);
   const [scope, setScope] = useState<'all' | 'lake'>('all');
   const [feed, setFeed] = useState<CPost[]>([]);
   const [more, setMore] = useState(false);
@@ -62,7 +62,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
   const lake = app.lakeInfo?.name ?? '';
   const flash = (s: string) => { setMsg(s); setTimeout(() => setMsg(''), 2500); };
 
-  useEffect(() => { communityConfig().then((c) => { setEnabled(c.enabled); setGoogle(c.google); }); }, []);
+  useEffect(() => { communityConfig().then((c) => { setEnabled(c.enabled); }); }, []);
   useEffect(() => {
     if (!enabled) return;
     listPosts(undefined, scope === 'lake' ? lake : undefined).then((l) => { setFeed(l); setMore(l.length === 30); }).catch(() => undefined);
@@ -161,7 +161,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       )}
       {comments && <CommentsSheet post={comments} me={me} onClose={() => setComments(null)} onCount={(n) => update({ ...comments, comments: n })} onNeedSignIn={() => setSignIn(true)} onProfile={(id) => { setComments(null); setProfile(id); }} />}
       {profile && <ProfileSheet id={profile} onClose={() => setProfile(null)} onComments={(x) => { setProfile(null); setComments(x); }} />}
-      {signIn && google && <SignIn clientId={google} onDone={() => { setSignIn(false); setCompose(draft ?? {}); }} onClose={() => setSignIn(false)} />}
+      {signIn && enabled && <SignIn onDone={() => { setSignIn(false); setCompose(draft ?? {}); }} onClose={() => setSignIn(false)} />}
       {compose && me && <Compose draft={compose} onClose={() => setCompose(null)} onPosted={(x) => { setFeed([x, ...feed]); setCompose(null); flash(t('cm.posted')); }} />}
     </div>
   );
@@ -251,26 +251,47 @@ function ProfileSheet({ id, onClose, onComments }: { id: string; onClose: () => 
 }
 
 /** Sign-in sheet: asked only when the angler wants to share. Google only receives a sign-in; we keep name + email. */
-export function SignIn({ clientId, onDone, onClose }: { clientId: string; onDone: () => void; onClose: () => void }) {
-  const { t } = useI18n();
+export function SignIn({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
+  const { t, lang } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState('');
+  const [cfg, setCfg] = useState<{ google: string | null; email?: boolean } | null>(null);
+  const [mail, setMail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { communityConfig().then(setCfg); }, []);
+  const clientId = cfg?.google ?? null;
+  const mailOn = !!cfg?.email;
   useEffect(() => {
+    if (!clientId) return;
     let alive = true;
     loadGsi().then(() => {
       if (!alive || !box.current || !window.google) return;
       window.google.accounts.id.initialize({ client_id: clientId, callback: async (r) => { try { await signInGoogle(r.credential); onDone(); } catch { setErr(t('cm.signinFail')); } } });
       window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: 280 });
-    }).catch(() => setErr(t('cm.signinFail')));
+    }).catch(() => { if (!mailOn) setErr(t('cm.signinFail')); }); // e-mail still works when Google's button cannot load
     return () => { alive = false; };
-  }, [clientId, onDone, t]);
+  }, [clientId, mailOn, onDone, t]);
+  const send = async () => {
+    setBusy(true); setErr('');
+    try { await sendEmailLink(mail.trim(), lang, getProfile()?.name || undefined); setSent(true); }
+    catch (e) { setErr(e instanceof Error && e.message === 'many' ? t('cm.emailMany') : t('cm.emailFail')); }
+    setBusy(false);
+  };
   return (
     <div className="sheet-bg" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('cm.signinT')}>
         <div className="grab" />
         <div className="row"><h2>{t('cm.signinT')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
         <p className="small">{t('cm.signinB')}</p>
-        <div ref={box} className="cm-gsi" />
+        {clientId && <div ref={box} className="cm-gsi" />}
+        {clientId && cfg?.email && <p className="cm-or"><span>{t('cm.or')}</span></p>}
+        {cfg?.email && (sent ? <p className="alert alert-iyi small" role="status">{t('cm.emailSent')}</p> : (
+          <form className="cm-mail" onSubmit={(e) => { e.preventDefault(); if (!busy) void send(); }}>
+            <label>{t('cm.emailLabel')}<input type="email" value={mail} onChange={(e) => setMail(e.target.value)} autoComplete="email" inputMode="email" required maxLength={120} /></label>
+            <button className="btn" disabled={busy || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.trim())}>{t('cm.emailSend')}</button>
+          </form>
+        ))}
         {err && <p className="alert alert-dikkat small">{err}</p>}
         <p className="pn-legend">{t('cm.signinPrivacy')}</p>
       </div>

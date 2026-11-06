@@ -1,0 +1,26 @@
+# Hourly trigger for push notifications (storm warnings, 19:00 summary for tomorrow).
+# Cloudflare Pages Functions have no cron of their own, so GitHub calls the endpoint.
+# Needs repository secret PUSH_CRON_SECRET (same value as the Cloudflare variable) and variable APP_URL.
+name: push
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send tomorrow summary now (owner test)'
+        type: boolean
+        default: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/push/run
+        env:
+          SECRET: ${{ secrets.PUSH_CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://au-fish-intelligence.pages.dev' }}
+          FORCE: ${{ inputs.force && '?force=daily' || '' }}
+        run: |
+          if [ -z "$SECRET" ]; then echo "PUSH_CRON_SECRET not set - skipping"; exit 0; fi
+          curl -fsS -X POST -H "x-cron-secret: $SECRET" "$APP_URL/api/push/run$FORCE"

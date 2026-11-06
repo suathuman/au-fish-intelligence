@@ -76,10 +76,30 @@ Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abon
 - Cüzdan yetmezse kalan tutar kartla ödenir (Stripe açıkken). Ödeme yapılmazsa sipariş iptal edilir ve cüzdandan ayrılan kısım geri yüklenir.
 - Ayarlar'daki sipariş listesinde her siparişi "sipariş verildi", "gönderildi" ya da "iptal" olarak işaretleyebilirsin. İptalde cüzdan kısmı otomatik iade edilir.
 
-**Hukuk:** Tavsiye sistemini (UWG Madde 3 F.1 bent r) ve kullanım şartlarını (iade, garanti, cüzdan kuralları) yayından önce bir avukata kontrol ettir.
+**Hukuk:** Tavsiye sistemini (UWG Art. 3 Abs. 1 lit. r, Schneeball-/Pyramidensystem — nicht verifiziert, Fedlex'te güncel metni kontrol et) ve kullanım şartlarını (iade, garanti, cüzdan kuralları) yayından önce bir avukata kontrol ettir.
 
-## 4. Bildirimler (isimle)
+## 4. Bildirimler (isimle) – kod hazır, yaklaşık 5 dakika
 
-Şu an bildirim gönderilmiyor. iPhone'da web bildirimi, uygulama ana ekrana eklenmişse çalışır. Mağaza sürümüyle birlikte bildirimleri ben bağlarım:
-- "Suat, yarın 07–09 Egli için en iyi pencere"
-- Her bildirim için açma/kapama ayarı
+Mesajlar adla gelir, örneğin "Suat, morgen am besten gegen 07:00 Uhr: Egli — Gut (72)." ya da "Halbinsel Au: Sturmwarnung". İçerik:
+- Fırtına veya tehlikeli rüzgâr uyarısı: önümüzdeki 12 saat için, en fazla 6 saatte bir.
+- Saat 19:00'da ertesi günün en iyi zamanı.
+
+Mesaj kullanıcının seçili yerine ve diline göre hazırlanır, hesap gerekmez. iPhone'da bildirimler, uygulama ana ekrana eklenmişse çalışır (iOS 16.4 ve sonrası).
+
+1. Cloudflare → Pages projesi → Settings → Variables: `PUSH_CRON_SECRET` = uzun rastgele bir metin. D1 bağlantısı (`DB`) 1a'da zaten yapılıyor. Anahtar (VAPID) ilk çağrıda otomatik üretilir ve D1'de saklanır.
+2. GitHub → repo → Settings → Secrets and variables → Actions:
+   - Secret `PUSH_CRON_SECRET`: Cloudflare'dekiyle aynı değer.
+   - İstersen variable `APP_URL`: kendi domainin, örneğin https://bisszyt.ch.
+3. Test: GitHub → Actions → "push" → Run workflow → "Send tomorrow summary now" kutusunu işaretle. Önce telefonda bildirimleri aç: Ayarlar → Mitteilungen.
+
+## 5. E-posta ile giriş (sihirli bağlantı) – yaklaşık 10 dakika
+
+Google'a ek olarak e-posta ile giriş: kullanıcı adresini yazar, 15 dakika geçerli tek kullanımlık bir bağlantı gelir. Sınırlar: aynı e-posta için 15 dakikada en fazla 3, aynı IP için saatte en fazla 10 istek.
+1. resend.com'da hesap aç (ücretsiz plan ayda 3000 e-posta; güncel limiti sitede kontrol et).
+2. Domainini (örneğin bisszyt.ch) ekle ve gösterilen DNS kayıtlarını gir.
+3. Bir API key oluştur.
+4. Cloudflare → Variables:
+   - `RESEND_API_KEY` = key
+   - `MAIL_FROM` = `Bisszyt <login@bisszyt.ch>`
+   - `APP_URL` = uygulamanın adresi (bağlantı buna gider)
+5. Aynı doğrulanmış e-postayla daha sonra Google ile giren kişi aynı hesaba bağlanır; iki ayrı hesap açılmaz.

@@ -15,7 +15,7 @@ export async function currentSub(): Promise<PushSubscription | null> {
   return reg.pushManager.getSubscription();
 }
 
-export interface Prefs { storm: boolean; daily: boolean; lang?: import('../i18n/core').Lang }
+export interface Prefs { storm: boolean; daily: boolean; lang?: import('../i18n/core').Lang; name?: string; spot?: string; lat?: number; lng?: number }
 
 export async function enablePush(prefs: Prefs): Promise<void> {
   if (!pushSupported()) throw new Error('unsupported');

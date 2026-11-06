@@ -9,6 +9,7 @@
  */
 
 import { billing } from './billing';
+import { translate, type Lang } from '../../src/i18n/core';
 
 // ---- minimal Cloudflare binding types (no extra dependency) ----
 export interface D1Stmt { bind(...v: unknown[]): D1Stmt; first<T = Record<string, unknown>>(): Promise<T | null>; all<T = Record<string, unknown>>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -16,7 +17,8 @@ export interface D1 { prepare(q: string): D1Stmt; batch(s: D1Stmt[]): Promise<un
 export interface R2Obj { body: ReadableStream; httpMetadata?: { contentType?: string } }
 export interface R2 { put(k: string, v: ArrayBuffer, o?: { httpMetadata?: { contentType?: string } }): Promise<unknown>; get(k: string): Promise<R2Obj | null>; delete(k: string | string[]): Promise<void> }
 export interface Env { DB?: D1; MEDIA?: R2; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string;
-  STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; PAYWALL?: string; APP_URL?: string }
+  STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; PAYWALL?: string; APP_URL?: string;
+  RESEND_API_KEY?: string; MAIL_FROM?: string; RESEND_URL?: string }
 
 export const J = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra } });
@@ -46,6 +48,7 @@ CREATE TABLE IF NOT EXISTS comment_reports (comment_id TEXT NOT NULL, user_id TE
 CREATE INDEX IF NOT EXISTS posts_created ON posts(created DESC);
 CREATE INDEX IF NOT EXISTS posts_user ON posts(user_id, created DESC);
 CREATE TABLE IF NOT EXISTS reports (post_id TEXT NOT NULL, user_id TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (post_id, user_id));
+CREATE TABLE IF NOT EXISTS email_tokens (hash TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, ip TEXT, created INTEGER NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
 `;
 
 // ---------------- Google ID token ----------------
@@ -108,6 +111,12 @@ const publicUser = (u: UserRow, self = false) => ({
   phone: self || u.show_phone ? u.phone : null, ...(self ? { email: u.email, showPhone: !!u.show_phone } : {}),
 });
 
+async function startSession(DB: D1, u: UserRow) {
+  const tok = rid(32);
+  await DB.prepare('INSERT INTO sessions (token_hash, user_id, created, expires) VALUES (?, ?, ?, ?)').bind(await sha(tok), u.id, now(), now() + SESSION_DAYS * 86400e3).run();
+  return J({ user: publicUser(u, true), token: tok }, 200, { 'set-cookie': cookie(tok, SESSION_DAYS * 86400) });
+}
+
 // ---------------- images ----------------
 const IMG_TYPES = ['image/jpeg', 'image/webp', 'image/png'];
 const MAX_IMG = 3 * 1024 * 1024;
@@ -128,9 +137,10 @@ async function readImage(f: FormDataEntryValue | null): Promise<{ buf: ArrayBuff
 let schemaReady = false;
 export async function community(req: Request, env: Env, path: string[]): Promise<Response> {
   const [area, a1, a2] = path;
-  const enabled = !!(env.DB && env.MEDIA && env.GOOGLE_CLIENT_ID);
+  const mail = !!(env.RESEND_API_KEY && env.MAIL_FROM);
+  const enabled = !!(env.DB && env.MEDIA && (env.GOOGLE_CLIENT_ID || mail));
   const billingOn = !!(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_YEARLY && env.STRIPE_PRICE_MONTHLY);
-  if (area === 'auth' && a1 === 'config') return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID : null, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on' });
+  if (area === 'auth' && a1 === 'config') return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID ?? null : null, email: enabled && mail, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on' });
   if (!enabled) return err(503, 'community not enabled on this host yet');
   const DB = env.DB!, MEDIA = env.MEDIA!;
   if (!schemaReady) { await DB.batch(SCHEMA.split(';').map((q) => q.trim()).filter(Boolean).map((q) => DB.prepare(q))); schemaReady = true; }
@@ -139,11 +149,16 @@ export async function community(req: Request, env: Env, path: string[]): Promise
 
   // POST /api/auth/google {credential}
   if (area === 'auth' && a1 === 'google' && m === 'POST') {
+    if (!env.GOOGLE_CLIENT_ID) return err(404, 'google sign-in off');
     const body = (await req.json().catch(() => ({}))) as { credential?: string };
     let c: GoogleClaims;
     try { c = await verifyGoogle(String(body.credential ?? ''), env.GOOGLE_CLIENT_ID!, env.JWKS_URL); } catch { return err(401, 'sign-in failed'); }
     let u = await DB.prepare('SELECT * FROM users WHERE google_sub = ?').bind(c.sub).first<UserRow>();
     const email = c.email_verified ? c.email ?? null : null;
+    if (!u && email) { // same verified address signed in by e-mail link before → one account, not two
+      const byMail = await DB.prepare('SELECT * FROM users WHERE lower(email) = ? AND google_sub IS NULL ORDER BY created LIMIT 1').bind(email.toLowerCase()).first<UserRow>();
+      if (byMail) { await DB.prepare('UPDATE users SET google_sub = ? WHERE id = ?').bind(c.sub, byMail.id).run(); u = { ...byMail, google_sub: c.sub }; }
+    }
     if (!u) {
       const id = rid(9);
       await DB.prepare('INSERT INTO users (id, google_sub, email, name, show_phone, verified, created) VALUES (?, ?, ?, ?, 0, 0, ?)').bind(id, c.sub, email, clean(c.name, 60) || 'Angler', now()).run();
@@ -154,9 +169,49 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       await DB.prepare('UPDATE users SET verified = ?, email = ? WHERE id = ?').bind(admin ? 1 : 0, email ?? u.email, u.id).run();
       u = { ...u, verified: admin ? 1 : 0, email: email ?? u.email };
     }
+    return startSession(DB, u);
+  }
+
+  // POST /api/auth/email {email, lang, name?} → one-time link by mail (same answer whether or not the address is known)
+  if (area === 'auth' && a1 === 'email' && !a2 && m === 'POST') {
+    if (!mail) return err(404, 'email sign-in off');
+    const body = (await req.json().catch(() => ({}))) as { email?: string; lang?: string; name?: string };
+    const email = clean(body.email, 120).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return err(400, 'bad email');
+    const ip = (req.headers.get('cf-connecting-ip') ?? '').slice(0, 64);
+    const since = now() - 15 * 60e3;
+    const byMail = await DB.prepare('SELECT COUNT(*) AS n FROM email_tokens WHERE email = ? AND created > ?').bind(email, since).first<{ n: number }>();
+    const byIp = ip ? await DB.prepare('SELECT COUNT(*) AS n FROM email_tokens WHERE ip = ? AND created > ?').bind(ip, now() - 3600e3).first<{ n: number }>() : { n: 0 };
+    if ((byMail?.n ?? 0) >= 3 || (byIp?.n ?? 0) >= 10) return err(429, 'too many');
     const tok = rid(32);
-    await DB.prepare('INSERT INTO sessions (token_hash, user_id, created, expires) VALUES (?, ?, ?, ?)').bind(await sha(tok), u.id, now(), now() + SESSION_DAYS * 86400e3).run();
-    return J({ user: publicUser(u, true), token: tok }, 200, { 'set-cookie': cookie(tok, SESSION_DAYS * 86400) });
+    await DB.prepare('INSERT INTO email_tokens (hash, email, name, ip, created, expires) VALUES (?, ?, ?, ?, ?, ?)').bind(await sha(tok), email, clean(body.name, 60) || null, ip || null, now(), now() + 15 * 60e3).run();
+    await DB.prepare('DELETE FROM email_tokens WHERE expires < ?').bind(now() - 86400e3).run();
+    const L = (['tr', 'de', 'en', 'fr', 'it', 'es', 'pt', 'sq', 'sh'].includes(String(body.lang)) ? body.lang : 'de') as Lang;
+    const link = `${(env.APP_URL || new URL(req.url).origin).replace(/\/$/, '')}/?login=${tok}`;
+    const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
+      method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [email], subject: translate(L, 'mail.subject'),
+        text: `${translate(L, 'mail.body')}\n\n${link}\n\n${translate(L, 'mail.ignore')}`,
+        html: `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#05182b"><p><b>Bisszyt</b></p><p>${translate(L, 'mail.body')}</p><p><a href="${link}" style="display:inline-block;background:#0b5fd7;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">${translate(L, 'mail.button')}</a></p><p style="color:#5b6b7b;font-size:13px">${translate(L, 'mail.ignore')}</p></div>` }),
+    }).catch(() => null);
+    if (!r || !r.ok) return err(502, 'mail failed');
+    return J({ ok: true });
+  }
+  // POST /api/auth/email/verify {token}
+  if (area === 'auth' && a1 === 'email' && a2 === 'verify' && m === 'POST') {
+    const body = (await req.json().catch(() => ({}))) as { token?: string };
+    const t = await DB.prepare('UPDATE email_tokens SET used = 1 WHERE hash = ? AND used = 0 AND expires > ? RETURNING email, name').bind(await sha(String(body.token ?? '')), now()).first<{ email: string; name: string | null }>();
+    if (!t) return err(401, 'link invalid or expired');
+    let u = await DB.prepare('SELECT * FROM users WHERE lower(email) = ? ORDER BY created LIMIT 1').bind(t.email).first<UserRow>();
+    if (!u) {
+      const id = rid(9);
+      const nm = t.name || t.email.split('@')[0]!.replace(/[._-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).slice(0, 60) || 'Angler';
+      await DB.prepare('INSERT INTO users (id, google_sub, email, name, show_phone, verified, created) VALUES (?, NULL, ?, ?, 0, 0, ?)').bind(id, t.email, nm, now()).run();
+      u = (await DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>())!;
+    }
+    const admin = isAdmin(env, u);
+    if (admin !== !!u.verified) { await DB.prepare('UPDATE users SET verified = ? WHERE id = ?').bind(admin ? 1 : 0, u.id).run(); u = { ...u, verified: admin ? 1 : 0 }; }
+    return startSession(DB, u);
   }
   if (area === 'auth' && a1 === 'logout' && m === 'POST') {
     const tok = tokenFrom(req);

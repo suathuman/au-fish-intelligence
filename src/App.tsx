@@ -16,11 +16,18 @@ import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
-import { captureRef, communityConfig, loadMe } from './services/community';
+import { captureRef, communityConfig, loadMe, signInEmailLink } from './services/community';
 import Gate from './components/Gate';
 import TrialBanner from './components/TrialBanner';
 
 captureRef();
+/** Sign-in link from the e-mail (?login=…): taken out of the address bar at once so it is not kept in history. */
+const loginToken = (() => {
+  const u = new URL(location.href); const tk = u.searchParams.get('login');
+  if (!tk) return null;
+  u.searchParams.delete('login'); history.replaceState(null, '', u.pathname + u.search + u.hash);
+  return /^[A-Za-z0-9_-]{20,80}$/.test(tk) ? tk : null;
+})();
 
 const TABS = [
   { id: 'panel', key: 'tab.panel', Icon: IcOverview },
@@ -39,7 +46,12 @@ function Shell() {
   const [welcome, setWelcome] = useState(() => !welcomed());
   const [settings, setSettings] = useState(false);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
-  useEffect(() => { markActiveDay(); communityConfig().then((c) => { if (c.enabled) loadMe(); }); }, []);
+  const [loginMsg, setLoginMsg] = useState('');
+  useEffect(() => {
+    markActiveDay();
+    if (loginToken) signInEmailLink(loginToken).then(() => setLoginMsg(t('cm.loginOk'))).catch(() => setLoginMsg(t('cm.loginBad')));
+    else communityConfig().then((c) => { if (c.enabled) loadMe(); });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { needRefresh: [needRefresh], updateServiceWorker } = useRegisterSW({
     onRegisteredSW(_u, r) {
       if (!r) return;
@@ -65,6 +77,7 @@ function Shell() {
           </div>
         </header>
         {needRefresh && <div className="banner">{t('app.newVersion')} <button onClick={() => updateServiceWorker(true)}>{t('app.update')}</button></div>}
+        {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
         {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">

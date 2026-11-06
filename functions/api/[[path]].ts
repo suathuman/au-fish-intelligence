@@ -2,7 +2,7 @@
  * Cloudflare Pages Functions entry for /api/* — reuses the platform-neutral handlers in netlify/functions
  * (they take a standard Request and return a Response). Storage: in-memory per isolate + optional KV binding
  * "KV" for the last-good fallback, with throttled writes to stay inside the free KV write quota.
- * Not available on this host (need scheduled jobs / blob history): push notifications, verification history.
+ * Push notifications: functions/lib/push.ts (D1; hourly run from GitHub Actions). Not here: verification history.
  */
 import canton from '../../netlify/functions/canton.mts';
 import lake from '../../netlify/functions/lake.mts';
@@ -11,6 +11,7 @@ import observations from '../../netlify/functions/observations.mts';
 import { setStoreImpl, type LastGoodStore } from '../../netlify/lib/cache';
 import { json } from '../../netlify/lib/http';
 import { community, type Env as CEnv } from '../lib/community';
+import { push, type PushEnv } from '../lib/push';
 
 interface KV { get(k: string, t: 'json'): Promise<unknown>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> }
 const mem = new Map<string, { data: unknown; savedAt: number }>();
@@ -38,18 +39,20 @@ const routes: Record<string, (r: Request) => Promise<Response> | Response> = {
   canton, lake, level, observations,
   health: () => json({ error: 'no server check on this host' }, 404, 300),
   verification: () => json({ error: 'verification history not available on this host' }, 404, 600),
-  push: () => json({ error: 'notifications not available on this host yet' }, 503),
 };
 
 const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media', 'wallet', 'referral', 'billing', 'orders', 'admin', 'comments']);
 
-export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv }) => {
+export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv & PushEnv }) => {
   setStoreImpl(makeStore(ctx.env.KV));
   const p = ctx.params.path;
   const parts = Array.isArray(p) ? p : p ? [p] : [];
   const name = parts[0];
   if (name && COMMUNITY.has(name)) {
     try { return await community(ctx.request, ctx.env, parts); } catch (e) { return json({ error: String(e instanceof Error ? e.message : e) }, 500); }
+  }
+  if (name === 'push') {
+    try { return await push(ctx.request, ctx.env, parts); } catch (e) { return json({ error: String(e instanceof Error ? e.message : e) }, 500); }
   }
   const h = name ? routes[name] : undefined;
   if (!h) return json({ error: 'not found' }, 404);

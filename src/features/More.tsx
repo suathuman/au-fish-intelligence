@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
+import { firstName, useProfile } from '../lib/profile';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
@@ -122,11 +123,14 @@ export function Sources() {
 
 export function Notify() {
   const { t, lang } = useI18n();
+  const app = useApp();
+  const prof = useProfile();
+  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng };
   const [on, setOn] = useState<boolean | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(() => { try { return JSON.parse(localStorage.getItem('aufish:push-prefs') ?? '') as Prefs; } catch { return { storm: true, daily: true }; } });
   const [msg, setMsg] = useState('');
-  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, lang }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
-  const store = (p0: Prefs) => { const p = { ...p0, lang }; setPrefs(p); try { localStorage.setItem('aufish:push-prefs', JSON.stringify(p)); } catch { /* ignore */ } savePrefs(p).catch(() => undefined); };
+  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot]); // eslint-disable-line react-hooks/exhaustive-deps
+  const store = (p0: Prefs) => { const p = { ...p0, ...extra }; setPrefs(p); try { localStorage.setItem('aufish:push-prefs', JSON.stringify(p)); } catch { /* ignore */ } savePrefs(p).catch(() => undefined); };
   const errText = (e: unknown) => {
     const m = e instanceof Error ? e.message : String(e);
     return m === 'denied' ? t('n.denied') : m === 'unsupported' ? t('n.noDevice') : m.startsWith('server:') ? t('n.server', { s: m.slice(7) }) : m;
@@ -145,7 +149,7 @@ export function Notify() {
             <button className="btn-ghost danger" onClick={async () => { await disablePush(); setOn(false); setMsg(t('n.off')); }}>{t('n.disable')}</button>
           </>
         ) : (
-          <button className="btn" disabled={!supported} onClick={async () => { try { await enablePush({ ...prefs, lang }); setOn(true); setMsg(t('n.on')); } catch (e) { setMsg(errText(e)); } }}>{t('n.enable')}</button>
+          <button className="btn" disabled={!supported} onClick={async () => { try { await enablePush({ ...prefs, ...extra }); setOn(true); setMsg(t('n.on')); } catch (e) { setMsg(errText(e)); } }}>{t('n.enable')}</button>
         )}
       </div>
       {msg && <p className="small">{msg}</p>}

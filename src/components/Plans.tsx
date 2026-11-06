@@ -17,7 +17,7 @@ export default function Plans() {
   const p = useProfile();
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
   const name = firstName(p);
-  const [cfg, setCfg] = useState<{ billing?: boolean; google: string | null }>({ google: null });
+  const [cfg, setCfg] = useState<{ billing?: boolean; google: string | null; email?: boolean }>({ google: null });
   const [me, setMe] = useState(getMe());
   const [signIn, setSignIn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -63,7 +63,7 @@ export default function Plans() {
         : <button className="btn pro-cta" disabled={!on || busy} aria-describedby="pro-soon" onClick={go}>{t('pro.cta', { n: TRIAL_DAYS })}</button>}
       {err && <p className="alert alert-dikkat small">{err}</p>}
       {!on && <p id="pro-soon" className="pn-legend">{t('pro.soon')}</p>}
-      {signIn && cfg.google && <SignIn clientId={cfg.google} onDone={() => { setSignIn(false); }} onClose={() => setSignIn(false)} />}
+      {signIn && (cfg.google || cfg.email) && <SignIn onDone={() => { setSignIn(false); }} onClose={() => setSignIn(false)} />}
       <p className="pn-legend">{t('pro.terms', { n: TRIAL_DAYS })}</p>
     </div>
   );
