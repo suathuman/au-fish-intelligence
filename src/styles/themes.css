@@ -134,3 +134,14 @@
 @media (max-width:360px){.pn-verdict h1{font-size:30px}}
 .lr-buy{display:flex;flex-wrap:wrap;gap:4px 12px}
 .jr-official a{overflow-wrap:anywhere}
+.pn-dchip.far{border-style:dashed}
+.pn-dchip.far .sc{opacity:.8}
+.pn-far{margin:2px 0 6px;font-size:12px;opacity:.85}
+.far-tag{margin-left:8px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px dashed var(--mut);color:var(--mut);vertical-align:middle;white-space:nowrap}
+.tk-alt{margin-top:10px}
+.tk-alt ul,.tk-weak{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.tk-alt li{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--bg2,rgba(127,127,127,.08))}
+.tk-alt li p{grid-column:1/-1;margin:0}
+.tk-alt li>span:first-child{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.tk-free{margin:10px 0 0;padding:8px 10px;border-radius:10px;border:1px dashed var(--mut)}
+.tk-none{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(255,95,109,.10)}

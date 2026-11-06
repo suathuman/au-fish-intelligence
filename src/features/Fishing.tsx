@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useApp } from '../hooks/useData';
+import { useApp, FORECAST_DAYS } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card } from '../components/ui';
@@ -22,7 +22,7 @@ export default function Fishing() {
   const sp: SpeciesId = present.includes(pick) ? pick : present[0] ?? 'egli';
   const [view, setView] = useState<'days' | 'guide' | 'rules'>('days');
   const list = useBestByHour(sp);
-  const days = useMemo(() => groupDays(list).slice(0, 7), [list]);
+  const days = useMemo(() => groupDays(list).slice(0, FORECAST_DAYS), [list]);
   const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
 
   const switcher = (
@@ -68,6 +68,7 @@ export default function Fishing() {
         {TECHNIQUES.filter((x) => x.species.includes(sp)).map((x) => (
           <div key={x.id} className="tech">
             <div className="row"><b>{t(`tech.${x.id}` as TKey)}</b><span className="pill">{rodById(x.rodId).name.split(' ').slice(0, 2).join(' ')} · {x.weightG[0]}–{x.weightG[1]} g</span></div>
+            <div className="small muted">{t(`techW.${x.id}` as TKey)}</div>
             <div className="small">{t(`techS.${x.id}` as TKey)}</div>
             <div className="muted small">{t(`techR.${x.id}` as TKey)}</div>
           </div>

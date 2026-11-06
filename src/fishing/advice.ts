@@ -1,13 +1,20 @@
 import type { MergedHour } from '../services/openmeteo';
 import type { TKey } from '../i18n/tr';
 import type { SpeciesId } from './rules';
-import { TECHNIQUES, RODS, type Technique } from './tackle';
+import { TECHNIQUES, RODS, type Technique, type Light } from './tackle';
+import { zurichParts } from '../lib/time';
 
 /**
- * HEURISTIC tackle advice for one species at one hour. Adapts the technique, weight and lure colour
- * to depth within casting range, wind, light and water temperature. General angling rules of thumb,
- * not measured data; every adjustment is listed as a reason so users can judge it.
+ * HEURISTIC tackle advice for one species at one hour.
+ * Every technique for the species is rated against the conditions of that hour — depth within casting reach,
+ * water temperature (presentation speed), wind (line control), light and season — and ranked.
+ * The best one gets weight, colour, speed and leader; the others are listed with their main reason.
+ * These are general angling rules of thumb, not measured data; each effect is listed as a reason.
  */
+export type Reason = { key: TKey; vars?: Record<string, string | number>; d: number };
+
+export interface Rated { tech: Technique; fit: number; reasons: Reason[] }
+
 export interface Advice {
   techniqueId: string;
   techKey: TKey;
@@ -17,6 +24,9 @@ export interface Advice {
   leaderKey: TKey;
   reasons: { key: TKey; vars?: Record<string, string | number> }[];
   rodId: string | null; // owner rod that fits, if any
+  fit: number;
+  natural?: Technique['natural'];
+  ranked: Rated[]; // all techniques, best first
 }
 
 export interface AdviceInput {
@@ -28,38 +38,94 @@ export interface AdviceInput {
   waterTemp: number | null;
 }
 
-const pick = (species: SpeciesId, depth: number | null, wind: number): Technique => {
-  const list = TECHNIQUES.filter((t) => t.species.includes(species));
-  if (species === 'hecht') return list[0];
-  if (species === 'zander') return list.find((t) => t.id === ((depth ?? 0) >= 12 || wind > 15 ? 'zander-jig' : 'dropshot'))!;
-  // egli
-  if ((depth ?? 0) >= 15) return list.find((t) => t.id === 'dropshot')!;
-  if (wind > 15) return list.find((t) => t.id === 'carolina')!;
-  return list.find((t) => t.id === 'egli-jig')!;
+const lightOf = (inp: AdviceInput): Light => {
+  if (inp.isDark) return 'dark';
+  const cloudy = (inp.hour.cloud ?? 0) >= 80 || (inp.hour.precip ?? 0) >= 0.5;
+  return inp.isTwilight || cloudy ? 'low' : 'day';
 };
 
-export function advise(inp: AdviceInput): Advice {
+/** Rate one technique for the hour (0–100). */
+export function rate(tech: Technique, inp: AdviceInput): Rated {
+  const r: Reason[] = [];
   const w = inp.hour.windSpeed ?? 0;
-  const tech = pick(inp.species, inp.depthNear, w);
-  const reasons: Advice['reasons'] = [];
+  const T = inp.waterTemp;
+  const d = inp.depthNear;
+  const light = lightOf(inp);
+  const month = Number(zurichParts(inp.hour.t).date.slice(5, 7));
+
+  // depth within casting reach
+  if (d != null) {
+    if (d < tech.minDepth) r.push({ key: 'tk.r.tooShallow', vars: { d: d.toFixed(0), need: tech.minDepth }, d: -30 });
+    else if (tech.maxDepth != null && d > tech.maxDepth * 2) r.push({ key: 'tk.r.deepShallowLure', vars: { d: d.toFixed(0) }, d: -8 });
+    else if (tech.maxDepth == null && d >= 8 && tech.pace !== 'fast') r.push({ key: 'tk.r.deepGood', vars: { d: d.toFixed(0) }, d: 8 });
+  }
+
+  // water temperature → presentation speed
+  if (T != null) {
+    if (T < 8) {
+      if (tech.pace === 'slow') r.push({ key: 'tk.r.coldSlow', vars: { t: T.toFixed(1) }, d: 14 });
+      else if (tech.pace === 'fast') r.push({ key: 'tk.r.coldFast', vars: { t: T.toFixed(1) }, d: -20 });
+    } else if (T < 12) {
+      if (tech.pace === 'slow') r.push({ key: 'tk.r.coolSlow', vars: { t: T.toFixed(1) }, d: 6 });
+      else if (tech.pace === 'fast') r.push({ key: 'tk.r.coolFast', vars: { t: T.toFixed(1) }, d: -8 });
+    } else if (T >= 16) {
+      if (tech.pace === 'fast') r.push({ key: 'tk.r.warmFast', vars: { t: T.toFixed(1) }, d: 10 });
+      else if (tech.pace === 'slow') r.push({ key: 'tk.r.warmSlow', vars: { t: T.toFixed(1) }, d: -4 });
+    }
+  } else r.push({ key: 'tk.r.noTemp', d: 0 });
+
+  // wind → line control
+  if (w > tech.windMax) r.push({ key: 'tk.r.windHard', vars: { w: w.toFixed(0) }, d: -18 });
+  else if (tech.windOk && w >= 15) r.push({ key: 'tk.r.windGood', vars: { w: w.toFixed(0) }, d: 8 });
+  else if (!tech.windOk && tech.pace === 'slow' && w < 8) r.push({ key: 'tk.r.calmFinesse', d: 6 });
+
+  // light
+  if (tech.light) {
+    if (tech.light[0] === 'dark' && light === 'dark') r.push({ key: 'tk.r.nightMethod', d: 14 });
+    else if (tech.light[0] === 'dark' && light === 'day') r.push({ key: 'tk.r.nightOnly', d: -30 });
+    else if (!tech.light.includes(light)) r.push({ key: 'tk.r.lightBad', d: -14 });
+    else if (light === 'low' && tech.pace !== 'slow') r.push({ key: 'tk.r.lowLight', d: 6 });
+  }
+
+  // season
+  if (tech.months?.includes(month)) r.push({ key: 'tk.r.season', d: 8 });
+
+  // natural bait: always the bait-fish rule note
+  if (tech.natural === 'deadbait') r.push({ key: 'tk.r.baitRule', d: 0 });
+
+  const fit = Math.max(0, Math.min(100, 60 + r.reduce((a, x) => a + x.d, 0)));
+  return { tech, fit, reasons: r };
+}
+
+export function advise(inp: AdviceInput): Advice {
+  const ranked = TECHNIQUES.filter((t) => t.species.includes(inp.species)).map((t) => rate(t, inp)).sort((a, b) => b.fit - a.fit);
+  const best = ranked[0];
+  const tech = best.tech;
+  const w = inp.hour.windSpeed ?? 0;
+  const reasons: Advice['reasons'] = best.reasons.filter((x) => x.d !== 0 || x.key === 'tk.r.baitRule').map(({ key, vars }) => ({ key, vars }));
   let [lo, hi] = tech.weightG;
 
-  if (inp.depthNear != null && inp.depthNear >= 15) { lo += 4; hi += 6; reasons.push({ key: 'adv.r.deep', vars: { d: inp.depthNear.toFixed(0) } }); }
-  if (w > 15) { lo += 3; hi += 4; reasons.push({ key: 'adv.r.wind', vars: { w: w.toFixed(0) } }); }
-  if (w < 4) { lo = Math.max(3, lo - 2); hi = Math.max(lo + 2, hi - 3); reasons.push({ key: 'adv.r.calm' }); }
+  // weight: bottom methods get heavier with depth and wind; floats/dead bait keep their range
+  if (!tech.natural) {
+    if (inp.depthNear != null && inp.depthNear >= 15 && tech.maxDepth == null) { lo += 4; hi += 6; reasons.push({ key: 'adv.r.deep', vars: { d: inp.depthNear.toFixed(0) } }); }
+    if (w > 15) { lo += 3; hi += 4; reasons.push({ key: 'adv.r.wind', vars: { w: w.toFixed(0) } }); }
+    if (w < 4) { lo = Math.max(3, lo - 2); hi = Math.max(lo + 2, hi - 3); reasons.push({ key: 'adv.r.calm' }); }
+  }
 
-  const cloudy = (inp.hour.cloud ?? 50) >= 70;
-  const rain = (inp.hour.precip ?? 0) >= 0.5;
+  const light = lightOf(inp);
   let colourKey: TKey = 'adv.c.natural';
-  if (inp.isDark) { colourKey = 'adv.c.dark'; reasons.push({ key: 'adv.r.dark' }); }
-  else if (inp.isTwilight || cloudy || rain || w > 15) { colourKey = 'adv.c.bright'; reasons.push({ key: 'adv.r.lowlight' }); }
+  if (tech.natural) colourKey = tech.natural === 'worm' ? 'adv.c.worm' : 'adv.c.deadbait';
+  else if (light === 'dark') { colourKey = 'adv.c.dark'; reasons.push({ key: 'adv.r.dark' }); }
+  else if (light === 'low' || w > 15) { colourKey = 'adv.c.bright'; reasons.push({ key: 'adv.r.lowlight' }); }
   else reasons.push({ key: 'adv.r.clear' });
 
   let speedKey: TKey = 'adv.s.normal';
-  if (inp.waterTemp != null && inp.waterTemp < 10) { speedKey = 'adv.s.slow'; reasons.push({ key: 'adv.r.cold', vars: { t: inp.waterTemp.toFixed(1) } }); }
-  else if (inp.waterTemp != null && inp.waterTemp > 18) { speedKey = 'adv.s.fast'; reasons.push({ key: 'adv.r.warm', vars: { t: inp.waterTemp.toFixed(1) } }); }
+  if (tech.natural) speedKey = 'adv.s.still';
+  else if (inp.waterTemp != null && inp.waterTemp < 10) speedKey = 'adv.s.slow';
+  else if (inp.waterTemp != null && inp.waterTemp > 18) speedKey = 'adv.s.fast';
 
   const leaderKey: TKey = inp.species === 'hecht' ? 'adv.l.steel' : inp.species === 'zander' ? 'adv.l.fluoroZ' : 'adv.l.fluoroE';
-  const rod = RODS.find((r) => lo >= r.castMinG - 2 && hi <= r.castMaxG + 2 && r.id === tech.rodId) ?? RODS.find((r) => lo >= r.castMinG - 2 && hi <= r.castMaxG + 2) ?? null;
-  return { techniqueId: tech.id, techKey: `tech.${tech.id}` as TKey, weightG: [Math.round(lo), Math.round(hi)], colourKey, speedKey, leaderKey, reasons, rodId: rod?.id ?? null };
+  const fits = (r: (typeof RODS)[number]) => lo >= r.castMinG - 2 && hi <= r.castMaxG + 2;
+  const rod = RODS.find((r) => r.id === tech.rodId && fits(r)) ?? RODS.find(fits) ?? null;
+  return { techniqueId: tech.id, techKey: `tech.${tech.id}` as TKey, weightG: [Math.round(lo), Math.round(hi)], colourKey, speedKey, leaderKey, reasons, rodId: rod?.id ?? null, fit: best.fit, natural: tech.natural, ranked };
 }

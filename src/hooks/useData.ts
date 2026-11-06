@@ -71,6 +71,8 @@ export const useApp = () => {
 };
 
 const REFRESH_MS = 10 * 60e3;
+/** 10 days: ICON-CH1/CH2 cover ~1.5/5 days, ECMWF IFS the rest (hourly values verified on the live API 06.11.2026). */
+export const FORECAST_DAYS = 10;
 const regionCache = new Map<string, Promise<Region>>();
 const regionOf = (s: Spot) => {
   const k = `${s.lat.toFixed(5)},${s.lng.toFixed(5)}`;
@@ -132,7 +134,7 @@ export function useAppDataProvider(): AppData {
     const r = region;
     const wm = r?.waterModel;
     await Promise.all([
-      loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, 7), (j) => cleanForecast(parseForecast(j)).data, false, 3).then(setF),
+      loadSource(`forecast-${s.id}`, buildForecastUrl(s.lat, s.lng, FORECAST_DAYS), (j) => cleanForecast(parseForecast(j)).data, false, 3).then(setF),
       r?.station ? loadSource(`obs-${r.station.abbr}`, `/api/observations?station=${r.station.abbr}`, (j) => {
         const o = (j as { observations?: Observation[] }).observations;
         if (!Array.isArray(o) || !o.length) throw new Error('invalid response');

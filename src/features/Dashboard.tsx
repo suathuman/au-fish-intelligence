@@ -1,7 +1,7 @@
 import { weatherKey } from '../services/openmeteo';
 import { WxIcon, blockCode, isNight, kindOf } from '../components/WxIcon';
 import { useMemo } from 'react';
-import { useApp } from '../hooks/useData';
+import { useApp, FORECAST_DAYS } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { SourceLine, WindArrow, fmt, useAge } from '../components/ui';
 import { gustSafety } from '../lib/wind';
@@ -40,8 +40,10 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const present = useLakeSpecies();
   const presenceOk = usePresenceVerified();
   const tgt = app.target !== 'all' && present.includes(app.target) ? app.target : null;
-  const days = useMemo(() => groupDays(best).slice(0, 7), [best]);
+  const days = useMemo(() => groupDays(best).slice(0, FORECAST_DAYS), [best]);
   const hoursByDay = useMemo(() => groupDays(f?.hours ?? []), [f]);
+  // days carried by one model only (ECMWF, beyond the ICON-CH2 horizon): less certain, will change as they come closer
+  const farDays = useMemo(() => new Set(hoursByDay.filter((d) => d.items.length && Math.max(...d.items.map((h) => h.modelsWithData ?? 0)) <= 1).map((d) => d.date)), [hoursByDay]);
   const sel = days.find((d) => d.date === app.selDay) ?? days[0];
   const selHours = hoursByDay.find((d) => d.date === sel?.date)?.items ?? [];
   const ds = sel ? dayScore(sel.items.map((b) => b.s)) : null;
@@ -83,7 +85,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
 
       <nav className="pn-days" aria-label={t('d.week')}>
         {days.map((d, k) => (
-          <button key={d.date} className={`pn-dchip ${d.date === sel?.date ? 'on' : ''}`} onClick={() => app.setSelDay(d.date)}>
+          <button key={d.date} className={`pn-dchip ${d.date === sel?.date ? 'on' : ''} ${farDays.has(d.date) ? 'far' : ''}`} onClick={() => app.setSelDay(d.date)}>
             <span className="n">{k === 0 ? t('day.today') : k === 1 ? t('day.tomorrow') : fmtWeekdayShort(Date.parse(d.date + 'T12:00:00Z'))}</span>
             <span className="d">{dayShort(d.date)}</span>
             {(() => { const dh = (hoursByDay.find((x) => x.date === d.date)?.items ?? []).filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; }); const all = hoursByDay.find((x) => x.date === d.date)?.items ?? []; const hs = dh.length ? dh : all; const c = blockCode(hs); return <WxIcon code={c} night={!dh.length && hs.length > 0 && isNight(hs[0].t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(c))} />; })()}
@@ -119,6 +121,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       {sel && ds && (
         <section className="pn-hero" data-sky={heroSky}>
           <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
+          {farDays.has(sel.date) && <p className="pn-far">{t('d.farNote')}</p>}
           <div className="pn-verdict">
             {ds.bestT == null
               ? <h1 className="v-none">{isToday ? t('d.dayOver') : t('d.dayClosed')}</h1>

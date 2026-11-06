@@ -32,25 +32,55 @@ export const RODS: Rod[] = [
   },
 ];
 
+export type Light = 'day' | 'low' | 'dark';
+
+/**
+ * Shore techniques for the three scored predators. HEURISTIC: common angling rules of thumb
+ * (presentation speed vs water temperature, depth needed, wind tolerance, light, season) — not measured data.
+ * Every effect is shown to the user as a reason, so the advice can be judged.
+ */
 export interface Technique {
   id: string;
-  nameTr: string;
   species: SpeciesId[];
   rodId: string;
   weightG: [number, number];
-  setup: string;
-  retrieve: string;
-  notes?: string;
+  /** water depth within casting reach the method needs (m) */
+  minDepth: number;
+  /** works best at or below this depth reach (shallow methods), null = no upper limit */
+  maxDepth: number | null;
+  /** presentation speed: slow methods suit cold water, fast ones warm water */
+  pace: 'slow' | 'mid' | 'fast';
+  /** sustained wind (km/h) above which line control suffers */
+  windMax: number;
+  /** wind helps (heavy, bottom-contact methods) */
+  windOk?: boolean;
+  /** light it is made for: 'dark' = night method */
+  light?: Light[];
+  /** Zurich months with an extra seasonal bonus */
+  months?: number[];
+  /** natural bait (float/dead bait): relevant for free angling and bait-fish rules */
+  natural?: 'worm' | 'deadbait';
 }
 
-/** Heuristic setups (fishing knowledge, not measured data). Weights clamped to rod casting range. */
 export const TECHNIQUES: Technique[] = [
-  { id: 'egli-jig', nameTr: 'Jig (Egli)', species: ['egli'], rodId: 'bigl-perch', weightG: [5, 10], setup: '5–7 cm shad, jig kafası #2–1/0', retrieve: 'Dipte kısa zıplatmalar, 2–3 sn bekle' },
-  { id: 'dropshot', nameTr: 'Dropshot', species: ['egli', 'zander'], rodId: 'bigl-perch', weightG: [7, 14], setup: 'Fluoro leader 0.22–0.25, kanca #4–#1, köstek 20–40 cm', retrieve: 'Kurşun dipte, yemi yerinde titret; yavaş sürükle' },
-  { id: 'carolina', nameTr: 'Carolina rig', species: ['egli', 'zander'], rodId: 'bigl-perch', weightG: [10, 20], setup: 'Mermi kurşun + boncuk + fırdöndü, 60–100 cm leader', retrieve: 'Dipte yavaş sürükle, duraklat' },
-  { id: 'texas', nameTr: 'Texas rig', species: ['egli', 'zander'], rodId: 'bigl-perch', weightG: [7, 14], setup: 'Offset kanca, mermi kurşun, weedless', retrieve: 'Taş/yosun kenarında zıplat' },
-  { id: 'zander-jig', nameTr: 'Ağır jig (Zander)', species: ['zander'], rodId: 'caperlan-wxm500', weightG: [14, 28], setup: '10–12 cm shad, jig kafası 14–28 g', retrieve: 'Dip temaslı adım adım (Faulen), vuruş düşüşte gelir' },
-  { id: 'pike-lure', nameTr: 'Turna yemi', species: ['hecht'], rodId: 'caperlan-wxm500', weightG: [12, 30], setup: 'Çelik/titanyum tel leader (≥ 7 kg) ZORUNLU; spinner, kaşık, 10–15 cm shad/jerk', retrieve: 'Kıyı yosun kenarında değişken hızlı çekiş' },
+  // Egli
+  { id: 'e-jig', species: ['egli'], rodId: 'bigl-perch', weightG: [5, 12], minDepth: 2, maxDepth: null, pace: 'mid', windMax: 22, months: [9, 10, 11] },
+  { id: 'e-dropshot', species: ['egli'], rodId: 'bigl-perch', weightG: [7, 14], minDepth: 3, maxDepth: null, pace: 'slow', windMax: 15, months: [11, 12, 1, 2, 3] },
+  { id: 'e-carolina', species: ['egli'], rodId: 'bigl-perch', weightG: [10, 20], minDepth: 2, maxDepth: null, pace: 'slow', windMax: 30, windOk: true },
+  { id: 'e-texas', species: ['egli'], rodId: 'bigl-perch', weightG: [7, 14], minDepth: 1, maxDepth: 8, pace: 'mid', windMax: 20, months: [6, 7, 8, 9] },
+  { id: 'e-spinner', species: ['egli'], rodId: 'bigl-perch', weightG: [5, 12], minDepth: 1, maxDepth: 6, pace: 'fast', windMax: 25, light: ['day', 'low'], months: [6, 7, 8, 9] },
+  { id: 'e-crank', species: ['egli'], rodId: 'bigl-perch', weightG: [5, 10], minDepth: 1, maxDepth: 5, pace: 'fast', windMax: 22, light: ['day', 'low'], months: [6, 7, 8, 9] },
+  { id: 'e-pose', species: ['egli'], rodId: 'bigl-perch', weightG: [7, 12], minDepth: 1, maxDepth: null, pace: 'slow', windMax: 15, natural: 'worm' },
+  // Zander
+  { id: 'z-jig', species: ['zander'], rodId: 'caperlan-wxm500', weightG: [14, 28], minDepth: 4, maxDepth: null, pace: 'mid', windMax: 28, windOk: true, light: ['low', 'dark', 'day'], months: [9, 10, 11] },
+  { id: 'z-dropshot', species: ['zander'], rodId: 'bigl-perch', weightG: [10, 20], minDepth: 4, maxDepth: null, pace: 'slow', windMax: 15, months: [11, 12, 1, 2, 3] },
+  { id: 'z-wobbler', species: ['zander'], rodId: 'caperlan-wxm500', weightG: [10, 20], minDepth: 1, maxDepth: 6, pace: 'mid', windMax: 22, light: ['dark', 'low'], months: [6, 7, 8, 9, 10] },
+  { id: 'z-deadbait', species: ['zander'], rodId: 'caperlan-wxm500', weightG: [15, 30], minDepth: 3, maxDepth: null, pace: 'slow', windMax: 30, windOk: true, light: ['low', 'dark'], natural: 'deadbait' },
+  // Hecht
+  { id: 'h-shad', species: ['hecht'], rodId: 'caperlan-wxm500', weightG: [15, 30], minDepth: 2, maxDepth: null, pace: 'mid', windMax: 28, windOk: true, light: ['day', 'low'], months: [10, 11, 12, 1] },
+  { id: 'h-spinner', species: ['hecht'], rodId: 'caperlan-wxm500', weightG: [12, 30], minDepth: 1, maxDepth: 6, pace: 'fast', windMax: 28, light: ['day', 'low'], months: [5, 6, 7, 8, 9] },
+  { id: 'h-jerk', species: ['hecht'], rodId: 'caperlan-wxm500', weightG: [12, 30], minDepth: 1, maxDepth: 6, pace: 'mid', windMax: 22, light: ['day', 'low'], months: [5, 6, 9, 10, 11] },
+  { id: 'h-deadbait', species: ['hecht'], rodId: 'caperlan-wxm500', weightG: [15, 30], minDepth: 2, maxDepth: null, pace: 'slow', windMax: 25, windOk: true, light: ['day', 'low'], months: [11, 12, 1, 2], natural: 'deadbait' },
 ];
 
 export const rodById = (id: string) => RODS.find((r) => r.id === id)!;

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useApp } from '../hooks/useData';
+import { useApp, FORECAST_DAYS } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { SourceLine, WindArrow, fmt } from '../components/ui';
 import { fmtTime, zurichParts } from '../lib/time';
@@ -17,7 +17,7 @@ export default function Forecast() {
   const dayName = useDayName();
   const f = app.forecast.data;
   const best = useBestByHour();
-  const days = useMemo(() => groupDays((f?.hours ?? []).filter((h) => h.t >= Date.now() - 3600e3)).slice(0, 7), [f]);
+  const days = useMemo(() => groupDays((f?.hours ?? []).filter((h) => h.t >= Date.now() - 3600e3)).slice(0, FORECAST_DAYS), [f]);
   const [open, setOpen] = useState<string | null>(null);
   const [models, setModels] = useState(false);
   const kmh = t('u.kmh');
@@ -34,7 +34,7 @@ export default function Forecast() {
         return (
           <section key={d.date} className="pn-sec">
             <div className="pn-h">
-              <h2>{dayName(d.date)} <span className="pn-meta">{dayShort(d.date)}</span></h2>
+              <h2>{dayName(d.date)} <span className="pn-meta">{dayShort(d.date)}</span>{Math.max(...d.items.map((h) => h.modelsWithData ?? 0)) <= 1 && <span className="far-tag" title={t('d.farNote')}>{t('d.farTag')}</span>}</h2>
               <span className="pn-meta fc-sky">{(() => { const day = d.items.filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; }); const hs = day.length ? day : d.items; const c = blockCode(hs); return <WxIcon code={c} night={!day.length && isNight(hs[0].t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(c))} />; })()}{all.tMin?.toFixed(0)}–{all.tMax?.toFixed(0)}°</span>
             </div>
             <div className="fc-sum">
