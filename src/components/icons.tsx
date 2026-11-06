@@ -24,6 +24,7 @@ export const IcAlert = (p: I) => <S {...p}><path d="M12 4 2.8 19.5h18.4L12 4Z" /
 export const IcCamera = (p: I) => <S {...p}><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z" /><circle cx="12" cy="13.5" r="3.3" /></S>;
 export const IcBell = (p: I) => <S {...p}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></S>;
 export const IcGlobe = (p: I) => <S {...p}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17" /></S>;
+export const IcShare = (p: I) => <S {...p}><path d="M12 15V4m0 0-4 4m4-4 4 4" /><path d="M6 11H5v9h14v-9h-1" /></S>;
 export const IcCheck = (p: I) => <S {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></S>;
 export const IcHeart = ({ filled, ...p }: I & { filled?: boolean }) => (
   <svg width={p.size ?? 20} height={p.size ?? 20} viewBox="0 0 24 24" className={p.className} aria-hidden="true" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round">

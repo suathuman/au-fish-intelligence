@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import { spNameKey } from '../components/day';
 import { IcClose } from '../components/icons';
 import { COMMUNITY, type Post } from '../data/community';
+import ShareApp from '../components/ShareApp';
 
 /** Small verified mark (blue disc with a check) shown next to the developer's name. */
 function Verified({ label }: { label: string }) {
@@ -55,7 +56,7 @@ export default function Community({ onLog }: { onLog: () => void }) {
       <section className="cm-cta">
         <b>{t('cm.ctaT')}</b>
         <p className="small">{t('cm.ctaB')}</p>
-        <button className="btn" onClick={onLog}>{t('cm.ctaBtn')}</button>
+        <div className="cm-cta-b"><button className="btn" onClick={onLog}>{t('cm.ctaBtn')}</button><ShareApp compact /></div>
       </section>
 
       {open && (

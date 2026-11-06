@@ -1,7 +1,8 @@
 import { weatherKey } from '../services/openmeteo';
 import { WxIcon, blockCode, isNight, kindOf } from '../components/WxIcon';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useApp, FORECAST_DAYS } from '../hooks/useData';
+import { dismissProfileAsk, firstName, shouldAskProfile, useProfile } from '../lib/profile';
 import { useI18n } from '../i18n';
 import { SourceLine, WindArrow, fmt, useAge } from '../components/ui';
 import { gustSafety } from '../lib/wind';
@@ -76,6 +77,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
 
   return (
     <div className="pn">
+      <Hello />
       {danger && (
         <div className="pn-alert">
           <IcAlert size={18} />
@@ -225,6 +227,26 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         {app.region?.level && <SourceLine name={`BAFU ${app.region.level.name}`} {...app.level} />}
         <p className="small muted">{t('kind.HEURISTIC')}: {t(scoreKey(ds?.score ?? 0, false))} · {t('g.ownRules')}</p>
       </details>
+    </div>
+  );
+}
+
+/** Greets the angler by name (once a profile exists) and, after a few days of use, offers to create one. */
+function Hello() {
+  const { t } = useI18n();
+  const p = useProfile();
+  const [ask, setAsk] = useState(() => shouldAskProfile());
+  const h = zurichParts(Date.now()).hour;
+  const k = h >= 5 && h < 11 ? 'gr.m' : h >= 11 && h < 17 ? 'gr.d' : h >= 17 && h < 22 ? 'gr.e' : 'gr.n';
+  if (p?.name) return <p className="pn-hello">{t(k, { name: firstName(p) })}</p>;
+  if (!ask) return null;
+  return (
+    <div className="pn-ask">
+      <div><b>{t('pf.askT')}</b><p className="small">{t('pf.askB')}</p></div>
+      <div className="pn-ask-b">
+        <button className="btn" onClick={() => { setAsk(false); document.querySelector<HTMLButtonElement>('.top-r .icon-btn:last-child')?.click(); }}>{t('pf.create')}</button>
+        <button className="btn-ghost" onClick={() => { dismissProfileAsk(); setAsk(false); }}>{t('pf.later')}</button>
+      </div>
     </div>
   );
 }

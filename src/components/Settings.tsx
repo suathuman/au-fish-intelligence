@@ -5,9 +5,13 @@ import LangPicker from './LangPicker';
 import ThemePicker from './ThemePicker';
 import { IcChevron, IcClose } from './icons';
 import { Guide, Notify, Reliability, Sources } from '../features/More';
+import ProfileEditor from './ProfileEditor';
+import Plans from './Plans';
+import ShareApp from './ShareApp';
 
-type Part = 'guide' | 'notify' | 'reliability' | 'sources';
+type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
+  { id: 'pro', key: 'pro.row' },
   { id: 'guide', key: 'mo.guide' }, { id: 'notify', key: 'mo.notify' }, { id: 'reliability', key: 'mo.reliability' }, { id: 'sources', key: 'mo.sources' },
 ];
 
@@ -31,6 +35,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <div className="grab" />
         <div className="row"><h2>{t('set.title')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
         <div className="stack">
+          <ProfileEditor />
           <div className="set-blk"><span className="thp-l">{t('set.lang')}</span><LangPicker /></div>
           <ThemePicker />
           <ul className="pn-list set-list">
@@ -41,6 +46,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
                 </button>
                 {open === p.id && (
                   <div className="set-body">
+                    {p.id === 'pro' && <Plans />}
                     {p.id === 'guide' && <Guide />}
                     {p.id === 'notify' && <Notify />}
                     {p.id === 'reliability' && <Reliability />}
@@ -50,6 +56,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
               </li>
             ))}
           </ul>
+          <ShareApp />
         </div>
       </div>
     </div>

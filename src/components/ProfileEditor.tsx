@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { useI18n } from '../i18n';
+import { useApp } from '../hooks/useData';
+import { avatarFromFile, clearProfile, initials, saveProfile, useProfile } from '../lib/profile';
+import { IcCamera } from './icons';
+
+/** Profile card + editor in Settings. Only the name is needed; everything else is optional. */
+export default function ProfileEditor() {
+  const { t } = useI18n();
+  const app = useApp();
+  const p = useProfile();
+  const [edit, setEdit] = useState(false);
+  const [f, setF] = useState(() => ({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null as string | null }));
+  const [err, setErr] = useState('');
+  const open = () => { setF({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null }); setErr(''); setEdit(true); };
+  const save = () => {
+    if (!f.name.trim()) return setErr(t('pf.needName'));
+    if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return setErr(t('pf.badEmail'));
+    if (f.phone.trim() && !/^\+?[0-9 ()-]{6,20}$/.test(f.phone.trim())) return setErr(t('pf.badPhone'));
+    saveProfile(f); setEdit(false);
+  };
+  const pick = async (file?: File) => { if (!file) return; try { setF({ ...f, photo: await avatarFromFile(file) }); } catch { setErr(t('pf.badPhoto')); } };
+
+  if (!edit) {
+    if (!p) return (
+      <div className="pf-card pf-empty">
+        <div><b>{t('pf.createT')}</b><p className="small muted">{t('pf.createB')}</p></div>
+        <button className="btn" onClick={open}>{t('pf.create')}</button>
+      </div>
+    );
+    return (
+      <div className="pf-card">
+        {p.photo ? <img className="pf-av" src={p.photo} alt="" /> : <div className="pf-av pf-ini" aria-hidden="true">{initials(p.name)}</div>}
+        <div className="pf-txt">
+          <b>{p.name}</b>
+          {p.email && <span className="small muted">{p.email}</span>}
+          {p.phone && <span className="small muted">{p.phone} · {p.showPhone ? t('pf.phonePublic') : t('pf.phoneHidden')}</span>}
+          {p.spot && <span className="small muted">{t('cm.spot')}: {p.spot}</span>}
+        </div>
+        <button className="btn-ghost pf-edit" onClick={open}>{t('pf.edit')}</button>
+      </div>
+    );
+  }
+  return (
+    <div className="pf-form">
+      <div className="pf-photo">
+        {f.photo ? <img className="pf-av" src={f.photo} alt="" /> : <div className="pf-av pf-ini" aria-hidden="true">{f.name ? initials(f.name) : '?'}</div>}
+        <label className="btn-ghost"><IcCamera size={16} /> {t('pf.photo')}<input type="file" accept="image/*" hidden onChange={(e) => pick(e.target.files?.[0])} /></label>
+        {f.photo && <button className="btn-ghost" onClick={() => setF({ ...f, photo: null })}>{t('pf.photoRemove')}</button>}
+      </div>
+      <label>{t('pf.name')}<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="name" maxLength={60} /></label>
+      <label>{t('pf.email')} <span className="muted small">({t('pf.optional')})</span><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoComplete="email" inputMode="email" maxLength={120} /></label>
+      <label>{t('pf.phone')} <span className="muted small">({t('pf.optional')})</span><input type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} autoComplete="tel" inputMode="tel" maxLength={20} /></label>
+      <label className="pf-check"><input type="checkbox" checked={f.showPhone} onChange={(e) => setF({ ...f, showPhone: e.target.checked })} /> {t('pf.showPhone')}</label>
+      <label>{t('pf.spot')} <span className="muted small">({t('pf.optional')})</span>
+        <span className="pf-row"><input value={f.spot} onChange={(e) => setF({ ...f, spot: e.target.value })} maxLength={80} /><button className="btn-ghost" type="button" onClick={() => setF({ ...f, spot: app.spot.name })}>{t('pf.useSpot')}</button></span>
+      </label>
+      {err && <p className="alert alert-dikkat small">{err}</p>}
+      <p className="pn-legend">{t('pf.local')}</p>
+      <div className="pf-actions">
+        <button className="btn" onClick={save}>{t('pf.save')}</button>
+        <button className="btn-ghost" onClick={() => setEdit(false)}>{t('pf.cancel')}</button>
+        {p && <button className="btn-ghost pf-del" onClick={() => { clearProfile(); setEdit(false); }}>{t('pf.delete')}</button>}
+      </div>
+    </div>
+  );
+}
