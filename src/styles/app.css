@@ -1,4 +1,4 @@
-/* AU Fish — design system. Deep-lake night palette, glass surfaces, one accent, semantic good/ok/bad. */
+/* Bisszyt — design system. Deep-lake night palette, glass surfaces, one accent, semantic good/ok/bad. */
 :root{
   --bg:#030b14;--bg2:#06121f;--card:rgba(14,30,48,.72);--card-solid:#0c1c2d;--line:rgba(120,170,220,.12);--line2:rgba(120,170,220,.22);
   --fg:#eef5fb;--fg2:#b9cad9;--mut:#7d93a8;--acc:#43c6ff;--acc2:#7c8cff;
@@ -558,3 +558,4 @@ body{background:var(--bg)}
 .trend-leg i{display:inline-block;width:14px;height:0;border-top:2px solid}
 .lg-p{border-color:var(--acc2)!important}.lg-w{border-color:var(--acc)!important}.lg-g{border-color:var(--acc)!important;border-top-style:dashed!important}
 .pn-dchip .win{font-size:10.5px;font-weight:700;color:var(--fg2);font-variant-numeric:tabular-nums;min-height:13px;margin-top:1px}
+.brand{display:flex;align-items:center;gap:8px}.brand img{border-radius:6px;flex:none}

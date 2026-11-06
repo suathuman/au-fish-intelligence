@@ -13,7 +13,7 @@ export default function ShareApp({ compact }: { compact?: boolean }) {
   const text = firstName(p) ? t('share.textName', { name: firstName(p) }) : t('share.text');
   const go = async () => {
     try {
-      if (navigator.share) { await navigator.share({ title: 'AU Fish', text, url: URL }); return; }
+      if (navigator.share) { await navigator.share({ title: 'Bisszyt', text, url: URL }); return; }
       await navigator.clipboard.writeText(`${text} ${URL}`); setDone(true); setTimeout(() => setDone(false), 2500);
     } catch { /* closed by the user */ }
   };

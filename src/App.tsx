@@ -49,7 +49,7 @@ function Shell() {
       <div className="app">
         <header className="top">
           <div className="top-l">
-            <div className="brand">AU Fish</div>
+            <div className="brand"><img src="/icons/icon.svg" alt="" width="22" height="22" />Bisszyt</div>
             <div className="sub">{data.lastRefresh ? t('app.updated', { age: age(data.lastRefresh) }) : t('app.loading')} · {t('app.auto')}</div>
           </div>
           <div className="top-r">

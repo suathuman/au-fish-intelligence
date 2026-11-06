@@ -25,7 +25,7 @@ export default async (req: Request) => {
     const sub: Sub = { subscription: body.subscription, prefs: body.prefs ?? prev?.prefs ?? { storm: true, daily: true }, createdAt: prev?.createdAt ?? Date.now(), lastStorm: prev?.lastStorm, lastDaily: prev?.lastDaily };
     await store.setJSON(key, sub);
     if (new URL(req.url).searchParams.get('test')) {
-      const ok = await send(key, sub, { title: 'AU Fish', body: translate(sub.prefs.lang ?? 'tr', 'push.test'), tag: 'test' });
+      const ok = await send(key, sub, { title: 'Bisszyt', body: translate(sub.prefs.lang ?? 'tr', 'push.test'), tag: 'test' });
       return json({ ok });
     }
     return json({ ok: true });

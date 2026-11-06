@@ -17,7 +17,7 @@ export default function Wallet() {
   if (!me || !w) return null;
   const share = async () => {
     const text = t('wl.shareText', { name: me.name.split(/\s+/)[0] ?? '', code: w.code });
-    try { if (navigator.share) await navigator.share({ title: 'AU Fish', text, url: w.link }); else { await navigator.clipboard.writeText(`${text} ${w.link}`); setMsg(t('share.copied')); } } catch { /* closed */ }
+    try { if (navigator.share) await navigator.share({ title: 'Bisszyt', text, url: w.link }); else { await navigator.clipboard.writeText(`${text} ${w.link}`); setMsg(t('share.copied')); } } catch { /* closed */ }
   };
   const claim = async () => {
     try { await claimRef(code); setMsg(t('wl.claimed')); setW(await wallet()); } catch (e) { setMsg(t(`wl.e.${(e as Error).message}` as never) || t('wl.e.code')); }

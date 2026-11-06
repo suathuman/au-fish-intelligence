@@ -1,4 +1,4 @@
-# AU Fish Intelligence
+# Bisszyt
 
 iPhone-first PWA (Turkish UI) for shore fishing at Au Hafen, Zürichsee.
 

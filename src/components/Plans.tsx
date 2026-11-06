@@ -10,7 +10,7 @@ import { firstName, useProfile } from '../lib/profile';
 
 const FEATURES: TKey[] = ['pro.f.ch', 'pro.f.days', 'pro.f.water', 'pro.f.best', 'pro.f.tackle', 'pro.f.map', 'pro.f.log', 'pro.f.community', 'pro.f.noads'];
 
-/** AU Fish Pro: what it includes, the two plans and the 7-day trial. Purchase opens with store billing. */
+/** Bisszyt Pro: what it includes, the two plans and the 7-day trial. Purchase opens with store billing. */
 export default function Plans() {
   const { t } = useI18n();
   const p = useProfile();

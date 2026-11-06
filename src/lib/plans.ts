@@ -1,7 +1,7 @@
 import { firstSeen } from './profile';
 
 /**
- * AU Fish Pro — one paid product, 7-day free trial for everyone, no free tier.
+ * Bisszyt Pro — one paid product, 7-day free trial for everyone, no free tier.
  * Prices as set by the owner (06.11.2026). The yearly saving is measured against the monthly plan
  * that is really sold (12 × 14.95 = 179.40), never against an invented former price.
  * PAYWALL stays off until App Store / Google Play / Stripe billing is live: nothing locks before people can pay.

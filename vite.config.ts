@@ -15,8 +15,8 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/icon.svg'],
       manifest: {
-        name: 'AU Fish Intelligence',
-        short_name: 'AU Fish',
+        name: 'Bisszyt',
+        short_name: 'Bisszyt',
         description: 'Au Limanı (Zürichsee) için hava, rüzgar ve balıkçılık karar platformu',
         lang: 'tr',
         start_url: '/',

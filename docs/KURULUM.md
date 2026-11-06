@@ -1,4 +1,4 @@
-# AU Fish – Senin yapacakların (sıra önemli)
+# Bisszyt – Senin yapacakların (sıra önemli)
 
 Kod tarafı hazır. Aşağıdaki adımlar hesap açmak ve anahtar girmek, yani yalnızca sen yapabilirsin.
 Her adım bitince bana yaz; bir sonraki kod parçasını (Apple girişi, ödeme) ben bağlarım.
@@ -19,10 +19,10 @@ Uygulama bunlar olmadan da çalışır: Topluluk sekmesi senin profilini göster
 5. **Deployments → son deploy → Retry deployment.** Tablolar ilk istekte kendiliğinden oluşur, ayrıca bir şey çalıştırman gerekmez.
 
 ### 1b. Google Cloud (console.cloud.google.com)
-1. Yeni proje: `AU Fish`.
+1. Yeni proje: `Bisszyt`.
 2. **APIs & Services → OAuth consent screen**
    - External
-   - Uygulama adı AU Fish, destek e-postası
+   - Uygulama adı Bisszyt, destek e-postası
    - Privacy policy: `https://au-fish-intelligence.pages.dev/privacy.html`
 3. **Credentials → Create credentials → OAuth client ID → Web application**
    - Authorized JavaScript origins: `https://au-fish-intelligence.pages.dev`
@@ -48,7 +48,7 @@ Uygulama bunlar olmadan da çalışır: Topluluk sekmesi senin profilini göster
 
 Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abonelik durumu, %15 tavsiye cüzdanı, iade olunca kazancın geri alınması ve cüzdanla sipariş.
 
-1. **Stripe → Products:** "AU Fish Pro" ürünü, iki fiyat:
+1. **Stripe → Products:** "Bisszyt Pro" ürünü, iki fiyat:
    - **CHF 90 yıllık** (recurring yearly)
    - **CHF 14.95 aylık** (recurring monthly)
    - Fiyat ID'lerini kopyala (`price_…`).
@@ -63,7 +63,7 @@ Sunucu tarafında şunlar hazır ve yerelde test edildi: 7 günlük deneme, abon
    - `STRIPE_WEBHOOK_SECRET`
    - `STRIPE_PRICE_YEARLY`
    - `STRIPE_PRICE_MONTHLY`
-6. **Önce test modunda dene:** Ayarlar → AU Fish Pro → "7 gün ücretsiz başla". Stripe'ın test kartıyla dene. Sonra canlı anahtarlara geç.
+6. **Önce test modunda dene:** Ayarlar → Bisszyt Pro → "7 gün ücretsiz başla". Stripe'ın test kartıyla dene. Sonra canlı anahtarlara geç.
 7. **Herkesi deneme ekranından geçirmek için:** `PAYWALL` = `on`. Bunu ancak ödeme canlıda çalışınca aç. Kapatmak için değeri sil.
 
 **Deneme hatırlatması:** Uygulama "5. gün hatırlatırız" diyor. Stripe'ın deneme bitiş e-postası ayarını kontrol et (nicht verifiziert: ayarın tam adını ve gün sayısını görmedim). Bildirimle hatırlatmayı mağaza sürümüyle ben bağlayacağım.

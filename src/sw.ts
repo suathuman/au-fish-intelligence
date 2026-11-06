@@ -25,7 +25,7 @@ self.addEventListener('message', (e) => { if (e.data?.type === 'SKIP_WAITING') s
 self.addEventListener('push', (e) => {
   let d: { title?: string; body?: string; tag?: string } = {};
   try { d = e.data?.json() ?? {}; } catch { d = { body: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title ?? 'AU Fish', { body: d.body ?? '', tag: d.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png' }));
+  e.waitUntil(self.registration.showNotification(d.title ?? 'Bisszyt', { body: d.body ?? '', tag: d.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png' }));
 });
 
 self.addEventListener('notificationclick', (e) => {

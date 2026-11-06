@@ -243,7 +243,7 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     if (cardRp === 0) return J({ order: { id, totalRp, status: 'new' } }, 201);
     const s = await stripe(env, 'checkout/sessions', {
       mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'chf', 'line_items[0][price_data][unit_amount]': String(cardRp),
-      'line_items[0][price_data][product_data][name]': `AU Fish – Bestellung ${id}`, 'metadata[order_id]': id, client_reference_id: me.id,
+      'line_items[0][price_data][product_data][name]': `Bisszyt – Bestellung ${id}`, 'metadata[order_id]': id, client_reference_id: me.id,
       success_url: `${app}/?order=paid`, cancel_url: `${app}/?order=cancelled`, locale: 'auto',
       ...(me.stripe_customer ? { customer: me.stripe_customer } : me.email ? { customer_email: me.email } : {}),
     });
