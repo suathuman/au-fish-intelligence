@@ -1,6 +1,7 @@
 /**
  * Accounts + community posts on Cloudflare (D1 for data, R2 for photos).
- * Everything is off (`/api/auth/config` → enabled:false) until the owner binds DB + MEDIA and sets GOOGLE_CLIENT_ID.
+ * Everything is off (`/api/auth/config` → enabled:false) until the owner binds DB + a photo store (R2 `MEDIA`, or a second D1 `MEDIA_DB`)
+ * and sets GOOGLE_CLIENT_ID or the e-mail sign-in variables.
  *
  * Privacy by design:
  *  - exact coordinates of a catch are never stored, only the place name the angler types or picks;
@@ -16,7 +17,7 @@ export interface D1Stmt { bind(...v: unknown[]): D1Stmt; first<T = Record<string
 export interface D1 { prepare(q: string): D1Stmt; batch(s: D1Stmt[]): Promise<unknown> }
 export interface R2Obj { body: ReadableStream; httpMetadata?: { contentType?: string } }
 export interface R2 { put(k: string, v: ArrayBuffer, o?: { httpMetadata?: { contentType?: string } }): Promise<unknown>; get(k: string): Promise<R2Obj | null>; delete(k: string | string[]): Promise<void> }
-export interface Env { DB?: D1; MEDIA?: R2; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string;
+export interface Env { DB?: D1; MEDIA?: R2; MEDIA_DB?: D1; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string;
   STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; PAYWALL?: string; APP_URL?: string;
   RESEND_API_KEY?: string; MAIL_FROM?: string; RESEND_URL?: string }
 
@@ -50,6 +51,35 @@ CREATE INDEX IF NOT EXISTS posts_user ON posts(user_id, created DESC);
 CREATE TABLE IF NOT EXISTS reports (post_id TEXT NOT NULL, user_id TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (post_id, user_id));
 CREATE TABLE IF NOT EXISTS email_tokens (hash TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT, ip TEXT, created INTEGER NOT NULL, expires INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0);
 `;
+
+/**
+ * Photo store on a second D1 database, used when no R2 bucket is bound (R2 needs a card on file at Cloudflare).
+ * D1 limits (developers.cloudflare.com/d1/platform/limits, read 06.11.2026): 2 MB per row, 500 MB per database on Free.
+ */
+export const D1_MEDIA_MAX = 1_950_000;
+export function d1Media(db: D1): R2 {
+  let ready = false;
+  const init = async () => { if (!ready) { await db.prepare('CREATE TABLE IF NOT EXISTS media (k TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, created INTEGER NOT NULL)').run(); ready = true; } };
+  return {
+    async put(k, v, o) {
+      if (v.byteLength > D1_MEDIA_MAX) throw new Error('photo too large');
+      await init();
+      await db.prepare('INSERT OR REPLACE INTO media (k, type, data, created) VALUES (?, ?, ?, ?)').bind(k, o?.httpMetadata?.contentType ?? 'image/jpeg', v, Date.now()).run();
+    },
+    async get(k) {
+      await init();
+      const r = await db.prepare('SELECT type, data FROM media WHERE k = ?').bind(k).first<{ type: string; data: ArrayBuffer | number[] }>();
+      if (!r) return null;
+      const bytes = r.data instanceof ArrayBuffer ? new Uint8Array(r.data) : Uint8Array.from(r.data as number[]);
+      return { body: new Response(bytes).body!, httpMetadata: { contentType: r.type } };
+    },
+    async delete(k) {
+      await init();
+      const ks = Array.isArray(k) ? k : [k];
+      for (const x of ks) await db.prepare('DELETE FROM media WHERE k = ?').bind(x).run();
+    },
+  };
+}
 
 // ---------------- Google ID token ----------------
 interface Jwk { kid: string; n: string; e: string; kty: string; alg?: string }
@@ -120,11 +150,11 @@ async function startSession(DB: D1, u: UserRow) {
 // ---------------- images ----------------
 const IMG_TYPES = ['image/jpeg', 'image/webp', 'image/png'];
 const MAX_IMG = 3 * 1024 * 1024;
-async function readImage(f: FormDataEntryValue | null): Promise<{ buf: ArrayBuffer; type: string } | string> {
+async function readImage(f: FormDataEntryValue | null, max = MAX_IMG): Promise<{ buf: ArrayBuffer; type: string } | string> {
   if (!f || typeof f === 'string') return 'photo missing';
   const file = f as File;
   if (!IMG_TYPES.includes(file.type)) return 'photo type';
-  if (file.size > MAX_IMG) return 'photo too large';
+  if (file.size > max) return 'photo too large';
   const buf = await file.arrayBuffer();
   const b = new Uint8Array(buf.slice(0, 12));
   const jpg = b[0] === 0xff && b[1] === 0xd8, png = b[0] === 0x89 && b[1] === 0x50, webp = b[8] === 0x57 && b[9] === 0x45;
@@ -138,11 +168,13 @@ let schemaReady = false;
 export async function community(req: Request, env: Env, path: string[]): Promise<Response> {
   const [area, a1, a2] = path;
   const mail = !!(env.RESEND_API_KEY && env.MAIL_FROM);
-  const enabled = !!(env.DB && env.MEDIA && (env.GOOGLE_CLIENT_ID || mail));
+  const store = env.MEDIA ?? (env.MEDIA_DB ? d1Media(env.MEDIA_DB) : undefined);
+  const enabled = !!(env.DB && store && (env.GOOGLE_CLIENT_ID || mail));
   const billingOn = !!(env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_YEARLY && env.STRIPE_PRICE_MONTHLY);
   if (area === 'auth' && a1 === 'config') return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID ?? null : null, email: enabled && mail, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on' });
   if (!enabled) return err(503, 'community not enabled on this host yet');
-  const DB = env.DB!, MEDIA = env.MEDIA!;
+  const DB = env.DB!, MEDIA = store!;
+  const imgMax = env.MEDIA ? MAX_IMG : D1_MEDIA_MAX;
   if (!schemaReady) { await DB.batch(SCHEMA.split(';').map((q) => q.trim()).filter(Boolean).map((q) => DB.prepare(q))); schemaReady = true; }
   const m = req.method;
   if (['wallet', 'referral', 'billing', 'orders', 'admin'].includes(area ?? '')) return billing(req, env, path);
@@ -242,7 +274,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         const fd = await req.formData();
         b = Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === 'string'));
         if (fd.get('photo')) {
-          const img = await readImage(fd.get('photo'));
+          const img = await readImage(fd.get('photo'), imgMax);
           if (typeof img === 'string') return err(400, img);
           const k = `a/${me.id}-${rid(4)}.${img.type.split('/')[1] === 'jpeg' ? 'jpg' : img.type.split('/')[1]}`;
           await MEDIA.put(k, img.buf, { httpMetadata: { contentType: img.type } });
@@ -330,7 +362,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const today = await DB.prepare('SELECT COUNT(*) AS n FROM posts WHERE user_id = ? AND created > ?').bind(me.id, now() - 86400e3).first<{ n: number }>();
       if ((today?.n ?? 0) >= 20) return err(429, 'daily limit');
       const fd = await req.formData();
-      const img = await readImage(fd.get('photo'));
+      const img = await readImage(fd.get('photo'), imgMax);
       if (typeof img === 'string') return err(400, img);
       const species = clean(fd.get('species'), 40);
       const caught = clean(fd.get('caughtOn'), 10);
