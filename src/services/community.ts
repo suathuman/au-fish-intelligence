@@ -87,6 +87,8 @@ export const listPosts = (before?: number, f: FeedQ = {}) => {
 export const toggleLike = (id: string) => call<{ liked: boolean; likes: number }>(`/api/posts/${encodeURIComponent(id)}/like`, { method: 'POST' });
 export const listComments = (id: string) => call<{ comments: CComment[] }>(`/api/posts/${encodeURIComponent(id)}/comments`).then((r) => r.comments);
 export const addComment = (id: string, body: string, parent?: string | null) => call<{ comment: CComment }>(`/api/posts/${encodeURIComponent(id)}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body, parent: parent ?? undefined }) }).then((r) => r.comment);
+export interface FoundUser { id: string; name: string; photo: string | null; verified: boolean; spot: string | null; posts: number }
+export const searchUsers = (q: string) => call<{ users: FoundUser[] }>(`/api/u?q=${encodeURIComponent(q)}`).then((r) => r.users);
 export interface TodayLake { lake: string; n: number; last: number; species: Record<string, number> }
 export const todayLakes = () => call<{ day: string; lakes: TodayLake[] }>('/api/posts/today').then((r) => r.lakes);
 /** Ties this phone's push subscription to the signed-in account (community notifications). */

@@ -55,7 +55,7 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
   const [view, setView] = useState<'gecmis' | 'istatistik'>('gecmis');
   const [filter, setFilter] = useState('');
   const [edit, setEdit] = useState<Catch | null>(null);
-  const [toast, setToast] = useState<{ msg: string; c: Catch } | null>(null);
+  const [toast, setToast] = useState<{ msg: string; c?: Catch } | null>(null);
   const [blankOpen, setBlankOpen] = useState(false);
   const reload = () => { app.reloadCatches(); return listCatches().then(setList).catch((e) => setErr(String(e))); };
   useEffect(() => { reload(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -78,7 +78,7 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
       navigator.vibrate?.(25);
       await reload();
       setToast({ msg: t('jr.added', { species: t(spNameKey(species)) }), c });
-      setTimeout(() => setToast((x) => (x?.c.id === c.id ? null : x)), 6000);
+      setTimeout(() => setToast((x) => (x?.c?.id === c.id ? null : x)), 6000);
     } catch (e) { setErr(t('j.saveFail', { e: e instanceof Error ? e.message : String(e) })); }
   };
 
@@ -89,16 +89,36 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
       setBlankOpen(false);
       await reload();
       setToast({ msg: t('jr.blankSaved', { h: hours }), c });
-      setTimeout(() => setToast((x) => (x?.c.id === c.id ? null : x)), 6000);
+      setTimeout(() => setToast((x) => (x?.c?.id === c.id ? null : x)), 6000);
     } catch (e) { setErr(t('j.saveFail', { e: e instanceof Error ? e.message : String(e) })); }
   };
 
-  const exportJ = () => {
-    const blob = new Blob([JSON.stringify(list.map(({ photo: _p, ...r }) => r), null, 2)], { type: 'application/json' });
+  // full backup incl. photos (e.g. before re-adding the app to the home screen, which on iPhone starts with empty storage)
+  const toData = (b: Blob) => new Promise<string>((res) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => res(''); r.readAsDataURL(b); });
+  const exportJ = async () => {
+    const rows = await Promise.all(list.map(async ({ photo, ...r }) => ({ ...r, photo: photo ? await toData(photo) : undefined })));
+    const blob = new Blob([JSON.stringify({ app: 'bisszyt', v: 2, catches: rows }, null, 1)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `aufish-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `bisszyt-fangbuch-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
+  };
+  const importJ = async (f?: File) => {
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()) as { catches?: (Catch & { photo?: string | Blob })[] } | (Catch & { photo?: string })[];
+      const rows = Array.isArray(j) ? j : j.catches ?? [];
+      const have = new Set(list.map((c) => c.id));
+      let n = 0;
+      for (const r of rows) {
+        if (!r || typeof r.id !== 'string' || typeof r.t !== 'number' || typeof r.species !== 'string' || have.has(r.id)) continue;
+        const photo = typeof r.photo === 'string' && r.photo.startsWith('data:image/') ? await (await fetch(r.photo)).blob().catch(() => undefined) : undefined;
+        await putCatch({ ...r, photo } as Catch); n++;
+      }
+      await reload();
+      setToast({ msg: t('j.imported', { n }) });
+      setTimeout(() => setToast(null), 4000);
+    } catch { setErr(t('j.importFail')); }
   };
 
   const shown = filter ? list.filter((c) => c.species === filter) : list;
@@ -167,7 +187,8 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
           )}
           <Achievements list={list} />
           {st.biggest && <Card title={t('j.biggest')}><div className="small">{t(spNameKey(st.biggest.species))} · {st.biggest.lengthCm} cm · {fmtLong(st.biggest.t)} · {st.biggest.spotName}</div></Card>}
-          <button className="btn-ghost" onClick={exportJ}>{t('j.export')}</button>
+          <button className="btn-ghost" onClick={() => void exportJ()}>{t('j.export')}</button>
+          <label className="btn-ghost">{t('j.import')}<input type="file" accept="application/json,.json" hidden onChange={(e) => { void importJ(e.target.files?.[0]); e.target.value = ''; }} /></label>
         </>
       )}
 
@@ -178,6 +199,8 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
         </section>
       ))}
       {!list.length && <p className="muted small">{t('jr.empty')}</p>}
+      {/* new phone or app re-added to the home screen: the backup can be loaded even when the Fangbuch is empty */}
+      {!list.length && <label className="btn-ghost jr-restore">{t('j.import')}<input type="file" accept="application/json,.json" hidden onChange={(e) => { void importJ(e.target.files?.[0]); e.target.value = ''; }} /></label>}
 
       <MyRods rods={rods} onChange={() => setRods(listRods())} />
       <p className="note">{t('j.autoNote')}</p>
@@ -185,7 +208,7 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
       {toast && (
         <div className="toast jr-toast" role="status">
           <span>{toast.msg}</span>
-          <button onClick={() => { setEdit(toast.c); setToast(null); }}>{t('jr.details')}</button>
+          {toast.c && <button onClick={() => { setEdit(toast.c!); setToast(null); }}>{t('jr.details')}</button>}
         </div>
       )}
       {edit && <Editor c={edit} isNew={!list.some((x) => x.id === edit.id)} rods={rods} onRods={() => setRods(listRods())} onClose={() => setEdit(null)} onSaved={async () => { setEdit(null); await reload(); }} onShare={onShare ? (d) => { setEdit(null); onShare(d); } : undefined} />}

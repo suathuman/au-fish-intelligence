@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { IcBell, IcClose, IcPlus, IcShare } from '../components/icons';
+import { IcBell, IcClose, IcPlus, IcSearch, IcShare } from '../components/icons';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
 import { SPECIES, speciesInLake } from '../fishing/species';
@@ -14,7 +14,7 @@ import type { TKey } from '../i18n/tr';
 import {
   acceptTerms, activity, addComment, communityConfig, createPost, deleteComment, deletePost, getMe, getPost, listComments, listPosts, loadGsi, markActivitySeen, onActivity, onMe,
   postLink, reportComment, reportPost, sendEmailLink, setBlock, setFollow, signInGoogle, takeSharedPost, toggleLike, topPosts, unseenActivity, userProfile,
-  todayLakes, type Activity, type CComment, type Cond, type CPost, type Me, type Profile, type TodayLake,
+  searchUsers, todayLakes, type FoundUser, type Activity, type CComment, type Cond, type CPost, type Me, type Profile, type TodayLake,
 } from '../services/community';
 import { useAngler } from '../lib/angler';
 import { linkCurrentSub } from '../services/push';
@@ -77,6 +77,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
   const [profile, setProfile] = useState<string | null>(null);
   const [rules, setRules] = useState<null | (() => void)>(null);
   const [acts, setActs] = useState(false);
+  const [find, setFind] = useState(false);
   const [msg, setMsg] = useState('');
   const p = COMMUNITY;
   const myLake = app.lakeInfo?.name ?? '';
@@ -84,8 +85,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
   const flash = (s: string) => { setMsg(s); setTimeout(() => setMsg(''), 2500); };
   const q = (offset = 0) => ({ lake: scope === 'lake' ? lake : undefined, following: scope === 'following', species: species || undefined, foryou: scope === 'foryou' ? { offset, myLake, targets: angler.targets } : undefined });
 
-  const [imported, setImported] = useState(false);
-  useEffect(() => { communityConfig().then((c) => { setEnabled(c.enabled); setImported(!!c.featured); }); }, []);
+  useEffect(() => { communityConfig().then((c) => setEnabled(c.enabled)); }, []);
   useEffect(() => {
     if (!enabled) return;
     listPosts(undefined, q()).then((l) => { setFeed(l); setMore(l.length === 30); }).catch(() => setFeed([]));
@@ -133,7 +133,8 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
     <div className="stack">
       {enabled && (
         <div className="cm-bar">
-          {me ? <button className="cm-me" onClick={() => setProfile(me.id)}><Avatar name={me.name} photo={me.photo} size={32} /><b>{me.name}</b>{me.verified && <Verified label={t('cm.verified')} />}</button> : <span className="small muted">{t('cm.joinHint')}</span>}
+          {me ? <button className="cm-me" onClick={() => setProfile(me.id)} aria-label={t('cm.myProfile')}><Avatar name={me.name} photo={me.photo} size={32} /><span className="small">{t('cm.myProfile')}</span></button> : <span className="small muted">{t('cm.joinHint')}</span>}
+          <button className="icon-btn" onClick={() => setFind(true)} aria-label={t('cm.search')}><IcSearch size={20} /></button>
           {me && <button className="icon-btn cm-bell" onClick={() => setActs(true)} aria-label={unseen ? `${t('cm.activity')} (${unseen})` : t('cm.activity')}><IcBell size={20} />{unseen > 0 && <span className="cm-badge">{unseen > 9 ? '9+' : unseen}</span>}</button>}
           <button className="btn cm-share" onClick={share}><IcPlus size={16} /> {t('cm.post')}</button>
         </div>
@@ -177,7 +178,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
         </>
       )}
 
-      {!(enabled && (imported || feed.some((x) => x.id.startsWith('su-')))) && <>
+      {!enabled && <>
       <h3 className="cm-h">{t('cm.featured')}</h3>
       <section className="cm-prof">
         <div className="cm-av" aria-hidden="true">{p.initials}</div>
@@ -216,6 +217,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       )}
       {comments && <CommentsSheet post={comments} me={me} withRules={withRules} onClose={() => setComments(null)} onCount={(n) => update({ ...comments, comments: n })} onNeedSignIn={() => setSignIn(true)} onProfile={(id) => { setComments(null); setProfile(id); }} />}
       {profile && <ProfileSheet id={profile} me={me} onClose={() => setProfile(null)} onPost={(x) => { setProfile(null); setSingle(x); }} onBlocked={(uid) => { setProfile(null); blocked(uid); }} onNeedSignIn={() => { setProfile(null); setSignIn(true); }} />}
+      {find && <SearchSheet onClose={() => setFind(false)} onProfile={(id) => { setFind(false); setProfile(id); }} />}
       {acts && <ActivitySheet onClose={() => setActs(false)} onPost={(id) => { setActs(false); getPost(id).then(setSingle).catch(() => flash(t('cm.postGone'))); }} onProfile={(id) => { setActs(false); setProfile(id); }} />}
       {signIn && enabled && <SignIn onDone={() => { setSignIn(false); withRules(() => setCompose(draft ?? {})); }} onClose={() => setSignIn(false)} />}
       {rules && <RulesSheet signedIn={!!me} onClose={() => setRules(null)} onAccept={() => { const f = rules; setRules(null); f(); }} />}
@@ -423,6 +425,31 @@ function ActivitySheet({ onClose, onPost, onProfile }: { onClose: () => void; on
             ))}
           </ul>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Find anglers by name — like searching a profile on Instagram. Nobody is pinned or promoted; results come only from typing. */
+function SearchSheet({ onClose, onProfile }: { onClose: () => void; onProfile: (id: string) => void }) {
+  const { t } = useI18n();
+  const [q, setQ] = useState('');
+  const [res, setRes] = useState<FoundUser[] | null>(null);
+  useEffect(() => {
+    const s = q.trim(); if (s.length < 2) { setRes(null); return; }
+    const h = setTimeout(() => { searchUsers(s).then(setRes).catch(() => setRes([])); }, 250);
+    return () => clearTimeout(h);
+  }, [q]);
+  return (
+    <div className="sheet-bg" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('cm.search')}>
+        <div className="grab" />
+        <div className="row"><h2>{t('cm.search')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
+        <input className="cm-find" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('cm.searchPh')} aria-label={t('cm.searchPh')} maxLength={40} />
+        {res && res.length === 0 && <p className="small muted">{t('cm.searchNone')}</p>}
+        {res && res.length > 0 && <ul className="cm-act">{res.map((u) => (
+          <li key={u.id}><button className="cm-act-t cm-found" onClick={() => onProfile(u.id)}><Avatar name={u.name} photo={u.photo} size={40} /><span><b>{u.name}{u.verified && <Verified label={t('cm.verified')} />}</b><small className="muted">{t('cm.posts', { n: u.posts })}{u.spot ? ` · ${u.spot}` : ''}</small></span></button></li>
+        ))}</ul>}
       </div>
     </div>
   );

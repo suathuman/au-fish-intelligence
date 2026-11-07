@@ -423,6 +423,15 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   const out = (p: FeedRow) => ({ ...postOut(p), likes: p.n_likes, comments: p.n_comments, liked: !!p.liked, author: { id: p.user_id, name: p.u_name, photo: media(p.u_photo), verified: !!p.u_verified } });
 
   // /api/u/<id> public profile with posts
+  // search anglers by name (2+ letters); people who blocked each other never find each other
+  if (area === 'u' && !a1 && m === 'GET') {
+    const q = clean(new URL(req.url).searchParams.get('q'), 40).toLowerCase().replace(/[%_]/g, '');
+    if (q.length < 2) return J({ users: [] });
+    const rows = (await DB.prepare(`SELECT u.id, u.name, u.photo_key, u.verified, u.spot, (SELECT COUNT(*) FROM posts p WHERE p.user_id = u.id AND p.hidden = 0) AS posts
+      FROM users u WHERE lower(u.name) LIKE ? AND u.id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?) AND u.id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?)
+      ORDER BY (lower(u.name) LIKE ?) DESC, posts DESC LIMIT 20`).bind(`%${q}%`, myId, myId, `${q}%`).all<{ id: string; name: string; photo_key: string | null; verified: number; spot: string | null; posts: number }>()).results;
+    return J({ users: rows.map((u) => ({ id: u.id, name: u.name, photo: media(u.photo_key), verified: !!u.verified, spot: u.spot, posts: u.posts })) });
+  }
   if (area === 'u' && a1 && (a2 === 'follow' || a2 === 'block') && (m === 'POST' || m === 'DELETE')) {
     if (!me) return err(401, 'not signed in');
     if (a1 === me.id) return err(400, 'self');
