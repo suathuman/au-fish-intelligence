@@ -75,7 +75,8 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
       <div className="pn-list">
         <div className="bite-body">
           <div className="bite-legal"><span className={`chip ${legal.cls}`}>{legal.txt}</span>{permit && <span className="chip am-chip">{permit === 'patent' ? t('am.withPatent') : t('am.withoutPatent')}</span>}</div>
-          <PermitSwitch lake={lake} />
+          {/* asked only while unknown: it changes what we recommend */}
+          {permit == null && <PermitSwitch lake={lake} />}
           {adv.fit < 45 && <p className="small tk-none">{t('tk.noneGood')}</p>}
           <div className="bite-rig">
             <div className="row"><b>{t(adv.techKey)}</b><span className={`chip ${fitCls(adv.fit)}`}>{t('tk.fit', { n: adv.fit })}</span></div>
@@ -86,43 +87,34 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
               <dt>{t('q.leader')}</dt><dd>{t(adv.leaderKey)}</dd>
             </dl>
             <p className="small muted">{t(`techS.${adv.techniqueId}` as TKey)}</p>
-            <p className="small muted">{t(`techR.${adv.techniqueId}` as TKey)}</p>
             <p className="small">{myRod ? t('am.yourRod', { rod: myRod.name }) : t('bite.rodGeneric', { range: `${adv.weightG[0]}–${adv.weightG[1]}` })}</p>
           </div>
-          <details className="bite-why">
-            <summary>{t('bite.why')}</summary>
-            {adv.reasons.map((r) => <p key={r.key} className="small">{t(r.key, r.vars)}</p>)}
-          </details>
-          {alts.length > 0 && (
-            <div className="tk-alt">
-              <b className="small">{t('tk.alts')}</b>
-              <ul>{alts.map((a) => <li key={a.tech.id}><span>{t(`tech.${a.tech.id}` as TKey)}</span><span className="muted small">{a.tech.weightG[0]}–{a.tech.weightG[1]} g</span><span className={`chip ${fitCls(a.fit)}`}>{a.fit}</span>{top(a) && <p className="small muted">{t(top(a)!.key, top(a)!.vars)}</p>}</li>)}</ul>
-            </div>
-          )}
-          {weak.length > 0 && (
-            <details className="bite-why">
-              <summary>{t('tk.weak', { n: weak.length })}</summary>
-              <ul className="tk-weak">{weak.map((a) => <li key={a.tech.id}><b className="small">{t(`tech.${a.tech.id}` as TKey)}</b> <span className="small muted">{neg(a) ? t(neg(a)!.key, neg(a)!.vars) : ''}</span></li>)}</ul>
-            </details>
-          )}
           {(() => { const st = setForTech(adv.techniqueId); return st ? <><button className="btn-ghost tk-shop" onClick={() => setShop(true)}>{t('shop.openSet', { v: chf2(lineTotal(st.items)) })}</button>{shop && <SetSheet set={st} onClose={() => setShop(false)} />}</> : null; })()}
           {permit == null && <p className="small tk-free">{adv.natural === 'worm' ? t('tk.freeNatural') : t('tk.freeArtificial')}</p>}
-          {permit === 'free' && lake && <div className="small tk-free"><b>{t('am.freeRulesHere', { lake: lake.name })}</b><FreeSummary lake={lake} /></div>}
-          {(notFree.length > 0 || unver.length > 0) && (
-            <details className="bite-why">
-              <summary>{t('am.hidden', { n: notFree.length + unver.length })}</summary>
-              {notFree.length > 0 && <p className="small">{t('am.hiddenFree')}: {notFree.map((e) => t(`tech.${e.tech.id}` as TKey)).join(', ')}</p>}
-              {unver.length > 0 && <p className="small">{t('am.hiddenUnverified')}: {unver.map((e) => t(`tech.${e.tech.id}` as TKey)).join(', ')}</p>}
-            </details>
-          )}
+          {/* everything else stays one tap away, so the card reads in five seconds */}
+          <details className="bite-why bite-more">
+            <summary>{t('bite.more')}</summary>
+            <p className="small muted">{t(`techR.${adv.techniqueId}` as TKey)}</p>
+            <h4 className="small">{t('bite.why')}</h4>
+            {adv.reasons.map((r) => <p key={r.key} className="small">{t(r.key, r.vars)}</p>)}
+            {alts.length > 0 && (
+              <div className="tk-alt">
+                <b className="small">{t('tk.alts')}</b>
+                <ul>{alts.map((a) => <li key={a.tech.id}><span>{t(`tech.${a.tech.id}` as TKey)}</span><span className="muted small">{a.tech.weightG[0]}–{a.tech.weightG[1]} g</span><span className={`chip ${fitCls(a.fit)}`}>{a.fit}</span>{top(a) && <p className="small muted">{t(top(a)!.key, top(a)!.vars)}</p>}</li>)}</ul>
+              </div>
+            )}
+            {weak.length > 0 && <>
+              <b className="small">{t('tk.weak', { n: weak.length })}</b>
+              <ul className="tk-weak">{weak.map((a) => <li key={a.tech.id}><b className="small">{t(`tech.${a.tech.id}` as TKey)}</b> <span className="small muted">{neg(a) ? t(neg(a)!.key, neg(a)!.vars) : ''}</span></li>)}</ul>
+            </>}
+            {permit != null && <PermitSwitch lake={lake} />}
+            {permit === 'free' && lake && <div className="small tk-free"><b>{t('am.freeRulesHere', { lake: lake.name })}</b><FreeSummary lake={lake} /></div>}
+            {notFree.length > 0 && <p className="small">{t('am.hiddenFree')}: {notFree.map((e) => t(`tech.${e.tech.id}` as TKey)).join(', ')}</p>}
+            {unver.length > 0 && <p className="small">{t('am.hiddenUnverified')}: {unver.map((e) => t(`tech.${e.tech.id}` as TKey)).join(', ')}</p>}
+            {lake?.free.detail && <p className="small"><b>{t('lr.free')}:</b> {lake.free.detail}</p>}
+            {lake?.gear && <p className="small"><b>{t('lr.gear')}:</b> {lake.gear}</p>}
+          </details>
           {mineBtn}
-          {lake && (lake.free.detail || lake.gear) && (
-            <details className="bite-why">
-              <summary>{t('tk.lakeGear', { lake: lake.name })}</summary>
-              {lake.free.detail && <p className="small"><b>{t('lr.free')}:</b> {lake.free.detail}</p>}
-              {lake.gear && <p className="small"><b>{t('lr.gear')}:</b> {lake.gear}</p>}
-            </details>
-          )}
         </div>
       </div>
       <p className="pn-legend">{lake ? t('leg.noteLake', { lake: lake.name, stand: lake.stand }) : t('leg.lakeNoneCH')}</p>

@@ -31,3 +31,13 @@ describe('Google sign-in token verification', () => {
     await expect(verifyGoogle(await sign(ok, 'nope'), 'cid')).rejects.toThrow('unknown key');
   });
 });
+
+import { offensive } from '../functions/lib/community';
+describe('word filter', () => {
+  it('flags whole-word insults only', () => {
+    expect(offensive('Du Arschloch!')).toBe(true);
+    expect(offensive('Schöner Hecht, Petri Heil')).toBe(false);
+    expect(offensive('Glasschrank')).toBe(false); // substring is not a word
+    expect(offensive('Pute')).toBe(true);
+  });
+});

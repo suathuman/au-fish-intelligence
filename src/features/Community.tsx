@@ -2,15 +2,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { IcClose, IcPlus } from '../components/icons';
+import { IcBell, IcClose, IcPlus, IcShare } from '../components/icons';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { compressPhoto } from '../services/journal';
 import { getProfile } from '../lib/profile';
+import { METHODS } from '../lib/angler';
+import { currentHourIndex } from '../lib/time';
+import type { TKey } from '../i18n/tr';
 import {
-  addComment, communityConfig, createPost, deleteComment, deletePost, getMe, listComments, listPosts, loadGsi, onMe,
-  reportComment, reportPost, sendEmailLink, signInGoogle, toggleLike, userProfile, type CComment, type CPost, type Me,
+  acceptTerms, activity, addComment, communityConfig, createPost, deleteComment, deletePost, getMe, getPost, listComments, listPosts, loadGsi, markActivitySeen, onActivity, onMe,
+  postLink, reportComment, reportPost, sendEmailLink, setBlock, setFollow, signInGoogle, takeSharedPost, toggleLike, topPosts, unseenActivity, userProfile,
+  type Activity, type CComment, type Cond, type CPost, type Me, type Profile,
 } from '../services/community';
 
 /** Small verified mark (blue disc with a check) shown next to the developer's name. */
@@ -42,32 +46,48 @@ const useDate = () => {
     : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
 };
 
-/** Community: a Switzerland-wide feed of catches (photo, place, likes, comments, profiles) + the developer's featured profile. */
+/** Number of new Petri Heil / comments / followers (badge on the Community tab and the bell). */
+export const useUnseen = () => { const [n, setN] = useState(unseenActivity()); useEffect(() => onActivity(() => setN(unseenActivity())), []); return n; };
+type Scope = 'all' | 'following' | 'lake';
+/** Errors the server explains: 428 = community rules not yet accepted, 422 = text with insults. */
+const status = (e: unknown) => (e as { status?: number })?.status;
+
+/** Community: a Switzerland-wide feed of catches (photo, place, Petri Heil, comments, follows, profiles) + the developer's featured profile. */
 export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => void; draft?: Draft | null; onDraftUsed?: () => void }) {
   const { t } = useI18n();
   const app = useApp();
   const me = useMe();
-  const date = useDate();
+  const unseen = useUnseen();
   const [enabled, setEnabled] = useState(false);
-  const [scope, setScope] = useState<'all' | 'lake'>('all');
+  const [scope, setScope] = useState<Scope>('all');
+  const [species, setSpecies] = useState('');
   const [feed, setFeed] = useState<CPost[]>([]);
+  const [top, setTop] = useState<CPost[]>([]);
   const [more, setMore] = useState(false);
   const [open, setOpen] = useState<Post | null>(null);
   const [compose, setCompose] = useState<Draft | null>(null);
   const [signIn, setSignIn] = useState(false);
   const [comments, setComments] = useState<CPost | null>(null);
+  const [single, setSingle] = useState<CPost | null>(null);
   const [profile, setProfile] = useState<string | null>(null);
+  const [rules, setRules] = useState<null | (() => void)>(null);
+  const [acts, setActs] = useState(false);
   const [msg, setMsg] = useState('');
   const p = COMMUNITY;
   const lake = app.lakeInfo?.name ?? '';
   const flash = (s: string) => { setMsg(s); setTimeout(() => setMsg(''), 2500); };
+  const q = () => ({ lake: scope === 'lake' ? lake : undefined, following: scope === 'following', species: species || undefined });
 
   const [imported, setImported] = useState(false);
   useEffect(() => { communityConfig().then((c) => { setEnabled(c.enabled); setImported(!!c.featured); }); }, []);
   useEffect(() => {
     if (!enabled) return;
-    listPosts(undefined, scope === 'lake' ? lake : undefined).then((l) => { setFeed(l); setMore(l.length === 30); }).catch(() => undefined);
-  }, [enabled, scope, lake, me?.id]);
+    listPosts(undefined, q()).then((l) => { setFeed(l); setMore(l.length === 30); }).catch(() => setFeed([]));
+  }, [enabled, scope, lake, species, me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (enabled) topPosts().then(setTop).catch(() => undefined); }, [enabled, me?.id]);
+  useEffect(() => { if (enabled && me) activity().catch(() => undefined); }, [enabled, me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a shared link (?post=…) opens that catch
+  useEffect(() => { const id = enabled && takeSharedPost(); if (id) getPost(id).then(setSingle).catch(() => flash(t('cm.postGone'))); }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (draft && enabled) { if (me) setCompose(draft); else setSignIn(true); onDraftUsed?.(); } }, [draft, enabled, me, onDraftUsed]);
   useEffect(() => {
     if (!open) return;
@@ -76,20 +96,27 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
     return () => document.removeEventListener('keydown', esc);
   }, [open]);
 
-  const share = () => { if (!enabled) return onLog(); if (me) setCompose({}); else setSignIn(true); };
-  const update = (x: CPost) => setFeed((f) => f.map((y) => (y.id === x.id ? x : y)));
+  /** Runs `f` once the community rules are accepted (asked a single time, before the first post or comment). */
+  const withRules = (f: () => void) => { if (getMe()?.terms) f(); else setRules(() => f); };
+  const share = () => { if (!enabled) return onLog(); if (me) withRules(() => setCompose({})); else setSignIn(true); };
+  const update = (x: CPost) => { const f = (l: CPost[]) => l.map((y) => (y.id === x.id ? x : y)); setFeed(f); setTop(f); setSingle((s) => (s?.id === x.id ? x : s)); };
   const like = async (x: CPost) => {
     if (!me) return setSignIn(true);
     update({ ...x, liked: !x.liked, likes: (x.likes ?? 0) + (x.liked ? -1 : 1) });
     try { const r = await toggleLike(x.id); update({ ...x, liked: r.liked, likes: r.likes }); } catch { update(x); }
   };
-  const loadMore = async () => { const last = feed[feed.length - 1]; if (!last) return; const l = await listPosts(last.created, scope === 'lake' ? lake : undefined); setFeed([...feed, ...l]); setMore(l.length === 30); };
+  const gone = (id: string) => { setFeed((l) => l.filter((y) => y.id !== id)); setTop((l) => l.filter((y) => y.id !== id)); setSingle(null); };
+  const blocked = (uid: string) => { setFeed((l) => l.filter((y) => y.author?.id !== uid)); setTop((l) => l.filter((y) => y.author?.id !== uid)); setSingle(null); flash(t('cm.blocked')); };
+  const loadMore = async () => { const last = feed[feed.length - 1]; if (!last) return; const l = await listPosts(last.created, q()); setFeed([...feed, ...l]); setMore(l.length === 30); };
+  const fishes = useMemo(() => { const l = speciesInLake(app.lakeInfo?.id ?? null).list.filter((s) => s.status !== 'listed'); return (l.length ? l : SPECIES).map((s) => s.rule).filter((r, i, a) => a.indexOf(r) === i); }, [app.lakeInfo]);
+  const card = (x: CPost) => <PostCard key={x.id} x={x} me={me} onLike={() => like(x)} onComments={() => setComments(x)} onProfile={(id) => setProfile(id)} onGone={() => gone(x.id)} onBlocked={blocked} flash={flash} />;
 
   return (
     <div className="stack">
       {enabled && (
         <div className="cm-bar">
           {me ? <button className="cm-me" onClick={() => setProfile(me.id)}><Avatar name={me.name} photo={me.photo} size={32} /><b>{me.name}</b>{me.verified && <Verified label={t('cm.verified')} />}</button> : <span className="small muted">{t('cm.joinHint')}</span>}
+          {me && <button className="icon-btn cm-bell" onClick={() => setActs(true)} aria-label={unseen ? `${t('cm.activity')} (${unseen})` : t('cm.activity')}><IcBell size={20} />{unseen > 0 && <span className="cm-badge">{unseen > 9 ? '9+' : unseen}</span>}</button>}
           <button className="btn cm-share" onClick={share}><IcPlus size={16} /> {t('cm.post')}</button>
         </div>
       )}
@@ -97,32 +124,25 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
 
       {enabled && (
         <>
-          <div className="chips cm-scope">
-            <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>{t('cm.allCH')}</button>
-            {lake && <button className={scope === 'lake' ? 'on' : ''} onClick={() => setScope('lake')}>{lake}</button>}
+          <div className="cm-filter">
+            <div className="chips cm-scope" role="tablist">
+              <button role="tab" aria-selected={scope === 'all'} className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>{t('cm.allCH')}</button>
+              {me && <button role="tab" aria-selected={scope === 'following'} className={scope === 'following' ? 'on' : ''} onClick={() => setScope('following')}>{t('cm.following')}</button>}
+              {lake && <button role="tab" aria-selected={scope === 'lake'} className={scope === 'lake' ? 'on' : ''} onClick={() => setScope('lake')}>{lake}</button>}
+            </div>
+            <select className="cm-sp" value={species} onChange={(e) => setSpecies(e.target.value)} aria-label={t('cm.species')}>
+              <option value="">{t('cm.allFish')}</option>
+              {fishes.map((r) => <option key={r} value={r}>{t(spNameKey(r))}</option>)}
+            </select>
           </div>
-          {feed.length === 0 && <p className="small muted cm-empty">{t('cm.emptyFeed')}</p>}
-          <div className="cm-feed">
-            {feed.map((x) => (
-              <article key={x.id} className="cm-card">
-                <header>
-                  <button className="cm-who-b" onClick={() => x.author && setProfile(x.author.id)}>
-                    <Avatar name={x.author?.name ?? ''} photo={x.author?.photo ?? null} />
-                    <span><b>{x.author?.name}{x.author?.verified && <Verified label={t('cm.verified')} />}</b><small>{[x.place, x.lake].filter(Boolean).join(' · ')}</small></span>
-                  </button>
-                  <PostMenu x={x} me={me} t={t} onGone={() => setFeed(feed.filter((y) => y.id !== x.id))} onReported={() => flash(t('cm.reported'))} />
-                </header>
-                <img className="cm-photo" src={x.img} alt={t(spNameKey(x.species))} loading="lazy" onDoubleClick={() => !x.liked && like(x)} />
-                <div className="cm-acts">
-                  <button onClick={() => like(x)} aria-pressed={!!x.liked} aria-label={t('cm.like')}><Heart on={!!x.liked} /><span>{x.likes ?? 0}</span></button>
-                  <button onClick={() => setComments(x)} aria-label={t('cm.comments')}><Bubble /><span>{x.comments ?? 0}</span></button>
-                </div>
-                <p className="cm-cap"><b>{t(spNameKey(x.species))}</b>{x.lengthCm ? ` · ${x.lengthCm} cm` : ''} · {date(x.caughtOn)}</p>
-                {x.caption && <p className="cm-text">{x.caption}</p>}
-                {(x.comments ?? 0) > 0 && <button className="cm-more" onClick={() => setComments(x)}>{t('cm.showComments', { n: x.comments ?? 0 })}</button>}
-              </article>
-            ))}
-          </div>
+          {scope === 'all' && !species && top.length > 1 && (
+            <section className="cm-top" aria-label={t('cm.top')}>
+              <h3 className="cm-h">{t('cm.top')}</h3>
+              <ul>{top.map((x) => <li key={x.id}><button onClick={() => setSingle(x)}><img src={x.img} alt={t(spNameKey(x.species))} loading="lazy" /><span className="cm-tag">{t(spNameKey(x.species))} · {x.likes}</span></button></li>)}</ul>
+            </section>
+          )}
+          {feed.length === 0 && <p className="small muted cm-empty">{scope === 'following' ? t('cm.followEmpty') : t('cm.emptyFeed')}</p>}
+          <div className="cm-feed">{feed.map(card)}</div>
           {more && <button className="btn-ghost" onClick={loadMore}>{t('cm.loadMore')}</button>}
         </>
       )}
@@ -140,7 +160,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       </section>
       <ul className="cm-grid">
         {p.posts.map((x) => (
-          <li key={x.img}><button onClick={() => setOpen(x)} aria-label={`${t(spNameKey(x.species))}, ${date(x.date)}`}>
+          <li key={x.img}><button onClick={() => setOpen(x)} aria-label={`${t(spNameKey(x.species))}, ${x.date}`}>
             <img src={`/community/${x.img}-t.webp`} alt="" loading="lazy" width={260} height={347} /><span className="cm-tag">{t(spNameKey(x.species))}</span>
           </button></li>
         ))}
@@ -151,26 +171,88 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
         <b>{t('cm.ctaT')}</b>
         <p className="small">{enabled ? t('cm.ctaLive') : t('cm.ctaB')}</p>
         <div className="cm-cta-b"><button className="btn" onClick={share}>{enabled ? t('cm.post') : t('cm.ctaBtn')}</button><ShareApp compact /></div>
+        {enabled && <button className="cm-link small" onClick={() => setRules(() => () => undefined)}>{t('cm.rulesT')}</button>}
       </section>
 
-      {open && (
-        <div className="sheet-bg cm-lb" onClick={() => setOpen(null)} role="dialog" aria-label={t(spNameKey(open.species))}>
-          <figure onClick={(e) => e.stopPropagation()}>
-            <img src={`/community/${open.img}.webp`} alt={t(spNameKey(open.species))} />
-            <figcaption><span><b>{t(spNameKey(open.species))}</b> · {date(open.date)} · {open.place}</span><span className="cm-by">{p.name} <Verified label={t('cm.verified')} /></span></figcaption>
-            <button className="icon-btn cm-x" onClick={() => setOpen(null)} aria-label={t('h.close')}><IcClose /></button>
-          </figure>
+      {open && <Lightbox open={open} onClose={() => setOpen(null)} />}
+      {single && (
+        <div className="sheet-bg" onClick={() => setSingle(null)}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t(spNameKey(single.species))}>
+            <div className="grab" />
+            <div className="row"><span /><button className="icon-btn" onClick={() => setSingle(null)} aria-label={t('h.close')}><IcClose /></button></div>
+            {card(single)}
+          </div>
         </div>
       )}
-      {comments && <CommentsSheet post={comments} me={me} onClose={() => setComments(null)} onCount={(n) => update({ ...comments, comments: n })} onNeedSignIn={() => setSignIn(true)} onProfile={(id) => { setComments(null); setProfile(id); }} />}
-      {profile && <ProfileSheet id={profile} onClose={() => setProfile(null)} onComments={(x) => { setProfile(null); setComments(x); }} />}
-      {signIn && enabled && <SignIn onDone={() => { setSignIn(false); setCompose(draft ?? {}); }} onClose={() => setSignIn(false)} />}
-      {compose && me && <Compose draft={compose} onClose={() => setCompose(null)} onPosted={(x) => { setFeed([x, ...feed]); setCompose(null); flash(t('cm.posted')); }} />}
+      {comments && <CommentsSheet post={comments} me={me} withRules={withRules} onClose={() => setComments(null)} onCount={(n) => update({ ...comments, comments: n })} onNeedSignIn={() => setSignIn(true)} onProfile={(id) => { setComments(null); setProfile(id); }} />}
+      {profile && <ProfileSheet id={profile} me={me} onClose={() => setProfile(null)} onPost={(x) => { setProfile(null); setSingle(x); }} onBlocked={(uid) => { setProfile(null); blocked(uid); }} onNeedSignIn={() => { setProfile(null); setSignIn(true); }} />}
+      {acts && <ActivitySheet onClose={() => setActs(false)} onPost={(id) => { setActs(false); getPost(id).then(setSingle).catch(() => flash(t('cm.postGone'))); }} onProfile={(id) => { setActs(false); setProfile(id); }} />}
+      {signIn && enabled && <SignIn onDone={() => { setSignIn(false); withRules(() => setCompose(draft ?? {})); }} onClose={() => setSignIn(false)} />}
+      {rules && <RulesSheet signedIn={!!me} onClose={() => setRules(null)} onAccept={() => { const f = rules; setRules(null); f(); }} />}
+      {compose && me && <Compose draft={compose} onClose={() => setCompose(null)} onNeedRules={() => withRules(() => undefined)} onPosted={(x) => { setFeed([x, ...feed]); setCompose(null); flash(t('cm.posted')); }} />}
     </div>
   );
 }
 
-function PostMenu({ x, me, t, onGone, onReported }: { x: CPost; me: Me | null; t: T; onGone: () => void; onReported: () => void }) {
+function Lightbox({ open, onClose }: { open: Post; onClose: () => void }) {
+  const { t } = useI18n();
+  const date = useDate();
+  return (
+    <div className="sheet-bg cm-lb" onClick={onClose} role="dialog" aria-label={t(spNameKey(open.species))}>
+      <figure onClick={(e) => e.stopPropagation()}>
+        <img src={`/community/${open.img}.webp`} alt={t(spNameKey(open.species))} />
+        <figcaption><span><b>{t(spNameKey(open.species))}</b> · {date(open.date)} · {open.place}</span><span className="cm-by">{COMMUNITY.name} <Verified label={t('cm.verified')} /></span></figcaption>
+        <button className="icon-btn cm-x" onClick={onClose} aria-label={t('h.close')}><IcClose /></button>
+      </figure>
+    </div>
+  );
+}
+
+const DIRS = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+/** "Wasser 14 °C · Luft 9 °C · Wind 12 km/h SW · 1018 hPa" — only the values that were measured. */
+function condLine(t: T, c: Cond | null | undefined) {
+  if (!c) return '';
+  const r = (v: number) => Math.round(v);
+  return [c.water != null && `${t('cm.water')} ${r(c.water)} °C`, c.air != null && `${t('cm.air')} ${r(c.air)} °C`,
+    c.wind != null && `${t('cm.wind')} ${r(c.wind)} km/h${c.dir != null ? ` ${DIRS[Math.round(c.dir / 45) % 8]}` : ''}`, c.pressure != null && `${r(c.pressure)} hPa`].filter(Boolean).join(' · ');
+}
+
+/** One catch in the feed: who, photo, Petri Heil, comments, share, details (species, length, method, conditions). */
+function PostCard({ x, me, onLike, onComments, onProfile, onGone, onBlocked, flash }: { x: CPost; me: Me | null; onLike: () => void; onComments: () => void; onProfile: (id: string) => void; onGone: () => void; onBlocked: (uid: string) => void; flash: (s: string) => void }) {
+  const { t } = useI18n();
+  const date = useDate();
+  const cond = condLine(t, x.cond);
+  const shareIt = async () => {
+    const url = postLink(x.id);
+    try {
+      if (navigator.share) await navigator.share({ title: `${t(spNameKey(x.species))} · Bisszyt`, url });
+      else { await navigator.clipboard.writeText(url); flash(t('cm.linkCopied')); }
+    } catch { /* cancelled */ }
+  };
+  return (
+    <article className="cm-card">
+      <header>
+        <button className="cm-who-b" onClick={() => x.author && onProfile(x.author.id)}>
+          <Avatar name={x.author?.name ?? ''} photo={x.author?.photo ?? null} />
+          <span><b>{x.author?.name}{x.author?.verified && <Verified label={t('cm.verified')} />}</b><small>{[x.place, x.lake].filter(Boolean).join(' · ')}</small></span>
+        </button>
+        <PostMenu x={x} me={me} t={t} onGone={onGone} onReported={() => flash(t('cm.reported'))} onBlocked={onBlocked} />
+      </header>
+      <img className="cm-photo" src={x.img} alt={t(spNameKey(x.species))} loading="lazy" onDoubleClick={() => !x.liked && onLike()} />
+      <div className="cm-acts">
+        <button className={x.liked ? 'cm-ph on' : 'cm-ph'} onClick={onLike} aria-pressed={!!x.liked} aria-label={t('cm.like')}><Heart on={!!x.liked} /><span>{t('cm.like')}{x.likes ? ` · ${x.likes}` : ''}</span></button>
+        <button onClick={onComments} aria-label={t('cm.comments')}><Bubble /><span>{x.comments ?? 0}</span></button>
+        <button className="cm-sh" onClick={shareIt} aria-label={t('cm.share')}><IcShare size={22} /></button>
+      </div>
+      <p className="cm-cap"><b>{t(spNameKey(x.species))}</b>{x.lengthCm ? ` · ${x.lengthCm} cm` : ''} · {date(x.caughtOn)}{x.method && (METHODS as readonly string[]).includes(x.method) ? ` · ${t(`am.m.${x.method}` as TKey)}` : ''}</p>
+      {cond && <p className="cm-cond small muted">{cond}</p>}
+      {x.caption && <p className="cm-text">{x.caption}</p>}
+      {(x.comments ?? 0) > 0 && <button className="cm-more" onClick={onComments}>{t('cm.showComments', { n: x.comments ?? 0 })}</button>}
+    </article>
+  );
+}
+
+function PostMenu({ x, me, t, onGone, onReported, onBlocked }: { x: CPost; me: Me | null; t: T; onGone: () => void; onReported: () => void; onBlocked: (uid: string) => void }) {
   const [o, setO] = useState(false);
   if (!me) return null;
   const mine = x.author?.id === me.id || me.verified;
@@ -179,23 +261,29 @@ function PostMenu({ x, me, t, onGone, onReported }: { x: CPost; me: Me | null; t
       <button className="cm-dots" onClick={() => setO(!o)} aria-label={t('cm.menu')} aria-expanded={o}>···</button>
       {o && <span className="cm-pop">
         {mine ? <button onClick={async () => { setO(false); await deletePost(x.id).catch(() => undefined); onGone(); }}>{t('cm.delete')}</button>
-          : <button onClick={async () => { setO(false); await reportPost(x.id).catch(() => undefined); onReported(); }}>{t('cm.report')}</button>}
+          : <>
+            <button onClick={async () => { setO(false); await reportPost(x.id).catch(() => undefined); onReported(); }}>{t('cm.report')}</button>
+            {x.author && <button onClick={async () => { setO(false); const a = x.author!.id; await setBlock(a, true).catch(() => undefined); onBlocked(a); }}>{t('cm.block')}</button>}
+          </>}
       </span>}
     </span>
   );
 }
 
-function CommentsSheet({ post, me, onClose, onCount, onNeedSignIn, onProfile }: { post: CPost; me: Me | null; onClose: () => void; onCount: (n: number) => void; onNeedSignIn: () => void; onProfile: (id: string) => void }) {
+function CommentsSheet({ post, me, withRules, onClose, onCount, onNeedSignIn, onProfile }: { post: CPost; me: Me | null; withRules: (f: () => void) => void; onClose: () => void; onCount: (n: number) => void; onNeedSignIn: () => void; onProfile: (id: string) => void }) {
   const { t, locale } = useI18n();
   const [list, setList] = useState<CComment[] | null>(null);
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   useEffect(() => { listComments(post.id).then(setList).catch(() => setList([])); }, [post.id]);
   const send = async () => {
     if (!me) return onNeedSignIn();
     const b = body.trim(); if (!b) return;
-    setBusy(true);
-    try { const c = await addComment(post.id, b); const l = [...(list ?? []), c]; setList(l); onCount(l.length); setBody(''); } catch { /* keep text */ } finally { setBusy(false); }
+    setBusy(true); setErr('');
+    try { const c = await addComment(post.id, b); const l = [...(list ?? []), c]; setList(l); onCount(l.length); setBody(''); }
+    catch (e) { if (status(e) === 428) withRules(() => void send()); else if (status(e) === 422) setErr(t('cm.offensive')); else setErr(t('cm.postFail')); } // keep the text
+    finally { setBusy(false); }
   };
   const when = (ms: number) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(ms);
   return (
@@ -217,16 +305,30 @@ function CommentsSheet({ post, me, onClose, onCount, onNeedSignIn, onProfile }: 
             ))}
           </ul>
         )}
+        {err && <p className="alert alert-dikkat small">{err}</p>}
         <div className="cm-add"><input value={body} onChange={(e) => setBody(e.target.value)} maxLength={500} placeholder={t('cm.writeComment')} aria-label={t('cm.writeComment')} onKeyDown={(e) => { if (e.key === 'Enter') send(); }} /><button className="btn" onClick={send} disabled={busy || !body.trim()}>{t('cm.send')}</button></div>
       </div>
     </div>
   );
 }
 
-function ProfileSheet({ id, onClose, onComments }: { id: string; onClose: () => void; onComments: (p: CPost) => void }) {
+function ProfileSheet({ id, me, onClose, onPost, onBlocked, onNeedSignIn }: { id: string; me: Me | null; onClose: () => void; onPost: (p: CPost) => void; onBlocked: (uid: string) => void; onNeedSignIn: () => void }) {
   const { t } = useI18n();
-  const [d, setD] = useState<{ user: Me; posts: CPost[] } | null>(null);
+  const [d, setD] = useState<Profile | null>(null);
   useEffect(() => { userProfile(id).then(setD).catch(() => setD(null)); }, [id]);
+  const self = me?.id === id;
+  const follow = async () => {
+    if (!me) return onNeedSignIn();
+    if (!d) return;
+    const on = !d.following;
+    setD({ ...d, following: on, followers: d.followers + (on ? 1 : -1) });
+    try { await setFollow(id, on); } catch { setD(d); }
+  };
+  const block = async () => {
+    if (!d) return;
+    if (d.blocked) { await setBlock(id, false).catch(() => undefined); setD({ ...d, blocked: false }); userProfile(id).then(setD).catch(() => undefined); }
+    else { await setBlock(id, true).catch(() => undefined); onBlocked(id); }
+  };
   return (
     <div className="sheet-bg" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={d?.user.name ?? ''}>
@@ -239,15 +341,66 @@ function ProfileSheet({ id, onClose, onComments }: { id: string; onClose: () => 
               <div className="cm-who">
                 <h2>{d.user.name} {d.user.verified && <Verified label={t('cm.verified')} />}</h2>
                 {d.user.verified && <p className="cm-role">{t('cm.dev')}</p>}
-                {d.user.spot ? <p className="cm-meta">{t('cm.spot')}: <b>{d.user.spot}</b></p> : null}<p className="cm-meta">{t('cm.posts', { n: d.posts.length })}</p>
+                <p className="cm-stats"><span><b>{d.posts.length}</b> {t('cm.catches')}</span><span><b>{d.followers}</b> {t('cm.followers')}</span><span><b>{d.followingN}</b> {t('cm.followingN')}</span></p>
+                {d.user.spot ? <p className="cm-meta">{t('cm.spot')}: <b>{d.user.spot}</b></p> : null}
                 {d.user.phone && <a className="small" href={`tel:${d.user.phone.replace(/[^+0-9]/g, '')}`}>{d.user.phone}</a>}
               </div>
             </section>
-            {d.posts.length === 0 ? <p className="small muted">{t('cm.noPosts')}</p> : (
-              <ul className="cm-grid">{d.posts.map((x) => <li key={x.id}><button onClick={() => onComments(x)}><img src={x.img} alt="" loading="lazy" /><span className="cm-tag">{t(spNameKey(x.species))}</span></button></li>)}</ul>
+            {!self && !d.blocked && <button className={d.following ? 'btn-ghost cm-follow' : 'btn cm-follow'} onClick={follow} aria-pressed={d.following}>{d.following ? t('cm.unfollow') : t('cm.follow')}</button>}
+            {d.blocked ? <p className="small muted">{t('cm.blockedInfo')}</p> : d.posts.length === 0 ? <p className="small muted">{t('cm.noPosts')}</p> : (
+              <ul className="cm-grid">{d.posts.map((x) => <li key={x.id}><button onClick={() => onPost(x)}><img src={x.img} alt="" loading="lazy" /><span className="cm-tag">{t(spNameKey(x.species))}</span></button></li>)}</ul>
             )}
+            {!self && me && <button className="cm-link small cm-block" onClick={block}>{d.blocked ? t('cm.unblock') : t('cm.block')}</button>}
           </>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** What happened around me: Petri Heil, comments and new followers (newest first). Opening it marks everything read. */
+function ActivitySheet({ onClose, onPost, onProfile }: { onClose: () => void; onPost: (id: string) => void; onProfile: (id: string) => void }) {
+  const { t, locale } = useI18n();
+  const [list, setList] = useState<Activity[] | null>(null);
+  useEffect(() => { activity().then((l) => { setList(l); void markActivitySeen(); }).catch(() => setList([])); }, []);
+  const when = (ms: number) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(ms);
+  return (
+    <div className="sheet-bg" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('cm.activity')}>
+        <div className="grab" />
+        <div className="row"><h2>{t('cm.activity')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
+        {list == null ? <p className="small muted">…</p> : list.length === 0 ? <p className="small muted">{t('cm.noActivity')}</p> : (
+          <ul className="cm-act">
+            {list.map((a, i) => (
+              <li key={`${a.kind}-${a.created}-${i}`}>
+                <button className="cm-c-av" onClick={() => onProfile(a.actor.id)}><Avatar name={a.actor.name} photo={a.actor.photo} size={34} /></button>
+                <button className="cm-act-t" onClick={() => (a.post ? onPost(a.post.id) : onProfile(a.actor.id))}>
+                  <span>{t(`cm.act.${a.kind}` as TKey, { name: a.actor.name })}{a.body ? <> „{a.body}“</> : null}</span>
+                  <small className="muted">{when(a.created)}</small>
+                </button>
+                {a.post && <img src={a.post.img} alt="" width={40} height={40} loading="lazy" />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Community rules — accepted once before the first post or comment (App Store guideline 1.2: zero tolerance, report, block). */
+function RulesSheet({ signedIn, onAccept, onClose }: { signedIn: boolean; onAccept: () => void; onClose: () => void }) {
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  const accepted = !!getMe()?.terms;
+  const ok = async () => { setBusy(true); try { await acceptTerms(); onAccept(); } catch { setBusy(false); } };
+  return (
+    <div className="sheet-bg" onClick={onClose}>
+      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('cm.rulesT')}>
+        <div className="grab" />
+        <div className="row"><h2>{t('cm.rulesT')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
+        <ol className="cm-rules">{(['1', '2', '3', '4', '5'] as const).map((k) => <li key={k}>{t(`cm.rule${k}` as TKey)}</li>)}</ol>
+        {signedIn && !accepted ? <button className="btn" onClick={ok} disabled={busy}>{t('cm.rulesOk')}</button> : <button className="btn-ghost" onClick={onClose}>OK</button>}
       </div>
     </div>
   );
@@ -303,9 +456,9 @@ export function SignIn({ onDone, onClose }: { onDone: () => void; onClose: () =>
 }
 
 /** What a journal entry hands to the composer. */
-export interface Draft { photo?: Blob; species?: string; caughtOn?: string; place?: string; lengthCm?: number | null }
+export interface Draft { photo?: Blob; species?: string; caughtOn?: string; place?: string; lengthCm?: number | null; method?: string; cond?: Cond | null }
 
-function Compose({ draft, onClose, onPosted }: { draft: Draft; onClose: () => void; onPosted: (p: CPost) => void }) {
+function Compose({ draft, onClose, onPosted, onNeedRules }: { draft: Draft; onClose: () => void; onPosted: (p: CPost) => void; onNeedRules: () => void }) {
   const { t } = useI18n();
   const app = useApp();
   const list = useMemo(() => { const l = speciesInLake(app.lakeInfo?.id ?? null).list.filter((s) => s.status !== 'listed'); return l.length ? l : SPECIES; }, [app.lakeInfo]);
@@ -315,6 +468,19 @@ function Compose({ draft, onClose, onPosted }: { draft: Draft; onClose: () => vo
   const [place, setPlace] = useState(draft.place ?? app.spot.name);
   const [len, setLen] = useState(draft.lengthCm ? String(draft.lengthCm) : '');
   const [caption, setCaption] = useState('');
+  const [method, setMethod] = useState(draft.method ?? '');
+  const today = new Date().toISOString().slice(0, 10);
+  /** Conditions: from the journal entry if it has them, else — only for a catch from today — the live values right now. */
+  const cond = useMemo<Cond | null>(() => {
+    if (draft.cond && Object.keys(draft.cond).length) return draft.cond;
+    if (date !== today) return null;
+    const f = app.forecast.data; const h = f ? f.hours[currentHourIndex(f.times)] : null;
+    const c: Cond = {};
+    const w = app.waterTempAt(Date.now()); if (w != null) c.water = w;
+    if (h?.temperature != null) c.air = h.temperature; if (h?.windSpeed != null) c.wind = h.windSpeed; if (h?.windDir != null) c.dir = h.windDir; if (h?.pressure != null) c.pressure = h.pressure;
+    return Object.keys(c).length ? c : null;
+  }, [draft.cond, date, today, app]);
+  const [withCond, setWithCond] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
@@ -325,8 +491,10 @@ function Compose({ draft, onClose, onPosted }: { draft: Draft; onClose: () => vo
     try {
       // re-encoding removes the photo's metadata (incl. GPS) before upload
       const blob = await compressPhoto(file as File, 1600);
-      onPosted(await createPost({ photo: blob, species, caughtOn: date, place, lake: app.lakeInfo?.name ?? '', caption: caption.trim(), lengthCm: len ? Number(len) : null }));
-    } catch { setErr(t('cm.postFail')); } finally { setBusy(false); }
+      onPosted(await createPost({ photo: blob, species, caughtOn: date, place, lake: app.lakeInfo?.name ?? '', caption: caption.trim(), lengthCm: len ? Number(len) : null, method: method || undefined, cond: withCond ? cond : null }));
+    } catch (e) {
+      if (status(e) === 428) onNeedRules(); else setErr(status(e) === 422 ? t('cm.offensive') : t('cm.postFail'));
+    } finally { setBusy(false); }
   };
   return (
     <div className="sheet-bg" onClick={onClose}>
@@ -340,6 +508,8 @@ function Compose({ draft, onClose, onPosted }: { draft: Draft; onClose: () => vo
             <label>{t('cm.species')}<select value={species} onChange={(e) => setSpecies(e.target.value)}>{list.map((s) => <option key={s.id} value={s.rule}>{t(spNameKey(s.rule))}</option>)}</select></label>
             <label>{t('cm.length')}<input type="number" inputMode="numeric" min={3} max={250} value={len} onChange={(e) => setLen(e.target.value)} placeholder="cm" /></label>
           </span>
+          <label>{t('cm.method')}<select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">–</option>{METHODS.map((m) => <option key={m} value={m}>{t(`am.m.${m}` as TKey)}</option>)}</select></label>
+          {cond && <label className="cm-cond-t"><input type="checkbox" checked={withCond} onChange={(e) => setWithCond(e.target.checked)} /> <span><b>{t('cm.condAdd')}</b><small className="muted"> {condLine(t, cond)}</small></span></label>}
           <label>{t('cm.place')}<input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={80} /></label>
           <label>{t('cm.date')}<input type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} /></label>
           <p className="pn-legend">{t('cm.placeNote')}</p>

@@ -13,6 +13,7 @@ import AdminOrders from './AdminOrders';
 import InviteMath from './InviteMath';
 import SwissBadge from './SwissBadge';
 import { AnglerRow } from './Angler';
+import { communityConfig } from '../services/community';
 
 type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
@@ -26,6 +27,8 @@ export default function Settings({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useState<Part | null>(null);
   // parts that need a server feature are only listed where the host provides it (no dead buttons)
   const [off, setOff] = useState<Part[]>([]);
+  const [support, setSupport] = useState<string | null>(null);
+  useEffect(() => { communityConfig().then((c) => setSupport(c.support ?? null)).catch(() => undefined); }, []);
   useEffect(() => {
     let alive = true;
     Promise.all([fetch('/api/push').then((r) => r.ok).catch(() => false), fetch('/api/verification').then((r) => r.ok).catch(() => false)])
@@ -66,6 +69,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
           </ul>
           <InviteMath />
           <ShareApp />
+          {support && <a className="set-blk am-row" href={`mailto:${support}?subject=Bisszyt`}><b>{t('set.support')}</b><span className="small muted">{t('set.supportB')} · {support}</span></a>}
           <SwissBadge />
           <a className="pn-legend set-priv" href="/privacy.html" target="_blank" rel="noreferrer">{t('set.privacy')}</a>
         </div>

@@ -344,3 +344,30 @@
 .cm-mail label{display:grid;gap:6px;font-size:14px;font-weight:600}
 .cm-mail input{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--card,#fff);color:inherit}
 .pf-err{grid-column:1/-1;margin:6px 0 0}
+/* community: follow, filter, top of week, activity, rules */
+.tabs button{position:relative}
+.tab-dot{position:absolute;top:6px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:#ef4444;border:2px solid var(--bg)}
+.cm-bar .cm-me{margin-right:auto}
+.cm-bell{position:relative}
+.cm-badge{position:absolute;top:-2px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.cm-filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cm-filter .cm-scope{flex:1 1 auto;min-width:0}
+.cm-sp{flex:0 0 auto;max-width:46%;padding:7px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.3));background:var(--surf);color:var(--fg);font:inherit;font-size:13px}
+.cm-top ul{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.cm-top li{flex:0 0 31%;scroll-snap-align:start}
+.cm-top button{position:relative;display:block;width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;aspect-ratio:3/4}
+.cm-top img{width:100%;height:100%;object-fit:cover;display:block}
+.cm-acts .cm-ph.on{color:#ef4444}
+.cm-acts .cm-sh{margin-left:auto}
+.cm-cond{margin:2px 12px 0}
+.cm-stats{display:flex;gap:14px;margin:4px 0;font-size:13px}
+.cm-stats b{font-size:15px}
+.cm-follow{width:100%;margin:8px 0 12px}
+.cm-block{display:block;margin:14px auto 0;color:var(--mut)}
+.cm-act{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.cm-act li{display:flex;align-items:center;gap:10px}
+.cm-act-t{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;color:var(--fg);font:inherit;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.cm-act img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:0 0 auto}
+.cm-rules{padding-left:20px;display:flex;flex-direction:column;gap:8px;margin:6px 0 16px}
+.cm-cond-t{display:flex;gap:8px;align-items:flex-start;flex-direction:row!important}
+.cm-cond-t input{width:auto;margin-top:3px}

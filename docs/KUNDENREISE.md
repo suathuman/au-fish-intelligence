@@ -31,3 +31,10 @@ Wann was sichtbar ist: Einladungskarte und Gate erscheinen **nur**, wenn der Ser
 - **Methoden**: Naturköder, Gummifisch/Jig, Finesse, Hardbaits, Köderfisch – nur diese werden empfohlen.
 - **Zielfische**: alle Arten des Sees mit Status heute (offen/Schonzeit, Mindestmass, Tageslimit); Bisszeit nur für Egli, Hecht, Zander (ehrlich vermerkt).
 - **Eigene Ruten** mit Wurfgewicht → „Passt zu deiner Rute: …“. Alles bleibt auf dem Handy.
+
+## Community (wie Fishbrain/Strava, aber einfach)
+- Feed: **Ganze Schweiz | Folge ich | mein See** + Fischart-Filter; oben „Fänge der Woche“ (meiste Petri Heil in 7 Tagen).
+- „Gefällt mir“ heisst **Petri Heil**. Beitrag mit Art, Länge, Methode und – auf Wunsch – Wasser/Luft/Wind/Druck zum Fangzeitpunkt (aus dem Fangbuch oder live, nur für heutige Fänge).
+- Glocke mit Zähler (roter Punkt auch auf dem Community-Tab): Petri Heil, Kommentare, neue Follower.
+- Profil: Fänge · Follower · folgt, „Folgen“, „Blockieren“. Teilen-Knopf → Link `/?post=ID` öffnet den Fang direkt in der App.
+- Sicherheit (App Store 1.2): Community-Regeln einmal akzeptieren (Server erzwingt es), Wortfilter, Melden (auto-ausgeblendet ab 3 Meldungen), Blockieren in beide Richtungen, Kontakt in den Einstellungen (`SUPPORT_EMAIL`).

@@ -16,7 +16,8 @@ import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
-import { captureRef, communityConfig, loadMe, signInEmailLink } from './services/community';
+import { activity, captureRef, communityConfig, loadMe, sharedPost, signInEmailLink } from './services/community';
+import { useUnseen } from './features/Community';
 import Gate from './components/Gate';
 import TrialBanner from './components/TrialBanner';
 import Tour from './components/Tour';
@@ -57,7 +58,8 @@ type Tab = (typeof TABS)[number]['id'];
 function Shell() {
   const { t } = useI18n();
   const age = useAge();
-  const [tab, setTab] = useState<Tab>('panel');
+  const [tab, setTab] = useState<Tab>(() => (sharedPost() ? 'diger' : 'panel')); // a shared catch link opens the community
+  const unseen = useUnseen();
   const data = useAppDataProvider();
   const [welcome, setWelcome] = useState(() => !welcomed());
   const [tour, setTour] = useState(false);
@@ -75,7 +77,7 @@ function Shell() {
   useEffect(() => {
     markActiveDay();
     if (loginToken) signInEmailLink(loginToken).then(() => setLoginMsg(t('cm.loginOk'))).catch(() => setLoginMsg(t('cm.loginBad')));
-    else communityConfig().then((c) => { if (c.enabled) loadMe(); });
+    else communityConfig().then((c) => { if (c.enabled) loadMe().then((m) => { if (m) activity().catch(() => undefined); }); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useRegisterSW({
     onRegisteredSW(_u, r) {
@@ -120,6 +122,7 @@ function Shell() {
           {TABS.map(({ id, key, Icon }) => (
             <button key={id} data-tour={`tab-${id}`} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
               <Icon size={22} />
+              {id === 'diger' && unseen > 0 && tab !== 'diger' && <i className="tab-dot" aria-label={String(unseen)} />}
               <span>{t(key)}</span>
             </button>
           ))}
