@@ -12,6 +12,7 @@ import Wallet from './Wallet';
 import AdminOrders from './AdminOrders';
 import InviteMath from './InviteMath';
 import SwissBadge from './SwissBadge';
+import { AnglerRow } from './Angler';
 
 type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
@@ -40,6 +41,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <div className="row"><h2>{t('set.title')}</h2><button className="icon-btn" onClick={onClose} aria-label={t('h.close')}><IcClose /></button></div>
         <div className="stack">
           <ProfileEditor />
+          <AnglerRow />
           <Wallet />
           <AdminOrders />
           <div className="set-blk"><span className="thp-l">{t('set.lang')}</span><LangPicker /></div>

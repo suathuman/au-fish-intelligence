@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { scoreHour } from '../src/fishing/engine';
 import { inClosedSeason, LEGAL_RULES, withinFishingHours } from '../src/fishing/rules';
-import { TECHNIQUES, techniqueFitsRod } from '../src/fishing/tackle';
+import { TECHNIQUES } from '../src/fishing/tackle';
 import type { MergedHour } from '../src/services/openmeteo';
 
 const hour = (o: Partial<MergedHour>): MergedHour => ({
@@ -41,8 +41,8 @@ describe('rules & tackle', () => {
     expect(withinFishingHours(4, true)).toBe(true);
     expect(withinFishingHours(4, false)).toBe(false);
   });
-  it('every technique fits its rod casting range', () => {
-    for (const t of TECHNIQUES) expect(techniqueFitsRod(t), t.id).toBe(true);
+  it('every technique has a method group and a sane weight range', () => {
+    for (const t of TECHNIQUES) { expect(t.group, t.id).toBeTruthy(); expect(t.weightG[0] < t.weightG[1], t.id).toBe(true); }
   });
 });
 

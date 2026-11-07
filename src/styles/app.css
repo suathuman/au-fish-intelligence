@@ -594,3 +594,26 @@ body{background:var(--bg)}
 .ti .btn{justify-self:start;margin-top:4px}
 .ti-x{position:absolute;top:8px;right:8px}
 .gate-used{margin:2px 0 8px;opacity:.85}
+.w-q{margin:6px 0 0;font-weight:600;font-size:14px}
+/* ---- Mein Fischen ---- */
+.am-permit{display:grid;gap:6px;margin:4px 0 8px}
+.am-permit .seg{display:grid;grid-template-columns:1fr 1fr}
+.am-only{margin:2px 0 8px;opacity:.85}
+.am-chip{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--fg)}
+.am-free{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
+.am-none{display:grid;gap:6px}
+.am-open{margin-top:6px;justify-self:start}
+.am-h{font-size:15px;margin:14px 0 6px}
+.am-methods{display:grid;gap:8px}
+.am-methods button{display:grid;gap:2px;text-align:left;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surf);color:var(--fg)}
+.am-methods button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surf))}
+.am-tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.am-tl li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.am-tl li .chip{grid-column:2;justify-self:start;white-space:normal}
+.am-tl li p{grid-column:2;margin:0}
+.am-targets .am-tl li:not(:has(input)){grid-template-columns:1fr}
+.am-targets .am-tl li:not(:has(input)) .chip,.am-targets .am-tl li:not(:has(input)) p{grid-column:1}
+.am-rod{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center}
+.am-rod input:first-child{grid-column:1/-1}
+.am-rod input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line2);background:var(--surf);color:var(--fg);min-width:0}
+.am-row{display:grid;gap:2px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}

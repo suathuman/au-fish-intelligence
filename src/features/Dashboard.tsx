@@ -20,6 +20,7 @@ import { RegionFacts } from '../components/RegionCard';
 import { usePresenceVerified } from '../components/day';
 import PotentialSpots from '../components/PotentialSpots';
 import TrialInvite from '../components/TrialInvite';
+import { TargetRules } from '../components/Angler';
 import { TEMP_PREF } from '../fishing/engine';
 import type { MergedHour } from '../services/openmeteo';
 import { currentHourIndex, zurichParts } from '../lib/time';
@@ -178,6 +179,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
       {sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}
 
       {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} species={tgt} />}
+      {sel && <TargetRules t0={isToday ? Date.now() : sel.items[0].t} compact />}
       <details className="pn-sec pn-fold" open data-tour="depth">
         <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
         <div className="pn-panel"><DepthProfile /></div>

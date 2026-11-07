@@ -24,3 +24,10 @@ Code: `src/components/Welcome.tsx`, `Tour.tsx`, `TrialInvite.tsx`, `Gate.tsx`, `
 Nicht verwendet: falsche Streichpreise, Countdown-Timer, versteckte Kündigung, erfundene Bewertungen.
 
 Wann was sichtbar ist: Einladungskarte und Gate erscheinen **nur**, wenn der Server Zahlungen (`billing`) bzw. den Paywall (`PAYWALL=on`) meldet. Bis dahin ist alles offen.
+
+## Jeder fischt anders („Mein Fischen“)
+- **Patent pro See** (Willkommen Schritt 3, Montage-Karte, Einstellungen): „mit Patent“ / „ohne Patent“. Seen ohne Freiangelei für Erwachsene → automatisch „mit Patent“.
+- **Ohne Patent** empfiehlt die App nur, was die amtlichen Freiangel-Texte erlauben (`src/fishing/freeRules.ts`): z. B. Zürichsee nur Naturköder, Bodensee nur mit festem Zapfen. Wo der Text Kunstköder nicht regelt (Greifensee, Thunersee …), gilt das als „nicht verifiziert“ und wird nicht empfohlen. Gibt es für den Zielfisch keine erlaubte Methode (z. B. Zander ohne Patent), sagt die Karte das ehrlich + Link zum Patent.
+- **Methoden**: Naturköder, Gummifisch/Jig, Finesse, Hardbaits, Köderfisch – nur diese werden empfohlen.
+- **Zielfische**: alle Arten des Sees mit Status heute (offen/Schonzeit, Mindestmass, Tageslimit); Bisszeit nur für Egli, Hecht, Zander (ehrlich vermerkt).
+- **Eigene Ruten** mit Wurfgewicht → „Passt zu deiner Rute: …“. Alles bleibt auf dem Handy.

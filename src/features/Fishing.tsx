@@ -5,7 +5,7 @@ import type { TKey } from '../i18n/tr';
 import { Card } from '../components/ui';
 import { SPECIES_TR, dayScore } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
-import { TECHNIQUES, rodById } from '../fishing/tackle';
+import { TECHNIQUES } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
 import Guide from './Guide';
@@ -67,7 +67,7 @@ export default function Fishing() {
       <Card title={t('fi.techniques', { species: t(spKey(sp)) })} kind="HEURISTIC">
         {TECHNIQUES.filter((x) => x.species.includes(sp)).map((x) => (
           <div key={x.id} className="tech">
-            <div className="row"><b>{t(`tech.${x.id}` as TKey)}</b><span className="pill">{rodById(x.rodId).name.split(' ').slice(0, 2).join(' ')} · {x.weightG[0]}–{x.weightG[1]} g</span></div>
+            <div className="row"><b>{t(`tech.${x.id}` as TKey)}</b><span className="pill">{x.weightG[0]}–{x.weightG[1]} g</span></div>
             <div className="small muted">{t(`techW.${x.id}` as TKey)}</div>
             <div className="small">{t(`techS.${x.id}` as TKey)}</div>
             <div className="muted small">{t(`techR.${x.id}` as TKey)}</div>

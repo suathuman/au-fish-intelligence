@@ -9,6 +9,7 @@ import { IcLocate, IcMap, IcCheck } from './icons';
 import { getProfile, saveProfile } from '../lib/profile';
 import { pendingRef } from '../services/community';
 import type { SpeciesId } from '../fishing/rules';
+import { setPermit, type Permit } from '../lib/angler';
 
 const KEY = 'aufish:welcomed';
 export const welcomed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
@@ -30,6 +31,8 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
   const [fish, setFish] = useState<SpeciesId | 'all'>(app.target ?? 'all');
   const [name, setName] = useState(getProfile()?.name ?? '');
   const ref = pendingRef();
+  const [permit, setP] = useState<Permit | null>(null);
+  const lake = app.lakeInfo;
 
   const useGps = () => {
     if (!navigator.geolocation) { setMsg(t('m.noGeo')); return; }
@@ -48,6 +51,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
   };
   const finish = () => {
     app.setTarget(fish);
+    if (lake && permit) setPermit(lake.id, permit);
     const n = name.trim();
     if (n && !getProfile()) saveProfile({ name: n, email: '', phone: '', showPhone: false, spot: '', photo: null });
     done(); onClose();
@@ -87,6 +91,12 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
           <div className="w-fish" role="radiogroup" aria-label={t('w.fishT')}>
             {FISH.map((f) => <button key={f} role="radio" aria-checked={fish === f} className={fish === f ? 'on' : ''} onClick={() => setFish(f)}>{t(FISH_KEY[f])}</button>)}
           </div>
+          {lake?.free.allowed === true && <>
+            <p className="w-q">{t('am.permitQ', { lake: lake.name })}</p>
+            <div className="w-fish w-permit" role="radiogroup" aria-label={t('am.permitQ', { lake: lake.name })}>
+              {(['patent', 'free'] as const).map((p) => <button key={p} role="radio" aria-checked={permit === p} className={permit === p ? 'on' : ''} onClick={() => setP(permit === p ? null : p)}>{t(p === 'patent' ? 'am.patent' : 'am.free')}</button>)}
+            </div>
+          </>}
           <label className="w-name">{t('w.nameL')}<input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('w.namePh')} autoComplete="given-name" maxLength={40} enterKeyHint="go" onKeyDown={(e) => { if (e.key === 'Enter') finish(); }} /></label>
           <button className="btn w-btn" onClick={finish}>{t('w.go')}</button>
           <p className="pn-legend">{t('w.nameWhy')}</p>

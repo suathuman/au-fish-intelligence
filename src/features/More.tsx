@@ -1,3 +1,4 @@
+import { AnglerRow } from '../components/Angler';
 import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { firstName, useProfile } from '../lib/profile';
@@ -61,6 +62,7 @@ export function Tackle() {
   const [rods, setRods] = useState(() => listRods());
   return (
     <>
+      <AnglerRow />
       <GearShop />
       <h3 className="cm-h">{t('shop.myRods')}</h3>
       <MyRods rods={rods} onChange={() => setRods(listRods())} />

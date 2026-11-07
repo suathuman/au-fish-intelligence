@@ -1,7 +1,8 @@
 import type { MergedHour } from '../services/openmeteo';
 import type { TKey } from '../i18n/tr';
 import type { SpeciesId } from './rules';
-import { TECHNIQUES, RODS, type Technique, type Light } from './tackle';
+import { TECHNIQUES, type Technique, type Light, type Group } from './tackle';
+import { freeVerdict, type FreeVerdict } from './freeRules';
 import { zurichParts } from '../lib/time';
 
 /**
@@ -23,11 +24,24 @@ export interface Advice {
   speedKey: TKey;
   leaderKey: TKey;
   reasons: { key: TKey; vars?: Record<string, string | number> }[];
-  rodId: string | null; // owner rod that fits, if any
+  rodId: string | null; // the angler's own rod that fits, if any
   fit: number;
   natural?: Technique['natural'];
   ranked: Rated[]; // all techniques, best first
+  /** techniques left out for this angler, and why */
+  excluded: { tech: Technique; why: 'free' | 'unverified' | 'method' }[];
 }
+
+/** Who is fishing: patent or not at this lake, which methods, which rods. */
+export interface AnglerCtx {
+  lakeId?: string | null;
+  freeAllowed?: boolean | null;
+  permit?: 'patent' | 'free' | null;
+  methods?: Group[];
+  rods?: { id: string; castMinG?: number; castMaxG?: number }[];
+}
+/** No method fits this angler (e.g. Zander without patent): the card says so instead of recommending something illegal. */
+export interface NoAdvice { none: true; why: 'free' | 'method'; excluded: Advice['excluded']; freeOnly: FreeVerdict }
 
 export interface AdviceInput {
   species: SpeciesId;
@@ -97,9 +111,20 @@ export function rate(tech: Technique, inp: AdviceInput): Rated {
   return { tech, fit, reasons: r };
 }
 
-export function advise(inp: AdviceInput): Advice {
-  const ranked = TECHNIQUES.filter((t) => t.species.includes(inp.species)).map((t) => rate(t, inp)).sort((a, b) => b.fit - a.fit);
-  const best = ranked[0];
+export function advise(inp: AdviceInput, who: AnglerCtx = {}): Advice | NoAdvice {
+  const excluded: Advice['excluded'] = [];
+  const all = TECHNIQUES.filter((t) => t.species.includes(inp.species));
+  const usable = all.filter((t) => {
+    if (who.permit === 'free') {
+      const v = freeVerdict(who.lakeId, who.freeAllowed, t);
+      if (v !== 'ok') { excluded.push({ tech: t, why: v === 'unverified' ? 'unverified' : 'free' }); return false; }
+    }
+    if (who.methods && who.methods.length && !who.methods.includes(t.group)) { excluded.push({ tech: t, why: 'method' }); return false; }
+    return true;
+  });
+  if (!usable.length) return { none: true, why: who.permit === 'free' && excluded.some((e) => e.why !== 'method') ? 'free' : 'method', excluded, freeOnly: who.permit === 'free' ? (all.some((t) => freeVerdict(who.lakeId, who.freeAllowed, t) === 'ok') ? 'ok' : freeVerdict(who.lakeId, who.freeAllowed, all[0]!)) : 'ok' };
+  const ranked = usable.map((t) => rate(t, inp)).sort((a, b) => b.fit - a.fit);
+  const best = ranked[0]!;
   const tech = best.tech;
   const w = inp.hour.windSpeed ?? 0;
   const reasons: Advice['reasons'] = best.reasons.filter((x) => x.d !== 0 || x.key === 'tk.r.baitRule').map(({ key, vars }) => ({ key, vars }));
@@ -125,7 +150,7 @@ export function advise(inp: AdviceInput): Advice {
   else if (inp.waterTemp != null && inp.waterTemp > 18) speedKey = 'adv.s.fast';
 
   const leaderKey: TKey = inp.species === 'hecht' ? 'adv.l.steel' : inp.species === 'zander' ? 'adv.l.fluoroZ' : 'adv.l.fluoroE';
-  const fits = (r: (typeof RODS)[number]) => lo >= r.castMinG - 2 && hi <= r.castMaxG + 2;
-  const rod = RODS.find((r) => r.id === tech.rodId && fits(r)) ?? RODS.find(fits) ?? null;
-  return { techniqueId: tech.id, techKey: `tech.${tech.id}` as TKey, weightG: [Math.round(lo), Math.round(hi)], colourKey, speedKey, leaderKey, reasons, rodId: rod?.id ?? null, fit: best.fit, natural: tech.natural, ranked };
+  const fits = (r: NonNullable<AnglerCtx['rods']>[number]) => r.castMinG != null && r.castMaxG != null && lo >= r.castMinG - 2 && hi <= r.castMaxG + 2;
+  const rod = (who.rods ?? []).find(fits) ?? null;
+  return { techniqueId: tech.id, techKey: `tech.${tech.id}` as TKey, weightG: [Math.round(lo), Math.round(hi)], colourKey, speedKey, leaderKey, reasons, rodId: rod?.id ?? null, fit: best.fit, natural: tech.natural, ranked, excluded };
 }
