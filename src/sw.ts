@@ -25,16 +25,18 @@ self.addEventListener('message', (e) => { if (e.data?.type === 'SKIP_WAITING') s
 self.addEventListener('install', () => { self.skipWaiting(); });
 
 self.addEventListener('push', (e) => {
-  let d: { title?: string; body?: string; tag?: string } = {};
+  let d: { title?: string; body?: string; tag?: string; url?: string } = {};
   try { d = e.data?.json() ?? {}; } catch { d = { body: e.data?.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title ?? 'Bisszyt', { body: d.body ?? '', tag: d.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png' }));
+  e.waitUntil(self.registration.showNotification(d.title ?? 'Bisszyt', { body: d.body ?? '', tag: d.tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: d.url && d.url.startsWith('/') ? d.url : '/' } }));
 });
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil((async () => {
+    const url = (e.notification.data as { url?: string } | null)?.url ?? '/';
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    if (all[0]) return (all[0] as WindowClient).focus();
-    return self.clients.openWindow('/');
+    const w = all[0] as WindowClient | undefined;
+    if (w) { if (url !== '/') w.postMessage({ type: 'open', url }); return w.focus(); }
+    return self.clients.openWindow(url);
   })());
 });

@@ -371,3 +371,19 @@
 .cm-rules{padding-left:20px;display:flex;flex-direction:column;gap:8px;margin:6px 0 16px}
 .cm-cond-t{display:flex;gap:8px;align-items:flex-start;flex-direction:row!important}
 .cm-cond-t input{width:auto;margin-top:3px}
+/* community 2: today by lake, questions, replies; Fangbuch badges */
+.cm-today ul{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:8px;overflow-x:auto}
+.cm-today li{flex:0 0 auto}
+.cm-today button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border-radius:16px;border:1px solid var(--line,rgba(127,127,127,.25));background:var(--surf);color:var(--fg);font:inherit;text-align:left;min-width:150px}
+.cm-today-n{font-weight:800;color:var(--accent,#0a84ff)}
+.cm-q{padding:18px 16px;background:var(--surf2);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cm-q p{margin:0;font-size:18px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.cm-answer{margin:8px 12px 4px}
+.cm-cl li.cm-reply{margin-left:34px}
+.cm-replying{margin:6px 0 0}
+.cm-kind{margin:4px 0 10px}
+.cm-end{display:flex;justify-content:center;padding:8px 0}
+.bd-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.bd-grid li{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;background:var(--surf2);opacity:.55;overflow-wrap:break-word;hyphens:auto;min-width:0}
+.bd-grid li.on{opacity:1}
+.bd-ic{font-size:18px;color:#f5a524}

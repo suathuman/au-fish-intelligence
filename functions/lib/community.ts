@@ -10,6 +10,7 @@
  */
 
 import { billing } from './billing';
+import { pushId, ensurePushSchema } from './push';
 import { translate, type Lang } from '../../src/i18n/core';
 
 // ---- minimal Cloudflare binding types (no extra dependency) ----
@@ -26,6 +27,8 @@ export const J = (body: unknown, status = 200, extra: Record<string, string> = {
 export const err = (status: number, error: string) => J({ error }, status);
 
 export const now = () => Date.now();
+/** Today's date in Zürich as YYYY-MM-DD. */
+export const zurichDay = (t = now()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
 const b64url = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b instanceof Uint8Array ? b : new Uint8Array(b)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 export const rid = (n = 16) => b64url(crypto.getRandomValues(new Uint8Array(n)));
@@ -56,13 +59,15 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER'];
+const MIGRATIONS = ['ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
  * Whole words only, case-insensitive; the list is short on purpose (insults that are never fishing talk).
  */
 const BAD = ['arschloch', 'hurensohn', 'wichser', 'fotze', 'missgeburt', 'schlampe', 'nigger', 'neger', 'kanake', 'fuck', 'fucking', 'motherfucker', 'cunt', 'faggot', 'retard', 'putain', 'connard', 'salope', 'enculé', 'pute', 'stronzo', 'vaffanculo', 'puttana', 'troia', 'frocio', 'orospu', 'piç', 'siktir', 'amına', 'yarrak', 'pička', 'kurva', 'jebem', 'peder', 'kurwa'];
+/** First word of a name, lower-case — what people type after "@". */
+export const firstName = (n: string) => (n.trim().split(/\s+/)[0] ?? '').toLowerCase().slice(0, 30);
 export const offensive = (text: string) => { const w = text.toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u); return w.some((x) => BAD.includes(x)); };
 
 /**
@@ -202,6 +207,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   if (!schemaReady) {
     await DB.batch(SCHEMA.split(';').map((q) => q.trim()).filter(Boolean).map((q) => DB.prepare(q)));
     for (const q of MIGRATIONS) await DB.prepare(q).run().catch(() => undefined);
+    await ensurePushSchema(DB); // account deletion and push linking touch push_subs
     schemaReady = true;
   }
   const m = req.method;
@@ -309,6 +315,15 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   }
 
   // /api/me
+  // the phone's push subscription belongs to this account → community notifications (Petri Heil, comments, follows)
+  if (area === 'me' && a1 === 'push' && (m === 'PUT' || m === 'DELETE')) {
+    if (!me) return err(401, 'not signed in');
+    const b = (await req.json().catch(() => ({}))) as { endpoint?: string };
+    if (!b.endpoint || String(b.endpoint).length > 1000) return err(400, 'endpoint');
+    const pid = await pushId(String(b.endpoint));
+    await DB.prepare('UPDATE push_subs SET user_id = ? WHERE id = ?').bind(m === 'PUT' ? me.id : null, pid).run().catch(() => undefined);
+    return J({ ok: true });
+  }
   if (area === 'me' && a1 === 'terms' && m === 'PUT') {
     if (!me) return err(401, 'not signed in');
     await DB.prepare('UPDATE users SET terms_at = COALESCE(terms_at, ?) WHERE id = ?').bind(now(), me.id).run();
@@ -357,6 +372,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         DB.prepare('DELETE FROM posts WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM follows WHERE follower = ? OR followee = ?').bind(me.id, me.id),
+        DB.prepare('UPDATE push_subs SET user_id = NULL WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM blocks WHERE blocker = ? OR blocked = ?').bind(me.id, me.id),
         DB.prepare('DELETE FROM users WHERE id = ?').bind(me.id),
       ]);
@@ -406,12 +422,21 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   if (area === 'activity') {
     if (!me) return err(401, 'not signed in');
     if (m === 'PUT') { await DB.prepare('UPDATE users SET seen_activity = ? WHERE id = ?').bind(now(), me.id).run(); return J({ ok: true }); }
-    const rows = (await DB.prepare(`SELECT * FROM (
-        SELECT 'like' AS kind, l.created, l.user_id AS actor, p.id AS post_id, p.img_key, NULL AS body FROM likes l JOIN posts p ON p.id = l.post_id WHERE p.user_id = ?1 AND l.user_id != ?1
+    // D1 allows only a few terms per compound SELECT → two queries of three, merged here
+    type ARow = { kind: string; created: number; actor: string; post_id: string | null; img_key: string | null; body: string | null; name: string; photo_key: string | null; verified: number };
+    const wrap = (inner: string) => `SELECT * FROM (${inner}) a JOIN users u ON u.id = a.actor WHERE a.actor NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) ORDER BY a.created DESC LIMIT 60`;
+    const [r1, r2] = await Promise.all([
+      DB.prepare(wrap(`SELECT 'like' AS kind, l.created, l.user_id AS actor, p.id AS post_id, p.img_key, NULL AS body FROM likes l JOIN posts p ON p.id = l.post_id WHERE p.user_id = ?1 AND l.user_id != ?1
         UNION ALL SELECT 'comment', c.created, c.user_id, p.id, p.img_key, c.body FROM comments c JOIN posts p ON p.id = c.post_id WHERE p.user_id = ?1 AND c.user_id != ?1 AND c.hidden = 0
-        UNION ALL SELECT 'follow', f.created, f.follower, NULL, NULL, NULL FROM follows f WHERE f.followee = ?1
-      ) a JOIN users u ON u.id = a.actor WHERE a.actor NOT IN (SELECT blocked FROM blocks WHERE blocker = ?1) ORDER BY a.created DESC LIMIT 60`).bind(me.id)
-      .all<{ kind: string; created: number; actor: string; post_id: string | null; img_key: string | null; body: string | null; name: string; photo_key: string | null; verified: number }>()).results;
+        UNION ALL SELECT 'follow', f.created, f.follower, NULL, NULL, NULL FROM follows f WHERE f.followee = ?1`)).bind(me.id).all<ARow>(),
+      DB.prepare(wrap(`SELECT 'reply' AS kind, c.created, c.user_id AS actor, p.id AS post_id, p.img_key, c.body FROM comments c JOIN comments mine ON mine.id = c.parent_id JOIN posts p ON p.id = c.post_id
+          WHERE mine.user_id = ?1 AND c.user_id != ?1 AND p.user_id != ?1 AND c.hidden = 0
+        UNION ALL SELECT 'mention', c.created, c.user_id, p.id, p.img_key, c.body FROM comments c JOIN posts p ON p.id = c.post_id
+          WHERE c.user_id != ?1 AND p.user_id != ?1 AND c.hidden = 0 AND ?2 != '' AND instr(lower(c.body), '@' || ?2) > 0
+          AND (c.parent_id IS NULL OR c.parent_id NOT IN (SELECT id FROM comments WHERE user_id = ?1))
+        UNION ALL SELECT 'post', p.created, p.user_id, p.id, p.img_key, p.caption FROM posts p WHERE p.hidden = 0 AND p.created > ?3 AND p.user_id IN (SELECT followee FROM follows WHERE follower = ?1)`)).bind(me.id, firstName(me.name), now() - 7 * 86400e3).all<ARow>(),
+    ]);
+    const rows = [...r1.results, ...r2.results].sort((x, y) => y.created - x.created).slice(0, 60);
     const seen = me.seen_activity ?? 0;
     return J({ unseen: rows.filter((r) => r.created > seen).length, items: rows.map((r) => ({ kind: r.kind, created: r.created, post: r.post_id ? { id: r.post_id, img: media(r.img_key) } : null, body: r.body ? r.body.slice(0, 120) : null, actor: { id: r.actor, name: r.name, photo: media(r.photo_key), verified: !!r.verified } })) });
   }
@@ -446,14 +471,34 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const lake = clean(q.get('lake'), 40);
       const species = clean(q.get('species'), 40);
       const following = q.get('feed') === 'following' && me;
+      // "Für dich": the whole of Switzerland, ranked — fresh first, then my lake, my target fish, people I follow and Petri Heil.
+      if (q.get('feed') === 'foryou' && !lake && !species) {
+        const off = Math.max(0, Math.min(600, Number(q.get('offset')) || 0));
+        const myLake = clean(q.get('myLake'), 40), tg = (q.get('targets') ?? '').split(',').map((x) => clean(x, 40)).filter(Boolean).slice(0, 12);
+        const rows = (await DB.prepare(`SELECT * FROM (${FEED} WHERE p.hidden = 0${NB}) x ORDER BY
+            (100.0 / (1 + (? - x.created) / 86400000.0)) + x.n_likes * 4 + x.n_comments * 3
+            + CASE WHEN x.lake = ? THEN 25 ELSE 0 END
+            + CASE WHEN x.species IN (SELECT value FROM json_each(?)) THEN 15 ELSE 0 END
+            + CASE WHEN x.user_id IN (SELECT followee FROM follows WHERE follower = ?) THEN 30 ELSE 0 END DESC, x.created DESC LIMIT 30 OFFSET ?`)
+          .bind(myId, myId, myId, now(), myLake, JSON.stringify(tg), myId, off).all<FeedRow>()).results;
+        return J({ posts: rows.map(out) });
+      }
       const where = [' AND p.created < ?', lake ? ' AND p.lake = ?' : '', species ? ' AND p.species = ?' : '', following ? ' AND p.user_id IN (SELECT followee FROM follows WHERE follower = ?)' : ''].join('');
       const rows = (await DB.prepare(`${FEED} WHERE p.hidden = 0${NB}${where} ORDER BY p.created DESC LIMIT 30`)
         .bind(...[myId, myId, myId, before, ...(lake ? [lake] : []), ...(species ? [species] : []), ...(following ? [myId] : [])]).all<FeedRow>()).results;
       return J({ posts: rows.map(out) });
     }
+    // "Wo beisst es gerade?": today's shared catches per lake (no spots, only counts per species)
+    if (a1 === 'today' && m === 'GET') {
+      const rows = (await DB.prepare(`SELECT lake, species, COUNT(*) AS n, MAX(created) AS last FROM posts
+        WHERE hidden = 0 AND COALESCE(kind, 'catch') = 'catch' AND caught_on = ? AND lake IS NOT NULL AND lake != '' GROUP BY lake, species`).bind(zurichDay()).all<{ lake: string; species: string; n: number; last: number }>()).results;
+      const by = new Map<string, { lake: string; n: number; last: number; species: Record<string, number> }>();
+      for (const r of rows) { const g = by.get(r.lake) ?? { lake: r.lake, n: 0, last: 0, species: {} }; g.n += r.n; g.last = Math.max(g.last, r.last); g.species[r.species] = r.n; by.set(r.lake, g); }
+      return J({ day: zurichDay(), lakes: [...by.values()].sort((a, b) => b.n - a.n || b.last - a.last) });
+    }
     // the week's favourites: most "Petri Heil" in the last 7 days
     if (a1 === 'top' && m === 'GET') {
-      const rows = (await DB.prepare(`SELECT * FROM (${FEED} WHERE p.hidden = 0${NB} AND p.created > ?) WHERE n_likes > 0 ORDER BY n_likes DESC, created DESC LIMIT 6`).bind(myId, myId, myId, now() - 7 * 86400e3).all<FeedRow>()).results;
+      const rows = (await DB.prepare(`SELECT * FROM (${FEED} WHERE p.hidden = 0${NB} AND p.created > ? AND COALESCE(p.kind, 'catch') = 'catch') WHERE n_likes > 0 ORDER BY n_likes DESC, created DESC LIMIT 6`).bind(myId, myId, myId, now() - 7 * 86400e3).all<FeedRow>()).results;
       return J({ posts: rows.map(out) });
     }
     if (a1 && !a2 && m === 'GET') {
@@ -466,7 +511,9 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const today = await DB.prepare('SELECT COUNT(*) AS n FROM posts WHERE user_id = ? AND created > ?').bind(me.id, now() - 86400e3).first<{ n: number }>();
       if ((today?.n ?? 0) >= 20) return err(429, 'daily limit');
       const fd = await req.formData();
-      const img = await readImage(fd.get('photo'), imgMax);
+      // a question ("Frag die Community") has no photo: the text is the post, answers are comments
+      const question = fd.get('kind') === 'q';
+      const img = question ? null : await readImage(fd.get('photo'), imgMax);
       if (typeof img === 'string') return err(400, img);
       const species = clean(fd.get('species'), 40);
       const caught = clean(fd.get('caughtOn'), 10);
@@ -476,6 +523,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const lengthCm = Number.isFinite(len) && len >= 3 && len <= 250 ? Math.round(len) : null;
       const caption = clean(fd.get('caption'), 500);
       if (caption && offensive(caption)) return err(422, 'offensive');
+      if (question && caption.length < 8) return err(400, 'question');
       const method = clean(fd.get('method'), 40) || null;
       // conditions at the moment of the catch (sent by the app only for today's catches): numbers only
       let cond: string | null = null;
@@ -488,10 +536,13 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         }
       } catch { /* ignore */ }
       const id = rid(10);
-      const key = `p/${id}.${img.type.split('/')[1] === 'jpeg' ? 'jpg' : img.type.split('/')[1]}`;
-      await MEDIA.put(key, img.buf, { httpMetadata: { contentType: img.type } });
-      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm, method, cond) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), caption || null, lengthCm, method, cond).run();
+      let key = '';
+      if (img) {
+        key = `p/${id}.${img.type.split('/')[1] === 'jpeg' ? 'jpg' : img.type.split('/')[1]}`;
+        await MEDIA.put(key, img.buf, { httpMetadata: { contentType: img.type } });
+      }
+      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm, method, cond, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), caption || null, question ? null : lengthCm, question ? null : method, question ? null : cond, question ? 'q' : 'catch').run();
       const p = (await DB.prepare(`${FEED} WHERE p.id = ?`).bind(me.id, id).first<FeedRow>())!;
       return J({ post: out(p) }, 201);
     }
@@ -506,24 +557,25 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       return J({ liked: !had, likes: n?.n ?? 0 });
     }
     if (a1 && a2 === 'comments' && m === 'GET') {
-      const rows = (await DB.prepare(`SELECT c.id, c.body, c.created, c.user_id, u.name, u.photo_key, u.verified FROM comments c JOIN users u ON u.id = c.user_id
-        WHERE c.post_id = ? AND c.hidden = 0 ORDER BY c.created ASC LIMIT 200`).bind(a1).all<{ id: string; body: string; created: number; user_id: string; name: string; photo_key: string | null; verified: number }>()).results;
-      return J({ comments: rows.map((c) => ({ id: c.id, body: c.body, created: c.created, mine: c.user_id === me?.id, author: { id: c.user_id, name: c.name, photo: media(c.photo_key), verified: !!c.verified } })) });
+      const rows = (await DB.prepare(`SELECT c.id, c.body, c.created, c.user_id, c.parent_id, u.name, u.photo_key, u.verified FROM comments c JOIN users u ON u.id = c.user_id
+        WHERE c.post_id = ? AND c.hidden = 0 AND c.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?) ORDER BY c.created ASC LIMIT 200`).bind(a1, myId).all<{ id: string; body: string; created: number; user_id: string; parent_id: string | null; name: string; photo_key: string | null; verified: number }>()).results;
+      return J({ comments: rows.map((c) => ({ id: c.id, body: c.body, created: c.created, parent: c.parent_id ?? null, mine: c.user_id === me?.id, author: { id: c.user_id, name: c.name, photo: media(c.photo_key), verified: !!c.verified } })) });
     }
     if (a1 && a2 === 'comments' && m === 'POST') {
       if (!me) return err(401, 'not signed in');
       const p = await DB.prepare('SELECT id FROM posts WHERE id = ? AND hidden = 0').bind(a1).first();
       if (!p) return err(404, 'not found');
-      const b = (await req.json().catch(() => ({}))) as { body?: string };
+      const b = (await req.json().catch(() => ({}))) as { body?: string; parent?: string };
       const body = clean(b.body, 500);
+      const parent = b.parent ? (await DB.prepare('SELECT id FROM comments WHERE id = ? AND post_id = ?').bind(clean(b.parent, 20), a1).first<{ id: string }>())?.id ?? null : null;
       if (!body) return err(400, 'empty');
       if (!me.terms_at) return err(428, 'terms');
       if (offensive(body)) return err(422, 'offensive');
       const today = await DB.prepare('SELECT COUNT(*) AS n FROM comments WHERE user_id = ? AND created > ?').bind(me.id, now() - 86400e3).first<{ n: number }>();
       if ((today?.n ?? 0) >= 100) return err(429, 'daily limit');
       const id = rid(10);
-      await DB.prepare('INSERT INTO comments (id, post_id, user_id, body, created) VALUES (?, ?, ?, ?, ?)').bind(id, a1, me.id, body, now()).run();
-      return J({ comment: { id, body, created: now(), mine: true, author: { id: me.id, name: me.name, photo: media(me.photo_key), verified: !!me.verified } } }, 201);
+      await DB.prepare('INSERT INTO comments (id, post_id, user_id, body, created, parent_id) VALUES (?, ?, ?, ?, ?, ?)').bind(id, a1, me.id, body, now(), parent).run();
+      return J({ comment: { id, body, created: now(), parent, mine: true, author: { id: me.id, name: me.name, photo: media(me.photo_key), verified: !!me.verified } } }, 201);
     }
     if (a1 && a2 === 'report' && m === 'POST') {
       if (!me) return err(401, 'not signed in');
@@ -544,7 +596,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const p = await DB.prepare('SELECT * FROM posts WHERE id = ?').bind(a1).first<PostRow>();
       if (!p) return err(404, 'not found');
       if (p.user_id !== me.id && !isAdmin(env, me)) return err(403, 'forbidden');
-      await MEDIA.delete(p.img_key).catch(() => undefined);
+      if (p.img_key) await MEDIA.delete(p.img_key).catch(() => undefined);
       await DB.batch([
         DB.prepare('DELETE FROM reports WHERE post_id = ?').bind(a1), DB.prepare('DELETE FROM likes WHERE post_id = ?').bind(a1),
         DB.prepare('DELETE FROM comment_reports WHERE comment_id IN (SELECT id FROM comments WHERE post_id = ?)').bind(a1), DB.prepare('DELETE FROM comments WHERE post_id = ?').bind(a1),
@@ -556,10 +608,10 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   return err(404, 'not found');
 }
 
-interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number; caption: string | null; length_cm: number | null; method?: string | null; cond?: string | null }
+interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number; caption: string | null; length_cm: number | null; method?: string | null; cond?: string | null; kind?: string | null }
 interface FeedRow extends PostRow { u_name: string; u_photo: string | null; u_verified: number; n_likes: number; n_comments: number; liked: number }
 const postOut = (p: PostRow, u?: UserRow) => ({
   id: p.id, species: p.species, caughtOn: p.caught_on, place: p.place, lake: p.lake, img: media(p.img_key), created: p.created, caption: p.caption ?? null, lengthCm: p.length_cm ?? null,
-  method: p.method ?? null, cond: (() => { try { return p.cond ? JSON.parse(p.cond) as Record<string, number> : null; } catch { return null; } })(),
+  kind: p.kind === 'q' ? 'q' : 'catch', method: p.method ?? null, cond: (() => { try { return p.cond ? JSON.parse(p.cond) as Record<string, number> : null; } catch { return null; } })(),
   ...(u ? { author: { id: u.id, name: u.name, photo: media(u.photo_key), verified: !!u.verified } } : {}),
 });

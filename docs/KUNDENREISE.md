@@ -38,3 +38,8 @@ Wann was sichtbar ist: Einladungskarte und Gate erscheinen **nur**, wenn der Ser
 - Glocke mit Zähler (roter Punkt auch auf dem Community-Tab): Petri Heil, Kommentare, neue Follower.
 - Profil: Fänge · Follower · folgt, „Folgen“, „Blockieren“. Teilen-Knopf → Link `/?post=ID` öffnet den Fang direkt in der App.
 - Sicherheit (App Store 1.2): Community-Regeln einmal akzeptieren (Server erzwingt es), Wortfilter, Melden (auto-ausgeblendet ab 3 Meldungen), Blockieren in beide Richtungen, Kontakt in den Einstellungen (`SUPPORT_EMAIL`).
+- **Für dich** (Standard): ganze Schweiz, gerankt nach Frische, mein See, meine Zielfische, Leute denen ich folge, Petri Heil; lädt endlos beim Scrollen.
+- **Wo beisst es gerade?** Heutige Fänge pro See (nur Anzahl pro Art, keine Plätze) → Tipp öffnet den See-Feed.
+- **Frage an alle**: Beitrag ohne Foto, Antworten = Kommentare. Kommentare mit **Antworten** (eine Ebene) und **@Name**.
+- **Community-Mitteilung**: stündlicher Job bündelt Neues (Petri Heil, Kommentare, Antworten, Follower, Fänge von Gefolgten) zu einer Nachricht; nur 9–20 Uhr, mind. 5 h Abstand, max. 2/Tag, in Einstellungen abschaltbar.
+- **Fangbuch › Statistik**: Rekorde pro Art, 14 Erfolge (Vielfalt, Fischtage, Frühaufsteher, Kapitale, ehrliche Schneider-Tage – bewusst kein „meiste Fische“-Rennen), eigene Muster.

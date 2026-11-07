@@ -57,7 +57,15 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS push_subs (id TEXT PRIMARY KEY, endpoint TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, lang TEXT, name TEXT, spot TEXT, lat REAL, lng REAL, storm INTEGER NOT NULL DEFAULT 1, daily INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, last_storm INTEGER, last_daily TEXT)',
 ];
+/** Added after launch (ignored when they already exist). */
+const MIGRATIONS = ['ALTER TABLE push_subs ADD COLUMN user_id TEXT', 'ALTER TABLE push_subs ADD COLUMN social INTEGER NOT NULL DEFAULT 1', 'ALTER TABLE push_subs ADD COLUMN last_social INTEGER', 'ALTER TABLE push_subs ADD COLUMN social_day TEXT', 'ALTER TABLE push_subs ADD COLUMN social_n INTEGER NOT NULL DEFAULT 0'];
 let ready = false;
+export async function ensurePushSchema(DB: D1) {
+  if (ready) return;
+  await DB.batch(SCHEMA.map((q) => DB.prepare(q)));
+  for (const q of MIGRATIONS) await DB.prepare(q).run().catch(() => undefined);
+  ready = true;
+}
 const LANGS = ['tr', 'de', 'en', 'fr', 'it', 'es', 'pt', 'sq', 'sh'];
 const SP = ['egli', 'zander', 'hecht'] as const;
 const SPKEY = { egli: 'sp.Egli', zander: 'sp.Zander', hecht: 'sp.Hecht' } as const;
@@ -70,15 +78,15 @@ async function vapid(DB: D1): Promise<Vapid> {
   const again = await DB.prepare("SELECT v FROM kv WHERE k = 'vapid'").first<{ v: string }>(); // another isolate may have won the race
   return JSON.parse(again!.v) as Vapid;
 }
-const idOf = async (endpoint: string) => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint))).slice(0, 32);
+export const pushId = async (endpoint: string) => b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint))).slice(0, 32);
 const okEndpoint = (e: unknown): e is string => { try { const u = new URL(String(e)); return (u.protocol === 'https:' || (u.protocol === 'http:' && u.hostname === '127.0.0.1')) && String(e).length < 1000; } catch { return false; } };
 const num = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
-interface Row { id: string; endpoint: string; p256dh: string; auth: string; lang: string | null; name: string | null; spot: string | null; lat: number | null; lng: number | null; storm: number; daily: number; last_storm: number | null; last_daily: string | null }
+interface Row { id: string; endpoint: string; p256dh: string; auth: string; lang: string | null; name: string | null; spot: string | null; lat: number | null; lng: number | null; storm: number; daily: number; last_storm: number | null; last_daily: string | null; user_id?: string | null; social?: number; last_social?: number | null; social_day?: string | null; social_n?: number }
 const L = (r: Row) => (LANGS.includes(r.lang ?? '') ? r.lang : 'de') as Lang;
 const greet = (r: Row, withName: TKey, plain: TKey, p: Record<string, string | number>) => translate(L(r), r.name ? withName : plain, { ...p, name: r.name ?? '' });
 
-async function deliver(DB: D1, v: Vapid, subject: string, r: Row, payload: { title: string; body: string; tag: string }) {
+async function deliver(DB: D1, v: Vapid, subject: string, r: Row, payload: { title: string; body: string; tag: string; url?: string }) {
   const s = await sendPush(r, payload, v, subject).catch(() => 0);
   if (s === 404 || s === 410) await DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(r.id).run();
   return s >= 200 && s < 300;
@@ -87,7 +95,7 @@ async function deliver(DB: D1, v: Vapid, subject: string, r: Row, payload: { tit
 export async function push(req: Request, env: PushEnv, path: string[]): Promise<Response> {
   if (!env.DB) return err(503, 'notifications not available on this host yet');
   const DB = env.DB;
-  if (!ready) { await DB.batch(SCHEMA.map((q) => DB.prepare(q))); ready = true; }
+  await ensurePushSchema(DB);
   const v = await vapid(DB);
   const subject = env.PUSH_SUBJECT || 'mailto:humansuat@gmail.com';
   const m = req.method;
@@ -95,20 +103,20 @@ export async function push(req: Request, env: PushEnv, path: string[]): Promise<
   if (m === 'GET') return J({ publicKey: v.publicKey });
   const body = (await req.json().catch(() => ({}))) as { subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } }; prefs?: Record<string, unknown>; endpoint?: string };
   if (m === 'DELETE') {
-    if (okEndpoint(body.endpoint)) await DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(await idOf(body.endpoint)).run();
+    if (okEndpoint(body.endpoint)) await DB.prepare('DELETE FROM push_subs WHERE id = ?').bind(await pushId(body.endpoint)).run();
     return J({ ok: true });
   }
   if (m !== 'POST') return err(405, 'method');
   const s = body.subscription;
   if (!s || !okEndpoint(s.endpoint) || !s.keys?.p256dh || !s.keys.auth) return err(400, 'subscription missing');
-  const id = await idOf(s.endpoint);
+  const id = await pushId(s.endpoint);
   const p = body.prefs;
   if (p) {
     const lang = LANGS.includes(String(p.lang)) ? String(p.lang) : 'de';
-    await DB.prepare(`INSERT INTO push_subs (id, endpoint, p256dh, auth, lang, name, spot, lat, lng, storm, daily, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang, name = excluded.name, spot = excluded.spot, lat = excluded.lat, lng = excluded.lng, storm = excluded.storm, daily = excluded.daily`)
+    await DB.prepare(`INSERT INTO push_subs (id, endpoint, p256dh, auth, lang, name, spot, lat, lng, storm, daily, created, social) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang, name = excluded.name, spot = excluded.spot, lat = excluded.lat, lng = excluded.lng, storm = excluded.storm, daily = excluded.daily, social = excluded.social`)
       .bind(id, s.endpoint, clean(s.keys.p256dh, 200), clean(s.keys.auth, 100), lang, clean(p.name, 40) || null, clean(p.spot, 80) || null,
-        num(p.lat, 45.7, 47.9), num(p.lng, 5.9, 10.6), p.storm === false ? 0 : 1, p.daily === false ? 0 : 1, Date.now()).run();
+        num(p.lat, 45.7, 47.9), num(p.lng, 5.9, 10.6), p.storm === false ? 0 : 1, p.daily === false ? 0 : 1, Date.now(), p.social === false ? 0 : 1).run();
   }
   if (new URL(req.url).searchParams.get('test')) {
     const r = await DB.prepare('SELECT * FROM push_subs WHERE id = ?').bind(id).first<Row>();
@@ -117,6 +125,45 @@ export async function push(req: Request, env: PushEnv, path: string[]): Promise<
     return J({ ok });
   }
   return J({ ok: true });
+}
+
+/**
+ * Community digest (hourly job): one bundled message per account with what is new for it — Petri Heil, comments, replies,
+ * new followers, catches of people it follows. Never at night (09–20 h), at least 5 h apart, at most 2 a day. Nothing new → nothing sent.
+ */
+export async function socialDigest(DB: D1, v: Vapid, subject: string, now: number, local: { hour: number; date: string }) {
+  if (local.hour < 9 || local.hour > 20) return 0;
+  const hasUsers = await DB.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").first();
+  if (!hasUsers) return 0;
+  const subs = (await DB.prepare(`SELECT s.*, u.name AS u_name, u.seen_activity FROM push_subs s JOIN users u ON u.id = s.user_id
+    WHERE s.user_id IS NOT NULL AND s.social = 1 AND (s.last_social IS NULL OR s.last_social < ?) AND (s.social_day IS NULL OR s.social_day != ? OR s.social_n < 2)`)
+    .bind(now - 5 * 3600e3, local.date).all<Row & { u_name: string; seen_activity: number | null }>()).results;
+  let sent = 0;
+  for (const r of subs) {
+    const since = Math.max(r.last_social ?? 0, r.seen_activity ?? 0, now - 2 * 86400e3);
+    const uid = r.user_id!;
+    const c = await DB.prepare(`SELECT
+        (SELECT COUNT(*) FROM likes l JOIN posts p ON p.id = l.post_id WHERE p.user_id = ?1 AND l.user_id != ?1 AND l.created > ?2) AS likes,
+        (SELECT COUNT(*) FROM comments c JOIN posts p ON p.id = c.post_id WHERE p.user_id = ?1 AND c.user_id != ?1 AND c.hidden = 0 AND c.created > ?2) AS comments,
+        (SELECT COUNT(*) FROM comments c JOIN comments m ON m.id = c.parent_id WHERE m.user_id = ?1 AND c.user_id != ?1 AND c.hidden = 0 AND c.created > ?2) AS replies,
+        (SELECT COUNT(*) FROM follows f WHERE f.followee = ?1 AND f.created > ?2) AS follows,
+        (SELECT COUNT(*) FROM posts p WHERE p.hidden = 0 AND p.created > ?2 AND p.user_id IN (SELECT followee FROM follows WHERE follower = ?1)) AS posts,
+        (SELECT u.name FROM posts p JOIN users u ON u.id = p.user_id WHERE p.hidden = 0 AND p.created > ?2 AND p.user_id IN (SELECT followee FROM follows WHERE follower = ?1) ORDER BY p.created DESC LIMIT 1) AS poster`)
+      .bind(uid, since).first<{ likes: number; comments: number; replies: number; follows: number; posts: number; poster: string | null }>();
+    if (!c) continue;
+    const lang = L(r);
+    const parts: string[] = [];
+    if (c.likes) parts.push(translate(lang, 'push.s.likes', { n: c.likes }));
+    if (c.comments + c.replies) parts.push(translate(lang, 'push.s.comments', { n: c.comments + c.replies }));
+    if (c.follows) parts.push(translate(lang, 'push.s.follows', { n: c.follows }));
+    if (c.posts && c.poster) parts.push(c.posts === 1 ? translate(lang, 'push.s.post1', { name: c.poster.split(' ')[0] ?? c.poster }) : translate(lang, 'push.s.posts', { n: c.posts }));
+    if (!parts.length) continue;
+    if (await deliver(DB, v, subject, r, { title: translate(lang, 'push.s.title'), body: parts.join(' · '), tag: 'social', url: '/?open=community' })) {
+      await DB.prepare('UPDATE push_subs SET last_social = ?, social_n = CASE WHEN social_day = ? THEN social_n + 1 ELSE 1 END, social_day = ? WHERE id = ?').bind(now, local.date, local.date, r.id).run();
+      sent++;
+    }
+  }
+  return sent;
 }
 
 /** Hourly job. Server-side scores have no water temperature or depth → the message says "about". */
@@ -173,5 +220,6 @@ async function run(req: Request, env: PushEnv, DB: D1, v: Vapid, subject: string
       }
     }
   }
-  return J({ subs: subs.length, cells: groups.size, failed, sent });
+  const social = await socialDigest(DB, v, subject, now, local);
+  return J({ subs: subs.length, cells: groups.size, failed, sent, social });
 }

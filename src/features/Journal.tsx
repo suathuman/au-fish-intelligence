@@ -1,4 +1,6 @@
 import type { Draft } from './Community';
+import { badges, records } from '../lib/badges';
+import type { TKey } from '../i18n/tr';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -163,6 +165,7 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
               {st.byMonth.map((m) => { const max = Math.max(...st.byMonth.map((x) => x.count)); return <div key={m.month} className="mrow"><span>{m.month}</span><i style={{ width: `${(m.count / max) * 100}%` }} /><b>{m.count}</b></div>; })}
             </Card>
           )}
+          <Achievements list={list} />
           {st.biggest && <Card title={t('j.biggest')}><div className="small">{t(spNameKey(st.biggest.species))} · {st.biggest.lengthCm} cm · {fmtLong(st.biggest.t)} · {st.biggest.spotName}</div></Card>}
           <button className="btn-ghost" onClick={exportJ}>{t('j.export')}</button>
         </>
@@ -307,5 +310,44 @@ export function MyRods({ rods, onChange }: { rods: Rod[]; onChange: () => void }
         <button className="btn-ghost" onClick={() => { if (addRod(name)) { setName(''); onChange(); } }}>{t('jr.rodAdd')}</button>
       </div>
     </details>
+  );
+}
+
+/** Personal records, badges and own patterns — only from this phone's Fangbuch. */
+function Achievements({ list }: { list: Catch[] }) {
+  const { t } = useI18n();
+  const app = useApp();
+  const bs = badges(list);
+  const rec = records(list);
+  const got = bs.filter((b) => b.got).length;
+  const [all, setAll] = useState(false);
+  // earned first, then the three closest to being earned — the rest one tap away
+  const next = bs.filter((b) => !b.got).sort((x, y) => y.progress[0] / y.progress[1] - x.progress[0] / x.progress[1]).slice(0, 3);
+  const shownBadges = all ? bs : [...bs.filter((b) => b.got), ...next];
+  return (
+    <>
+      {rec.length > 0 && (
+        <Card title={t('bd.records')}>
+          {rec.map((c) => <div key={c.species} className="row line"><span>{t(spNameKey(c.species))}</span><span><b>{c.lengthCm} cm</b> <span className="muted small">{fmtDay(c.t)}</span></span></div>)}
+        </Card>
+      )}
+      <Card title={t('bd.title', { n: got, all: bs.length })}>
+        <ul className="bd-grid">
+          {shownBadges.map((b) => (
+            <li key={b.id} className={b.got ? 'on' : ''}>
+              <span className="bd-ic" aria-hidden="true">{b.got ? '★' : '☆'}</span>
+              <b>{t(`bd.${b.id}` as TKey)}</b>
+              <small className="muted">{b.got ? t(`bd.${b.id}.d` as TKey) : `${b.progress[0]}/${b.progress[1]}`}</small>
+            </li>
+          ))}
+        </ul>
+        {!all && bs.length > shownBadges.length && <button className="linkbtn" onClick={() => setAll(true)}>{t('bd.all', { n: bs.length })}</button>}
+      </Card>
+      {app.personal.insights.length > 0 && (
+        <Card title={t('bd.patterns')}>
+          {app.personal.insights.map((x) => <p key={x.species} className="small">{t('fi.insight', { species: t(spNameKey(x.species)), wind: x.wind, slot: t(x.slot), n: x.n })}</p>)}
+        </Card>
+      )}
+    </>
   );
 }

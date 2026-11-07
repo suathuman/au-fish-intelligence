@@ -1,9 +1,9 @@
 /** Client for accounts + community posts (/api/auth, /api/me, /api/posts, /api/u). Off until the host enables it. */
 export interface Author { id: string; name: string; photo: string | null; verified: boolean }
-export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; method?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; author?: Author }
+export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; kind?: 'catch' | 'q'; method?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; author?: Author }
 /** Conditions at the moment of the catch (from the journal entry or, for today's catches, the live data). */
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
-export interface CComment { id: string; body: string; created: number; mine: boolean; author: Author }
+export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }
 export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean; terms?: boolean }
 export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled'; plan: 'yearly' | 'monthly' | null; until: number | null }
 
@@ -71,15 +71,20 @@ export async function updateMe(f: { name: string; phone: string; showPhone: bool
 }
 export const importFeatured = () => call<{ added: number }>('/api/admin/import-featured', { method: 'POST' });
 export async function deleteAccount() { await call('/api/me', { method: 'DELETE' }); setTok(null); me = null; emit(); }
-export interface FeedQ { lake?: string; species?: string; following?: boolean }
+export interface FeedQ { lake?: string; species?: string; following?: boolean; foryou?: { offset: number; myLake?: string; targets?: string[] } }
 export const listPosts = (before?: number, f: FeedQ = {}) => {
   const q = new URLSearchParams(); if (before) q.set('before', String(before)); if (f.lake) q.set('lake', f.lake); if (f.species) q.set('species', f.species); if (f.following) q.set('feed', 'following');
+  if (f.foryou && !f.lake && !f.species && !f.following) { q.set('feed', 'foryou'); q.set('offset', String(f.foryou.offset)); if (f.foryou.myLake) q.set('myLake', f.foryou.myLake); if (f.foryou.targets?.length) q.set('targets', f.foryou.targets.join(',')); q.delete('before'); }
   const s = q.toString();
   return call<{ posts: CPost[] }>(`/api/posts${s ? `?${s}` : ''}`).then((r) => r.posts);
 };
 export const toggleLike = (id: string) => call<{ liked: boolean; likes: number }>(`/api/posts/${encodeURIComponent(id)}/like`, { method: 'POST' });
 export const listComments = (id: string) => call<{ comments: CComment[] }>(`/api/posts/${encodeURIComponent(id)}/comments`).then((r) => r.comments);
-export const addComment = (id: string, body: string) => call<{ comment: CComment }>(`/api/posts/${encodeURIComponent(id)}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) }).then((r) => r.comment);
+export const addComment = (id: string, body: string, parent?: string | null) => call<{ comment: CComment }>(`/api/posts/${encodeURIComponent(id)}/comments`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body, parent: parent ?? undefined }) }).then((r) => r.comment);
+export interface TodayLake { lake: string; n: number; last: number; species: Record<string, number> }
+export const todayLakes = () => call<{ day: string; lakes: TodayLake[] }>('/api/posts/today').then((r) => r.lakes);
+/** Ties this phone's push subscription to the signed-in account (community notifications). */
+export async function linkPush(endpoint: string, on = true) { if (!tok()) return; await call('/api/me/push', { method: on ? 'PUT' : 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) }).catch(() => undefined); }
 export const deleteComment = (id: string) => call(`/api/comments/${encodeURIComponent(id)}`, { method: 'DELETE' });
 export const reportComment = (id: string) => call(`/api/comments/${encodeURIComponent(id)}/report`, { method: 'POST' });
 export interface Profile { user: Me; posts: CPost[]; followers: number; followingN: number; following: boolean; blocked: boolean }
@@ -89,7 +94,7 @@ export const setBlock = (id: string, on: boolean) => call<{ blocked: boolean }>(
 export const topPosts = () => call<{ posts: CPost[] }>('/api/posts/top').then((r) => r.posts);
 export const getPost = (id: string) => call<{ post: CPost }>(`/api/posts/${encodeURIComponent(id)}`).then((r) => r.post);
 export async function acceptTerms() { await call('/api/me/terms', { method: 'PUT' }); if (me) { me = { ...me, terms: true }; emit(); } }
-export interface Activity { kind: 'like' | 'comment' | 'follow'; created: number; post: { id: string; img: string } | null; body: string | null; actor: Author }
+export interface Activity { kind: 'like' | 'comment' | 'follow' | 'reply' | 'mention' | 'post'; created: number; post: { id: string; img: string } | null; body: string | null; actor: Author }
 let unseen = 0;
 const AEVT = 'aufish-activity';
 export const unseenActivity = () => unseen;
@@ -108,9 +113,11 @@ let shared: string | null = (() => {
 export const sharedPost = () => shared;
 export const takeSharedPost = () => { const s = shared; shared = null; return s; };
 export const postLink = (id: string) => `${location.origin}/?post=${encodeURIComponent(id)}`;
-export async function createPost(p: { photo: Blob; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; method?: string; cond?: Cond | null }) {
+export async function createPost(p: { photo?: Blob | null; question?: boolean; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; method?: string; cond?: Cond | null }) {
   const fd = new FormData();
-  fd.append('photo', p.photo, 'catch.jpg'); fd.append('species', p.species); fd.append('caughtOn', p.caughtOn); fd.append('place', p.place); fd.append('lake', p.lake);
+  if (p.photo && !p.question) fd.append('photo', p.photo, 'catch.jpg');
+  if (p.question) fd.append('kind', 'q');
+  fd.append('species', p.species); fd.append('caughtOn', p.caughtOn); fd.append('place', p.place); fd.append('lake', p.lake);
   if (p.caption) fd.append('caption', p.caption); if (p.lengthCm) fd.append('lengthCm', String(p.lengthCm));
   if (p.method) fd.append('method', p.method); if (p.cond) fd.append('cond', JSON.stringify(p.cond));
   return (await call<{ post: CPost }>('/api/posts', { method: 'POST', body: fd })).post;

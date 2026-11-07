@@ -144,6 +144,7 @@ export function Notify() {
       {!supported && isStandalone() && <p className="muted small">{t('n.unsupported')}</p>}
       <label className="row line"><span>{t('n.storm')}</span><input type="checkbox" checked={prefs.storm} onChange={(e) => store({ ...prefs, storm: e.target.checked })} /></label>
       <label className="row line"><span>{t('n.daily')}</span><input type="checkbox" checked={prefs.daily} onChange={(e) => store({ ...prefs, daily: e.target.checked })} /></label>
+      <label className="row line"><span>{t('n.social')}</span><input type="checkbox" checked={prefs.social !== false} onChange={(e) => store({ ...prefs, social: e.target.checked })} /></label>
       <div className="btnrow">
         {on ? (
           <>

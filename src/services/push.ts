@@ -1,3 +1,4 @@
+import { linkPush } from './community';
 /** Web Push client. On iPhone this only works when the app is opened from the Home Screen (iOS 16.4+). */
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 export const isStandalone = () =>
@@ -15,7 +16,7 @@ export async function currentSub(): Promise<PushSubscription | null> {
   return reg.pushManager.getSubscription();
 }
 
-export interface Prefs { storm: boolean; daily: boolean; lang?: import('../i18n/core').Lang; name?: string; spot?: string; lat?: number; lng?: number }
+export interface Prefs { storm: boolean; daily: boolean; social?: boolean; lang?: import('../i18n/core').Lang; name?: string; spot?: string; lat?: number; lng?: number }
 
 export async function enablePush(prefs: Prefs): Promise<void> {
   if (!pushSupported()) throw new Error('unsupported');
@@ -26,12 +27,15 @@ export async function enablePush(prefs: Prefs): Promise<void> {
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) }));
   const r = await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), prefs }) });
   if (!r.ok) throw new Error(`server:${r.status}`);
+  await linkPush(sub.endpoint);
 }
 
 export async function savePrefs(prefs: Prefs) {
   const sub = await currentSub();
-  if (sub) await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), prefs }) });
+  if (sub) { await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), prefs }) }); await linkPush(sub.endpoint); }
 }
+/** After sign-in: an existing subscription on this phone starts receiving this account's community notifications. */
+export async function linkCurrentSub() { const sub = await currentSub().catch(() => null); if (sub) await linkPush(sub.endpoint); }
 
 export async function testPush(): Promise<boolean> {
   const sub = await currentSub();

@@ -18,6 +18,7 @@ import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
 import { activity, captureRef, communityConfig, loadMe, sharedPost, signInEmailLink } from './services/community';
 import { useUnseen } from './features/Community';
+import { linkCurrentSub } from './services/push';
 import Gate from './components/Gate';
 import TrialBanner from './components/TrialBanner';
 import Tour from './components/Tour';
@@ -38,6 +39,10 @@ if ('serviceWorker' in navigator) {
   document.addEventListener('visibilitychange', go);
   document.addEventListener('focusout', () => setTimeout(go, 500));
 }
+/** A community notification opens the app on the Community tab (?open=community, taken out of the address bar). */
+const openCommunity = (() => {
+  try { const u = new URL(location.href); if (u.searchParams.get('open') !== 'community') return false; u.searchParams.delete('open'); history.replaceState(null, '', u.pathname + u.search + u.hash); return true; } catch { return false; }
+})();
 /** Sign-in link from the e-mail (?login=…): taken out of the address bar at once so it is not kept in history. */
 const loginToken = (() => {
   const u = new URL(location.href); const tk = u.searchParams.get('login');
@@ -58,7 +63,13 @@ type Tab = (typeof TABS)[number]['id'];
 function Shell() {
   const { t } = useI18n();
   const age = useAge();
-  const [tab, setTab] = useState<Tab>(() => (sharedPost() ? 'diger' : 'panel')); // a shared catch link opens the community
+  const [tab, setTab] = useState<Tab>(() => (sharedPost() || openCommunity ? 'diger' : 'panel')); // a shared catch link or a community notification opens the community
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const f = (e: MessageEvent) => { if ((e.data as { type?: string; url?: string })?.type === 'open' && String((e.data as { url?: string }).url).includes('open=community')) { setTab('diger'); activity().catch(() => undefined); } };
+    navigator.serviceWorker.addEventListener('message', f);
+    return () => navigator.serviceWorker.removeEventListener('message', f);
+  }, []);
   const unseen = useUnseen();
   const data = useAppDataProvider();
   const [welcome, setWelcome] = useState(() => !welcomed());
@@ -76,8 +87,8 @@ function Shell() {
   useEffect(() => startAccountSync(), []);
   useEffect(() => {
     markActiveDay();
-    if (loginToken) signInEmailLink(loginToken).then(() => setLoginMsg(t('cm.loginOk'))).catch(() => setLoginMsg(t('cm.loginBad')));
-    else communityConfig().then((c) => { if (c.enabled) loadMe().then((m) => { if (m) activity().catch(() => undefined); }); });
+    if (loginToken) signInEmailLink(loginToken).then(() => { setLoginMsg(t('cm.loginOk')); void linkCurrentSub(); }).catch(() => setLoginMsg(t('cm.loginBad')));
+    else communityConfig().then((c) => { if (c.enabled) loadMe().then((m) => { if (m) { activity().catch(() => undefined); void linkCurrentSub(); } }); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useRegisterSW({
     onRegisteredSW(_u, r) {

@@ -1,5 +1,7 @@
 # Bisszyt: Marka ve Logo Brifi
 
+> **Karar (07.11.2026):** Logo olarak mevcut ikon kullanılıyor: koyu lacivert zemin, beyaz saat halkası, iğne/kanca (`public/icons/icon.svg`, `brand/bisszyt-mark.svg`). Bu brif sadece ileride yenileme veya varyasyon için referans.
+
 *Bu dosya, logoyu tasarlayacak başka bir yapay zekâya ya da tasarımcıya tek seferde verilmek üzere hazırlandı. Önce uygulamayı tanıtıyor (ne yapar, kimin için, neden var), ardından logonun nasıl olması gerektiğini anlatıyor. En sonda kopyalanıp kullanılabilecek promptlar var.*
 
 > **Yapay zekâya not:** Bütün belgeyi oku ve önce uygulamayı anla. Ardından "Logo görevi" bölümündeki şartlara uyan 3 farklı konsept öner. Her biri için bir görsel üret ve neden işe yaradığını tek cümleyle yaz. Ikonda hiçbir yazı kullanma. Var olan bir markayı, karakteri veya logoyu taklit etme.
