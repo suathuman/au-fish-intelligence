@@ -166,14 +166,36 @@ export async function socialDigest(DB: D1, v: Vapid, subject: string, now: numbe
   return sent;
 }
 
-/** Hourly job. Server-side scores have no water temperature or depth → the message says "about". */
+/** Hourly job (GitHub Actions; app traffic as a backup, see maybeRun). */
 async function run(req: Request, env: PushEnv, DB: D1, v: Vapid, subject: string): Promise<Response> {
   if (!(await cronAllowed(req, env))) return err(401, 'no');
+  await DB.prepare("INSERT INTO kv (k, v) VALUES ('push_last_run', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(Date.now())).run();
+  return J(await job(DB, v, subject, new URL(req.url).searchParams.get('force') === 'daily'));
+}
+
+/**
+ * GitHub's scheduled workflows often run only every few hours. So any API request also starts the job in the background
+ * when the last run is more than 55 minutes old (claimed atomically in D1, so two requests never run it twice).
+ * Every message type has its own once-per-day / per-hours guard, so an extra run can never send a duplicate.
+ */
+export async function maybeRun(env: PushEnv): Promise<void> {
+  if (!env.DB) return;
+  const DB = env.DB;
+  await ensurePushSchema(DB);
+  const now = Date.now();
+  await DB.prepare("INSERT OR IGNORE INTO kv (k, v) VALUES ('push_last_run', '0')").run();
+  const claimed = (await DB.prepare("UPDATE kv SET v = ? WHERE k = 'push_last_run' AND CAST(v AS INTEGER) < ?").bind(String(now), now - 55 * 60e3).run()) as { meta?: { changes?: number } };
+  if (!claimed.meta?.changes) return;
+  await job(DB, await vapid(DB), env.PUSH_SUBJECT || 'mailto:humansuat@gmail.com', false);
+}
+
+/** One run. Server-side scores have no water temperature or depth → the message says "about". */
+async function job(DB: D1, v: Vapid, subject: string, force: boolean) {
   const subs = (await DB.prepare('SELECT * FROM push_subs WHERE storm = 1 OR daily = 1').all<Row>()).results;
   const now = Date.now();
   const local = zurichParts(now);
-  const force = new URL(req.url).searchParams.get('force') === 'daily'; // owner test: send tomorrow's summary now
-  const evening = force || local.hour === 19;
+  // evening preview for tomorrow: the first run between 18:00 and 21:59 (runs are not exactly hourly), once a day
+  const evening = force || (local.hour >= 18 && local.hour <= 21);
   const tomorrow = zurichParts(now + 86400e3).date;
   // one forecast per ~1 km cell; default Au when the app sent no spot
   const groups = new Map<string, Row[]>();
@@ -221,5 +243,5 @@ async function run(req: Request, env: PushEnv, DB: D1, v: Vapid, subject: string
     }
   }
   const social = await socialDigest(DB, v, subject, now, local);
-  return J({ subs: subs.length, cells: groups.size, failed, sent, social });
+  return { subs: subs.length, cells: groups.size, failed, sent, social };
 }

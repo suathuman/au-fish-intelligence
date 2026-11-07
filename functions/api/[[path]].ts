@@ -11,7 +11,7 @@ import observations from '../../netlify/functions/observations.mts';
 import { setStoreImpl, type LastGoodStore } from '../../netlify/lib/cache';
 import { json } from '../../netlify/lib/http';
 import { community, type Env as CEnv } from '../lib/community';
-import { push, type PushEnv } from '../lib/push';
+import { maybeRun, push, type PushEnv } from '../lib/push';
 
 interface KV { get(k: string, t: 'json'): Promise<unknown>; put(k: string, v: string, o?: { expirationTtl?: number }): Promise<void> }
 const mem = new Map<string, { data: unknown; savedAt: number }>();
@@ -43,8 +43,10 @@ const routes: Record<string, (r: Request) => Promise<Response> | Response> = {
 
 const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media', 'wallet', 'referral', 'billing', 'orders', 'admin', 'comments', 'activity']);
 
-export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv & PushEnv }) => {
+export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv & PushEnv; waitUntil?: (p: Promise<unknown>) => void }) => {
   setStoreImpl(makeStore(ctx.env.KV));
+  // backup scheduler for notifications (GitHub cron is irregular) — never delays the response
+  ctx.waitUntil?.(maybeRun(ctx.env).catch(() => undefined));
   const p = ctx.params.path;
   const parts = Array.isArray(p) ? p : p ? [p] : [];
   const name = parts[0];
