@@ -11,6 +11,7 @@ import ShareApp from './ShareApp';
 import Wallet from './Wallet';
 import AdminOrders from './AdminOrders';
 import { AdminGifts, GiftStatus, RedeemCode } from './Codes';
+import JourneyStatus from './JourneyStatus';
 import InviteMath from './InviteMath';
 import SwissBadge from './SwissBadge';
 import { AnglerRow } from './Angler';
@@ -46,6 +47,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <div className="stack">
           <ProfileEditor />
           <AnglerRow />
+          <JourneyStatus />
           <GiftStatus />
           <RedeemCode />
           <Wallet />

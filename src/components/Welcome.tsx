@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import LangPicker from './LangPicker';
+import JourneyStatus from './JourneyStatus';
 import { findNearestLake } from '../region/region';
 import { nearestShore } from '../region/geometry';
 import { IcLocate, IcMap, IcCheck } from './icons';
@@ -80,6 +81,7 @@ export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => vo
           <button className="btn w-btn" onClick={() => setStep(1)}>{t('w.start')}</button>
           {hasAcct && !getMe() && <button className="linkbtn w-login" onClick={() => setSignIn(true)}>{t('w.haveAccount')}</button>}
           <p className="pn-legend">{t('w.free')}</p>
+          <JourneyStatus compact />
           {signIn && <SignIn onDone={() => { setSignIn(false); setStep(1); }} onClose={() => setSignIn(false)} />}
         </>}
 

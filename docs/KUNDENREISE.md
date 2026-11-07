@@ -1,6 +1,6 @@
 # Bisszyt – Kundenreise (so ist sie gebaut)
 
-Regel: **erst Wert, dann Konto, dann Karte.** Niemand sieht einen Preis, bevor er die App an 2 Tagen benutzt hat.
+Regel: **erst Wert, dann Konto, dann Karte.** 3 Kennenlern-Tage ohne Preis und ohne Testkarte; die Phasen („So läuft’s bei Bisszyt“: 1 Kennenlernen · 2 Pro testen · 3 Weiterfischen) stehen im Willkommen und in den Einstellungen, mit „Du bist hier“.
 Code: `src/components/Welcome.tsx`, `Tour.tsx`, `TrialInvite.tsx`, `Gate.tsx`, `TrialBanner.tsx`, `src/lib/journey.ts`.
 
 | Moment | Was der Kunde sieht | Ziel |
@@ -12,7 +12,8 @@ Code: `src/components/Welcome.tsx`, `Tour.tsx`, `TrialInvite.tsx`, `Gate.tsx`, `
 | Erster Blick | Live-Panel mit „Guten Morgen, Lea“ | Das „Wow“: heute, mein Platz, mein Fisch |
 | Tour (6 Schritte, überspringbar) | Score · beste Stunden · Montage · Tiefe · Community · Mitteilungen (iPhone: Tipp „Zum Home-Bildschirm“) | Jeder Teil verstanden, Erinnerung erlaubt |
 | Nutzungstag 1 | Alles offen, kein Preis | Gewohnheit |
-| Nutzungstag 2–3 | Einmal pro Tag schliessbare Karte „Lea, teste Bisszyt 7 Tage gratis“ mit echten Zahlen (Tage genutzt, Fänge) | Sanfte Einladung, kein Druck |
+| Nutzungstag 2 | Nur die App – kein Preis, keine Testkarte | Erst kennenlernen |
+| Nutzungstag 3 | Eine schliessbare Karte „Heute ist dein letzter Kennenlern-Tag 🎣 – morgen kannst du Pro 7 Tage gratis testen, musst aber nicht“ + „So läuft’s bei Bisszyt“ | Fair ankündigen, kein Druck |
 | Erster Fang | „Petri Heil, Lea!“ → teilen / Kollegen einladen | Freude = Weiterempfehlung |
 | Nutzungstag 3 | Profilfrage (Foto, Lieblingsplatz) | Community-Profil |
 | Nutzungstag 4 | Persönlicher Gate: „Grüezi Lea! … an 4 Tagen genutzt … nächstes gutes Fenster“ + Pläne | Entscheidung mit eigenem Nutzen vor Augen |

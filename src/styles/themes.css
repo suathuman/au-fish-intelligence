@@ -431,3 +431,13 @@
 .map-pick .btn{flex:0 0 auto;white-space:nowrap}
 .depth-leg{position:absolute;right:10px;bottom:110px;z-index:500;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;background:var(--surf);font-size:11px;color:var(--fg)}
 .depth-leg i{display:block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(196 75% 88%),hsl(214 75% 22%))}
+.js{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--surf2)}
+.js ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.js li{display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:3px solid var(--line,rgba(127,127,127,.3));opacity:.75}
+.js li.now{border-left-color:var(--accent,#0a84ff);opacity:1}
+.js li.now b::after{content:" ●";color:var(--accent,#0a84ff)}
+.js li.done{opacity:.5}
+.js-c{padding:10px;gap:6px}
+.js-c > b{font-size:14px}
+.js li b,.js > b,.ti .js b{display:block;margin:0;padding:0;font-size:15px}
+.js li .small{margin:0}
