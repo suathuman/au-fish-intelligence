@@ -43,3 +43,12 @@ Wann was sichtbar ist: Einladungskarte und Gate erscheinen **nur**, wenn der Ser
 - **Frage an alle**: Beitrag ohne Foto, Antworten = Kommentare. Kommentare mit **Antworten** (eine Ebene) und **@Name**.
 - **Community-Mitteilung**: stündlicher Job bündelt Neues (Petri Heil, Kommentare, Antworten, Follower, Fänge von Gefolgten) zu einer Nachricht; nur 9–20 Uhr, mind. 5 h Abstand, max. 2/Tag, in Einstellungen abschaltbar.
 - **Fangbuch › Statistik**: Rekorde pro Art, 14 Erfolge (Vielfalt, Fischtage, Frühaufsteher, Kapitale, ehrliche Schneider-Tage – bewusst kein „meiste Fische“-Rennen), eigene Muster.
+
+## Geschenk-Codes (z. B. 3 Monate gratis)
+- Erstellen: Einstellungen → „Geschenk-Codes (nur du)“ (nur für ADMIN_EMAILS sichtbar): Monate, Anzahl, Personen pro Code, Notiz → Codes `BISSXXXXXXXX` + Links `/g/CODE` kopieren.
+- Einlösen: Link öffnen → Willkommen zeigt „🎁 3 Monate geschenkt“ → nach den 3 Schritten Karte „Geschenk aktivieren“ → Anmeldung → aktiv. Oder Code eintippen: Einstellungen → „Code einlösen“ (auch Einladungscodes) oder im Gate „Ich habe einen Code“.
+- Regeln: ein Geschenk pro Konto, Code-Nutzungen werden gezählt (kein doppeltes Einlösen), keine Karte, endet von selbst; 5 Tage vorher Hinweis. Wer danach abonniert, startet den Test erst nach dem Geschenk.
+## Konto & Profil – was ist sichtbar
+- Anmeldung nur mit Google oder E-Mail-Link (kein Passwort). Neuer Google-Name öffentlich als „Vorname + Initial“ (Anna K.), änderbar.
+- Öffentlich: Name, Foto, Lieblingsplatz, Beiträge, Kommentare, Follower-Zahlen. Privat: E-Mail (nie sichtbar), Telefon (nur mit Haken), Fangbuch (bleibt auf dem Handy), Patent/Methoden/Ruten (auf dem Handy).
+- Im Profil-Formular steht bei jedem Feld „öffentlich“ oder „privat“. „Meine Daten herunterladen“ (JSON) und „Konto löschen“ in den Einstellungen.

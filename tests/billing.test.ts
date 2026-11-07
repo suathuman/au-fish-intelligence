@@ -18,3 +18,22 @@ describe('Stripe webhook signature', () => {
 describe('referral share', () => {
   it('is 15 % — CHF 14.95 gives CHF 2.24', () => { expect(Math.round(1495 * REF_PCT)).toBe(224); expect(Math.round(9000 * REF_PCT)).toBe(1350); });
 });
+
+import { addMonths, newGiftCode, normCode } from '../functions/lib/billing';
+import { shortName } from '../functions/lib/community';
+describe('gift codes', () => {
+  it('adds calendar months (31 Jan + 1 = end of Feb)', () => {
+    expect(new Date(addMonths(Date.UTC(2026, 10, 7), 3)).toISOString().slice(0, 10)).toBe('2027-02-07');
+    expect(new Date(addMonths(Date.UTC(2027, 0, 31), 1)).toISOString().slice(0, 10)).toBe('2027-02-28');
+  });
+  it('codes are 12 unambiguous characters and typing is forgiving', () => {
+    const c = newGiftCode();
+    expect(c).toMatch(/^BISS[A-HJ-NP-Z2-9]{8}$/);
+    expect(normCode(' biss-ab cd ')).toBe('BISSABCD');
+  });
+  it('public name from Google is first name + initial', () => {
+    expect(shortName('Anna Keller')).toBe('Anna K.');
+    expect(shortName('Suat')).toBe('Suat');
+    expect(shortName('Maria  de la Cruz')).toBe('Maria C.');
+  });
+});

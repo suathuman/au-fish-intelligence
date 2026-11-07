@@ -6,6 +6,8 @@ import { groupDays, ranges, rangeTxt, useBestByHour } from './day';
 import { dayScore } from '../fishing/engine';
 import { zurichDateKey } from '../lib/time';
 import Plans from './Plans';
+import { RedeemCode } from './Codes';
+import { SignIn } from '../features/Community';
 import { previewOver } from '../lib/journey';
 import { activeDays, firstName, useProfile } from '../lib/profile';
 
@@ -34,6 +36,7 @@ export default function Gate() {
     return null;
   }, [best]);
   const p = useProfile();
+  const [signIn, setSignIn] = useState(false);
   if (!on || !previewOver() || (getMe() && entitled())) return null;
   const name = firstName(p);
   return (
@@ -43,6 +46,8 @@ export default function Gate() {
         <p className="small gate-used">{t('trial.used', { n: activeDays() })}{app.catches.length ? ` ${t('trial.catches', { n: app.catches.length })}` : ''} {t('gate.keep')}</p>
         {today && <div className="gate-live"><span>{app.spot.name}{today.tomorrow ? ` · ${t('gate.tomorrow')}` : ''}</span><b>{today.win ? t('gate.window', { w: today.win }) : t('gate.noWindow')}</b><span className="small">{t('gate.score', { n: today.score })}</span></div>}
         <Plans />
+        <details className="gate-code"><summary>{t('gift.have')}</summary><RedeemCode onNeedSignIn={() => setSignIn(true)} /></details>
+        {signIn && <SignIn onDone={() => setSignIn(false)} onClose={() => setSignIn(false)} />}
       </div>
     </div>
   );

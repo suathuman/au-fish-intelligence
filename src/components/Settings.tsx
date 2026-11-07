@@ -10,6 +10,7 @@ import Plans from './Plans';
 import ShareApp from './ShareApp';
 import Wallet from './Wallet';
 import AdminOrders from './AdminOrders';
+import { AdminGifts, GiftStatus, RedeemCode } from './Codes';
 import InviteMath from './InviteMath';
 import SwissBadge from './SwissBadge';
 import { AnglerRow } from './Angler';
@@ -45,7 +46,10 @@ export default function Settings({ onClose }: { onClose: () => void }) {
         <div className="stack">
           <ProfileEditor />
           <AnglerRow />
+          <GiftStatus />
+          <RedeemCode />
           <Wallet />
+          <AdminGifts />
           <AdminOrders />
           <div className="set-blk"><span className="thp-l">{t('set.lang')}</span><LangPicker /></div>
           <ThemePicker />

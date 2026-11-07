@@ -16,7 +16,7 @@ import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
-import { activity, captureRef, communityConfig, loadMe, sharedPost, signInEmailLink } from './services/community';
+import { activity, redeemPending, captureRef, communityConfig, loadMe, sharedPost, signInEmailLink } from './services/community';
 import { useUnseen } from './features/Community';
 import { linkCurrentSub } from './services/push';
 import Gate from './components/Gate';
@@ -88,7 +88,7 @@ function Shell() {
   useEffect(() => {
     markActiveDay();
     if (loginToken) signInEmailLink(loginToken).then(() => { setLoginMsg(t('cm.loginOk')); void linkCurrentSub(); }).catch(() => setLoginMsg(t('cm.loginBad')));
-    else communityConfig().then((c) => { if (c.enabled) loadMe().then((m) => { if (m) { activity().catch(() => undefined); void linkCurrentSub(); } }); });
+    else communityConfig().then((c) => { if (c.enabled) loadMe().then(async (m) => { if (m) { activity().catch(() => undefined); void linkCurrentSub(); await redeemPending(); } }); });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useRegisterSW({
     onRegisteredSW(_u, r) {

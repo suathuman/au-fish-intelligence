@@ -5,7 +5,7 @@ export interface CPost { id: string; species: string; caughtOn: string; place: s
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
 export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }
 export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean; terms?: boolean }
-export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled'; plan: 'yearly' | 'monthly' | null; until: number | null }
+export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled' | 'gift'; plan: 'yearly' | 'monthly' | null; until: number | null }
 
 const TOK = 'aufish:session';
 const tok = () => { try { return localStorage.getItem(TOK); } catch { return null; } };
@@ -31,7 +31,7 @@ let admin = false;
 export const isAdminMe = () => admin;
 export const getMe = () => me;
 export const getSub = () => sub;
-export const entitled = () => sub.status === 'trial' || sub.status === 'active' || sub.status === 'past_due';
+export const entitled = () => sub.status === 'trial' || sub.status === 'active' || sub.status === 'past_due' || sub.status === 'gift';
 const emit = () => window.dispatchEvent(new Event(EVT));
 export const onMe = (f: () => void) => { window.addEventListener(EVT, f); return () => window.removeEventListener(EVT, f); };
 export async function loadMe(): Promise<Me | null> {
@@ -50,7 +50,7 @@ export async function signInEmailLink(token: string): Promise<Me> {
   const r = await call<{ user: Me; token: string }>('/api/auth/email/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) });
   setTok(r.token); me = r.user;
   const ref = pendingRef();
-  if (ref) { try { await claimRef(ref); } catch { /* shown in the wallet */ } clearRef(); }
+  if (ref) { try { await redeem(ref); } catch { /* shown in the wallet */ } clearRef(); }
   await loadMe(); return r.user;
 }
 
@@ -58,8 +58,14 @@ export async function signInGoogle(credential: string): Promise<Me> {
   const r = await call<{ user: Me; token: string }>('/api/auth/google', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ credential }) });
   setTok(r.token); me = r.user;
   const ref = pendingRef();
-  if (ref) { try { await claimRef(ref); } catch { /* shown in the wallet */ } clearRef(); }
+  if (ref) { try { await redeem(ref); } catch { /* shown in the wallet */ } clearRef(); }
   await loadMe(); return r.user;
+}
+/** Download everything the server stores about me (JSON). */
+export async function exportData() {
+  const t = tok(); const r = await fetch('/api/me/export', { headers: t ? { authorization: `Bearer ${t}` } : {} });
+  if (!r.ok) throw new Error('export');
+  const url = URL.createObjectURL(await r.blob()); const a = document.createElement('a'); a.href = url; a.download = 'bisszyt-daten.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 export async function signOut() { try { await call('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ } setTok(null); me = null; emit(); }
 export async function updateMe(f: { name: string; phone: string; showPhone: boolean; spot: string; photo?: Blob | null; removePhoto?: boolean }) {
@@ -140,15 +146,23 @@ export function loadGsi(): Promise<void> {
 const REF = 'aufish:ref';
 /** A link like /r/SUAT12 stores the code for sign-up and cleans the address bar. */
 export function captureRef() {
-  const m = /^\/r\/([A-Za-z0-9]{4,16})\/?$/.exec(location.pathname);
+  const m = /^\/[rg]\/([A-Za-z0-9-]{4,24})\/?$/.exec(location.pathname);
   if (!m) return;
   try { localStorage.setItem(REF, m[1]!.toUpperCase()); } catch { /* ignore */ }
   history.replaceState(null, '', '/');
 }
+/** Already signed in and opened a gift/invite link: redeem it right away (errors are shown where codes are entered). */
+export async function redeemPending() { const c = pendingRef(); if (!c || !tok()) return; try { await redeem(c); } catch { /* used, expired … */ } clearRef(); await loadMe(); }
 export const pendingRef = () => { try { return localStorage.getItem(REF); } catch { return null; } };
 export const clearRef = () => { try { localStorage.removeItem(REF); } catch { /* ignore */ } };
 export interface Wallet { code: string; link: string; availableRp: number; pendingRp: number; minOrderRp: number; friends: { name: string; status: string }[]; activeFriends: number; monthlyRp: number; canClaim: boolean }
 export const wallet = () => call<Wallet>('/api/wallet');
+/** Any code: a gift code (months of Pro) or a friend's invite code. */
+export const redeem = (code: string) => call<{ kind: 'gift' | 'ref'; months?: number; until?: number }>('/api/redeem', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
+export const checkCode = (code: string) => fetch(`/api/redeem/${encodeURIComponent(code)}`).then((r) => (r.ok ? r.json() : { kind: 'unknown' })).catch(() => ({ kind: 'unknown' })) as Promise<{ kind: 'gift' | 'ref' | 'unknown'; months?: number; valid?: boolean }>;
+export interface Gift { code: string; months: number; maxUses: number; uses: number; note: string | null; created: number; expires: number | null }
+export const adminGifts = () => call<{ gifts: Gift[] }>('/api/admin/gifts').then((r) => r.gifts);
+export const createGifts = (o: { months: number; uses: number; count: number; note: string; days?: number }) => call<{ codes: string[] }>('/api/admin/gifts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then((r) => r.codes);
 export const claimRef = (code: string) => call('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
 export async function startTrial(plan: 'yearly' | 'monthly') { const r = await call<{ url: string }>('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) }); location.href = r.url; }
 export async function manageSub() { const r = await call<{ url: string }>('/api/billing/portal', { method: 'POST' }); location.href = r.url; }

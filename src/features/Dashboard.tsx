@@ -20,6 +20,7 @@ import { RegionFacts } from '../components/RegionCard';
 import { usePresenceVerified } from '../components/day';
 import PotentialSpots from '../components/PotentialSpots';
 import TrialInvite from '../components/TrialInvite';
+import { GiftClaim } from '../components/Codes';
 import { TargetRules } from '../components/Angler';
 import { TEMP_PREF } from '../fishing/engine';
 import type { MergedHour } from '../services/openmeteo';
@@ -80,6 +81,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   return (
     <div className="pn">
       <Hello />
+      <GiftClaim />
       <TrialInvite />
       {danger && (
         <div className="pn-alert">

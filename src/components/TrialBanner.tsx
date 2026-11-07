@@ -9,6 +9,10 @@ export default function TrialBanner() {
   const [, force] = useState(0);
   useEffect(() => onMe(() => force((x) => x + 1)), []);
   const s = getSub();
+  // a gift ends: say so 5 days before, so nobody is surprised (no card was ever asked for)
+  if (s.status === 'gift' && s.until && s.until - Date.now() < 5 * 86400e3 && s.until > Date.now()) {
+    return <div className="banner trial-b" role="status"><span>{t('gift.ends', { day: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(s.until) })}</span></div>;
+  }
   if (s.status !== 'trial' || !s.until) return null;
   const left = s.until - Date.now();
   if (left > 2 * 86400e3 || left < 0) return null;

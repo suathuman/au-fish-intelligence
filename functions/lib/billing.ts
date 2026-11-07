@@ -44,6 +44,30 @@ export async function claimCode(DB: D1, u: UserRow, raw: string): Promise<string
   return null;
 }
 
+// ---------------- gift codes ("3 Monate geschenkt") ----------------
+/** Letters and digits that cannot be confused when read aloud or typed (no 0/O, 1/I/L). */
+const GIFT_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const newGiftCode = () => { const b = crypto.getRandomValues(new Uint8Array(8)); let c = ''; for (const x of b) c += GIFT_ABC[x % GIFT_ABC.length]; return `BISS${c}`; };
+export const normCode = (raw: string) => clean(raw, 24).toUpperCase().replace(/[^A-Z0-9]/g, '');
+/** Adds whole calendar months (31 Jan + 1 month = 28/29 Feb). */
+export const addMonths = (t: number, n: number) => { const d = new Date(t); const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return d.getTime(); };
+interface GiftRow { code: string; months: number; max_uses: number; uses: number; note: string | null; created: number; expires: number | null }
+/** Redeem a gift code for this account. Returns the new end date or an error code. One gift per account. */
+export async function redeemGift(DB: D1, u: UserRow, g: GiftRow): Promise<{ until: number } | { error: string }> {
+  if (g.expires && g.expires < now()) return { error: 'expired' };
+  if (g.uses >= g.max_uses) return { error: 'used_up' };
+  if (await DB.prepare('SELECT 1 FROM gift_uses WHERE user_id = ?').bind(u.id).first()) return { error: 'gift_already' };
+  const until = addMonths(Math.max(now(), u.gift_until ?? 0), g.months);
+  // count the use first and only if a use is left, so two people can never take the last one at the same time
+  const r = (await DB.prepare('UPDATE gifts SET uses = uses + 1 WHERE code = ? AND uses < max_uses').bind(g.code).run()) as { meta?: { changes?: number } };
+  if (!r.meta?.changes) return { error: 'used_up' };
+  await DB.batch([
+    DB.prepare('INSERT INTO gift_uses (code, user_id, at, until) VALUES (?, ?, ?, ?)').bind(g.code, u.id, now(), until),
+    DB.prepare('UPDATE users SET gift_until = ? WHERE id = ?').bind(until, u.id),
+  ]);
+  return { until };
+}
+
 // ---------------- wallet ----------------
 export async function balances(DB: D1, userId: string) {
   const rows = (await DB.prepare('SELECT amount_rp, available_at FROM ledger WHERE user_id = ?').bind(userId).all<{ amount_rp: number; available_at: number }>()).results;
@@ -179,8 +203,48 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     return J({ received: true });
   }
 
+  // what a code is, before signing in (welcome screen: "3 Monate geschenkt" vs. "Einladung aktiv"); no personal data
+  if (area === 'redeem' && a1 && m === 'GET') {
+    const code = normCode(a1);
+    const g = await DB.prepare('SELECT months, max_uses, uses, expires FROM gifts WHERE code = ?').bind(code).first<GiftRow>();
+    if (g) return J({ kind: 'gift', months: g.months, valid: g.uses < g.max_uses && !(g.expires && g.expires < now()) });
+    const r = await DB.prepare('SELECT 1 FROM users WHERE ref_code = ?').bind(code).first();
+    return J({ kind: r ? 'ref' : 'unknown' });
+  }
+
   const me = await currentUser(env, req);
   if (!me) return err(401, 'not signed in');
+
+  // one field for every code: a gift code (months free) or a friend's invite code
+  if (area === 'redeem' && !a1 && m === 'POST') {
+    const b = (await req.json().catch(() => ({}))) as { code?: string };
+    const code = normCode(String(b.code ?? ''));
+    if (code.length < 4) return err(400, 'code');
+    const g = await DB.prepare('SELECT * FROM gifts WHERE code = ?').bind(code).first<GiftRow>();
+    if (g) { const r = await redeemGift(DB, me, g); return 'error' in r ? err(400, r.error) : J({ kind: 'gift', months: g.months, until: r.until }); }
+    const e = await claimCode(DB, me, code);
+    return e ? err(400, e) : J({ kind: 'ref' });
+  }
+  // owner: create and list gift codes
+  if (area === 'admin' && a1 === 'gifts') {
+    if (!isAdmin(env, me)) return err(403, 'admin only');
+    if (m === 'POST') {
+      const b = (await req.json().catch(() => ({}))) as { months?: number; uses?: number; count?: number; note?: string; days?: number };
+      const months = Math.max(1, Math.min(12, Math.round(Number(b.months) || 3)));
+      const uses = Math.max(1, Math.min(500, Math.round(Number(b.uses) || 1)));
+      const count = Math.max(1, Math.min(50, Math.round(Number(b.count) || 1)));
+      const expires = b.days ? now() + Math.min(365, Math.max(1, Number(b.days))) * DAY : null;
+      const codes: string[] = [];
+      for (let i = 0; i < count; i++) {
+        const c = newGiftCode();
+        await DB.prepare('INSERT INTO gifts (code, months, max_uses, note, created, expires) VALUES (?, ?, ?, ?, ?, ?)').bind(c, months, uses, clean(b.note, 80) || null, now(), expires).run();
+        codes.push(c);
+      }
+      return J({ codes, months, uses, expires });
+    }
+    const rows = (await DB.prepare('SELECT * FROM gifts ORDER BY created DESC LIMIT 200').all<GiftRow>()).results;
+    return J({ gifts: rows.map((g) => ({ code: g.code, months: g.months, maxUses: g.max_uses, uses: g.uses, note: g.note, created: g.created, expires: g.expires })) });
+  }
 
   if (area === 'wallet' && m === 'GET') {
     const code = await ensureCode(DB, me);
@@ -206,7 +270,8 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     const price = b.plan === 'monthly' ? env.STRIPE_PRICE_MONTHLY! : env.STRIPE_PRICE_YEARLY!;
     const form: Record<string, string> = {
       mode: 'subscription', 'line_items[0][price]': price, 'line_items[0][quantity]': '1',
-      'subscription_data[trial_period_days]': '7', 'subscription_data[metadata][user_id]': me.id,
+      ...((me.gift_until ?? 0) > now() + 2 * DAY ? { 'subscription_data[trial_end]': String(Math.floor(me.gift_until! / 1000)) } : { 'subscription_data[trial_period_days]': '7' }),
+      'subscription_data[metadata][user_id]': me.id,
       payment_method_collection: 'always', client_reference_id: me.id,
       success_url: `${app}/?trial=started`, cancel_url: `${app}/?trial=cancelled`, locale: 'auto',
     };

@@ -387,3 +387,19 @@
 .bd-grid li{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:14px;background:var(--surf2);opacity:.55;overflow-wrap:break-word;hyphens:auto;min-width:0}
 .bd-grid li.on{opacity:1}
 .bd-ic{font-size:18px;color:#f5a524}
+.gift-in{display:flex;flex-direction:column;gap:6px}
+.gift-ok{color:var(--good,#1f9d55);font-weight:600}
+.gift-err{color:#c0392b}
+.gate-code{margin-top:12px}
+.gate-code summary{cursor:pointer;font-weight:600;padding:8px 0}
+.adm-gifts{display:flex;flex-direction:column;gap:8px}
+.adm-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.adm-row label{display:flex;flex-direction:column;font-size:12px;gap:4px}
+.adm-codes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.adm-codes li{display:flex;flex-direction:column;overflow-wrap:anywhere}
+.adm-codes code{font-weight:700;letter-spacing:.5px}
+.pf-vis{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}
+.pf-vis.pub{background:rgba(10,132,255,.12);color:#0a6fd6}
+.pf-vis.priv{background:rgba(127,127,127,.15);color:var(--mut)}
+.gift-claim{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:linear-gradient(135deg,rgba(255,106,43,.12),rgba(127,216,201,.18));border:1px solid rgba(255,106,43,.35)}
+.gift-claim .btn{align-self:flex-start}

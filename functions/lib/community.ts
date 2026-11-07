@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, google_sub TEXT UNIQUE, e
   ref_code TEXT UNIQUE, referred_by TEXT, stripe_customer TEXT UNIQUE, sub_status TEXT NOT NULL DEFAULT 'none', sub_plan TEXT, sub_until INTEGER, pay_fp TEXT);
 CREATE TABLE IF NOT EXISTS payments (invoice_id TEXT PRIMARY KEY, charge_id TEXT, user_id TEXT NOT NULL, amount_rp INTEGER NOT NULL, fp TEXT, created INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS payments_charge ON payments(charge_id);
+CREATE TABLE IF NOT EXISTS gifts (code TEXT PRIMARY KEY, months INTEGER NOT NULL, max_uses INTEGER NOT NULL, uses INTEGER NOT NULL DEFAULT 0, note TEXT, created INTEGER NOT NULL, expires INTEGER);
+CREATE TABLE IF NOT EXISTS gift_uses (code TEXT NOT NULL, user_id TEXT NOT NULL, at INTEGER NOT NULL, until INTEGER NOT NULL, PRIMARY KEY (code, user_id));
 CREATE TABLE IF NOT EXISTS ledger (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, amount_rp INTEGER NOT NULL, kind TEXT NOT NULL, source TEXT, friend_id TEXT, created INTEGER NOT NULL, available_at INTEGER NOT NULL, UNIQUE (kind, source, user_id));
 CREATE INDEX IF NOT EXISTS ledger_user ON ledger(user_id);
 CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, items TEXT NOT NULL, total_rp INTEGER NOT NULL, address TEXT NOT NULL, status TEXT NOT NULL, created INTEGER NOT NULL);
@@ -59,7 +61,7 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER'];
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
@@ -68,6 +70,15 @@ const MIGRATIONS = ['ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comme
 const BAD = ['arschloch', 'hurensohn', 'wichser', 'fotze', 'missgeburt', 'schlampe', 'nigger', 'neger', 'kanake', 'fuck', 'fucking', 'motherfucker', 'cunt', 'faggot', 'retard', 'putain', 'connard', 'salope', 'enculé', 'pute', 'stronzo', 'vaffanculo', 'puttana', 'troia', 'frocio', 'orospu', 'piç', 'siktir', 'amına', 'yarrak', 'pička', 'kurva', 'jebem', 'peder', 'kurwa'];
 /** First word of a name, lower-case — what people type after "@". */
 export const firstName = (n: string) => (n.trim().split(/\s+/)[0] ?? '').toLowerCase().slice(0, 30);
+/** Subscription state the app sees: a paid/trial Stripe subscription wins; else a gift (e.g. 3 months from a code) while it lasts. */
+export const subOf = (u: UserRow) => {
+  const st = u.sub_status ?? 'none';
+  if (st === 'active' || st === 'trial' || st === 'past_due') return { status: st, plan: u.sub_plan ?? null, until: u.sub_until ?? null };
+  if ((u.gift_until ?? 0) > now()) return { status: 'gift', plan: null, until: u.gift_until! };
+  return { status: st, plan: u.sub_plan ?? null, until: u.sub_until ?? null };
+};
+/** Public name from a Google account: first name + initial ("Anna Keller" → "Anna K."). Changeable in the profile. */
+export const shortName = (n: string) => { const w = n.trim().split(/\s+/).filter(Boolean); return w.length > 1 ? `${w[0]} ${w[w.length - 1]![0]!.toUpperCase()}.` : (w[0] ?? ''); };
 export const offensive = (text: string) => { const w = text.toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u); return w.some((x) => BAD.includes(x)); };
 
 /**
@@ -150,7 +161,7 @@ function tokenFrom(req: Request): string | null {
 }
 const cookie = (tok: string, maxAge: number) => `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
-export interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number; terms_at?: number | null; seen_activity?: number | null;
+export interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number; terms_at?: number | null; seen_activity?: number | null; gift_until?: number | null;
   ref_code?: string | null; referred_by?: string | null; stripe_customer?: string | null; sub_status?: string; sub_plan?: string | null; sub_until?: number | null; pay_fp?: string | null }
 export async function currentUser(env: Env, req: Request): Promise<UserRow | null> {
   const tok = tokenFrom(req);
@@ -211,7 +222,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
     schemaReady = true;
   }
   const m = req.method;
-  if (['wallet', 'referral', 'billing', 'orders'].includes(area ?? '') || (area === 'admin' && a1 !== 'import-featured')) return billing(req, env, path);
+  if (['wallet', 'referral', 'redeem', 'billing', 'orders'].includes(area ?? '') || (area === 'admin' && a1 !== 'import-featured')) return billing(req, env, path);
 
   // POST /api/auth/google {credential}
   if (area === 'auth' && a1 === 'google' && m === 'POST') {
@@ -227,7 +238,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
     }
     if (!u) {
       const id = rid(9);
-      await DB.prepare('INSERT INTO users (id, google_sub, email, name, show_phone, verified, created) VALUES (?, ?, ?, ?, 0, 0, ?)').bind(id, c.sub, email, clean(c.name, 60) || 'Angler', now()).run();
+      await DB.prepare('INSERT INTO users (id, google_sub, email, name, show_phone, verified, created) VALUES (?, ?, ?, ?, 0, 0, ?)').bind(id, c.sub, email, shortName(clean(c.name, 60)) || 'Angler', now()).run();
       u = (await DB.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>())!;
     }
     const admin = isAdmin(env, { ...u, email });
@@ -324,6 +335,25 @@ export async function community(req: Request, env: Env, path: string[]): Promise
     await DB.prepare('UPDATE push_subs SET user_id = ? WHERE id = ?').bind(m === 'PUT' ? me.id : null, pid).run().catch(() => undefined);
     return J({ ok: true });
   }
+  // nDSG/DSGVO: everything stored about me, as a file
+  if (area === 'me' && a1 === 'export' && m === 'GET') {
+    if (!me) return err(401, 'not signed in');
+    const q = async (sql: string, ...b: unknown[]) => (await DB.prepare(sql).bind(...b).all()).results;
+    const { google_sub: _g, pay_fp: _f, ...user } = me as UserRow & Record<string, unknown>;
+    const data = {
+      exported: new Date().toISOString(), user,
+      posts: await q('SELECT id, species, caught_on, place, lake, caption, length_cm, method, cond, kind, created FROM posts WHERE user_id = ?', me.id),
+      comments: await q('SELECT id, post_id, body, created FROM comments WHERE user_id = ?', me.id),
+      petriHeil: await q('SELECT post_id, created FROM likes WHERE user_id = ?', me.id),
+      following: await q('SELECT f.followee AS user_id, u.name, f.created FROM follows f JOIN users u ON u.id = f.followee WHERE f.follower = ?', me.id),
+      blocked: await q('SELECT blocked AS user_id, created FROM blocks WHERE blocker = ?', me.id),
+      reports: await q('SELECT post_id, created FROM reports WHERE user_id = ?', me.id).catch(() => []),
+      gifts: await q('SELECT code, at, until FROM gift_uses WHERE user_id = ?', me.id),
+      wallet: await q('SELECT amount_rp, kind, created, available_at FROM ledger WHERE user_id = ?', me.id),
+      orders: await q('SELECT * FROM orders WHERE user_id = ?', me.id).catch(() => []),
+    };
+    return new Response(JSON.stringify(data, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="bisszyt-daten.json"', 'cache-control': 'no-store' } });
+  }
   if (area === 'me' && a1 === 'terms' && m === 'PUT') {
     if (!me) return err(401, 'not signed in');
     await DB.prepare('UPDATE users SET terms_at = COALESCE(terms_at, ?) WHERE id = ?').bind(now(), me.id).run();
@@ -331,7 +361,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   }
   if (area === 'me') {
     if (!me) return err(401, 'not signed in');
-    if (m === 'GET') return J({ user: publicUser(me, true), admin: isAdmin(env, me), sub: { status: me.sub_status ?? 'none', plan: me.sub_plan ?? null, until: me.sub_until ?? null } });
+    if (m === 'GET') return J({ user: publicUser(me, true), admin: isAdmin(env, me), sub: subOf(me) });
     if (m === 'PUT') {
       const ct = req.headers.get('content-type') ?? '';
       let photoKey = me.photo_key;
@@ -371,6 +401,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         DB.prepare('DELETE FROM comments WHERE user_id = ? OR post_id IN (SELECT id FROM posts WHERE user_id = ?)').bind(me.id, me.id),
         DB.prepare('DELETE FROM posts WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(me.id),
+        DB.prepare('DELETE FROM gift_uses WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM follows WHERE follower = ? OR followee = ?').bind(me.id, me.id),
         DB.prepare('UPDATE push_subs SET user_id = NULL WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM blocks WHERE blocker = ? OR blocked = ?').bind(me.id, me.id),

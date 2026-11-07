@@ -1,5 +1,5 @@
 import SwissBadge from './SwissBadge';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import LangPicker from './LangPicker';
@@ -7,7 +7,7 @@ import { findLake } from '../region/region';
 import { nearestShore } from '../region/geometry';
 import { IcLocate, IcMap, IcCheck } from './icons';
 import { getProfile, saveProfile } from '../lib/profile';
-import { pendingRef } from '../services/community';
+import { checkCode, pendingRef } from '../services/community';
 import type { SpeciesId } from '../fishing/rules';
 import { setPermit, type Permit } from '../lib/angler';
 
@@ -31,6 +31,8 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
   const [fish, setFish] = useState<SpeciesId | 'all'>(app.target ?? 'all');
   const [name, setName] = useState(getProfile()?.name ?? '');
   const ref = pendingRef();
+  const [gift, setGift] = useState<number | null>(null); // months, when the link carries a gift code
+  useEffect(() => { if (ref) checkCode(ref).then((r) => setGift(r.kind === 'gift' && r.valid ? r.months ?? 3 : null)); }, [ref]);
   const [permit, setP] = useState<Permit | null>(null);
   const lake = app.lakeInfo;
 
@@ -70,7 +72,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
           <ul className="w-list">
             {(['w.b1', 'w.b2', 'w.b3', 'w.b4'] as const).map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}
           </ul>
-          {ref && <p className="alert alert-iyi small w-ref">{t('w.invited', { code: ref })}</p>}
+          {ref && <p className="alert alert-iyi small w-ref">{gift ? t('gift.welcome', { n: gift }) : t('w.invited', { code: ref })}</p>}
           <button className="btn w-btn" onClick={() => setStep(1)}>{t('w.start')}</button>
           <p className="pn-legend">{t('w.free')}</p>
         </>}
