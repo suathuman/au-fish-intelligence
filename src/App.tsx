@@ -73,6 +73,8 @@ function Shell() {
   const unseen = useUnseen();
   const data = useAppDataProvider();
   const [welcome, setWelcome] = useState(() => !welcomed());
+  const [wPick, setWPick] = useState(false); // welcome step 2 → choosing the spot on the map, then back to step 3
+  const [wStep, setWStep] = useState(0);
   const [tour, setTour] = useState(false);
   // the tour starts once the live panel is on screen (after the welcome, first time only)
   useEffect(() => {
@@ -113,13 +115,13 @@ function Shell() {
         </header>
         {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
-        {tab !== 'diger' && <SpotBar onMap={() => setTab('harita')} />}
+        {tab !== 'diger' && !wPick && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>
             {tab === 'panel' && <Dashboard goFish={() => setTab('balik')} />}
             {tab === 'tahmin' && <Forecast />}
             {tab === 'balik' && <Fishing />}
-            {tab === 'harita' && <MapView />}
+            {tab === 'harita' && <MapView guide={wPick} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
             {tab === 'diger' && <More />}
           </ErrorBoundary>
         </main>
@@ -127,8 +129,8 @@ function Shell() {
         {settings && <Settings onClose={() => setSettings(false)} />}
         {!welcome && <Gate />}
         {tour && !welcome && <Tour onDone={() => setTour(false)} />}
-        {welcome && <Welcome onMap={() => { setWelcome(false); setTab('harita'); }} onClose={() => setWelcome(false)} />}
-        {tab !== 'diger' && <QuickCatch />}
+        {welcome && <Welcome start={wStep} onMap={() => { setWelcome(false); setWPick(true); setTab('harita'); }} onClose={() => setWelcome(false)} />}
+        {tab !== 'diger' && tab !== 'harita' && <QuickCatch />}
         <nav className="tabs">
           {TABS.map(({ id, key, Icon }) => (
             <button key={id} data-tour={`tab-${id}`} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>

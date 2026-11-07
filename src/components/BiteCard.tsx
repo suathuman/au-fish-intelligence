@@ -8,8 +8,8 @@ import { useAngler } from '../lib/angler';
 import { listRods } from '../services/rods';
 import type { TKey } from '../i18n/tr';
 import { useState } from 'react';
-import { setForTech, lineTotal } from '../data/gear';
-import { SetSheet, chf2 } from './GearShop';
+import { setForTech } from '../data/gear';
+import { SetSheet } from './GearShop';
 import { sunTimes } from '../lib/sun';
 import { fmtTime } from '../lib/time';
 import { spKey, useLakeSpecies } from './day';
@@ -89,7 +89,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
             <p className="small muted">{t(`techS.${adv.techniqueId}` as TKey)}</p>
             <p className="small">{myRod ? t('am.yourRod', { rod: myRod.name }) : t('bite.rodGeneric', { range: `${adv.weightG[0]}–${adv.weightG[1]}` })}</p>
           </div>
-          {(() => { const st = setForTech(adv.techniqueId); return st ? <><button className="btn-ghost tk-shop" onClick={() => setShop(true)}>{t('shop.openSet', { v: chf2(lineTotal(st.items)) })}</button>{shop && <SetSheet set={st} onClose={() => setShop(false)} />}</> : null; })()}
+          {(() => { const st = setForTech(adv.techniqueId); return st ? <><button className="linkbtn tk-shop" onClick={() => setShop(true)}>{t('shop.openSet')}</button>{shop && <SetSheet set={st} onClose={() => setShop(false)} />}</> : null; })()}
           {permit == null && <p className="small tk-free">{adv.natural === 'worm' ? t('tk.freeNatural') : t('tk.freeArtificial')}</p>}
           {/* everything else stays one tap away, so the card reads in five seconds */}
           <details className="bite-why bite-more">

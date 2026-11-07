@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
 import { getMe, onMe, wallet, type Wallet as W } from '../services/community';
 import { IcShare } from './icons';
+import InviteBoost from './InviteBoost';
 
 const chf = (rp: number) => `CHF ${(rp / 100).toFixed(2)}`;
 
@@ -22,7 +23,7 @@ export default function Wallet() {
   return (
     <section className="wal">
       <div className="wal-h"><b>{t('wl.title')}</b><span className="wal-bal">{chf(w.availableRp)}</span></div>
-      <p className="small">{t('wl.pitch')}</p>
+      <InviteBoost compact />
       <div className="wal-code"><span className="small muted">{t('wl.yourCode')}</span><b>{w.code}</b><button className="btn share-btn" onClick={share}><IcShare size={16} /> {t('wl.invite')}</button></div>
       <div className="wal-stats">
         <div><b>{w.activeFriends}</b><span>{t('wl.active')}</span></div>

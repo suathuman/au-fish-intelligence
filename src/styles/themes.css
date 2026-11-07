@@ -408,3 +408,26 @@
 .cm-found{flex-direction:row!important;align-items:center;gap:10px}
 .cm-found span{display:flex;flex-direction:column}
 @media (max-width:440px){.cm-me span{display:none}.cm-bar{flex-wrap:nowrap}.cm-bar .cm-share{white-space:nowrap}}
+.pf-empty-b{display:flex;flex-wrap:wrap;gap:8px}
+.dt{margin:12px 0 4px;display:flex;flex-direction:column;gap:6px}
+.dt-c{width:100%;max-width:420px;aspect-ratio:1;border-radius:16px;--dt-none:#d9dee3}
+.ib{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(47,174,156,.14),rgba(255,106,43,.10));border:1px solid rgba(47,174,156,.35)}
+.ib-c{padding:12px;border-radius:14px}
+.ib-t{font-size:17px}
+.ib-calc{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:var(--surf)}
+.ib-n{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ib-n .icon-btn{font-size:22px;font-weight:700;min-width:44px}
+.ib-n b{font-size:22px}
+.ib-res{display:flex;flex-direction:column;margin:0}
+.ib-res .num{font-size:28px;font-weight:800;color:var(--good,#1f9d55);font-variant-numeric:tabular-nums}
+.ib-buys{overflow-wrap:anywhere}
+.ib-pts{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.ib-wrap{display:flex;flex-direction:column;gap:10px}
+.ib-wrap > .btn{align-self:flex-start}
+/* map: hint + pick card sit under the search box, never under the buttons */
+.map-hint{position:absolute;left:50%;transform:translateX(-50%);top:62px;z-index:500;padding:8px 14px;border-radius:999px;background:var(--surf);color:var(--fg);font-weight:700;font-size:14px;box-shadow:0 6px 20px -10px rgba(0,0,0,.4);white-space:nowrap;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.map-pick{position:absolute;left:10px;right:10px;top:62px;z-index:600;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--surf);color:var(--fg);box-shadow:0 10px 30px -12px rgba(0,0,0,.45)}
+.map-pick > div{display:flex;flex-direction:column;min-width:0}
+.map-pick .btn{flex:0 0 auto;white-space:nowrap}
+.depth-leg{position:absolute;right:10px;bottom:110px;z-index:500;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:10px;background:var(--surf);font-size:11px;color:var(--fg)}
+.depth-leg i{display:block;width:70px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(196 75% 88%),hsl(214 75% 22%))}

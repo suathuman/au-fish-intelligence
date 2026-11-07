@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { useLakeSpecies } from './day';
@@ -120,11 +120,70 @@ export function DepthProfile() {
         <text x={x(0)} y={11} className="ax">{t('p.jetty')}</text>
         <text x={W - 6} y={11} textAnchor="end" className="ax">{t('p.lake')} →</text>
       </svg>
+      <DepthTopView maxD={maxD} />
       <div className="small depthfacts">
         {at(30) && <div>{t('p.light', { d: at(30)!.depth.toFixed(0) })}</div>}
         {at(50) && <div>{t('p.heavy', { d: at(50)!.depth.toFixed(0) })}</div>}
         {first && first.d > 0 && <div className="muted">{t('p.shallow', { m: first.d })}</div>}
       </div>
     </div>
+  );
+}
+
+/**
+ * Bird's-eye view of the lake bed around the spot (north up, ±200 m), drawn from the same swissBATHY3D grid as the profile:
+ * every pixel is a real grid value, nothing is interpolated beyond the grid. Grey = no survey data (shore or shallower than ~5 m).
+ */
+function DepthTopView({ maxD }: { maxD: number }) {
+  const app = useApp();
+  const { t } = useI18n();
+  const ref = useRef<HTMLCanvasElement>(null);
+  const R = 200, N = 100; // metres around the spot, samples per side
+  useEffect(() => {
+    const c = ref.current; const b = app.bathy;
+    if (!c || !b) return;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    const W = c.width, cell = W / N;
+    const cs = getComputedStyle(c);
+    ctx.clearRect(0, 0, W, W);
+    const mPerLat = 111320, mPerLng = 111320 * Math.cos((app.spot.lat * Math.PI) / 180);
+    const shade = (d: number) => { const k = Math.min(1, Math.max(0, d / Math.max(10, maxD))); const l = 88 - k * 66; return `hsl(${196 + k * 18} 75% ${l}%)`; };
+    for (let iy = 0; iy < N; iy++) for (let ix = 0; ix < N; ix++) {
+      const dx = (ix + 0.5) / N * 2 * R - R, dy = R - (iy + 0.5) / N * 2 * R;
+      const e = bottomAt(b, app.spot.lat + dy / mPerLat, app.spot.lng + dx / mPerLng);
+      const d = e ? app.levelValue - e.elev : null;
+      ctx.fillStyle = d != null && d > 0 ? shade(d) : cs.getPropertyValue('--dt-none') || '#d9dee3';
+      ctx.fillRect(ix * cell, iy * cell, cell + 0.6, cell + 0.6);
+    }
+    const px = (m: number) => (m / (2 * R)) * W, cx = W / 2;
+    // the profile line (same direction as the chart above) with 30 / 50 / 100 m marks
+    if (app.geo?.shoreFacing != null) {
+      const a = (app.geo.shoreFacing * Math.PI) / 180, ex = Math.sin(a), ey = -Math.cos(a);
+      ctx.strokeStyle = '#ff6a2b'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cx); ctx.lineTo(cx + ex * px(150), cx + ey * px(150)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#ff6a2b'; ctx.font = `600 ${Math.round(W / 26)}px system-ui, sans-serif`;
+      // labels beside the line, 30 m on the other side so the close marks never overlap
+      const nx = -ey, ny = ex;
+      for (const m of [30, 50, 100]) {
+        const x = cx + ex * px(m), y = cx + ey * px(m), side = m === 30 ? -1 : 1;
+        ctx.beginPath(); ctx.arc(x, y, W / 90, 0, 7); ctx.fill();
+        const tw = ctx.measureText(`${m} m`).width, lx = x + nx * side * W / 22 - (side < 0 ? tw : 0) * (nx < 0 ? 0 : 1) + (side > 0 && nx < 0 ? -tw : 0);
+        ctx.fillText(`${m} m`, lx, y + ny * side * W / 22 + W / 70);
+      }
+    }
+    // the spot
+    ctx.fillStyle = '#ff6a2b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cx, W / 45, 0, 7); ctx.fill(); ctx.stroke();
+    // north + 50 m scale
+    ctx.fillStyle = '#0b2a33'; ctx.font = `700 ${Math.round(W / 24)}px system-ui, sans-serif`; ctx.fillText('N ↑', W / 40, W / 16);
+    ctx.fillRect(W - px(50) - W / 30, W - W / 22, px(50), 3);
+    ctx.font = `600 ${Math.round(W / 30)}px system-ui, sans-serif`; ctx.fillText('50 m', W - px(50) - W / 30, W - W / 16);
+  }, [app.bathy, app.spot, app.geo, app.levelValue, maxD]);
+  if (!app.bathy) return null;
+  return (
+    <figure className="dt">
+      <canvas ref={ref} width={640} height={640} className="dt-c" role="img" aria-label={t('p.topT')} />
+      <figcaption className="small muted"><b>{t('p.topT')}</b> · {t('p.topB', { d: Math.round(Math.max(10, maxD)) })}</figcaption>
+    </figure>
   );
 }

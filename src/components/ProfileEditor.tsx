@@ -3,7 +3,8 @@ import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
 import { avatarFromFile, clearProfile, dataUrlToBlob, initials, saveProfile, useProfile } from '../lib/profile';
 import { IcCamera } from './icons';
-import { deleteAccount, exportData, getMe, onMe, signOut, updateMe } from '../services/community';
+import { communityConfig, deleteAccount, exportData, getMe, onMe, signOut, updateMe } from '../services/community';
+import { SignIn } from '../features/Community';
 
 
 /** Profile card + editor in Settings. Only the name is needed; everything else is optional. */
@@ -17,6 +18,9 @@ export default function ProfileEditor() {
   const [acct, setAcct] = useState(getMe());
   const [del, setDel] = useState(false);
   useEffect(() => onMe(() => setAcct(getMe())), []);
+  const [canSign, setCanSign] = useState(false);
+  const [signIn, setSignIn] = useState(false);
+  useEffect(() => { communityConfig().then((c) => setCanSign(c.enabled && !!(c.google || c.email))); }, []);
   const open = () => { setF({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null }); setErr(''); setEdit(true); };
   const save = async () => {
     if (!f.name.trim()) return setErr(t('pf.needName'));
@@ -37,7 +41,12 @@ export default function ProfileEditor() {
     if (!p) return (
       <div className="pf-card pf-empty">
         <div><b>{t('pf.createT')}</b><p className="small muted">{t('pf.createB')}</p></div>
-        <button className="btn" onClick={open}>{t('pf.create')}</button>
+        <div className="pf-empty-b">
+          <button className="btn" onClick={open}>{t('pf.create')}</button>
+          {/* already have a Bisszyt account (other phone, re-installed): sign in and the profile comes back */}
+          {canSign && !acct && <button className="btn-ghost" onClick={() => setSignIn(true)}>{t('w.haveAccount')}</button>}
+        </div>
+        {signIn && <SignIn onDone={() => setSignIn(false)} onClose={() => setSignIn(false)} />}
       </div>
     );
     return (

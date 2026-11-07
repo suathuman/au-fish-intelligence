@@ -17,6 +17,7 @@ import {
   searchUsers, todayLakes, type FoundUser, type Activity, type CComment, type Cond, type CPost, type Me, type Profile, type TodayLake,
 } from '../services/community';
 import { useAngler } from '../lib/angler';
+import { InviteTeaser } from '../components/InviteBoost';
 import { linkCurrentSub } from '../services/push';
 
 /** Small verified mark (blue disc with a check) shown next to the developer's name. */
@@ -204,6 +205,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
         <div className="cm-cta-b"><button className="btn" onClick={share}>{enabled ? t('cm.post') : t('cm.ctaBtn')}</button><ShareApp compact /></div>
         {enabled && <button className="cm-link small" onClick={() => setRules(() => () => undefined)}>{t('cm.rulesT')}</button>}
       </section>
+      {enabled && <InviteTeaser />}
 
       {open && <Lightbox open={open} onClose={() => setOpen(null)} />}
       {single && (

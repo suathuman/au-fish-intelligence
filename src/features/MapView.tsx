@@ -21,7 +21,7 @@ const dot = (cls: string) => L.divIcon({ className: `dot ${cls}`, html: '<span><
 let osmP: Promise<OsmSpot[]> | null = null;
 const loadOsm = () => (osmP ??= fetch('/meta/osm.json').then((r) => r.json()).then((j) => j.spots as OsmSpot[]).catch(() => { osmP = null; return []; }));
 
-export default function MapView() {
+export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen?: () => void } = {}) {
   const app = useApp();
   const { t } = useI18n();
   const el = useRef<HTMLDivElement>(null);
@@ -48,17 +48,21 @@ export default function MapView() {
 
   useEffect(() => {
     if (!el.current || map.current) return;
-    const m = L.map(el.current, { zoomControl: false, minZoom: 7, maxBounds: [[45.6, 5.6], [48.0, 10.8]] }).setView([app.spot.lat, app.spot.lng], 16);
+    const m = L.map(el.current, { zoomControl: false, minZoom: 7, maxBounds: [[45.6, 5.6], [48.0, 10.8]] });
+    // first-time choice (no own spot yet): the whole of Switzerland, so everyone finds their lake — not Au
+    if (guide && !app.spots.some((x) => !x.builtin)) m.setView([46.8, 8.23], 8); else m.setView([app.spot.lat, app.spot.lng], 16);
     const base = L.tileLayer(WMTS('ch.swisstopo.pixelkarte-farbe', 'jpeg'), { maxZoom: 19, attribution: '© swisstopo' }).addTo(m);
     const img = L.tileLayer(WMTS('ch.swisstopo.swissimage', 'jpeg'), { maxZoom: 19, attribution: '© swisstopo' });
-    const hill = L.tileLayer(WMTS('ch.swisstopo.swissbathy3d-reliefschattierung', 'png'), { maxZoom: 19, opacity: 0.7, attribution: '© swisstopo swissBATHY3D' });
+    // lake-bed relief (swisstopo, all swissBATHY3D lakes) on by default: the bird's-eye view of the bottom under the colour depth layer
+    const hill = L.tileLayer(WMTS('ch.swisstopo.swissbathy3d-reliefschattierung', 'png'), { maxZoom: 19, opacity: 0.55, attribution: '© swisstopo swissBATHY3D' }).addTo(m);
     depthLayer.current = L.layerGroup().addTo(m);
     osmLayer.current = L.layerGroup().addTo(m);
     L.control.layers({ [t('m.layerMap')]: base, [t('m.layerAir')]: img }, { [t('m.layerDepth')]: depthLayer.current, [t('m.layerHill')]: hill, [t('m.layerOsm')]: osmLayer.current }, { position: 'topright' }).addTo(m);
     L.control.zoom({ position: 'bottomright' }).addTo(m);
     L.control.scale({ imperial: false }).addTo(m);
     spotLayer.current = L.layerGroup().addTo(m);
-    m.on('click', (e: L.LeafletMouseEvent) => onPick(e.latlng.lat, e.latlng.lng));
+    // far out, a tap only zooms to that place (a spot needs to sit on the right shore); close in, a tap picks the spot
+    m.on('click', (e: L.LeafletMouseEvent) => { if (m.getZoom() < 13) m.setView(e.latlng, 15); else onPick(e.latlng.lat, e.latlng.lng); });
     m.on('moveend', onView);
     map.current = m;
     onView();
@@ -157,6 +161,7 @@ export default function MapView() {
     setMsg(off ? t('m.addedSnapped', { m: Math.round(off.d) }) : t('m.added'));
     pickMarker.current?.remove();
     setPick(null);
+    onChosen?.();
   }
 
   const showMe = (lat: number, lng: number, acc: number, center: boolean) => {
@@ -237,6 +242,13 @@ export default function MapView() {
             </ul>
           )}
         </div>
+        {pick ? (
+          <div className="map-pick" role="status">
+            <div><b>{pick.region?.lake ? pick.region.lake.name : t('m.picked')}</b><span className="small">{pick.depth != null ? t('m.depthAt', { d: pick.depth.toFixed(1) }) : !pick.region ? '…' : t('m.noDepthShort')}</span></div>
+            <button className="btn" onClick={() => addSpot(false)} disabled={!inCH(pick)}>{t('m.fishHere')}</button>
+          </div>
+        ) : (guide || !app.spots.some((x) => !x.builtin)) && <div className="map-hint">{t('m.tapHint')}</div>}
+        <div className="depth-leg" aria-label={t('m.legend')}><span>0</span><i /><span>80 m</span></div>
         <div className="mapbtns">
           <button className="fab" onClick={goMain} aria-label={t('m.main')}><IcStar /></button>
           <button className={`fab ${follow ? 'on' : ''}`} onClick={() => (follow ? setFollow(false) : locate(true))} aria-label={t('m.follow')}><IcLocate /></button>

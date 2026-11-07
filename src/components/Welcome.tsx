@@ -3,11 +3,12 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import LangPicker from './LangPicker';
-import { findLake } from '../region/region';
+import { findNearestLake } from '../region/region';
 import { nearestShore } from '../region/geometry';
 import { IcLocate, IcMap, IcCheck } from './icons';
 import { getProfile, saveProfile } from '../lib/profile';
-import { checkCode, pendingRef } from '../services/community';
+import { checkCode, communityConfig, getMe, pendingRef } from '../services/community';
+import { SignIn } from '../features/Community';
 import type { SpeciesId } from '../fishing/rules';
 import { setPermit, type Permit } from '../lib/angler';
 
@@ -22,10 +23,13 @@ const FISH_KEY = { egli: 'sp.Egli', hecht: 'sp.Hecht', zander: 'sp.Zander', all:
  *  1 the promise (what Bisszyt does, from which Swiss data)  2 where you fish (GPS → nearest shore, or the map)
  *  3 what you fish for + your first name (optional, only so we can greet you)  → the live panel, then the tour.
  */
-export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose: () => void }) {
+export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => void; onClose: () => void; start?: number }) {
   const app = useApp();
   const { t } = useI18n();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(start);
+  const [signIn, setSignIn] = useState(false);
+  const [hasAcct, setHasAcct] = useState(false);
+  useEffect(() => { communityConfig().then((c) => setHasAcct(c.enabled && !!(c.google || c.email))); }, []);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [fish, setFish] = useState<SpeciesId | 'all'>(app.target ?? 'all');
@@ -41,7 +45,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
     setBusy(true); setMsg(t('m.locating'));
     navigator.geolocation.getCurrentPosition(async (p) => {
       const { latitude: lat, longitude: lng } = p.coords;
-      const f = await findLake(lat, lng).catch(() => null);
+      const f = await findNearestLake(lat, lng).catch(() => null);
       setBusy(false);
       if (!f) { setMsg(t('w.noLakeNear')); return; }
       // snap to the nearest bank so the spot is on the shore, not in a car park
@@ -49,7 +53,7 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
       const spot = { id: `s-${Date.now().toString(36)}`, name: t('m.autoName', { lake: f.lake.name }), lat: +s.lat.toFixed(6), lng: +s.lng.toFixed(6), cantonChecked: true, fav: true };
       app.addSpot(spot); app.selectSpot(spot.id);
       setMsg(''); setStep(2);
-    }, (e) => { setBusy(false); setMsg(e.code === 1 ? t('m.geoDenied') : t('m.geoErr', { e: e.message })); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+    }, (e) => { setBusy(false); setMsg(e.code === 1 ? t('m.geoDenied') : e.code === 3 ? t('m.geoSlow') : t('m.geoErr', { e: e.message })); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 5 * 60e3 }); // a rough fix is enough to find the nearest lake, and it is fast indoors
   };
   const finish = () => {
     app.setTarget(fish);
@@ -74,15 +78,16 @@ export default function Welcome({ onMap, onClose }: { onMap: () => void; onClose
           </ul>
           {ref && <p className="alert alert-iyi small w-ref">{gift ? t('gift.welcome', { n: gift }) : t('w.invited', { code: ref })}</p>}
           <button className="btn w-btn" onClick={() => setStep(1)}>{t('w.start')}</button>
+          {hasAcct && !getMe() && <button className="linkbtn w-login" onClick={() => setSignIn(true)}>{t('w.haveAccount')}</button>}
           <p className="pn-legend">{t('w.free')}</p>
+          {signIn && <SignIn onDone={() => { setSignIn(false); setStep(1); }} onClose={() => setSignIn(false)} />}
         </>}
 
         {step === 1 && <>
           <h2>{t('w.spotT')}</h2>
           <p className="w-lead">{t('w.spotB')}</p>
           <button className="btn w-btn" onClick={useGps} disabled={busy}><IcLocate size={18} /> {t('w.gps')}</button>
-          <button className="btn-ghost w-btn" onClick={() => { app.setTarget(fish); done(); onMap(); }}><IcMap size={18} /> {t('w.map')}</button>
-          <button className="linkbtn w-skip" onClick={() => { setMsg(''); setStep(2); }}>{t('w.skip')}</button>
+          <button className="btn-ghost w-btn" onClick={() => { app.setTarget(fish); onMap(); }}><IcMap size={18} /> {t('w.map')}</button>
           {msg && <p className="small muted">{msg}</p>}
           <p className="pn-legend">{t('w.honest')}</p>
         </>}

@@ -37,3 +37,11 @@ describe('gift codes', () => {
     expect(shortName('Maria  de la Cruz')).toBe('Maria C.');
   });
 });
+
+import { perFriendYear } from '../src/components/InviteBoost';
+describe('invite calculator', () => {
+  it('uses the real prices: 15 % of 12 × 14.95 and of 90', () => {
+    expect(perFriendYear.monthly).toBe(26.91);
+    expect(perFriendYear.yearly).toBe(13.5);
+  });
+});

@@ -52,6 +52,29 @@ export async function findLake(lat: number, lng: number): Promise<{ lake: LakeSh
   return best;
 }
 
+/**
+ * The nearest lake shore from anywhere (home, car, train) up to maxKm away — for "Meinen Standort verwenden".
+ * findLake() stays strict (≤ 600 m) for deciding whether a point is AT a lake.
+ */
+export async function findNearestLake(lat: number, lng: number, maxKm = 40): Promise<{ lake: LakeShape; d: number } | null> {
+  const idx = await loadLakeIndex();
+  const kmTo = (l: LakeIndexEntry) => {
+    // distance to the lake's bounding box (0 inside), in km
+    const dy = Math.max(l.bbox[0] - lat, 0, lat - l.bbox[2]) * 111.2;
+    const dx = Math.max(l.bbox[1] - lng, 0, lng - l.bbox[3]) * 111.2 * Math.cos((lat * Math.PI) / 180);
+    return Math.hypot(dx, dy);
+  };
+  const cands = idx.map((l) => ({ l, k: kmTo(l) })).filter((x) => x.k <= maxKm).sort((a, b) => a.k - b.k).slice(0, 10);
+  let best: { lake: LakeShape; d: number } | null = null;
+  for (const c of cands) {
+    if (best && c.k * 1000 > best.d) break; // no closer shore possible
+    const lake = await loadLake(c.l.gkz);
+    const d = inWater(lake.poly, lat, lng) ? 0 : nearestShore(lake.poly, lat, lng).d;
+    if (!best || d < best.d) best = { lake, d };
+  }
+  return best && best.d <= maxKm * 1000 ? best : null;
+}
+
 /** Nearest SwissMetNet wind station, preferring similar altitude (lake-level stations read lake wind best). */
 export async function nearestStation(lat: number, lng: number, alt: number | null) {
   const st = await loadStations();
