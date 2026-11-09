@@ -711,6 +711,8 @@ export const tr = {
   'tk.r.season': 'Bu mevsimde bilinen etkili yöntem.',
   'tk.r.baitRule': 'Yem balığı: canlı yem balığı birçok gölde yasak, ölü yem balığı da kurala bağlı; gölün kuralına bak.',
   'tk.alts': 'Diğer uygun yöntemler',
+  'm.jump': "Göle hızlı git:",
+  'm.zoomed': "İşte gölün. Şimdi kıyıdaki yerine tam dokun.",
   'pf.localOnly': "🔒 Sadece bu cihazda kayıtlı. Başka kimse görmez.",
   'pf.privateAcct': "🔒 E-posta ve gizli numara özel; diğerleri sadece adını görür.",
   'pf.forget': "Profili bu cihazdan kaldır",

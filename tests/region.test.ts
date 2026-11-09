@@ -37,6 +37,7 @@ describe('catalog', () => {
     expect(levelStationFor(9050, 47.22, 8.93)?.id).toBe('2014');
     expect(levelStationFor(9073, 46.7, 7.7)?.id).toBe('2093');
     expect(levelStationFor(9326, 47.66, 9.0)?.id).toBe('2043');
+    expect(levelStationFor(9326, 47.65, 9.185)?.id).toBe('2032'); // Kreuzlingen is on the Obersee, not the Untersee
   });
   it('simstrat sub-basins', () => {
     expect(simstratKey(9326, 47.66, 9.0)).toBe('lowerconstance');

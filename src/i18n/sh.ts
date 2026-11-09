@@ -700,6 +700,8 @@ export const sh: Record<TKey, string> = {
   'tk.r.season': 'Poznata djelotvorna metoda u ovo doba godine.',
   'tk.r.baitRule': 'Riba mamac: živa je zabranjena na mnogim jezerima, a i mrtva je regulirana; provjeri pravila jezera.',
   'tk.alts': 'Druge prikladne metode',
+  'm.jump': "Brzo do jezera:",
+  'm.zoomed': "Evo tvog jezera. Sada dodirni tačno svoje mjesto na obali.",
   'pf.localOnly': "🔒 Spremljeno samo na ovom uređaju. Niko drugi ovo ne vidi.",
   'pf.privateAcct': "🔒 E-mail i skriveni broj su privatni, drugi vide samo tvoje ime.",
   'pf.forget': "Ukloni profil s ovog uređaja",

@@ -699,6 +699,8 @@ export const fr: Record<TKey, string> = {
   'tk.r.season': 'Méthode reconnue en cette saison.',
   'tk.r.baitRule': "Poisson d'appât : le vif est interdit sur de nombreux lacs et le mort est aussi réglementé ; vérifiez les règles du lac.",
   'tk.alts': 'Autres méthodes adaptées',
+  'm.jump': "Aller au lac :",
+  'm.zoomed': "Voilà ton lac. Touche maintenant exactement ta place au bord.",
   'pf.localOnly': "🔒 Enregistré uniquement sur cet appareil. Personne d’autre ne le voit.",
   'pf.privateAcct': "🔒 E-mail et numéro masqué sont privés, les autres ne voient que ton nom.",
   'pf.forget': "Retirer le profil de cet appareil",

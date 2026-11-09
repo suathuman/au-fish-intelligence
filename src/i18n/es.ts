@@ -699,6 +699,8 @@ export const es: Record<TKey, string> = {
   'tk.r.season': 'Método conocido y eficaz en esta estación.',
   'tk.r.baitRule': 'Pez cebo: el vivo está prohibido en muchos lagos y el muerto también está regulado; consulta las normas del lago.',
   'tk.alts': 'Otros métodos adecuados',
+  'm.jump': "Ir a un lago:",
+  'm.zoomed': "Ahí está tu lago. Ahora toca justo tu sitio en la orilla.",
   'pf.localOnly': "🔒 Guardado solo en este dispositivo. Nadie más lo ve.",
   'pf.privateAcct': "🔒 El e-mail y el número oculto son privados, los demás solo ven tu nombre.",
   'pf.forget': "Quitar el perfil de este dispositivo",

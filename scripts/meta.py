@@ -65,21 +65,39 @@ def smn():
 # ---------- Lakes (VECTOR25) ----------
 def lakes():
     from shapely.geometry import shape, mapping
-    seen = {}
-    for ch in 'abcdefghijklmnopqrstuvwxyzäöüè':
-        q = urllib.parse.urlencode({'layer': 'ch.bafu.vec25-seen', 'searchText': ch, 'searchField': 'name', 'returnGeometry': 'true',
+    seen, counts = {}, {}
+    def q1(text):
+        q = urllib.parse.urlencode({'layer': 'ch.bafu.vec25-seen', 'searchText': text, 'searchField': 'name', 'returnGeometry': 'true',
                                     'geometryFormat': 'geojson', 'sr': '4326', 'contains': 'true'})
-        j = json.loads(get('https://api3.geo.admin.ch/rest/services/api/MapServer/find?' + q))
-        for f in j.get('results', []):
+        res = json.loads(get('https://api3.geo.admin.ch/rest/services/api/MapServer/find?' + q)).get('results', [])
+        counts[text] = len(res)
+        for f in res:
             seen[f['id']] = f
+        return len(res)
+    letters = 'abcdefghijklmnopqrstuvwxyzäöüè'
+    for ch in letters:
+        # the find service may cap the result list: if a letter returns a round/large number, also search two-letter strings
+        if q1(ch) >= 200:
+            for c2 in letters:
+                q1(ch + c2)
+    for name in ['Bodensee', 'Untersee', 'Zellersee', 'Gnadensee', 'Rhein', 'Obersee']:  # Untersee was missing (2026-11-09)
+        q1(name)
     print('vec25 features', len(seen), file=sys.stderr)
+    # diagnostics: which features exist for the Bodensee area and what attributes they carry
+    diag = [{'id': f['id'], **{k: v for k, v in (f.get('attributes') or f.get('properties') or {}).items() if k != 'the_geom'}}
+            for f in seen.values() if any(w in str((f.get('attributes') or f.get('properties') or {}).get('name', '')) for w in ('Boden', 'Unter', 'Zeller', 'Gnaden'))]
+    dump('diag_vec25.json', {'built': NOW, 'counts': counts, 'bodensee': diag})
     by_gkz = {}
     for f in seen.values():
         a = f.get('attributes') or f.get('properties') or {}
         gkz = a.get('gewaesserkennzahl')
-        if not gkz or (a.get('seeflaeche_km2') or 0) < 0.1:
-            continue
         g = shape(f['geometry'])
+        # area from the attribute, or (when it is missing) from the geometry (deg² → km² at ~46.8° N)
+        km2 = a.get('seeflaeche_km2')
+        if km2 is None:
+            km2 = g.area * 111.32 * 111.32 * 0.684
+        if not gkz or km2 < 0.1:
+            continue
         if gkz in by_gkz:  # some lakes are split into several features (e.g. Zugersee) — union them
             by_gkz[gkz]['geom'] = by_gkz[gkz]['geom'].union(g)
             continue

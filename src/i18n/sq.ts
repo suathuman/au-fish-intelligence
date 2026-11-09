@@ -699,6 +699,8 @@ export const sq: Record<TKey, string> = {
   'tk.r.season': 'Metodë e njohur dhe efektive në këtë stinë.',
   'tk.r.baitRule': 'Peshk karrem: i gjalli është i ndaluar në shumë liqene dhe i ngordhuri është gjithashtu i rregulluar; kontrollo rregullat e liqenit.',
   'tk.alts': 'Metoda të tjera të përshtatshme',
+  'm.jump': "Shko te liqeni:",
+  'm.zoomed': "Ja liqeni yt. Tani prek saktësisht vendin tënd në breg.",
   'pf.localOnly': "🔒 Ruajtur vetëm në këtë pajisje. Askush tjetër nuk e sheh.",
   'pf.privateAcct': "🔒 Email-i dhe numri i fshehur janë privatë, të tjerët shohin vetëm emrin tënd.",
   'pf.forget': "Hiqe profilin nga kjo pajisje",

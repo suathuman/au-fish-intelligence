@@ -74,7 +74,9 @@ export const simstratKey = (gkz: number, lat: number, lng: number) => {
 export function levelStationFor(gkz: number, lat: number, lng: number): LevelStation | null {
   const w = CATALOG[gkz]?.levelWater;
   if (!w) return null;
-  const list = LEVEL_STATIONS.filter((s) => s.water === w || s.water.startsWith(w + ','));
+  let list = LEVEL_STATIONS.filter((s) => s.water === w || s.water.startsWith(w + ','));
+  // Bodensee: Obersee and Untersee have different levels — same split as the rules (Untersee/Seerhein west of 9.13° E)
+  if (gkz === 9326) list = list.filter((s) => s.water === (lng < 9.13 ? 'Bodensee, Untersee' : 'Bodensee, Obersee'));
   const d = (s: LevelStation) => (s.lat - lat) ** 2 + ((s.lng - lng) * Math.cos((lat * Math.PI) / 180)) ** 2;
   return list.sort((a, b) => d(a) - d(b))[0] ?? null;
 }

@@ -698,6 +698,8 @@ export const en: Record<TKey, string> = {
   'tk.r.season': 'A known effective method in this season.',
   'tk.r.baitRule': 'Bait fish: live bait fish are banned on many lakes and dead bait fish are regulated too; check the lake rules.',
   'tk.alts': 'Other suitable methods',
+  'm.jump': "Jump to a lake:",
+  'm.zoomed': "There’s your lake. Now tap exactly on your spot at the shore.",
   'pf.localOnly': "🔒 Stored only on this device. Nobody else sees this.",
   'pf.privateAcct': "🔒 E-mail and hidden number are private, others only see your name.",
   'pf.forget': "Remove profile from this device",

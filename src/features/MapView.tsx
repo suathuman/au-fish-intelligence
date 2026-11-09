@@ -6,7 +6,8 @@ import { useI18n } from '../i18n';
 import { Card } from '../components/ui';
 import { bottomAt, renderGrid, loadBathyFor, type Bathy } from '../services/bathy';
 import { cantonOf, distanceM, type Spot } from '../services/spots';
-import { resolveRegion, findLake, type Region } from '../region/region';
+import { resolveRegion, findLake, loadLakeIndex, type Region, type LakeIndexEntry } from '../region/region';
+import { LAKES } from '../fishing/lakes';
 import { searchPlaces, type Place } from '../services/search';
 import { RegionFacts } from '../components/RegionCard';
 import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav } from '../components/icons';
@@ -43,6 +44,15 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Place[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [lakeIdx, setLakeIdx] = useState<LakeIndexEntry[] | null>(null);
+  useEffect(() => { loadLakeIndex().then(setLakeIdx).catch(() => undefined); }, []);
+  // lakes with rules in the app, nearest first: one tap flies to the whole lake, the next tap picks the shore spot
+  const jump = (() => {
+    if (!lakeIdx) return [];
+    const gk = new Set(LAKES.flatMap((l) => l.gkz ?? []));
+    const d = (l: LakeIndexEntry) => (l.center[0] - app.spot.lat) ** 2 + ((l.center[1] - app.spot.lng) * 0.68) ** 2;
+    return lakeIdx.filter((l) => gk.has(l.gkz)).sort((a, b) => d(a) - d(b));
+  })();
   const appRef = useRef(app);
   appRef.current = app;
 
@@ -62,7 +72,7 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
     L.control.scale({ imperial: false }).addTo(m);
     spotLayer.current = L.layerGroup().addTo(m);
     // far out, a tap only zooms to that place (a spot needs to sit on the right shore); close in, a tap picks the spot
-    m.on('click', (e: L.LeafletMouseEvent) => { if (m.getZoom() < 13) m.setView(e.latlng, 15); else onPick(e.latlng.lat, e.latlng.lng); });
+    m.on('click', (e: L.LeafletMouseEvent) => { if (m.getZoom() < 13) { m.setView(e.latlng, 15); setMsg(t('m.zoomed')); } else onPick(e.latlng.lat, e.latlng.lng); });
     m.on('moveend', onView);
     map.current = m;
     onView();
@@ -255,6 +265,12 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
         </div>
       </div>
       {msg && <p className="small">{msg}</p>}
+      {!pick && jump.length > 0 && (
+        <div className="m-jump" role="group" aria-label={t('m.jump')}>
+          <span>{t('m.jump')}</span>
+          {jump.map((l) => <button key={l.gkz} className="chip c-yok" onClick={() => { map.current?.fitBounds([[l.bbox[0], l.bbox[1]], [l.bbox[2], l.bbox[3]]], { padding: [16, 16] }); setMsg(t('m.zoomed')); }}>{l.name}</button>)}
+        </div>
+      )}
       {nearest && nearest.d < 5000 && <button className="pn-link" onClick={() => { app.selectSpot(nearest.s.id); map.current?.setView([nearest.s.lat, nearest.s.lng], 17); }}>{t('m.nearYou', { name: nearest.s.builtin ? t('spot.main') : nearest.s.name, d: Math.round(nearest.d) })}</button>}
 
       {pick ? (

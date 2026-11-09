@@ -698,6 +698,8 @@ export const de: Record<TKey, string> = {
   'tk.r.season': 'In dieser Jahreszeit eine bekannt fängige Methode.',
   'tk.r.baitRule': 'Köderfisch: lebende Köderfische sind an vielen Seen verboten, auch tote sind geregelt; Seeregeln prüfen.',
   'tk.alts': 'Weitere passende Methoden',
+  'm.jump': "Schnell zum See:",
+  'm.zoomed': "Hier bist du am See. Tippe jetzt genau auf deinen Platz am Ufer.",
   'pf.localOnly': "🔒 Nur auf diesem Gerät gespeichert. Niemand sonst sieht das.",
   'pf.privateAcct': "🔒 E-Mail und versteckte Nummer sind privat, andere sehen nur deinen Namen.",
   'pf.forget': "Profil von diesem Gerät entfernen",
