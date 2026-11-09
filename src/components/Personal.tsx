@@ -13,6 +13,7 @@ import { fmtTime, zurichDateKey, zurichParts } from '../lib/time';
 import { NO_CATCH, type Catch } from '../services/journal';
 import { IcShare } from './icons';
 import type { SpeciesId } from '../fishing/rules';
+import { SPECIES_TR } from '../fishing/engine';
 
 const MONTHS = ['mo.1', 'mo.2', 'mo.3', 'mo.4', 'mo.5', 'mo.6', 'mo.7', 'mo.8', 'mo.9', 'mo.10', 'mo.11', 'mo.12'] as const;
 export const monthName = (t: (k: TKey) => string, month: string) => t(MONTHS[Number(month.slice(5, 7)) - 1]!);
@@ -85,7 +86,7 @@ export function TodayForYou() {
   const res = useMemo(() => {
     const today = zurichDateKey(Date.now());
     for (const p of patterns(app.catches)) {
-      const sp = p.species.toLowerCase() as SpeciesId;
+      const sp = (Object.entries(SPECIES_TR).find(([, v]) => v === p.species)?.[0] ?? '') as SpeciesId;
       const list = app.scores[sp];
       if (!list?.length) continue;
       const f = app.forecast.data;

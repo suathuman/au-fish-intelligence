@@ -12,12 +12,14 @@ import type { D1 } from './community';
 import { J, err, clean } from './community';
 import { b64u, newVapid, sendPush, unb64u, type Vapid } from './webpush';
 import { buildForecastUrl, parseForecast, isThunder } from '../../src/services/openmeteo';
-import { scoreHour } from '../../src/fishing/engine';
+import { scoreHour, ALL_SPECIES, SPECIES_TR } from '../../src/fishing/engine';
+import type { SpeciesId } from '../../src/fishing/rules';
 import { sunTimes } from '../../src/lib/sun';
 import { zurichParts } from '../../src/lib/time';
 import { translate, type Lang } from '../../src/i18n/core';
 import type { TKey } from '../../src/i18n/tr';
 import { hourBin, windBin, dirBin, HOURS, WINDS, DIRS } from '../../src/lib/patterns';
+import { pickVariant } from '../../src/i18n/pushVariants';
 
 export interface PushEnv { DB?: D1; PUSH_CRON_SECRET?: string; PUSH_SUBJECT?: string; PUSH_REPO?: string; GH_JWKS_URL?: string }
 
@@ -60,7 +62,8 @@ const SCHEMA = [
 ];
 /** Added after launch (ignored when they already exist). */
 const MIGRATIONS = ['ALTER TABLE push_subs ADD COLUMN user_id TEXT', 'ALTER TABLE push_subs ADD COLUMN social INTEGER NOT NULL DEFAULT 1', 'ALTER TABLE push_subs ADD COLUMN last_social INTEGER', 'ALTER TABLE push_subs ADD COLUMN social_day TEXT', 'ALTER TABLE push_subs ADD COLUMN social_n INTEGER NOT NULL DEFAULT 0',
-  'ALTER TABLE push_subs ADD COLUMN morning INTEGER NOT NULL DEFAULT 1', 'ALTER TABLE push_subs ADD COLUMN last_morn TEXT', 'ALTER TABLE push_subs ADD COLUMN pat TEXT'];
+  'ALTER TABLE push_subs ADD COLUMN morning INTEGER NOT NULL DEFAULT 1', 'ALTER TABLE push_subs ADD COLUMN last_morn TEXT', 'ALTER TABLE push_subs ADD COLUMN pat TEXT',
+  'ALTER TABLE push_subs ADD COLUMN quiet_day TEXT', 'ALTER TABLE push_subs ADD COLUMN quiet_n INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE push_subs ADD COLUMN sps TEXT'];
 let ready = false;
 export async function ensurePushSchema(DB: D1) {
   if (ready) return;
@@ -69,8 +72,12 @@ export async function ensurePushSchema(DB: D1) {
   ready = true;
 }
 const LANGS = ['tr', 'de', 'en', 'fr', 'it', 'es', 'pt', 'sq', 'sh'];
-const SP = ['egli', 'zander', 'hecht'] as const;
-const SPKEY = { egli: 'sp.Egli', zander: 'sp.Zander', hecht: 'sp.Hecht' } as const;
+const SP = ALL_SPECIES;
+const SPKEY = Object.fromEntries(ALL_SPECIES.map((s) => [s, `sp.${SPECIES_TR[s]}`])) as Record<SpeciesId, TKey>;
+/** Species the message may talk about: the ones of the angler's lake (sent by the app), else the three predators. */
+const DEFAULT_SP: SpeciesId[] = ['egli', 'zander', 'hecht'];
+const spsOf = (r: Row): SpeciesId[] => { try { const a = JSON.parse(r.sps ?? 'null') as unknown; return Array.isArray(a) && a.length ? (a as SpeciesId[]) : DEFAULT_SP; } catch { return DEFAULT_SP; } };
+export const cleanSps = (x: unknown): string | null => (Array.isArray(x) ? JSON.stringify([...new Set(x.filter((v): v is SpeciesId => typeof v === 'string' && (ALL_SPECIES as string[]).includes(v)))].slice(0, 10)) : null);
 
 async function vapid(DB: D1): Promise<Vapid> {
   const row = await DB.prepare("SELECT v FROM kv WHERE k = 'vapid'").first<{ v: string }>();
@@ -84,9 +91,25 @@ export const pushId = async (endpoint: string) => b64u(await crypto.subtle.diges
 const okEndpoint = (e: unknown): e is string => { try { const u = new URL(String(e)); return (u.protocol === 'https:' || (u.protocol === 'http:' && u.hostname === '127.0.0.1')) && String(e).length < 1000; } catch { return false; } };
 const num = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
-interface Row { id: string; endpoint: string; p256dh: string; auth: string; lang: string | null; name: string | null; spot: string | null; lat: number | null; lng: number | null; storm: number; daily: number; last_storm: number | null; last_daily: string | null; user_id?: string | null; social?: number; last_social?: number | null; social_day?: string | null; social_n?: number; morning?: number; last_morn?: string | null; pat?: string | null }
+interface Row { id: string; endpoint: string; p256dh: string; auth: string; lang: string | null; name: string | null; spot: string | null; lat: number | null; lng: number | null; storm: number; daily: number; last_storm: number | null; last_daily: string | null; user_id?: string | null; social?: number; last_social?: number | null; social_day?: string | null; social_n?: number; morning?: number; last_morn?: string | null; pat?: string | null; quiet_day?: string | null; quiet_n?: number; sps?: string | null }
 const L = (r: Row) => (LANGS.includes(r.lang ?? '') ? r.lang : 'de') as Lang;
-const greet = (r: Row, withName: TKey, plain: TKey, p: Record<string, string | number>) => translate(L(r), r.name ? withName : plain, { ...p, name: r.name ?? '' });
+/** With a name: one of a few warm variants (changes per day), else the plain text. */
+const greet = (r: Row, withName: TKey, plain: TKey, p: Record<string, string | number>) => {
+  const vars = { ...p, name: r.name ?? '' };
+  const v = r.name ? pickVariant(L(r), withName, `${r.id}:${zurichParts(Date.now()).date}:${withName}`) : null;
+  return v ? v.replace(/\{(\w+)\}/g, (_, n: string) => (vars[n as keyof typeof vars] != null ? String(vars[n as keyof typeof vars]) : `{${n}}`)) : translate(L(r), r.name ? withName : plain, vars);
+};
+
+/**
+ * Never annoying: at most DAILY_MAX friendly messages per device and day (morning, evening, community together).
+ * Storm warnings are about safety and do not count — they have their own 6-hour guard.
+ */
+export const DAILY_MAX = 2;
+const budgetLeft = (r: Row, date: string) => (r.quiet_day === date ? DAILY_MAX - (r.quiet_n ?? 0) : DAILY_MAX);
+async function spend(DB: D1, r: Row, date: string) {
+  await DB.prepare('UPDATE push_subs SET quiet_n = CASE WHEN quiet_day = ? THEN quiet_n + 1 ELSE 1 END, quiet_day = ? WHERE id = ?').bind(date, date, r.id).run();
+  r.quiet_n = r.quiet_day === date ? (r.quiet_n ?? 0) + 1 : 1; r.quiet_day = date;
+}
 
 async function deliver(DB: D1, v: Vapid, subject: string, r: Row, payload: { title: string; body: string; tag: string; url?: string }) {
   const s = await sendPush(r, payload, v, subject).catch(() => 0);
@@ -119,7 +142,7 @@ export async function push(req: Request, env: PushEnv, path: string[]): Promise<
       ON CONFLICT(id) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang, name = excluded.name, spot = excluded.spot, lat = excluded.lat, lng = excluded.lng, storm = excluded.storm, daily = excluded.daily, social = excluded.social`)
       .bind(id, s.endpoint, clean(s.keys.p256dh, 200), clean(s.keys.auth, 100), lang, clean(p.name, 40) || null, clean(p.spot, 80) || null,
         num(p.lat, 45.7, 47.9), num(p.lng, 5.9, 10.6), p.storm === false ? 0 : 1, p.daily === false ? 0 : 1, Date.now(), p.social === false ? 0 : 1).run();
-    await DB.prepare('UPDATE push_subs SET morning = ?, pat = ? WHERE id = ?').bind(p.morning === false ? 0 : 1, cleanPat(p.pat), id).run();
+    await DB.prepare('UPDATE push_subs SET morning = ?, pat = ?, sps = ? WHERE id = ?').bind(p.morning === false ? 0 : 1, cleanPat(p.pat), cleanSps(p.sps), id).run();
   }
   if (new URL(req.url).searchParams.get('test')) {
     const r = await DB.prepare('SELECT * FROM push_subs WHERE id = ?').bind(id).first<Row>();
@@ -132,15 +155,15 @@ export async function push(req: Request, env: PushEnv, path: string[]): Promise<
 
 /**
  * Community digest (hourly job): one bundled message per account with what is new for it — Petri Heil, comments, replies,
- * new followers, catches of people it follows. Never at night (09–20 h), at least 5 h apart, at most 2 a day. Nothing new → nothing sent.
+ * new followers, catches of people it follows. Never at night (09–20 h), at most 1 a day, and only while the daily budget (DAILY_MAX, shared with morning/evening) is not used up. Nothing new → nothing sent.
  */
 export async function socialDigest(DB: D1, v: Vapid, subject: string, now: number, local: { hour: number; date: string }) {
   if (local.hour < 9 || local.hour > 20) return 0;
   const hasUsers = await DB.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").first();
   if (!hasUsers) return 0;
   const subs = (await DB.prepare(`SELECT s.*, u.name AS u_name, u.seen_activity FROM push_subs s JOIN users u ON u.id = s.user_id
-    WHERE s.user_id IS NOT NULL AND s.social = 1 AND (s.last_social IS NULL OR s.last_social < ?) AND (s.social_day IS NULL OR s.social_day != ? OR s.social_n < 2)`)
-    .bind(now - 5 * 3600e3, local.date).all<Row & { u_name: string; seen_activity: number | null }>()).results;
+    WHERE s.user_id IS NOT NULL AND s.social = 1 AND (s.last_social IS NULL OR s.last_social < ?) AND (s.social_day IS NULL OR s.social_day != ?) AND (s.quiet_day IS NULL OR s.quiet_day != ? OR s.quiet_n < ?)`)
+    .bind(now - 5 * 3600e3, local.date, local.date, DAILY_MAX).all<Row & { u_name: string; seen_activity: number | null }>()).results;
   let sent = 0;
   for (const r of subs) {
     const since = Math.max(r.last_social ?? 0, r.seen_activity ?? 0, now - 2 * 86400e3);
@@ -164,19 +187,20 @@ export async function socialDigest(DB: D1, v: Vapid, subject: string, now: numbe
     const first = (r.name || r.u_name || '').split(' ')[0] ?? '';
     if (await deliver(DB, v, subject, r, { title: first ? translate(lang, 'push.s.titleN', { name: first }) : translate(lang, 'push.s.title'), body: parts.join(' · '), tag: 'social', url: '/?open=community' })) {
       await DB.prepare('UPDATE push_subs SET last_social = ?, social_n = CASE WHEN social_day = ? THEN social_n + 1 ELSE 1 END, social_day = ? WHERE id = ?').bind(now, local.date, local.date, r.id).run();
+      await spend(DB, r, local.date);
       sent++;
     }
   }
   return sent;
 }
 
-interface Pat { sp: 'Egli' | 'Hecht' | 'Zander'; h: number | null; w: number | null; d: number | null }
+interface Pat { sp: string; h: number | null; w: number | null; d: number | null }
 /** Only three small numbers per species leave the phone (hour slot, wind bin, direction bin) — never catches or places. */
 export function cleanPat(x: unknown): string | null {
   if (!x || typeof x !== 'object') return null;
   const o = x as Record<string, unknown>;
   const n = (v: unknown, hi: number) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= hi ? v : null);
-  if (o.sp !== 'Egli' && o.sp !== 'Hecht' && o.sp !== 'Zander') return null;
+  if (typeof o.sp !== 'string' || !Object.values(SPECIES_TR).includes(o.sp)) return null;
   const p: Pat = { sp: o.sp, h: n(o.h, 4), w: n(o.w, 4), d: n(o.d, 7) };
   return [p.h, p.w, p.d].filter((v) => v != null).length >= 2 ? JSON.stringify(p) : null;
 }
@@ -185,13 +209,15 @@ export function cleanPat(x: unknown): string | null {
  * Morning note: "your conditions" when today's best hour for the angler's own pattern species matches ≥ 2 of its bins
  * (and is at least ok, ≥ 55); otherwise only a clearly good day (≥ 70) is worth a message. Nothing worth it → nothing sent.
  */
-export function morningNote(r: Row, hours: { t: number; score: number; sp: (typeof SP)[number]; wind: number | null; dir: number | null }[]): string | null {
+export function morningNote(r: Row, all: { t: number; score: number; sp: SpeciesId; wind: number | null; dir: number | null }[]): string | null {
   const lang = L(r);
+  const mine = spsOf(r);
+  const hours = all.filter((h) => mine.includes(h.sp));
   const hh = (t: number) => String(zurichParts(t).hour).padStart(2, '0');
   let pat: Pat | null = null;
   try { pat = r.pat ? (JSON.parse(r.pat) as Pat) : null; } catch { pat = null; }
   if (pat) {
-    const sp = pat.sp.toLowerCase() as (typeof SP)[number];
+    const sp = (Object.entries(SPECIES_TR).find(([, v]) => v === pat!.sp)?.[0] ?? '') as SpeciesId;
     let best: { t: number; score: number; m: string[] } | null = null;
     for (const h of hours) {
       if (h.sp !== sp || h.score < 55) continue;
@@ -256,19 +282,19 @@ async function job(DB: D1, v: Vapid, subject: string, force: string | null) {
     try { const res = await fetch(buildForecastUrl(lat, lng, 3)); if (!res.ok) { failed++; continue; } f = parseForecast(await res.json()); } catch { failed++; continue; }
     const next = f.hours.filter((h) => h.t >= now && h.t < now + 12 * 3600e3);
     const danger = next.find((h) => isThunder(h.weatherCode) || (h.windGust ?? 0) >= 55);
-    let best: { t: number; score: number; sp: (typeof SP)[number] } | null = null;
+    const tomorrowHours: { t: number; score: number; sp: SpeciesId }[] = [];
     if (evening) {
       const sun = sunTimes(now + 86400e3, lat, lng);
       f.hours.forEach((h, i) => {
         if (zurichParts(h.t).date !== tomorrow) return;
         for (const sp of SP) {
           const s = scoreHour(sp, { hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null, sunrise: sun.sunrise, sunset: sun.sunset, waterTemp: null, waterTrendPerDay: null });
-          if (!s.blocked && (!best || s.score > best.score)) best = { t: h.t, score: s.score, sp };
+          if (!s.blocked) tomorrowHours.push({ t: h.t, score: s.score, sp });
         }
       });
     }
     // today's remaining allowed hours, all three species (for the morning note)
-    const todayHours: { t: number; score: number; sp: (typeof SP)[number]; wind: number | null; dir: number | null }[] = [];
+    const todayHours: { t: number; score: number; sp: SpeciesId; wind: number | null; dir: number | null }[] = [];
     if (morning) {
       const sun = sunTimes(now, lat, lng);
       f.hours.forEach((h, i) => {
@@ -281,10 +307,10 @@ async function job(DB: D1, v: Vapid, subject: string, force: string | null) {
     }
     for (const r of rows) {
       const spot = r.spot || 'Au';
-      if (morning && r.morning !== 0 && (force === 'morning' || r.last_morn !== local.date) && todayHours.length) {
+      if (morning && r.morning !== 0 && (force === 'morning' || (r.last_morn !== local.date && budgetLeft(r, local.date) > 0)) && todayHours.length) {
         const msg = morningNote(r, todayHours);
         if (msg && await deliver(DB, v, subject, r, { title: translate(L(r), 'push.mornTitleS', { spot }), body: msg, tag: 'morning' })) {
-          await DB.prepare('UPDATE push_subs SET last_morn = ? WHERE id = ?').bind(local.date, r.id).run(); sent++;
+          await DB.prepare('UPDATE push_subs SET last_morn = ? WHERE id = ?').bind(local.date, r.id).run(); await spend(DB, r, local.date); sent++;
         }
       }
       if (danger && r.storm && (!r.last_storm || now - r.last_storm > 6 * 3600e3)) {
@@ -294,13 +320,15 @@ async function job(DB: D1, v: Vapid, subject: string, force: string | null) {
           await DB.prepare('UPDATE push_subs SET last_storm = ? WHERE id = ?').bind(now, r.id).run(); sent++;
         }
       }
-      const b = best as { t: number; score: number; sp: (typeof SP)[number] } | null;
-      if (b && r.daily && (force === 'daily' || r.last_daily !== local.date)) {
+      const mineSp = spsOf(r);
+      const b = tomorrowHours.filter((x) => mineSp.includes(x.sp)).reduce<{ t: number; score: number; sp: SpeciesId } | null>((a, x) => (!a || x.score > a.score ? x : a), null);
+      // evening preview only when tomorrow is at least ok — no "tomorrow is weak" message
+      if (b && r.daily && (force === 'daily' || (r.last_daily !== local.date && b.score >= 60 && budgetLeft(r, local.date) > 0))) {
         const s = b.score;
         const label = translate(L(r), s >= 80 ? 'score.veryGood' : s >= 70 ? 'score.good' : s >= 55 ? 'score.ok' : 'score.weak');
         const hour = String(zurichParts(b.t).hour).padStart(2, '0');
         if (await deliver(DB, v, subject, r, { title: translate(L(r), 'push.dailyTitleS', { spot }), body: greet(r, 'push.dailyN', 'push.daily', { hour, species: translate(L(r), SPKEY[b.sp]), label, score: s }), tag: 'daily' })) {
-          await DB.prepare('UPDATE push_subs SET last_daily = ? WHERE id = ?').bind(local.date, r.id).run(); sent++;
+          await DB.prepare('UPDATE push_subs SET last_daily = ? WHERE id = ?').bind(local.date, r.id).run(); await spend(DB, r, local.date); sent++;
         }
       }
     }

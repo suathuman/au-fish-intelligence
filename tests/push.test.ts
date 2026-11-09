@@ -108,7 +108,9 @@ describe('push notifications (Cloudflare)', () => {
     expect(storm.title).toBe('Halbinsel Au: Sturmwarnung');
     expect(storm.body).toMatch(/^Suat, pass bitte auf dich auf: Gewitter um etwa \d\d:00 Uhr\. Lieber rechtzeitig an Land\. 🙏$/);
     expect(daily.title).toBe('Morgen: Halbinsel Au');
-    expect(daily.body).toMatch(/^Suat, morgen am besten gegen \d\d:00 Uhr: (Egli|Zander|Hecht), .+ \(\d+\)\. Schlaf gut! 🌙$/);
+    // one of the warm variants (picked per day + person), always with the name, hour, species and score
+    expect(daily.body).toMatch(/Suat/);
+    expect(daily.body).toMatch(/\d\d:00 Uhr:? (Egli|Zander|Hecht),? .+ \(\d+\)/);
     got.length = 0;
     const r2 = await (await call('push/run', 'POST', undefined, { 'x-cron-secret': 's3cret' })).json() as { sent: number };
     expect(r2.sent).toBe(got.filter((m) => m.tag === 'daily').length); // no second storm message

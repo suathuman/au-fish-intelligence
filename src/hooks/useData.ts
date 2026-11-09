@@ -7,13 +7,14 @@ import { loadSpots, saveSpots, loadSelected, saveSelected, MAIN_SPOT, type Spot 
 import { loadBathyFor, spotGeo, fetchM, NOMINAL_LEVEL, type Bathy, type SpotGeo } from '../services/bathy';
 import { simstratKey } from '../region/catalog';
 import { resolveRegion, type Region } from '../region/region';
-import { scoreHour, SPECIES_TR, type Score } from '../fishing/engine';
+import { scoreHour, SPECIES_TR, ALL_SPECIES, type Score } from '../fishing/engine';
 import { inClosedSeason } from '../fishing/rules';
 import type { SpeciesId } from '../fishing/rules';
 import { sunTimes } from '../lib/sun';
 import { currentHourIndex, zurichDateKey } from '../lib/time';
 import { listCatches, type Catch } from '../services/journal';
 import { rulesForRegion, type Lake } from '../fishing/lakes';
+import { scoredInLake } from '../fishing/species';
 import { cleanForecast, cleanObservations, cleanLake, checkForecast, checkObservations, checkLake, checkLevel, crossCheck, type Check } from '../services/validate';
 import { learn, type Personal, type SpeciesKey } from '../fishing/learn';
 
@@ -225,7 +226,7 @@ export function useAppDataProvider(): AppData {
   }, [waterTempAt]);
 
   const scores = useMemo(() => {
-    const out = { egli: [], zander: [], hecht: [] } as Record<SpeciesId, Score[]>;
+    const out = Object.fromEntries(ALL_SPECIES.map((sp) => [sp, [] as Score[]])) as unknown as Record<SpeciesId, Score[]>;
     const f = forecast.data;
     if (!f) return out;
     const fetchCache = new Map<number, number>();
@@ -245,6 +246,7 @@ export function useAppDataProvider(): AppData {
       if (!r) return undefined;
       return (ms: number) => (r.protectedAllYear ? 'protected' as const : inClosedSeason(r, ms) ? 'closed' as const : null);
     };
+    const present = scoredInLake(lakeInfo?.id ?? null);
     const sunByDay = new Map<string, { sunrise: number | null; sunset: number | null }>();
     f.hours.forEach((h, i) => {
       if (h.t < Date.now() - 2 * 3600e3) return;
@@ -252,14 +254,14 @@ export function useAppDataProvider(): AppData {
       if (!sunByDay.has(dk)) sunByDay.set(dk, sunTimes(h.t, spot.lat, spot.lng));
       const s = sunByDay.get(dk)!;
       const wt = waterTempAt(h.t);
-      for (const sp of ['egli', 'zander', 'hecht'] as SpeciesId[]) {
+      for (const sp of present) {
         out[sp].push(scoreHour(sp, {
           hour: h, prevPressure3h: f.hours[i - 3]?.pressure ?? null, prevPressure24h: f.hours[i - 24]?.pressure ?? null,
           sunrise: s.sunrise, sunset: s.sunset, waterTemp: wt, waterTrendPerDay: waterTrend, spot: spotCtx,
           // rules known → their hours; lake without verified rules → no blocking (UI says hours unverified)
           allowed: lakeInfo ? lakeInfo.allowed : region ? () => true : undefined,
           closed: closedFor(sp),
-          extra: personal.factor((sp[0].toUpperCase() + sp.slice(1)) as SpeciesKey, h),
+          extra: personal.factor(SPECIES_TR[sp] as SpeciesKey, h),
         }));
       }
     });

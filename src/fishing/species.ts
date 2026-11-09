@@ -14,7 +14,7 @@ export interface Species {
   rule: string;         // name used in lake rule tables
   latin: string;
   rigs: RigId[];
-  scored?: 'egli' | 'zander' | 'hecht';
+  scored?: import('./rules').SpeciesId;
 }
 
 
@@ -22,21 +22,21 @@ export const SPECIES: Species[] = [
   { id: 'egli', rule: 'Egli', latin: 'Perca fluviatilis', rigs: ['jig', 'dropshot', 'spinner', 'pose'], scored: 'egli' },
   { id: 'hecht', rule: 'Hecht', latin: 'Esox lucius', rigs: ['spinner', 'wobbler', 'jig', 'koederfisch'], scored: 'hecht' },
   { id: 'zander', rule: 'Zander', latin: 'Sander lucioperca', rigs: ['jig', 'dropshot', 'koederfisch'], scored: 'zander' },
-  { id: 'felchen', rule: 'Felchen', latin: 'Coregonus spp.', rigs: ['hegene'] },
-  { id: 'forelle', rule: 'Forelle', latin: 'Salmo trutta', rigs: ['spinner', 'wobbler'] },
+  { id: 'felchen', rule: 'Felchen', latin: 'Coregonus spp.', rigs: ['hegene'], scored: 'felchen' },
+  { id: 'forelle', rule: 'Forelle', latin: 'Salmo trutta', rigs: ['spinner', 'wobbler'], scored: 'forelle' },
   { id: 'seesaibling', rule: 'Seesaibling', latin: 'Salvelinus umbla', rigs: ['hegene', 'spinner'] },
   { id: 'aesche', rule: 'Äsche', latin: 'Thymallus thymallus', rigs: [] },
-  { id: 'truesche', rule: 'Trüsche', latin: 'Lota lota', rigs: ['grund'] },
-  { id: 'rotauge', rule: 'Rotauge', latin: 'Rutilus rutilus', rigs: ['pose', 'grund'] },
+  { id: 'truesche', rule: 'Trüsche', latin: 'Lota lota', rigs: ['grund'], scored: 'truesche' },
+  { id: 'rotauge', rule: 'Rotauge', latin: 'Rutilus rutilus', rigs: ['pose', 'grund'], scored: 'rotauge' },
   { id: 'rotfeder', rule: 'Rotfeder', latin: 'Scardinius erythrophthalmus', rigs: ['pose'] },
   { id: 'brachsmen', rule: 'Brachsmen', latin: 'Abramis brama', rigs: ['grund', 'pose'] },
   { id: 'schleie', rule: 'Schleie', latin: 'Tinca tinca', rigs: ['pose', 'grund'] },
-  { id: 'karpfen', rule: 'Karpfen', latin: 'Cyprinus carpio', rigs: ['grund'] },
-  { id: 'alet', rule: 'Alet', latin: 'Squalius cephalus', rigs: ['pose', 'spinner'] },
+  { id: 'karpfen', rule: 'Karpfen', latin: 'Cyprinus carpio', rigs: ['grund'], scored: 'karpfen' },
+  { id: 'alet', rule: 'Alet', latin: 'Squalius cephalus', rigs: ['pose', 'spinner'], scored: 'alet' },
   { id: 'hasel', rule: 'Hasel', latin: 'Leuciscus leuciscus', rigs: ['pose'] },
   { id: 'laube', rule: 'Laube', latin: 'Alburnus alburnus', rigs: ['pose'] },
   { id: 'kaulbarsch', rule: 'Kaulbarsch', latin: 'Gymnocephalus cernua', rigs: ['dropshot', 'pose'] },
-  { id: 'wels', rule: 'Wels', latin: 'Silurus glanis', rigs: ['koederfisch', 'grund'] },
+  { id: 'wels', rule: 'Wels', latin: 'Silurus glanis', rigs: ['koederfisch', 'grund'], scored: 'wels' },
   { id: 'barbe', rule: 'Barbe', latin: 'Barbus barbus', rigs: ['grund'] },
   { id: 'sonnenbarsch', rule: 'Sonnenbarsch', latin: 'Lepomis gibbosus', rigs: ['pose'] },
 ];
@@ -78,3 +78,14 @@ export function speciesInLake(lakeId: LakeId | null): { list: LakeSpecies[]; ver
 
 export const RIGS: RigId[] = ['jig', 'dropshot', 'carolina', 'texas', 'spinner', 'wobbler', 'pose', 'grund', 'hegene', 'koederfisch'];
 export const speciesForRig = (r: RigId, lake: LakeId | null) => { const { list } = speciesInLake(lake); return (list.length ? list : SPECIES).filter((s) => s.rigs.includes(r)); };
+
+/**
+ * Scored species to show for a lake: verified survey → only species actually caught there; rules-only lakes → species the
+ * rules regulate; no data → perch + pike. Always in the app's standard order (predators first).
+ */
+export function scoredInLake(lakeId: LakeId | null): import('./rules').SpeciesId[] {
+  const ORDER: import('./rules').SpeciesId[] = ['egli', 'zander', 'hecht', 'forelle', 'felchen', 'alet', 'rotauge', 'karpfen', 'wels', 'truesche'];
+  const { list, verified } = speciesInLake(lakeId);
+  const ok = ORDER.filter((sp) => list.some((x) => x.scored === sp && (verified ? x.status === 'caught' : true)));
+  return ok.length ? ok : ['egli', 'hecht'];
+}

@@ -13,18 +13,46 @@ import type { TKey } from '../i18n/tr';
 export interface Factor { key: string; label: TKey; delta: number; detail: TKey; vars?: Record<string, string | number> }
 export interface Score { species: SpeciesId; t: number; score: number; blocked: boolean; factors: Factor[] }
 
-export const SPECIES_TR: Record<SpeciesId, string> = { egli: 'Egli', hecht: 'Hecht', zander: 'Zander' };
-export const ALL_SPECIES: SpeciesId[] = ['egli', 'zander', 'hecht'];
+export const SPECIES_TR: Record<SpeciesId, string> = {
+  egli: 'Egli', hecht: 'Hecht', zander: 'Zander', forelle: 'Forelle', felchen: 'Felchen', alet: 'Alet', rotauge: 'Rotauge', karpfen: 'Karpfen', wels: 'Wels', truesche: 'Trüsche',
+};
+export const ALL_SPECIES: SpeciesId[] = ['egli', 'zander', 'hecht', 'forelle', 'felchen', 'alet', 'rotauge', 'karpfen', 'wels', 'truesche'];
 
-/** General preferred water-temperature bands (°C) for activity — heuristic. */
-export const TEMP_PREF: Record<SpeciesId, [number, number]> = { egli: [10, 22], hecht: [6, 19], zander: [10, 22] };
+/**
+ * General water-temperature bands (°C) in which a species feeds actively — HEURISTIC (common angling knowledge;
+ * cold-water species trout/whitefish/burbot low, carp and wels high). Not measured for any lake.
+ */
+export const TEMP_PREF: Record<SpeciesId, [number, number]> = {
+  egli: [10, 22], hecht: [6, 19], zander: [10, 22], forelle: [6, 16], felchen: [6, 14], alet: [10, 22], rotauge: [10, 22], karpfen: [16, 26], wels: [18, 28], truesche: [2, 10],
+};
 
 /** Seasonal activity by Zurich month (1–12), heuristic. Spawning months are flagged. */
 const SEASON: Record<SpeciesId, { d: number[]; spawn: number[] }> = {
   egli:   { d: [-6, -5, 0, 4, 6, 4, 0, 2, 8, 10, 8, -2], spawn: [4, 5] },
   zander: { d: [-6, -6, -4, -2, -4, 2, 3, 4, 8, 10, 8, 0], spawn: [4, 5, 6] },
   hecht:  { d: [2, 2, -2, -4, 2, 2, -4, -2, 8, 12, 10, 5], spawn: [3, 4] },
+  forelle: { d: [2, 2, 6, 8, 8, 4, 0, -2, 4, 6, 4, 2], spawn: [11, 12] },
+  felchen: { d: [-4, -4, -2, 4, 8, 8, 6, 6, 6, 4, 0, -4], spawn: [12] },
+  alet:    { d: [-4, -4, 0, 4, 4, 4, 8, 8, 6, 4, 0, -4], spawn: [5, 6] },
+  rotauge: { d: [-2, -2, 2, 4, 4, 6, 6, 6, 6, 4, 0, -2], spawn: [4, 5] },
+  karpfen: { d: [-10, -10, -4, 2, 4, 6, 10, 10, 6, 0, -6, -10], spawn: [5, 6] },
+  wels:    { d: [-12, -12, -8, -2, 4, 6, 12, 12, 6, -2, -8, -12], spawn: [6] },
+  truesche: { d: [6, 4, 2, -2, -4, -6, -6, -6, -2, 2, 6, 8], spawn: [1, 2] },
 };
+
+/**
+ * Light (HEURISTIC): twilight bonus, darkness, bright and dull daylight. Sight hunters (perch, pike, trout) lose at night;
+ * zander, wels and burbot are night feeders; whitefish feed by day.
+ */
+const LIGHT: Record<SpeciesId, { tw: number; night: number; bright: number; soft: number }> = {
+  egli: { tw: 12, night: -20, bright: -2, soft: 2 }, hecht: { tw: 12, night: -15, bright: -2, soft: 2 }, zander: { tw: 16, night: 8, bright: -8, soft: 2 },
+  forelle: { tw: 12, night: -12, bright: -6, soft: 3 }, felchen: { tw: 4, night: -25, bright: 0, soft: 2 }, alet: { tw: 10, night: -12, bright: -2, soft: 2 },
+  rotauge: { tw: 8, night: -12, bright: -2, soft: 2 }, karpfen: { tw: 8, night: 4, bright: -4, soft: 2 }, wels: { tw: 10, night: 12, bright: -8, soft: 0 },
+  truesche: { tw: 6, night: 14, bright: -10, soft: 0 },
+};
+/** Seasonal activity delta for a species in a Zurich month (1–12), and whether it spawns then. */
+export const seasonOf = (sp: SpeciesId, month: number) => ({ d: SEASON[sp].d[month - 1]!, spawn: SEASON[sp].spawn.includes(month) });
+const NIGHT_HUNTER = new Set<SpeciesId>(['zander', 'wels', 'truesche', 'karpfen']);
 
 export interface SpotContext {
   maxDepthNear: number | null; // m within casting reach
@@ -115,11 +143,12 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   if (inp.sunrise && inp.sunset) {
     const near = Math.min(Math.abs(h.t - inp.sunrise), Math.abs(h.t - inp.sunset)) / 60000;
     const night = h.t < inp.sunrise - 30 * 60e3 || h.t > inp.sunset + 30 * 60e3;
-    if (near <= 90) add('light', 'fx.light', species === 'zander' ? 16 : 12, 'fd.light.twilight');
-    else if (night) species === 'zander' ? add('light', 'fx.light', 8, 'fd.light.nightZander') : add('light', 'fx.light', species === 'egli' ? -20 : -15, 'fd.light.night');
+    const L = LIGHT[species];
+    if (near <= 90) add('light', 'fx.light', L.tw, 'fd.light.twilight');
+    else if (night) add('light', 'fx.light', L.night, species === 'zander' ? 'fd.light.nightZander' : NIGHT_HUNTER.has(species) ? 'fd.light.nightGood' : 'fd.light.night');
     else {
       const bright = (h.cloud ?? 50) < 30;
-      bright ? add('light', 'fx.light', species === 'zander' ? -8 : -2, 'fd.light.bright') : add('light', 'fx.light', 2, 'fd.light.soft');
+      bright ? add('light', 'fx.light', L.bright, 'fd.light.bright') : add('light', 'fx.light', L.soft, 'fd.light.soft');
     }
   }
 
@@ -161,8 +190,11 @@ export function scoreHour(species: SpeciesId, inp: ScoreInput): Score {
   // Structure: depth reachable from shore
   if (inp.spot) {
     const d = inp.spot.maxDepthNear;
-    if (d == null) add('depth', 'fx.depth', species === 'hecht' ? 2 : -2, 'fd.depth.none');
+    if (d == null) add('depth', 'fx.depth', species === 'hecht' || species === 'karpfen' || species === 'alet' ? 2 : -2, 'fd.depth.none');
     else if (species === 'hecht') add('depth', 'fx.depth', d <= 12 ? 4 : 1, 'fd.depth.pike', { v: n0(d) });
+    // whitefish are fished deep (hegene over 10–30 m): a shallow shore is a real minus
+    else if (species === 'felchen') add('depth', 'fx.depth', d >= 15 ? 6 : d >= 8 ? 0 : -8, 'fd.depth.felchen', { v: n0(d) });
+    else if (species === 'karpfen' || species === 'alet' || species === 'rotauge') add('depth', 'fx.depth', d <= 10 ? 4 : 2, 'fd.depth.shallowOk', { v: n0(d) });
     else add('depth', 'fx.depth', d >= 8 ? 7 : 3, 'fd.depth.drop', { v: n0(d) });
   }
 

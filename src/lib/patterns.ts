@@ -77,8 +77,10 @@ export function matches(p: Pattern, h: HourLike): ('hour' | 'wind' | 'dir')[] {
 }
 
 /** Compact form sent with the notification settings, so the morning message can say "your conditions" (no catches, no places). */
+/** Fish names that have a bite score (same as engine SPECIES_TR values). */
+const SCORED_NAMES = new Set(['Egli', 'Zander', 'Hecht', 'Forelle', 'Felchen', 'Alet', 'Rotauge', 'Karpfen', 'Wels', 'Trüsche']);
 export interface PatPref { sp: string; h: number | null; w: number | null; d: number | null }
 export const patPref = (ps: Pattern[]): PatPref | undefined => {
-  const p = ps.find((x) => (x.species === 'Egli' || x.species === 'Hecht' || x.species === 'Zander') && [x.hour, x.wind, x.dir].filter(Boolean).length >= 2);
+  const p = ps.find((x) => SCORED_NAMES.has(x.species) && [x.hour, x.wind, x.dir].filter(Boolean).length >= 2);
   return p ? { sp: p.species, h: p.hour?.v ?? null, w: p.wind?.v ?? null, d: p.dir?.v ?? null } : undefined;
 };

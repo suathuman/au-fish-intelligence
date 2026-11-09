@@ -37,7 +37,7 @@ export default function Fishing() {
   return (
     <div className="stack">
       {switcher}
-      <div className="seg">{present.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{t(spKey(s))}</button>)}</div>
+      <div className="seg seg-scroll">{present.map((s) => <button key={s} className={s === sp ? 'on' : ''} onClick={() => setSp(s)}>{t(spKey(s))}</button>)}</div>
 
       {days.map((d) => {
         const s = dayScore(d.items.map((b) => b.s));

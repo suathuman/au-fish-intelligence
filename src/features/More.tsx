@@ -19,7 +19,7 @@ import type { VerifyRow } from '../services/verify';
 import { fmtLong } from '../lib/time';
 import { leadBucket } from '../lib/metrics';
 import { pushSupported, isStandalone, currentSub, enablePush, disablePush, savePrefs, testPush, type Prefs } from '../services/push';
-import { spNameKey } from '../components/day';
+import { spNameKey, useLakeSpecies } from '../components/day';
 import { IcCheck } from '../components/icons';
 
 type Sec = 'gunluk' | 'topluluk' | 'ekipman';
@@ -129,11 +129,12 @@ export function Notify() {
   const app = useApp();
   const prof = useProfile();
   const pat = useMemo(() => patPref(patterns(app.catches)), [app.catches]);
-  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng, pat };
+  const present = useLakeSpecies();
+  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng, pat, sps: present };
   const [on, setOn] = useState<boolean | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(() => { try { return JSON.parse(localStorage.getItem('aufish:push-prefs') ?? '') as Prefs; } catch { return { storm: true, daily: true }; } });
   const [msg, setMsg] = useState('');
-  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot, JSON.stringify(pat)]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot, JSON.stringify(pat), present.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const store = (p0: Prefs) => { const p = { ...p0, ...extra }; setPrefs(p); try { localStorage.setItem('aufish:push-prefs', JSON.stringify(p)); } catch { /* ignore */ } savePrefs(p).catch(() => undefined); };
   const errText = (e: unknown) => {
     const m = e instanceof Error ? e.message : String(e);

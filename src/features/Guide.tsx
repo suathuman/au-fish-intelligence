@@ -3,12 +3,13 @@ import { useI18n, DICTS } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { inClosedSeason, type LegalRule } from '../fishing/rules';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
-import { RIGS, speciesForRig, speciesInLake } from '../fishing/species';
+import { speciesForRig, speciesInLake } from '../fishing/species';
 import { PRESENCE } from '../fishing/lakes';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
 import { RigDrawing } from '../components/Rigs';
+import { Knots, RigList, RigNow } from '../components/RigGuide';
 import { IcChevron } from '../components/icons';
 
 /** Angler catch 2024 in kg (Konkordat Zürichsee–Linthkanal–Walensee, Jahresbericht 2024). Felchen = "Felchenartige". */
@@ -21,7 +22,7 @@ export default function Guide() {
   const { t } = useI18n();
   const credits = useFishCredits();
   const app = useApp();
-  const [tab, setTab] = useState<'fish' | 'rigs'>('fish');
+  const [tab, setTab] = useState<'fish' | 'rigs' | 'knots'>('fish');
   const [open, setOpen] = useState<string | null>(null);
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
   const lake = lakeById(lakeId);
@@ -46,12 +47,13 @@ export default function Guide() {
 
   return (
     <div className="pn">
-      <div className="pn-h">
+      <div className="g-bar">
         <div className="seg seg-sm">
           <button className={tab === 'fish' ? 'on' : ''} onClick={() => setTab('fish')}>{t('sg.fish')}</button>
           <button className={tab === 'rigs' ? 'on' : ''} onClick={() => setTab('rigs')}>{t('sg.tackle')}</button>
+          <button className={tab === 'knots' ? 'on' : ''} onClick={() => setTab('knots')}>{t('kn.tab')}</button>
         </div>
-        <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{sorted.map((l) => <option key={l.id} value={l.id}>{l.name}{l.id.startsWith('bodensee') ? ` – ${l.part.split(' ')[0]}` : ''}</option>)}</select>
+        {tab !== 'knots' && <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{sorted.map((l) => <option key={l.id} value={l.id}>{l.name}{l.id.startsWith('bodensee') ? ` – ${l.part.split(' ')[0]}` : ''}</option>)}</select>}
       </div>
 
       {tab === 'fish' && (
@@ -99,24 +101,12 @@ export default function Guide() {
       )}
 
       {tab === 'rigs' && (
-        <ul className="pn-list">
-          {RIGS.map((rg) => {
-            const who = speciesForRig(rg, lakeId);
-            if (!who.length) return null;
-            return (
-              <li key={rg} className={`rig ${open === rg ? 'hl' : ''}`}>
-                <RigDrawing id={rg} />
-                <div className="rig-t">
-                  <b>{t(`rig.${rg}.name` as TKey)}</b>
-                  <p>{t(`rig.${rg}.what` as TKey)}</p>
-                  <p className="muted">{t(`rig.${rg}.use` as TKey)}</p>
-                  <div className="rig-who">{who.map((s) => <span key={s.id} className="chip c-yok"><FishPhoto id={s.id} credits={credits} className="xs" />{t(spNameKey(s.rule))}</span>)}</div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {lakeId === app.lakeInfo?.id && <RigNow onOpen={(rg) => { setOpen(rg); setTimeout(() => document.getElementById(`rig-${rg}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }} />}
+          <RigList open={open} setOpen={setOpen} who={(rg) => speciesForRig(rg, lakeId)} />
+        </>
       )}
+      {tab === 'knots' && <Knots />}
 
       <p className="pn-legend">{t('sg.rulesFrom', { lake: lake.name, stand: lake.stand, path: `${t('tab.fish')} › ${t('mo.rules')}` })}</p>
       <p className="pn-legend">{t('sg.general')} {lakeId === 'zurichsee' ? t('sg.catchSrc') : ''}</p>

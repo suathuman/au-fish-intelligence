@@ -11,13 +11,15 @@ import { getProfile, saveProfile } from '../lib/profile';
 import { checkCode, communityConfig, getMe, pendingRef } from '../services/community';
 import { SignIn } from '../features/Community';
 import type { SpeciesId } from '../fishing/rules';
+import type { TKey } from '../i18n/tr';
+import { ALL_SPECIES, SPECIES_TR } from '../fishing/engine';
 import { setPermit, type Permit } from '../lib/angler';
 
 const KEY = 'aufish:welcomed';
 export const welcomed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
 const done = () => { try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ } };
-const FISH: (SpeciesId | 'all')[] = ['egli', 'hecht', 'zander', 'all'];
-const FISH_KEY = { egli: 'sp.Egli', hecht: 'sp.Hecht', zander: 'sp.Zander', all: 'w.fishAll' } as const;
+const FISH: (SpeciesId | 'all')[] = [...ALL_SPECIES, 'all'];
+const fishKey = (f: SpeciesId | 'all'): TKey => (f === 'all' ? 'w.fishAll' : (`sp.${SPECIES_TR[f]}` as TKey));
 
 /**
  * First run in three short steps — value first, no account, no card:
@@ -98,7 +100,7 @@ export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => vo
           <h2>{t('w.fishT')}</h2>
           <p className="w-lead">{t('w.fishB')}</p>
           <div className="w-fish" role="radiogroup" aria-label={t('w.fishT')}>
-            {FISH.map((f) => <button key={f} role="radio" aria-checked={fish === f} className={fish === f ? 'on' : ''} onClick={() => setFish(f)}>{t(FISH_KEY[f])}</button>)}
+            {FISH.map((f) => <button key={f} role="radio" aria-checked={fish === f} className={fish === f ? 'on' : ''} onClick={() => setFish(f)}>{t(fishKey(f))}</button>)}
           </div>
           {lake?.free.allowed === true && <>
             <p className="w-q">{t('am.permitQ', { lake: lake.name })}</p>

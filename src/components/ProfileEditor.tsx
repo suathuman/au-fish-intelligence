@@ -7,6 +7,10 @@ import { communityConfig, deleteAccount, exportData, getMe, onMe, signOut, updat
 import { SignIn } from '../features/Community';
 
 
+/** Private details are never shown in full on the card (someone may look at the screen): s•••@gmail.com, +41 •• ••• •• 47. */
+export const maskEmail = (e: string) => { const [u, d] = e.split('@'); return d ? `${u!.slice(0, 1)}•••@${d}` : '•••'; };
+export const maskPhone = (ph: string) => { const digits = ph.replace(/\D/g, ''); return digits.length > 4 ? `${ph.trim().startsWith('+') ? '+' + digits.slice(0, 2) + ' ' : ''}•• ••• ${digits.slice(-2)}` : '•••'; };
+
 /** Profile card + editor in Settings. Only the name is needed; everything else is optional. */
 export default function ProfileEditor() {
   const { t } = useI18n();
@@ -54,17 +58,19 @@ export default function ProfileEditor() {
         {p.photo ? <img className="pf-av" src={p.photo} alt="" /> : <div className="pf-av pf-ini" aria-hidden="true">{initials(p.name)}</div>}
         <div className="pf-txt">
           <b>{p.name}</b>
-          {p.email && <span className="small muted">{p.email}</span>}
-          {p.phone && <span className="small muted">{p.phone} · {p.showPhone ? t('pf.phonePublic') : t('pf.phoneHidden')}</span>}
+          {p.email && <span className="small muted">{maskEmail(p.email)}</span>}
+          {p.phone && <span className="small muted">{maskPhone(p.phone)} · {p.showPhone ? t('pf.phonePublic') : t('pf.phoneHidden')}</span>}
           {p.spot && <span className="small muted">{t('cm.spot')}: {p.spot}</span>}
+          <span className="pf-lock small">{acct ? t('pf.privateAcct') : t('pf.localOnly')}</span>
         </div>
         <button className="btn-ghost pf-edit" onClick={open}>{t('pf.edit')}</button>
         {err && <p className="alert alert-dikkat small pf-err">{err}</p>}
+        {!acct && <button className="linkbtn pf-forget" onClick={() => clearProfile()}>{t('pf.forget')}</button>}
         {acct && (
           <div className="pf-acct">
             <span className="small muted">{t('pf.account', { email: acct.email ?? '' })}</span>
             <span className="pf-acct-b">
-              <button className="btn-ghost" onClick={() => signOut()}>{t('pf.signout')}</button>
+              <button className="btn-ghost" onClick={() => { void signOut().then(() => clearProfile()); }}>{t('pf.signout')}</button>
               <button className="btn-ghost" onClick={() => exportData().catch(() => undefined)}>{t('pf.export')}</button>
               {!del ? <button className="btn-ghost pf-del" onClick={() => setDel(true)}>{t('pf.delAccount')}</button>
                 : <button className="btn-ghost pf-del" onClick={() => { deleteAccount().catch(() => undefined); setDel(false); }}>{t('pf.delConfirm')}</button>}

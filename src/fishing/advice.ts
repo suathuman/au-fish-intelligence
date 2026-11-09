@@ -58,6 +58,14 @@ const lightOf = (inp: AdviceInput): Light => {
   return inp.isTwilight || cloudy ? 'low' : 'day';
 };
 
+/** Cyprinids take maize, maggots, bread or boilies rather than worms. */
+const BAIT_FISH = new Set<SpeciesId>(['karpfen', 'rotauge', 'alet']);
+/** Leader per species: steel for pike (teeth), heavy mono/braid for wels and carp, fine line for white fish. */
+const LEADER: Record<SpeciesId, TKey> = {
+  egli: 'adv.l.fluoroE', zander: 'adv.l.fluoroZ', hecht: 'adv.l.steel', forelle: 'adv.l.fluoroE', felchen: 'adv.l.hegene',
+  alet: 'adv.l.fine', rotauge: 'adv.l.fine', karpfen: 'adv.l.carp', wels: 'adv.l.wels', truesche: 'adv.l.mono',
+};
+
 /** Rate one technique for the hour (0–100). */
 export function rate(tech: Technique, inp: AdviceInput): Rated {
   const r: Reason[] = [];
@@ -139,7 +147,7 @@ export function advise(inp: AdviceInput, who: AnglerCtx = {}): Advice | NoAdvice
 
   const light = lightOf(inp);
   let colourKey: TKey = 'adv.c.natural';
-  if (tech.natural) colourKey = tech.natural === 'worm' ? 'adv.c.worm' : 'adv.c.deadbait';
+  if (tech.natural) colourKey = tech.natural === 'deadbait' ? 'adv.c.deadbait' : BAIT_FISH.has(inp.species) ? 'adv.c.bait' : 'adv.c.worm';
   else if (light === 'dark') { colourKey = 'adv.c.dark'; reasons.push({ key: 'adv.r.dark' }); }
   else if (light === 'low' || w > 15) { colourKey = 'adv.c.bright'; reasons.push({ key: 'adv.r.lowlight' }); }
   else reasons.push({ key: 'adv.r.clear' });
@@ -149,7 +157,7 @@ export function advise(inp: AdviceInput, who: AnglerCtx = {}): Advice | NoAdvice
   else if (inp.waterTemp != null && inp.waterTemp < 10) speedKey = 'adv.s.slow';
   else if (inp.waterTemp != null && inp.waterTemp > 18) speedKey = 'adv.s.fast';
 
-  const leaderKey: TKey = inp.species === 'hecht' ? 'adv.l.steel' : inp.species === 'zander' ? 'adv.l.fluoroZ' : 'adv.l.fluoroE';
+  const leaderKey: TKey = LEADER[inp.species];
   const fits = (r: NonNullable<AnglerCtx['rods']>[number]) => r.castMinG != null && r.castMaxG != null && lo >= r.castMinG - 2 && hi <= r.castMaxG + 2;
   const rod = (who.rods ?? []).find(fits) ?? null;
   return { techniqueId: tech.id, techKey: `tech.${tech.id}` as TKey, weightG: [Math.round(lo), Math.round(hi)], colourKey, speedKey, leaderKey, reasons, rodId: rod?.id ?? null, fit: best.fit, natural: tech.natural, ranked, excluded };

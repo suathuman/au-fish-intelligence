@@ -5,7 +5,8 @@ import { zurichParts } from '../lib/time';
  * and Fischereireglement LS 923.12 (Änderung 18.12.2025). Items marked verified:false come from older documents
  * and MUST be checked by the angler before relying on them.
  */
-export type SpeciesId = 'egli' | 'hecht' | 'zander';
+/** Species with an hourly bite score. Beyond the three predators: common shore targets in Swiss lakes. */
+export type SpeciesId = 'egli' | 'hecht' | 'zander' | 'forelle' | 'felchen' | 'alet' | 'rotauge' | 'karpfen' | 'wels' | 'truesche';
 
 export interface LegalRule {
   species: string;

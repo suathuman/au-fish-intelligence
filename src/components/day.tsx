@@ -4,8 +4,8 @@ import { useApp } from '../hooks/useData';
 import { useI18n, type T } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import type { Score } from '../fishing/engine';
-import { SPECIES_TR, ALL_SPECIES } from '../fishing/engine';
-import { speciesInLake } from '../fishing/species';
+import { SPECIES_TR } from '../fishing/engine';
+import { scoredInLake, speciesInLake } from '../fishing/species';
 import type { SpeciesId } from '../fishing/rules';
 import type { MergedHour } from '../services/openmeteo';
 import { weatherKey } from '../services/openmeteo';
@@ -25,11 +25,7 @@ export const spNameKey = (name: string) => `sp.${name}` as TKey;
 export function useLakeSpecies(): SpeciesId[] {
   const app = useApp();
   return useMemo(() => {
-    const id = app.lakeInfo?.id ?? null;
-    const { list, verified } = speciesInLake(id);
-    // verified survey: only species actually caught there; rules-only lakes: species the rules regulate; no data: perch + pike
-    const ok = ALL_SPECIES.filter((sp) => list.some((x) => x.scored === sp && (verified ? x.status === 'caught' : true)));
-    return ok.length ? ok : (['egli', 'hecht'] as SpeciesId[]);
+    return scoredInLake(app.lakeInfo?.id ?? null);
   }, [app.lakeInfo?.id]);
 }
 /** Is the species list for the current lake backed by a survey (Eawag Projet Lac)? */
@@ -41,8 +37,8 @@ export function useBestByHour(species?: SpeciesId): HourBest[] {
   const app = useApp();
   const present = useLakeSpecies();
   const target = species ?? (app.target !== 'all' && present.includes(app.target) ? app.target : undefined);
-  return useMemo(() => app.scores.egli.map((_, i) => {
-    const list = (target ? [target] : present).map((sp) => app.scores[sp][i]);
+  return useMemo(() => (app.scores[target ?? present[0]!] ?? []).map((_, i) => {
+    const list = (target ? [target] : present).map((sp) => app.scores[sp]?.[i]).filter((x): x is Score => !!x);
     const b = list.reduce((a, x) => (x.score > a.score ? x : a));
     return { t: b.t, score: b.score, blocked: list.every((x) => x.blocked), species: b.species, s: b };
   }), [app.scores, target, present]);
