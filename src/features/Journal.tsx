@@ -1,11 +1,12 @@
 import type { Draft } from './Community';
 import { badges, records } from '../lib/badges';
+import { MonthTasks, MyPatterns, ShareCatchImage } from '../components/Personal';
 import type { TKey } from '../i18n/tr';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { Card, fmt } from '../components/ui';
-import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO_CATCH, type Catch } from '../services/journal';
+import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO_CATCH, LURE_COLORS, type Catch } from '../services/journal';
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { dirKey } from '../lib/ratings';
@@ -152,6 +153,8 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
         </p>
       </section>
 
+      <MonthTasks />
+
       {list.length > 0 && (
         <>
           <div className="seg">
@@ -237,7 +240,7 @@ function CatchRow({ c, rod, credits, onOpen }: { c: Catch; rod?: string; credits
       <span className="jr-txt">
         <b>{c.count > 1 ? `${c.count}× ` : ''}{t(spNameKey(c.species))}{size && <em> {size}</em>}</b>
         <span>{fmtTime(c.t)} · {t('q.wind')} {fmt(c.wind, 0)} {t('u.kmh')}{c.windDir != null && (c.wind ?? 0) >= 4 ? ` ${t(dirKey(c.windDir))}` : ''} · {t('q.water')} {fmt(c.waterTemp, 1)}°</span>
-        {(rod || c.technique || c.bait || c.note) && <span className="jr-sub">{[rod, c.technique, c.bait, c.note].filter(Boolean).join(' · ')}</span>}
+        {(rod || c.technique || c.bait || c.color || c.depthM != null || c.note) && <span className="jr-sub">{[rod, c.technique, c.bait, c.color ? t(`col.${c.color}` as TKey) : null, c.depthM != null ? t('jr.depthV', { m: c.depthM }) : null, c.note].filter(Boolean).join(' · ')}</span>}
       </span>
       <IcChevron size={16} className="muted" />
     </button>
@@ -250,6 +253,7 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved, onShare }: { c: Catc
   const [f, setF] = useState({
     species: c.species, count: String(c.count || 1), lengthCm: c.lengthCm != null ? String(c.lengthCm) : '', weightG: c.weightG != null ? String(c.weightG) : '',
     technique: c.technique, bait: c.bait, note: c.note, when: toLocalInput(c.t), rod: c.rod ?? '',
+    color: c.color ?? '', depthM: c.depthM != null ? String(c.depthM) : '',
   });
   const [photo, setPhoto] = useState<Blob | null>(c.photo ?? null);
   const [newRod, setNewRod] = useState<string | null>(null);
@@ -269,7 +273,8 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved, onShare }: { c: Catc
       let rod = f.rod || null;
       if (newRod?.trim()) { const r = addRod(newRod); if (r) { rod = r.id; onRods(); } }
       await putCatch({ ...c, ...wx, t: ts, species: f.species, count: f.species === NO_CATCH ? 0 : Math.max(1, Math.round(num(f.count) ?? 1)), lengthCm: num(f.lengthCm), weightG: num(f.weightG),
-        technique: f.technique.trim(), bait: f.bait.trim(), note: f.note.trim(), rod, photo });
+        technique: f.technique.trim(), bait: f.bait.trim(), note: f.note.trim(), rod, photo,
+        color: f.color || null, depthM: (() => { const d = Number(f.depthM.replace(',', '.')); return f.depthM.trim() && Number.isFinite(d) && d >= 0 && d <= 300 ? d : null; })() });
       navigator.vibrate?.(15);
       onSaved();
     } catch (e) { setErr(t('j.saveFail', { e: e instanceof Error ? e.message : String(e) })); }
@@ -303,11 +308,16 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved, onShare }: { c: Catc
             ) : <input autoFocus placeholder={t('jr.rodName')} value={newRod} onChange={(e) => setNewRod(e.target.value)} />}
           </label>
           <label className="fld"><span>{t('j.technique')}</span><input value={f.technique} onChange={(e) => setF({ ...f, technique: e.target.value })} /></label>
-          <label className="fld"><span>{t('j.bait')}</span><input value={f.bait} onChange={(e) => setF({ ...f, bait: e.target.value })} /></label>
+          <label className="fld"><span>{t('j.bait')}</span><input value={f.bait} placeholder={t('jr.baitPh')} onChange={(e) => setF({ ...f, bait: e.target.value })} /></label>
+          {f.species !== NO_CATCH && <div className="fld"><span>{t('jr.color')}</span>
+            <div className="jr-colors">{LURE_COLORS.map((k) => <button key={k} type="button" className={`col-${k} ${f.color === k ? 'on' : ''}`} onClick={() => setF({ ...f, color: f.color === k ? '' : k })}><i />{t(`col.${k}` as TKey)}</button>)}</div>
+          </div>}
+          {f.species !== NO_CATCH && <label className="fld"><span>{t('jr.depth')}</span><input inputMode="decimal" placeholder={t('jr.depthPh')} value={f.depthM} onChange={(e) => setF({ ...f, depthM: e.target.value })} /></label>}
           <label className="fld"><span>{t('j.note')}</span><input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
           <label className="fld"><span>{t('j.when')}</span><input type="datetime-local" value={f.when} onChange={(e) => setF({ ...f, when: e.target.value })} /></label>
           <p className="small muted">{c.spotName}</p>
           <button className="btn" onClick={save}>{isNew ? t('j.save') : t('jr.save')}</button>
+          {!isNew && c.species !== NO_CATCH && <ShareCatchImage c={c} />}
           {!isNew && c.photo && c.species !== NO_CATCH && onShare && (
             <button className="btn-ghost" onClick={() => onShare({ photo: c.photo!, species: c.species, caughtOn: new Date(c.t).toISOString().slice(0, 10), place: c.spotName, lengthCm: c.lengthCm, cond: Object.fromEntries(Object.entries({ water: c.waterTemp, air: c.airTemp, wind: c.wind, dir: c.windDir, pressure: c.pressure }).filter(([, v]) => typeof v === 'number')) })}>{t('jr.shareCommunity')}</button>
           )}
@@ -339,7 +349,6 @@ export function MyRods({ rods, onChange }: { rods: Rod[]; onChange: () => void }
 /** Personal records, badges and own patterns — only from this phone's Fangbuch. */
 function Achievements({ list }: { list: Catch[] }) {
   const { t } = useI18n();
-  const app = useApp();
   const bs = badges(list);
   const rec = records(list);
   const got = bs.filter((b) => b.got).length;
@@ -366,11 +375,7 @@ function Achievements({ list }: { list: Catch[] }) {
         </ul>
         {!all && bs.length > shownBadges.length && <button className="linkbtn" onClick={() => setAll(true)}>{t('bd.all', { n: bs.length })}</button>}
       </Card>
-      {app.personal.insights.length > 0 && (
-        <Card title={t('bd.patterns')}>
-          {app.personal.insights.map((x) => <p key={x.species} className="small">{t('fi.insight', { species: t(spNameKey(x.species)), wind: x.wind, slot: t(x.slot), n: x.n })}</p>)}
-        </Card>
-      )}
+      <MyPatterns list={list} />
     </>
   );
 }

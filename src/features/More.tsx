@@ -1,5 +1,6 @@
 import { AnglerRow } from '../components/Angler';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { patPref, patterns } from '../lib/patterns';
 import { useApp } from '../hooks/useData';
 import { firstName, useProfile } from '../lib/profile';
 import { useI18n } from '../i18n';
@@ -127,11 +128,12 @@ export function Notify() {
   const { t, lang } = useI18n();
   const app = useApp();
   const prof = useProfile();
-  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng };
+  const pat = useMemo(() => patPref(patterns(app.catches)), [app.catches]);
+  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng, pat };
   const [on, setOn] = useState<boolean | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(() => { try { return JSON.parse(localStorage.getItem('aufish:push-prefs') ?? '') as Prefs; } catch { return { storm: true, daily: true }; } });
   const [msg, setMsg] = useState('');
-  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot, JSON.stringify(pat)]); // eslint-disable-line react-hooks/exhaustive-deps
   const store = (p0: Prefs) => { const p = { ...p0, ...extra }; setPrefs(p); try { localStorage.setItem('aufish:push-prefs', JSON.stringify(p)); } catch { /* ignore */ } savePrefs(p).catch(() => undefined); };
   const errText = (e: unknown) => {
     const m = e instanceof Error ? e.message : String(e);
@@ -143,6 +145,7 @@ export function Notify() {
       {!isStandalone() && <p className="alert alert-dikkat small">{t('n.homescreen')}</p>}
       {!supported && isStandalone() && <p className="muted small">{t('n.unsupported')}</p>}
       <label className="row line"><span>{t('n.storm')}</span><input type="checkbox" checked={prefs.storm} onChange={(e) => store({ ...prefs, storm: e.target.checked })} /></label>
+      <label className="row line"><span>{t('n.morning')}</span><input type="checkbox" checked={prefs.morning !== false} onChange={(e) => store({ ...prefs, morning: e.target.checked })} /></label>
       <label className="row line"><span>{t('n.daily')}</span><input type="checkbox" checked={prefs.daily} onChange={(e) => store({ ...prefs, daily: e.target.checked })} /></label>
       <label className="row line"><span>{t('n.social')}</span><input type="checkbox" checked={prefs.social !== false} onChange={(e) => store({ ...prefs, social: e.target.checked })} /></label>
       <div className="btnrow">

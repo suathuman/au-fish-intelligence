@@ -13,6 +13,8 @@ import { dayScore } from '../fishing/engine';
 import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
 import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey, tempRange, ranges, rangeTxt } from '../components/day';
 import { DepthProfile } from '../components/sheets';
+import LakeTempProfile from '../components/LakeTempProfile';
+import { MonthTasks, TodayForYou } from '../components/Personal';
 import TargetCard from '../components/TargetCard';
 import BiteCard from '../components/BiteCard';
 import { HealthLine } from '../components/Health';
@@ -81,6 +83,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   return (
     <div className="pn">
       <Hello />
+      <TodayForYou />
       <GiftClaim />
       <TrialInvite />
       {danger && (
@@ -186,6 +189,13 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
         <div className="pn-panel"><DepthProfile /></div>
       </details>
+      {app.region?.waterModel?.kind === '3d' && (
+        <details className="pn-sec pn-fold">
+          <summary className="pn-h"><h2>{t('lp.title')}</h2><IcChevron size={16} className="g-chev" /></summary>
+          <div className="pn-panel"><LakeTempProfile /></div>
+        </details>
+      )}
+      <MonthTasks compact />
 
       {sel && (
         <section className="pn-sec">

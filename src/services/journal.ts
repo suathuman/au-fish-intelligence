@@ -24,7 +24,14 @@ export interface Catch {
   rod?: string | null;
   /** set on a 'no catch' session (species NO_CATCH, count 0): hours fished */
   hours?: number | null;
+  /** lure colour (one of LURE_COLORS) */
+  color?: string | null;
+  /** depth the fish bit at, metres */
+  depthM?: number | null;
 }
+
+/** Colour groups anglers actually talk about; keys are stored, labels come from i18n (col.*). */
+export const LURE_COLORS = ['natural', 'white', 'chartreuse', 'orange', 'pink', 'red', 'black', 'motoroil', 'gold', 'silver', 'uv'] as const;
 
 /** A logged session without a fish — kept so the record (and later the learning) also sees blank days. */
 export const NO_CATCH = 'Yok';

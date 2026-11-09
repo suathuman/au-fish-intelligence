@@ -94,7 +94,7 @@ describe('push notifications (Cloudflare)', () => {
   it('subscribes and sends a test message with the first name', async () => {
     expect((await call('push', 'POST', { subscription: sub, prefs: { storm: true, daily: true, lang: 'de', name: 'Suat', spot: 'Halbinsel Au', lat: 47.2476, lng: 8.6464 } })).status).toBe(200);
     expect(await (await call('push?test=1', 'POST', { subscription: sub })).json()).toEqual({ ok: true });
-    expect(got.at(-1)!.body).toBe('Suat, Mitteilungen funktionieren ✓');
+    expect(got.at(-1)!.body).toBe('Hey Suat, klappt! Ab jetzt melde ich mich, wenn es sich lohnt. 🎣');
   });
   it('refuses the hourly job without the secret', async () => {
     expect((await call('push/run', 'POST')).status).toBe(401);
@@ -106,9 +106,9 @@ describe('push notifications (Cloudflare)', () => {
     expect(r.sent).toBe(2);
     const storm = got.find((m) => m.tag === 'storm')!, daily = got.find((m) => m.tag === 'daily')!;
     expect(storm.title).toBe('Halbinsel Au: Sturmwarnung');
-    expect(storm.body).toMatch(/^Suat, Achtung: Gewitter um etwa \d\d:00 Uhr\.$/);
+    expect(storm.body).toMatch(/^Suat, pass bitte auf dich auf: Gewitter um etwa \d\d:00 Uhr\. Lieber rechtzeitig an Land\. 🙏$/);
     expect(daily.title).toBe('Morgen: Halbinsel Au');
-    expect(daily.body).toMatch(/^Suat, morgen am besten gegen \d\d:00 Uhr: (Egli|Zander|Hecht) — .+ \(\d+\)\.$/);
+    expect(daily.body).toMatch(/^Suat, morgen am besten gegen \d\d:00 Uhr: (Egli|Zander|Hecht), .+ \(\d+\)\. Schlaf gut! 🌙$/);
     got.length = 0;
     const r2 = await (await call('push/run', 'POST', undefined, { 'x-cron-secret': 's3cret' })).json() as { sent: number };
     expect(r2.sent).toBe(got.filter((m) => m.tag === 'daily').length); // no second storm message

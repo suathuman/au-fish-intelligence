@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import { getMe, onMe, wallet, type Wallet as W } from '../services/community';
 import { IcShare } from './icons';
 import InviteBoost from './InviteBoost';
+import Stickers from './Stickers';
 
 const chf = (rp: number) => `CHF ${(rp / 100).toFixed(2)}`;
 
@@ -33,6 +34,7 @@ export default function Wallet() {
       <div className="gs-bar"><i style={{ width: `${Math.min(100, (w.availableRp / w.minOrderRp) * 100)}%` }} /></div>
       <p className="small">{toMin > 0 ? t('wl.toOrder', { v: chf(toMin) }) : t('wl.canOrder')}</p>
       {w.friends.length > 0 && <ul className="wal-fr">{w.friends.map((f, i) => <li key={i}><span>{f.name}</span><span className={`chip ${f.status === 'active' ? 'c-iyi' : f.status === 'trial' ? 'c-orta' : 'c-yok'}`}>{t(`wl.st.${f.status}` as never)}</span></li>)}</ul>}
+      <Stickers link={w.link} code={w.code} />
       {msg && <p className="small">{msg}</p>}
       <p className="pn-legend">{t('wl.rules')}</p>
     </section>
