@@ -63,7 +63,7 @@ const SCHEMA = [
 /** Added after launch (ignored when they already exist). */
 const MIGRATIONS = ['ALTER TABLE push_subs ADD COLUMN user_id TEXT', 'ALTER TABLE push_subs ADD COLUMN social INTEGER NOT NULL DEFAULT 1', 'ALTER TABLE push_subs ADD COLUMN last_social INTEGER', 'ALTER TABLE push_subs ADD COLUMN social_day TEXT', 'ALTER TABLE push_subs ADD COLUMN social_n INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE push_subs ADD COLUMN morning INTEGER NOT NULL DEFAULT 1', 'ALTER TABLE push_subs ADD COLUMN last_morn TEXT', 'ALTER TABLE push_subs ADD COLUMN pat TEXT',
-  'ALTER TABLE push_subs ADD COLUMN quiet_day TEXT', 'ALTER TABLE push_subs ADD COLUMN quiet_n INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE push_subs ADD COLUMN sps TEXT'];
+  'ALTER TABLE push_subs ADD COLUMN quiet_day TEXT', 'ALTER TABLE push_subs ADD COLUMN quiet_n INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE push_subs ADD COLUMN sps TEXT', 'ALTER TABLE push_subs ADD COLUMN win TEXT'];
 let ready = false;
 export async function ensurePushSchema(DB: D1) {
   if (ready) return;
@@ -77,6 +77,11 @@ const SPKEY = Object.fromEntries(ALL_SPECIES.map((s) => [s, `sp.${SPECIES_TR[s]}
 /** Species the message may talk about: the ones of the angler's lake (sent by the app), else the three predators. */
 const DEFAULT_SP: SpeciesId[] = ['egli', 'zander', 'hecht'];
 const spsOf = (r: Row): SpeciesId[] => { try { const a = JSON.parse(r.sps ?? 'null') as unknown; return Array.isArray(a) && a.length ? (a as SpeciesId[]) : DEFAULT_SP; } catch { return DEFAULT_SP; } };
+/** preferred time slots (patterns.hourBin 0–4) from "Mein Bisszyt"; null = no preference */
+export const cleanWin = (x: unknown): string | null => { if (!Array.isArray(x)) return null; const a = [...new Set(x.filter((v): v is number => Number.isInteger(v) && v >= 0 && v <= 4))].sort(); return a.length ? JSON.stringify(a) : null; };
+const winOf = (r: Row): number[] => { try { const a = JSON.parse(r.win ?? 'null') as unknown; return Array.isArray(a) ? (a as number[]) : []; } catch { return []; } };
+/** Is the hour inside the angler's slots (always true without a preference)? */
+export const inWin = (r: Row, t: number) => { const w = winOf(r); return !w.length || w.includes(hourBin(zurichParts(t).hour)); };
 export const cleanSps = (x: unknown): string | null => (Array.isArray(x) ? JSON.stringify([...new Set(x.filter((v): v is SpeciesId => typeof v === 'string' && (ALL_SPECIES as string[]).includes(v)))].slice(0, 10)) : null);
 
 async function vapid(DB: D1): Promise<Vapid> {
@@ -91,7 +96,7 @@ export const pushId = async (endpoint: string) => b64u(await crypto.subtle.diges
 const okEndpoint = (e: unknown): e is string => { try { const u = new URL(String(e)); return (u.protocol === 'https:' || (u.protocol === 'http:' && u.hostname === '127.0.0.1')) && String(e).length < 1000; } catch { return false; } };
 const num = (v: unknown, lo: number, hi: number) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
-interface Row { id: string; endpoint: string; p256dh: string; auth: string; lang: string | null; name: string | null; spot: string | null; lat: number | null; lng: number | null; storm: number; daily: number; last_storm: number | null; last_daily: string | null; user_id?: string | null; social?: number; last_social?: number | null; social_day?: string | null; social_n?: number; morning?: number; last_morn?: string | null; pat?: string | null; quiet_day?: string | null; quiet_n?: number; sps?: string | null }
+interface Row { id: string; endpoint: string; p256dh: string; auth: string; lang: string | null; name: string | null; spot: string | null; lat: number | null; lng: number | null; storm: number; daily: number; last_storm: number | null; last_daily: string | null; user_id?: string | null; social?: number; last_social?: number | null; social_day?: string | null; social_n?: number; morning?: number; last_morn?: string | null; pat?: string | null; quiet_day?: string | null; quiet_n?: number; sps?: string | null; win?: string | null }
 const L = (r: Row) => (LANGS.includes(r.lang ?? '') ? r.lang : 'de') as Lang;
 /** With a name: one of a few warm variants (changes per day), else the plain text. */
 const greet = (r: Row, withName: TKey, plain: TKey, p: Record<string, string | number>) => {
@@ -142,7 +147,7 @@ export async function push(req: Request, env: PushEnv, path: string[]): Promise<
       ON CONFLICT(id) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang, name = excluded.name, spot = excluded.spot, lat = excluded.lat, lng = excluded.lng, storm = excluded.storm, daily = excluded.daily, social = excluded.social`)
       .bind(id, s.endpoint, clean(s.keys.p256dh, 200), clean(s.keys.auth, 100), lang, clean(p.name, 40) || null, clean(p.spot, 80) || null,
         num(p.lat, 45.7, 47.9), num(p.lng, 5.9, 10.6), p.storm === false ? 0 : 1, p.daily === false ? 0 : 1, Date.now(), p.social === false ? 0 : 1).run();
-    await DB.prepare('UPDATE push_subs SET morning = ?, pat = ?, sps = ? WHERE id = ?').bind(p.morning === false ? 0 : 1, cleanPat(p.pat), cleanSps(p.sps), id).run();
+    await DB.prepare('UPDATE push_subs SET morning = ?, pat = ?, sps = ?, win = ? WHERE id = ?').bind(p.morning === false ? 0 : 1, cleanPat(p.pat), cleanSps(p.sps), cleanWin(p.win), id).run();
   }
   if (new URL(req.url).searchParams.get('test')) {
     const r = await DB.prepare('SELECT * FROM push_subs WHERE id = ?').bind(id).first<Row>();
@@ -212,7 +217,7 @@ export function cleanPat(x: unknown): string | null {
 export function morningNote(r: Row, all: { t: number; score: number; sp: SpeciesId; wind: number | null; dir: number | null }[]): string | null {
   const lang = L(r);
   const mine = spsOf(r);
-  const hours = all.filter((h) => mine.includes(h.sp));
+  const hours = all.filter((h) => mine.includes(h.sp) && inWin(r, h.t));
   const hh = (t: number) => String(zurichParts(t).hour).padStart(2, '0');
   let pat: Pat | null = null;
   try { pat = r.pat ? (JSON.parse(r.pat) as Pat) : null; } catch { pat = null; }
@@ -321,7 +326,7 @@ async function job(DB: D1, v: Vapid, subject: string, force: string | null) {
         }
       }
       const mineSp = spsOf(r);
-      const b = tomorrowHours.filter((x) => mineSp.includes(x.sp)).reduce<{ t: number; score: number; sp: SpeciesId } | null>((a, x) => (!a || x.score > a.score ? x : a), null);
+      const b = tomorrowHours.filter((x) => mineSp.includes(x.sp) && inWin(r, x.t)).reduce<{ t: number; score: number; sp: SpeciesId } | null>((a, x) => (!a || x.score > a.score ? x : a), null);
       // evening preview only when tomorrow is at least ok — no "tomorrow is weak" message
       if (b && r.daily && (force === 'daily' || (r.last_daily !== local.date && b.score >= 60 && budgetLeft(r, local.date) > 0))) {
         const s = b.score;

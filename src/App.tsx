@@ -1,3 +1,4 @@
+import { getCustom } from './lib/custom';
 import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { DataCtx, useAppDataProvider } from './hooks/useData';
@@ -63,7 +64,7 @@ type Tab = (typeof TABS)[number]['id'];
 function Shell() {
   const { t } = useI18n();
   const age = useAge();
-  const [tab, setTab] = useState<Tab>(() => (sharedPost() || openCommunity ? 'diger' : 'panel')); // a shared catch link or a community notification opens the community
+  const [tab, setTab] = useState<Tab>(() => (sharedPost() || openCommunity ? 'diger' : getCustom().start)); // own start view (Mein Bisszyt) // a shared catch link or a community notification opens the community
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const f = (e: MessageEvent) => { if ((e.data as { type?: string; url?: string })?.type === 'open' && String((e.data as { url?: string }).url).includes('open=community')) { setTab('diger'); activity().catch(() => undefined); } };

@@ -13,6 +13,7 @@ import { sunTimes } from '../lib/sun';
 import { currentHourIndex, fmtTime, zurichParts } from '../lib/time';
 import { RigDrawing } from './Rigs';
 import { spKey, useLakeSpecies } from './day';
+import { useCustom } from '../lib/custom';
 
 const MONTHS = ['mo.1', 'mo.2', 'mo.3', 'mo.4', 'mo.5', 'mo.6', 'mo.7', 'mo.8', 'mo.9', 'mo.10', 'mo.11', 'mo.12'] as const;
 
@@ -24,6 +25,7 @@ export function useRigNow() {
   const app = useApp();
   const present = useLakeSpecies();
   const angler = useAngler();
+  const { kit } = useCustom();
   return useMemo(() => {
     const f = app.forecast.data;
     if (!f) return [];
@@ -40,18 +42,20 @@ export function useRigNow() {
     const isDark = !!(sun.sunrise && sun.sunset && (h.t < sun.sunrise - 30 * 60e3 || h.t > sun.sunset + 30 * 60e3));
     const isTwilight = !!(sun.sunrise && sun.sunset && Math.min(Math.abs(h.t - sun.sunrise), Math.abs(h.t - sun.sunset)) <= 90 * 60e3);
     const lake = app.lakeInfo;
-    const out: { sp: SpeciesId; rig: RigId; tech: string; fit: number; score: number; total: number; t: number; later: boolean }[] = [];
+    const out: { sp: SpeciesId; rig: RigId; tech: string; fit: number; score: number; total: number; t: number; later: boolean; owned: boolean | null }[] = [];
     for (const sp of present) {
       const s = app.scores[sp]?.find((x) => x.t === h.t);
       if (!s || s.blocked) continue;
       const res = advise({ species: sp, hour: h, isDark, isTwilight, depthNear: app.geo?.maxDepthNear ?? null, waterTemp: app.waterTempAt(h.t) },
         { lakeId: lake?.id, freeAllowed: lake?.free.allowed, permit: effectivePermit(lake), methods: angler.methods });
       if ('none' in res) continue;
-      const best = res.ranked[0]!;
-      out.push({ sp, rig: best.tech.rig, tech: best.tech.id, fit: best.fit, score: s.score, total: Math.round(0.5 * s.score + 0.5 * best.fit), t: h.t, later: i !== i0 });
+      // tackle box set: the best method he can tie with what he has; only if he has nothing fitting, the overall best (marked)
+      const own = kit.length ? res.ranked.find((r) => kit.includes(r.tech.rig)) : undefined;
+      const best = own ?? res.ranked[0]!;
+      out.push({ sp, rig: best.tech.rig, tech: best.tech.id, fit: best.fit, score: s.score, total: Math.round(0.5 * s.score + 0.5 * best.fit), t: h.t, later: i !== i0, owned: kit.length ? !!own : null });
     }
     return out.sort((a, b) => b.total - a.total);
-  }, [app.forecast.data, app.scores, app.geo, app.lakeInfo, app.spot, present, angler.methods, app]);
+  }, [app.forecast.data, app.scores, app.geo, app.lakeInfo, app.spot, present, angler.methods, app, kit]);
 }
 
 /** Month strip for one rig: good / ok / quiet season, closed season of the lake marked. */
@@ -95,7 +99,7 @@ export function RigNow({ onOpen }: { onOpen: (r: RigId) => void }) {
             <button onClick={() => onOpen(x.rig)}>
               <span className="rg-rank">{i + 1}</span>
               <RigDrawing id={x.rig} />
-              <span className="rg-txt"><b>{t(`tech.${x.tech}` as TKey)}</b><span>{t(spKey(x.sp))} · {t('rg.why', { score: x.score, fit: x.fit })}</span></span>
+              <span className="rg-txt"><b>{t(`tech.${x.tech}` as TKey)}</b><span>{t(spKey(x.sp))} · {t('rg.why', { score: x.score, fit: x.fit })}</span>{x.owned != null && <span className={x.owned ? 'rg-kit' : 'rg-kit no'}>{t(x.owned ? 'cu.inKit' : 'cu.notInKit')}</span>}</span>
               <span className={`chip ${x.total >= 70 ? 'c-iyi' : x.total >= 55 ? 'c-orta' : 'c-kotu'}`}>{x.total}</span>
             </button>
           </li>
@@ -109,6 +113,7 @@ export function RigNow({ onOpen }: { onOpen: (r: RigId) => void }) {
 export function RigList({ open, setOpen, who }: { open: string | null; setOpen: (r: RigId) => void; who: (r: RigId) => { id: string; rule: string; scored?: SpeciesId }[] }) {
   const { t } = useI18n();
   const present = useLakeSpecies();
+  const { kit } = useCustom();
   return (
     <ul className="pn-list">
       {RIGS.map((rg) => {
@@ -119,7 +124,7 @@ export function RigList({ open, setOpen, who }: { open: string | null; setOpen: 
           <li key={rg} id={`rig-${rg}`} className={`rig ${open === rg ? 'hl' : ''}`} onClick={() => setOpen(rg)}>
             <RigDrawing id={rg} />
             <div className="rig-t">
-              <b>{t(`rig.${rg}.name` as TKey)}</b>
+              <b>{t(`rig.${rg}.name` as TKey)}</b>{kit.includes(rg) && <span className="rg-kit"> {t('cu.inKit')}</span>}
               <p>{t(`rig.${rg}.what` as TKey)}</p>
               <p className="rig-parts"><span>{t('rg.parts')}</span> {t(`rig.${rg}.parts` as TKey)}</p>
               <p className="muted">{t(`rig.${rg}.use` as TKey)}</p>

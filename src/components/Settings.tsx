@@ -7,6 +7,7 @@ import { IcChevron, IcClose } from './icons';
 import { Guide, Notify, Reliability, Sources } from '../features/More';
 import ProfileEditor from './ProfileEditor';
 import Plans from './Plans';
+import Customize from './Customize';
 import ShareApp from './ShareApp';
 import Wallet from './Wallet';
 import AdminOrders from './AdminOrders';
@@ -17,8 +18,9 @@ import SwissBadge from './SwissBadge';
 import { AnglerRow } from './Angler';
 import { communityConfig } from '../services/community';
 
-type Part = 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
+type Part = 'custom' | 'pro' | 'guide' | 'notify' | 'reliability' | 'sources';
 const PARTS: { id: Part; key: TKey }[] = [
+  { id: 'custom', key: 'cu.row' },
   { id: 'pro', key: 'pro.row' },
   { id: 'guide', key: 'mo.guide' }, { id: 'notify', key: 'mo.notify' }, { id: 'reliability', key: 'mo.reliability' }, { id: 'sources', key: 'mo.sources' },
 ];
@@ -63,6 +65,7 @@ export default function Settings({ onClose }: { onClose: () => void }) {
                 </button>
                 {open === p.id && (
                   <div className="set-body">
+                    {p.id === 'custom' && <Customize />}
                     {p.id === 'pro' && <Plans />}
                     {p.id === 'guide' && <Guide />}
                     {p.id === 'notify' && <Notify />}

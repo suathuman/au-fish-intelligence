@@ -657,3 +657,27 @@ body{background:var(--bg)}
 .m-jump::-webkit-scrollbar{display:none}
 .m-jump span{font-size:12.5px;color:var(--mut);flex:none}
 .m-jump .chip{flex:none;white-space:nowrap;border:0;font:inherit;font-size:13px;padding:7px 12px;cursor:pointer;min-height:36px}
+
+/* Mein Bisszyt (personalisation) */
+.cu{display:grid;gap:16px}
+.cu-sec{display:grid;gap:8px}.cu-sec h3{margin:0;font-size:15.5px}.cu-sec p{margin:0}
+.cu-blocks{list-style:none;margin:0;padding:0;background:var(--surf);border-radius:16px;overflow:hidden}
+.cu-blocks li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;min-height:48px}
+.cu-blocks li+li{border-top:1px solid var(--line)}
+.cu-blocks li.off .cu-chk span{color:var(--mut);text-decoration:line-through}
+.cu-chk{display:flex;align-items:center;gap:10px;font-size:14px;flex:1;cursor:pointer}
+.cu-chk input{width:20px;height:20px;accent-color:var(--acc)}
+.cu-mv{display:flex;gap:4px}.cu-mv .icon-btn{width:40px;height:40px}.cu-mv .icon-btn:disabled{opacity:.3}
+.cu-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cu-chips .chip{border:1px solid var(--line);background:var(--surf);color:var(--fg2);font:inherit;font-size:13.5px;padding:8px 12px;border-radius:999px;cursor:pointer;min-height:40px}
+.cu-chips .chip.on{background:var(--acc);color:#04121c;border-color:transparent;font-weight:600}
+.cu-kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cu-kit button{display:grid;gap:4px;justify-items:center;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px 6px;color:var(--fg2);font:inherit;font-size:12.5px;cursor:pointer}
+.cu-kit button .rig-svg{max-width:80px}
+.cu-kit button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--fg)}
+.cu-kit button.on span::before{content:'✓ ';color:var(--good)}
+.cu-start{width:100%}.cu-start button{flex:1;padding:8px 4px;font-size:13px}
+.pn-win{margin:6px 0 0;font-size:13.5px;font-weight:600}
+.pn-bd{font-size:13px;color:var(--ok);font-weight:600}
+.cu-link{align-self:center}
+.rg-kit{font-size:11.5px;color:var(--good);font-weight:600}.rg-kit.no{color:var(--mut);font-weight:500}

@@ -1,3 +1,5 @@
+import { useCustom } from '../lib/custom';
+import { useAngler } from '../lib/angler';
 import { AnglerRow } from '../components/Angler';
 import { useEffect, useMemo, useState } from 'react';
 import { patPref, patterns } from '../lib/patterns';
@@ -130,11 +132,15 @@ export function Notify() {
   const prof = useProfile();
   const pat = useMemo(() => patPref(patterns(app.catches)), [app.catches]);
   const present = useLakeSpecies();
-  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng, pat, sps: present };
+  const { win } = useCustom();
+  const angler = useAngler();
+  // his favourite fish (if chosen and present here) first; otherwise all fish of this lake
+  const fav = present.filter((sp) => angler.targets.includes(SPECIES_TR[sp]));
+  const extra = { lang, name: firstName(prof) || undefined, spot: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng, pat, sps: fav.length ? fav : present, win };
   const [on, setOn] = useState<boolean | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(() => { try { return JSON.parse(localStorage.getItem('aufish:push-prefs') ?? '') as Prefs; } catch { return { storm: true, daily: true }; } });
   const [msg, setMsg] = useState('');
-  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot, JSON.stringify(pat), present.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { currentSub().then((s) => { setOn(!!s); if (s) savePrefs({ ...prefs, ...extra }).catch(() => undefined); }).catch(() => setOn(false)); }, [lang, extra.name, extra.spot, JSON.stringify(pat), present.join(), win.join(), fav.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const store = (p0: Prefs) => { const p = { ...p0, ...extra }; setPrefs(p); try { localStorage.setItem('aufish:push-prefs', JSON.stringify(p)); } catch { /* ignore */ } savePrefs(p).catch(() => undefined); };
   const errText = (e: unknown) => {
     const m = e instanceof Error ? e.message : String(e);

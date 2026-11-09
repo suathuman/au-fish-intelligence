@@ -1,6 +1,9 @@
 import { weatherKey } from '../services/openmeteo';
 import { WxIcon, blockCode, isNight, kindOf } from '../components/WxIcon';
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { inWindow, markSeen, useCustom, type BlockId } from '../lib/custom';
+import Customize from '../components/Customize';
+import { badges } from '../lib/badges';
 import { useApp, FORECAST_DAYS } from '../hooks/useData';
 import { dismissProfileAsk, firstName, shouldAskProfile, useProfile } from '../lib/profile';
 import { useI18n } from '../i18n';
@@ -39,6 +42,7 @@ const avgCloud = (hs: MergedHour[]) => { const c = hs.map((h) => h.cloud).filter
 export default function Dashboard({ goFish }: { goFish: () => void }) {
   const app = useApp();
   const { t } = useI18n();
+  const custom = useCustom();
   const age = useAge();
   const dayName = useDayName();
   const f = app.forecast.data;
@@ -80,10 +84,60 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
   const nowGust = isToday && o ? (o.windGust == null && gust1h == null ? null : Math.max(o.windGust ?? 0, gust1h ?? 0)) : wx.gMax;
   const water = app.waterTempAt(isToday ? Date.now() : Date.parse((sel?.date ?? '') + 'T12:00:00Z'));
 
+  const blocks: Record<BlockId, ReactNode> = {
+    today: null,
+    target: <>{sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}</>,
+    bite: <>{f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} species={tgt} />}</>,
+    depth: <details className="pn-sec pn-fold" open data-tour="depth">
+        <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
+        <div className="pn-panel"><DepthProfile /></div>
+      </details>,
+    temp: <>{app.region?.waterModel?.kind === '3d' && (
+        <details className="pn-sec pn-fold">
+          <summary className="pn-h"><h2>{t('lp.title')}</h2><IcChevron size={16} className="g-chev" /></summary>
+          <div className="pn-panel"><LakeTempProfile /></div>
+        </details>
+      )}</>,
+    tasks: <MonthTasks compact />,
+    hourly: <>{sel && (
+        <section className="pn-sec">
+          <div className="pn-h"><h2>{t('d.hourly')}</h2><button className="pn-link" onClick={goFish}>{t('d.bySpecies')}<IcChevron size={14} /></button></div>
+          <ul className="pn-list">
+            {daySlots(sel.date, selHours, sel.items).map((s) => {
+              const w = slotWeather(s.hours);
+              const past = s.hours.every((h) => h.t + 3600e3 < Date.now());
+              const ok = s.best.filter((b) => !b.blocked);
+              const tp = ok.length ? ok.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+              const lvl = past || !tp ? 'yok' : scoreLevel(tp.score, false);
+              return (
+                <li key={s.id}>
+                  <button className={`pn-row has-wx ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
+                    <span className={`dot l-${lvl}`} />
+                    <WxIcon code={w.code} night={s.hours.length > 0 && s.hours.every((h) => isNight(h.t + 1800e3, app.spot.lat, app.spot.lng))} size={30} title={t(w.sky)} />
+                    <span className="pn-row-main">
+                      <b>{t(s.key)}</b>
+                      <span>{s.range}{tp && !past ? `, ${t('slot.bestAt', { species: t(spKey(tp.species)), time: fmtTime(tp.t) })}` : ''}</span>
+                      <span className="wxline">{t(w.sky)}, {tempRange(w)}, {t('q.cloud', { v: fmt(avgCloud(s.hours), 0) })}</span>
+                    </span>
+                    <span className="pn-row-wx">
+                      <span className={`t-${rateWind(w.wAvg).level}`}><WindArrow dir={w.dir} size={13} />{w.wMax?.toFixed(0)}</span>
+                      <span className={`t-${rateRain(w.maxRain).level}`}>{w.prob != null ? `${w.prob.toFixed(0)}%` : '—'}</span>
+                    </span>
+                    <span className={`pn-badge b-${lvl}`}>{past ? t('slot.past') : tp ? tp.score : '—'}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}</>,
+    spots: <PotentialSpots hour={(top ? f?.hours.find((h) => h.t === top.t) : null) ?? f?.hours[app.hourIdx] ?? null} species={top?.species ?? present[0] ?? 'egli'} />,
+  };
+
   return (
     <div className="pn">
       <Hello />
-      <TodayForYou />
+      {!custom.hidden.includes('today') && <TodayForYou />}
       <GiftClaim />
       <TrialInvite />
       {danger && (
@@ -139,6 +193,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
                 <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ds.score}</span></>}
           </div>
           <p className="pn-sum">{daySummary(t, sel.items, selHours)}{top ? `. ${t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}` : ''}</p>
+          <WindowLine items={sel.items} top={top} />
 
           {top && (() => {
             const pos = top.s.factors.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
@@ -181,56 +236,9 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         </section>
       )}
 
-      {sel && app.region?.lake && <TargetCard date={sel.date} target={tgt} onPick={(sp) => app.setTarget(sp)} />}
-
-      {f && sel && <BiteCard t0={isToday ? f.times[currentHourIndex(f.times)] : (top?.t ?? sel.items[0].t)} species={tgt} />}
       {sel && <TargetRules t0={isToday ? Date.now() : sel.items[0].t} compact />}
-      <details className="pn-sec pn-fold" open data-tour="depth">
-        <summary className="pn-h"><h2>{t('d.depth')}</h2><IcChevron size={16} className="g-chev" /></summary>
-        <div className="pn-panel"><DepthProfile /></div>
-      </details>
-      {app.region?.waterModel?.kind === '3d' && (
-        <details className="pn-sec pn-fold">
-          <summary className="pn-h"><h2>{t('lp.title')}</h2><IcChevron size={16} className="g-chev" /></summary>
-          <div className="pn-panel"><LakeTempProfile /></div>
-        </details>
-      )}
-      <MonthTasks compact />
-
-      {sel && (
-        <section className="pn-sec">
-          <div className="pn-h"><h2>{t('d.hourly')}</h2><button className="pn-link" onClick={goFish}>{t('d.bySpecies')}<IcChevron size={14} /></button></div>
-          <ul className="pn-list">
-            {daySlots(sel.date, selHours, sel.items).map((s) => {
-              const w = slotWeather(s.hours);
-              const past = s.hours.every((h) => h.t + 3600e3 < Date.now());
-              const ok = s.best.filter((b) => !b.blocked);
-              const tp = ok.length ? ok.reduce((a, b) => (b.score > a.score ? b : a)) : null;
-              const lvl = past || !tp ? 'yok' : scoreLevel(tp.score, false);
-              return (
-                <li key={s.id}>
-                  <button className={`pn-row has-wx ${past ? 'past' : ''}`} onClick={() => tp && app.setSelT(tp.t)} disabled={!tp}>
-                    <span className={`dot l-${lvl}`} />
-                    <WxIcon code={w.code} night={s.hours.length > 0 && s.hours.every((h) => isNight(h.t + 1800e3, app.spot.lat, app.spot.lng))} size={30} title={t(w.sky)} />
-                    <span className="pn-row-main">
-                      <b>{t(s.key)}</b>
-                      <span>{s.range}{tp && !past ? `, ${t('slot.bestAt', { species: t(spKey(tp.species)), time: fmtTime(tp.t) })}` : ''}</span>
-                      <span className="wxline">{t(w.sky)}, {tempRange(w)}, {t('q.cloud', { v: fmt(avgCloud(s.hours), 0) })}</span>
-                    </span>
-                    <span className="pn-row-wx">
-                      <span className={`t-${rateWind(w.wAvg).level}`}><WindArrow dir={w.dir} size={13} />{w.wMax?.toFixed(0)}</span>
-                      <span className={`t-${rateRain(w.maxRain).level}`}>{w.prob != null ? `${w.prob.toFixed(0)}%` : '—'}</span>
-                    </span>
-                    <span className={`pn-badge b-${lvl}`}>{past ? t('slot.past') : tp ? tp.score : '—'}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      <PotentialSpots hour={(top ? f?.hours.find((h) => h.t === top.t) : null) ?? f?.hours[app.hourIdx] ?? null} species={top?.species ?? present[0] ?? 'egli'} />
+      {custom.order.filter((id) => !custom.hidden.includes(id) && id !== 'today').map((id) => <Fragment key={id}>{blocks[id]}</Fragment>)}
+      <CustomizeHint />
 
 
       <details className="pn-src">
@@ -254,7 +262,8 @@ function Hello() {
   const [ask, setAsk] = useState(() => shouldAskProfile());
   const h = zurichParts(Date.now()).hour;
   const k = h >= 5 && h < 11 ? 'gr.m' : h >= 11 && h < 17 ? 'gr.d' : h >= 17 && h < 22 ? 'gr.e' : 'gr.n';
-  const hello = p?.name ? <p className="pn-hello">{t(k, { name: firstName(p) })}</p> : null;
+  const bd = useShownBadge();
+  const hello = p?.name ? <p className="pn-hello">{t(k, { name: firstName(p) })}{bd && <span className="pn-bd"> ★ {t(`bd.${bd}` as TKey)}</span>}</p> : null;
   if (!ask) return hello;
   return (<>{hello}
     <div className="pn-ask">
@@ -265,4 +274,50 @@ function Hello() {
       </div>
     </div></>
   );
+}
+
+/** "In deinen Zeiten": the best hour inside the angler's own time slots (Mein Bisszyt), when he set some. */
+function WindowLine({ items, top }: { items: { t: number; score: number; species: import('../fishing/rules').SpeciesId; blocked: boolean }[]; top: { t: number } | null }) {
+  const { t } = useI18n();
+  const { win } = useCustom();
+  if (!win.length || !top) return null;
+  if (inWindow(win, zurichParts(top.t).hour)) return <p className="pn-win">✓ {t('cu.inWinYes')}</p>;
+  const b = items.filter((x) => !x.blocked && x.t + 3600e3 > Date.now() && inWindow(win, zurichParts(x.t).hour)).sort((a, c) => c.score - a.score)[0];
+  return <p className="pn-win">{b ? t('cu.inWin', { time: fmtTime(b.t), species: t(spKey(b.species)), score: b.score }) : t('cu.inWinNone')}</p>;
+}
+
+/** Gentle, one-time invitation to shape the panel; afterwards a small link stays at the end. */
+function CustomizeHint() {
+  const { t } = useI18n();
+  const c = useCustom();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {!c.seen ? (
+        <div className="pn-ask cu-hint">
+          <div><b>{t('cu.hintT')}</b><p className="small">{t('cu.hintB')}</p></div>
+          <div className="pn-ask-b">
+            <button className="btn" onClick={() => setOpen(true)}>{t('cu.open')}</button>
+            <button className="btn-ghost" onClick={markSeen}>{t('pf.later')}</button>
+          </div>
+        </div>
+      ) : <button className="pn-link cu-link" onClick={() => setOpen(true)}>{t('cu.open')}</button>}
+      {open && (
+        <div className="sheet-bg" onClick={() => { markSeen(); setOpen(false); }}>
+          <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t('cu.row')}>
+            <div className="grab" />
+            <div className="row"><h2>{t('cu.row')}</h2><button className="icon-btn" onClick={() => { markSeen(); setOpen(false); }} aria-label={t('h.close')}>✕</button></div>
+            <Customize />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The earned badge the angler chose to show next to his name (only one that is really earned). */
+function useShownBadge() {
+  const app = useApp();
+  const { badge } = useCustom();
+  return badge && badges(app.catches).some((b) => b.id === badge && b.got) ? badge : null;
 }
