@@ -94,14 +94,14 @@ def lakes():
         g = shape(f['geometry'])
         # area from the attribute, or (when it is missing) from the geometry (deg² → km² at ~46.8° N)
         km2 = a.get('seeflaeche_km2')
-        if km2 is None:
+        if not km2:  # missing or 0 (VECTOR25 'Untersee' carries 0.0)
             km2 = g.area * 111.32 * 111.32 * 0.684
         if not gkz or km2 < 0.1:
             continue
         if gkz in by_gkz:  # some lakes are split into several features (e.g. Zugersee) — union them
             by_gkz[gkz]['geom'] = by_gkz[gkz]['geom'].union(g)
             continue
-        by_gkz[gkz] = {'gkz': gkz, 'name': a.get('name'), 'km2': a.get('seeflaeche_km2'), 'maxDepth': a.get('tiefe_see_m'),
+        by_gkz[gkz] = {'gkz': gkz, 'name': a.get('name'), 'km2': round(km2, 2), 'maxDepth': a.get('tiefe_see_m') or None,
                        'alt': a.get('hoehenlage_muem') or None, 'regulated': a.get('reguliert') == 1, 'type': a.get('seetyp'), 'geom': g}
     index = []
     for gkz, L in by_gkz.items():

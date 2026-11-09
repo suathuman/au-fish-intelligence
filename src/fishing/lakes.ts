@@ -68,7 +68,10 @@ function build(d: DbLake, lat: number, lng: number): Lake {
 export const LAKES: Lake[] = LAKES_DB.map((d) => build(d, 47, 8.3));
 export const lakeById = (id: LakeId) => LAKES.find((l) => l.id === id) ?? LAKES[0];
 
-function byGkz(gkz: number, _lat: number, lng: number): DbLake | null {
+/** VECTOR25 carries the Untersee as its own feature (gkz 10014); the rules list it under the Bodensee (9326). */
+const GKZ_ALIAS: Record<number, number> = { 10014: 9326 };
+function byGkz(gkz0: number, _lat: number, lng: number): DbLake | null {
+  const gkz = GKZ_ALIAS[gkz0] ?? gkz0;
   return LAKES_DB.find((d) => d.gkz.includes(gkz) && (!d.pos || ((d.pos.lngMin == null || lng >= d.pos.lngMin) && (d.pos.lngMax == null || lng < d.pos.lngMax)))) ?? null;
 }
 

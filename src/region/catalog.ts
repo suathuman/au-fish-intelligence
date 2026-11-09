@@ -43,6 +43,7 @@ export const CATALOG: Record<number, LakeCatalog> = {
   9276: { simstrat: 'gruyere' },
   9711: { simstrat: 'maggiore', levelWater: 'Lago Maggiore' },
   9326: { simstrat: (_la, lng) => (lng < 9.13 ? 'lowerconstance' : 'upperconstance'), levelWater: 'Bodensee' },
+  10014: { simstrat: 'lowerconstance', levelWater: 'Bodensee' }, // Untersee (own VECTOR25 feature)
   9022: { simstrat: 'pfaffikon', levelWater: 'Pfäffikersee' },
   9249: { simstrat: 'klontalersee' },
   9226: { simstrat: 'lauerz', levelWater: 'Lauerzersee' },
@@ -76,7 +77,7 @@ export function levelStationFor(gkz: number, lat: number, lng: number): LevelSta
   if (!w) return null;
   let list = LEVEL_STATIONS.filter((s) => s.water === w || s.water.startsWith(w + ','));
   // Bodensee: Obersee and Untersee have different levels — same split as the rules (Untersee/Seerhein west of 9.13° E)
-  if (gkz === 9326) list = list.filter((s) => s.water === (lng < 9.13 ? 'Bodensee, Untersee' : 'Bodensee, Obersee'));
+  if (gkz === 9326 || gkz === 10014) list = list.filter((s) => s.water === (lng < 9.13 ? 'Bodensee, Untersee' : 'Bodensee, Obersee'));
   const d = (s: LevelStation) => (s.lat - lat) ** 2 + ((s.lng - lng) * Math.cos((lat * Math.PI) / 180)) ** 2;
   return list.sort((a, b) => d(a) - d(b))[0] ?? null;
 }

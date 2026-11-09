@@ -85,3 +85,13 @@ describe('geometry edge cases (audit 2026-11-04)', () => {
     expect(g.fetchFor(225)).toBeLessThan(500);
   });
 });
+
+describe('Bodensee-Untersee (own VECTOR25 feature)', () => {
+  it('Untersee gkz 10014 gets the Untersee rules, model and level', async () => {
+    const { rulesForRegion } = await import('../src/fishing/lakes');
+    expect(rulesForRegion({ lake: { gkz: 10014 } }, 47.668, 8.985)?.id).toBe('bodensee-untersee');
+    expect(rulesForRegion({ lake: { gkz: 9326 } }, 47.566, 9.38)?.id).toBe('bodensee-obersee');
+    expect(simstratKey(10014, 47.668, 8.985)).toBe('lowerconstance');
+    expect(levelStationFor(10014, 47.668, 8.985)?.id).toBe('2043');
+  });
+});
