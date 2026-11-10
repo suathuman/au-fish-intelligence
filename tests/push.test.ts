@@ -113,7 +113,7 @@ describe('push notifications (Cloudflare)', () => {
     expect(daily.body).toMatch(/\d\d:00 Uhr:? (Egli|Zander|Hecht),? .+ \(\d+\)/);
     got.length = 0;
     const r2 = await (await call('push/run', 'POST', undefined, { 'x-cron-secret': 's3cret' })).json() as { sent: number };
-    expect(r2.sent).toBe(got.filter((m) => m.tag === 'daily').length); // no second storm message
+    expect(r2.sent).toBe(got.length); // whatever is due at this hour (e.g. the morning note), but no second storm message
     expect(got.some((m) => m.tag === 'storm')).toBe(false);
   });
   it('hourly job also accepts the GitHub OIDC token', async () => {

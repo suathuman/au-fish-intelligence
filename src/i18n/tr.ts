@@ -820,6 +820,7 @@ export const tr = {
   'rg.season': "Yılın hangi zamanı (burada, senin gölünde)",
   'rg.seasonAria': "Aylara göre sezon",
   'rg.nowT': "Şu an sende en iyisi ({time})",
+  'rg.notHere': "Bu gölde tipik hedef balığı yok – başka sular için.",
   'rg.nextT': "Saat {time} itibarıyla senin için en iyisi",
   'rg.why': "Isırma endeksi {score}, yöntem uyumu {fit}",
   'rg.nowNone': "Şu an hiçbir yöntem uymuyor: av yasağı, gece yasağı veya fırtına.",

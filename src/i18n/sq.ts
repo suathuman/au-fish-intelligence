@@ -808,6 +808,7 @@ export const sq: Record<TKey, string> = {
   'rg.season': "Kur gjatë vitit (këtu, në liqenin tënd)",
   'rg.seasonAria': "Sezoni sipas muajve",
   'rg.nowT': "Më e mira për ty tani ({time})",
+  'rg.notHere': "Në këtë liqen pa peshk tipik të synuar – për ujëra të tjera.",
   'rg.nextT': "Më e mira për ty nga ora {time}",
   'rg.why': "Indeksi i kafshimit {score}, metoda përshtatet {fit}",
   'rg.nowNone': "Tani nuk përshtatet asnjë metodë: sezon i mbyllur, ndalim nate ose stuhi.",

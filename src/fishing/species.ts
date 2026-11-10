@@ -1,3 +1,4 @@
+import { TECHNIQUES } from './tackle';
 import { PRESENCE, lakeById, LAKES, type LakeId } from './lakes';
 
 /**
@@ -77,7 +78,9 @@ export function speciesInLake(lakeId: LakeId | null): { list: LakeSpecies[]; ver
 }
 
 export const RIGS: RigId[] = ['jig', 'dropshot', 'carolina', 'texas', 'spinner', 'wobbler', 'pose', 'grund', 'hegene', 'koederfisch'];
-export const speciesForRig = (r: RigId, lake: LakeId | null) => { const { list } = speciesInLake(lake); return (list.length ? list : SPECIES).filter((s) => s.rigs.includes(r)); };
+/** Rigs of a species: its list here plus every rig its scored techniques use (tackle.ts), so both views agree. */
+const rigsOf = (s: Species) => (s.scored ? [...new Set([...s.rigs, ...TECHNIQUES.filter((x) => x.species.includes(s.scored!)).map((x) => x.rig)])] : s.rigs);
+export const speciesForRig = (r: RigId, lake: LakeId | null) => { const { list } = speciesInLake(lake); return (list.length ? list : SPECIES).filter((s) => rigsOf(s).includes(r)); };
 
 /**
  * Scored species to show for a lake: verified survey → only species actually caught there; rules-only lakes → species the

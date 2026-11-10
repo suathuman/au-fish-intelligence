@@ -20,19 +20,23 @@ export default function Fishing() {
   const [pick, setSp] = useState<SpeciesId>('egli');
   // only species documented for this lake; fall back to the first one when the lake changes
   const sp: SpeciesId = present.includes(pick) ? pick : present[0] ?? 'egli';
-  const [view, setView] = useState<'days' | 'guide' | 'rules'>('days');
+  const [view, setView] = useState<'days' | 'rigs' | 'knots' | 'guide' | 'rules'>('days');
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, FORECAST_DAYS), [list]);
   const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
 
   const switcher = (
-    <div className="seg seg-top">
+    <div className="seg seg-top seg-scroll">
       <button className={view === 'days' ? 'on' : ''} onClick={() => setView('days')}>{t('fi.tabHours')}</button>
-      <button className={view === 'guide' ? 'on' : ''} onClick={() => setView('guide')}>{t('tab.guide')}</button>
+      <button className={view === 'rigs' ? 'on' : ''} onClick={() => setView('rigs')}>{t('sg.tackle')}</button>
+      <button className={view === 'knots' ? 'on' : ''} onClick={() => setView('knots')}>{t('kn.tab')}</button>
+      <button className={view === 'guide' ? 'on' : ''} onClick={() => setView('guide')}>{t('sg.fish')}</button>
       <button className={view === 'rules' ? 'on' : ''} onClick={() => setView('rules')}>{t('mo.rules')}</button>
     </div>
   );
-  if (view === 'guide') return <div className="stack">{switcher}<Guide /></div>;
+  if (view === 'guide') return <div className="stack">{switcher}<Guide only="fish" /></div>;
+  if (view === 'rigs') return <div className="stack">{switcher}<Guide only="rigs" /></div>;
+  if (view === 'knots') return <div className="stack">{switcher}<Guide only="knots" /></div>;
   if (view === 'rules') return <div className="stack">{switcher}<Rules /></div>;
   return (
     <div className="stack">

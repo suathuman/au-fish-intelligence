@@ -808,6 +808,7 @@ export const it: Record<TKey, string> = {
   'rg.season': "Quando nell’anno (qui, al tuo lago)",
   'rg.seasonAria': "Stagione per mese",
   'rg.nowT': "Il meglio per te adesso ({time})",
+  'rg.notHere': "Nessun pesce obiettivo tipico in questo lago – per altre acque.",
   'rg.nextT': "Il meglio per te dalle {time}",
   'rg.why': "Indice di abboccata {score}, metodo adatto {fit}",
   'rg.nowNone': "Adesso nessun metodo va bene: divieto stagionale, divieto notturno o temporale.",

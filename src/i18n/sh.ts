@@ -809,6 +809,7 @@ export const sh: Record<TKey, string> = {
   'rg.season': "Kada u godini (ovdje, na tvom jezeru)",
   'rg.seasonAria': "Sezona po mjesecima",
   'rg.nowT': "Najbolje za tebe sada ({time})",
+  'rg.notHere': "U ovom jezeru nema tipične ciljne ribe – za druge vode.",
   'rg.nextT': "Najbolje za tebe od {time}",
   'rg.why': "Indeks ugriza {score}, metoda odgovara {fit}",
   'rg.nowNone': "Sada ne odgovara nijedna metoda: lovostaj, noćna zabrana ili oluja.",

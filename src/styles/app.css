@@ -681,3 +681,5 @@ body{background:var(--bg)}
 .pn-bd{font-size:13px;color:var(--ok);font-weight:600}
 .cu-link{align-self:center}
 .rg-kit{font-size:11.5px;color:var(--good);font-weight:600}.rg-kit.no{color:var(--mut);font-weight:500}
+.rig.away{opacity:.75}.rig-away{font-size:12px!important;color:var(--mut);font-style:italic}
+.seg-top.seg-scroll{flex-wrap:wrap;overflow:visible;gap:4px}.seg-top.seg-scroll button{flex:1 1 auto;padding:9px 10px;font-size:14px;white-space:nowrap}

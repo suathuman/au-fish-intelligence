@@ -18,11 +18,12 @@ const CATCH_2024: Record<string, { z: number; o: number }> = {
 };
 const dm = (s: string) => s.split('-').reverse().join('.');
 
-export default function Guide() {
+export default function Guide({ only }: { only?: 'fish' | 'rigs' | 'knots' } = {}) {
   const { t } = useI18n();
   const credits = useFishCredits();
   const app = useApp();
-  const [tab, setTab] = useState<'fish' | 'rigs' | 'knots'>('fish');
+  const [tabS, setTab] = useState<'fish' | 'rigs' | 'knots'>('fish');
+  const tab = only ?? tabS;
   const [open, setOpen] = useState<string | null>(null);
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
   const lake = lakeById(lakeId);
@@ -48,11 +49,11 @@ export default function Guide() {
   return (
     <div className="pn">
       <div className="g-bar">
-        <div className="seg seg-sm">
+        {!only && <div className="seg seg-sm">
           <button className={tab === 'fish' ? 'on' : ''} onClick={() => setTab('fish')}>{t('sg.fish')}</button>
           <button className={tab === 'rigs' ? 'on' : ''} onClick={() => setTab('rigs')}>{t('sg.tackle')}</button>
           <button className={tab === 'knots' ? 'on' : ''} onClick={() => setTab('knots')}>{t('kn.tab')}</button>
-        </div>
+        </div>}
         {tab !== 'knots' && <select className="lake-sel" aria-label={t('sg.lake')} value={lakeId} onChange={(e) => setLakeId(e.target.value as LakeId)}>{sorted.map((l) => <option key={l.id} value={l.id}>{l.name}{l.id.startsWith('bodensee') ? ` – ${l.part.split(' ')[0]}` : ''}</option>)}</select>}
       </div>
 
@@ -103,7 +104,8 @@ export default function Guide() {
       {tab === 'rigs' && (
         <>
           {lakeId === app.lakeInfo?.id && <RigNow onOpen={(rg) => { setOpen(rg); setTimeout(() => document.getElementById(`rig-${rg}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }} />}
-          <RigList open={open} setOpen={setOpen} who={(rg) => speciesForRig(rg, lakeId)} />
+          {/* every rig is shown; rigs without a target fish in this lake come last, marked */}
+          <RigList open={open} setOpen={setOpen} who={(rg) => { const w = speciesForRig(rg, lakeId); return w.length ? w : speciesForRig(rg, null); }} notHere={(rg) => !speciesForRig(rg, lakeId).length} />
         </>
       )}
       {tab === 'knots' && <Knots />}

@@ -808,6 +808,7 @@ export const pt: Record<TKey, string> = {
   'rg.season': "Quando no ano (aqui, no teu lago)",
   'rg.seasonAria': "Época por meses",
   'rg.nowT': "O melhor para ti agora ({time})",
+  'rg.notHere': "Sem peixe-alvo típico neste lago – para outras águas.",
   'rg.nextT': "O melhor para ti a partir das {time}",
   'rg.why': "Índice de picada {score}, o método encaixa {fit}",
   'rg.nowNone': "Agora nenhum método serve: defeso, proibição noturna ou trovoada.",
