@@ -110,32 +110,37 @@ export function RigNow({ onOpen }: { onOpen: (r: RigId) => void }) {
   );
 }
 
-export function RigList({ open, setOpen, who, notHere = () => false }: { open: string | null; setOpen: (r: RigId) => void; who: (r: RigId) => { id: string; rule: string; scored?: SpeciesId }[]; notHere?: (r: RigId) => boolean }) {
+export function RigList({ open, setOpen, who, notHere = () => false }: { open: string | null; setOpen: (r: RigId | null) => void; who: (r: RigId) => { id: string; rule: string; scored?: SpeciesId }[]; notHere?: (r: RigId) => boolean }) {
   const { t } = useI18n();
   const present = useLakeSpecies();
   const { kit } = useCustom();
   return (
-    <ul className="pn-list">
+    <ul className="rig-grid">
       {[...RIGS].sort((a, b) => Number(notHere(a)) - Number(notHere(b))).map((rg) => {
         const w = who(rg);
         const away = notHere(rg);
         const scored = w.map((s) => s.scored).filter((x): x is SpeciesId => !!x && present.includes(x));
+        const isOpen = open === rg;
         return (
-          <li key={rg} id={`rig-${rg}`} className={`rig ${open === rg ? 'hl' : ''} ${away ? 'away' : ''}`} onClick={() => setOpen(rg)}>
-            <RigDrawing id={rg} />
-            <div className="rig-t">
-              <b>{t(`rig.${rg}.name` as TKey)}</b>{kit.includes(rg) && <span className="rg-kit"> {t('cu.inKit')}</span>}
-              <p>{t(`rig.${rg}.what` as TKey)}</p>
-              <p className="rig-parts"><span>{t('rg.parts')}</span> {t(`rig.${rg}.parts` as TKey)}</p>
-              <p className="muted">{t(`rig.${rg}.use` as TKey)}</p>
-              {away && <p className="rig-away">{t('rg.notHere')}</p>}
-              {scored.length > 0 && <><p className="rig-sl">{t('rg.season')}</p><SeasonStrip rig={rg} species={scored} /></>}
-              <div className="rig-who">{w.map((s) => <span key={s.id} className="chip c-yok">{t(`sp.${s.rule}` as TKey)}</span>)}</div>
-            </div>
+          <li key={rg} id={`rig-${rg}`} className={`rig-card ${isOpen ? 'hl' : ''} ${away ? 'away' : ''}`}>
+            <button className="rig-hero" onClick={() => setOpen(isOpen ? null : rg)} aria-expanded={isOpen}>
+              <RigDrawing id={rg} big />
+              <span className="rig-cap"><b>{t(`rig.${rg}.name` as TKey)}</b>{kit.includes(rg) && <i className="rg-kit">{t('cu.inKit')}</i>}</span>
+              <span className="rig-fish">{w.slice(0, 4).map((s) => <span key={s.id}>{t(`sp.${s.rule}` as TKey)}</span>)}{w.length > 4 && <span>+{w.length - 4}</span>}</span>
+            </button>
+            {isOpen && (
+              <div className="rig-t">
+                <p>{t(`rig.${rg}.what` as TKey)}</p>
+                <p className="rig-parts"><span>{t('rg.parts')}</span> {t(`rig.${rg}.parts` as TKey)}</p>
+                <p className="muted">{t(`rig.${rg}.use` as TKey)}</p>
+                {away && <p className="rig-away">{t('rg.notHere')}</p>}
+                {scored.length > 0 && <><p className="rig-sl">{t('rg.season')}</p><SeasonStrip rig={rg} species={scored} /></>}
+              </div>
+            )}
           </li>
         );
       })}
-      <li className="rs-legend pn-legend"><i className="rs-good" />{t('rg.lGood')} <i className="rs-ok" />{t('rg.lOk')} <i className="rs-low" />{t('rg.lLow')} <i className="rs-closed" />{t('rg.lClosed')}</li>
+      <li className="rs-legend pn-legend rig-legend"><i className="rs-good" />{t('rg.lGood')} <i className="rs-ok" />{t('rg.lOk')} <i className="rs-low" />{t('rg.lLow')} <i className="rs-closed" />{t('rg.lClosed')}</li>
     </ul>
   );
 }

@@ -20,6 +20,9 @@ import LakeTempProfile from '../components/LakeTempProfile';
 import { MonthTasks, TodayForYou } from '../components/Personal';
 import TargetCard from '../components/TargetCard';
 import BiteCard from '../components/BiteCard';
+import NowPicks from '../components/NowPicks';
+import type { GuideView } from './Fishing';
+import type { RigId } from '../fishing/species';
 import { HealthLine } from '../components/Health';
 import { RegionFacts } from '../components/RegionCard';
 import { usePresenceVerified } from '../components/day';
@@ -39,7 +42,7 @@ import type { TKey } from '../i18n/tr';
  */
 const avgCloud = (hs: MergedHour[]) => { const c = hs.map((h) => h.cloud).filter((x): x is number => x != null); return c.length ? c.reduce((a, b) => a + b, 0) / c.length : null; };
 
-export default function Dashboard({ goFish }: { goFish: () => void }) {
+export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: RigId) => void }) {
   const app = useApp();
   const { t } = useI18n();
   const custom = useCustom();
@@ -101,7 +104,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
     tasks: <MonthTasks compact />,
     hourly: <>{sel && (
         <section className="pn-sec">
-          <div className="pn-h"><h2>{t('d.hourly')}</h2><button className="pn-link" onClick={goFish}>{t('d.bySpecies')}<IcChevron size={14} /></button></div>
+          <div className="pn-h"><h2>{t('d.hourly')}</h2><button className="pn-link" onClick={() => goFish('days')}>{t('d.bySpecies')}<IcChevron size={14} /></button></div>
           <ul className="pn-list">
             {daySlots(sel.date, selHours, sel.items).map((s) => {
               const w = slotWeather(s.hours);
@@ -236,6 +239,7 @@ export default function Dashboard({ goFish }: { goFish: () => void }) {
         </section>
       )}
 
+      {isToday && <NowPicks onOpen={(v, rig) => goFish(v, rig)} />}
       {sel && <TargetRules t0={isToday ? Date.now() : sel.items[0].t} compact />}
       {custom.order.filter((id) => !custom.hidden.includes(id) && id !== 'today').map((id) => <Fragment key={id}>{blocks[id]}</Fragment>)}
       <CustomizeHint />

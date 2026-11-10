@@ -13,7 +13,7 @@ import { IcPeople, IcGear, IcMap, IcPlus, IcUser, IcWind } from './components/ic
 import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
-import Fishing from './features/Fishing';
+import Fishing, { setGuideStart } from './features/Fishing';
 import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
@@ -131,7 +131,7 @@ function Shell() {
                 <div className="utabs" role="tablist">
                   {(['heute', 'tage', 'guide'] as const).map((x) => <button key={x} role="tab" aria-selected={pv === x} className={pv === x ? 'on' : ''} onClick={() => { setPv(x); window.scrollTo({ top: 0 }); }}>{t(`pv.${x}`)}</button>)}
                 </div>
-                {pv === 'heute' && <Dashboard goFish={() => setPv('guide')} />}
+                {pv === 'heute' && <Dashboard goFish={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); window.scrollTo({ top: 0 }); }} />}
                 {pv === 'tage' && <Forecast />}
                 {pv === 'guide' && <Fishing />}
               </div>

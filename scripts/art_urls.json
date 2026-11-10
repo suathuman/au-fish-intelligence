@@ -46,5 +46,16 @@
   "hook": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__8/image-46364217-8cf5-4458-8a20-6c461db37513.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=96dca0ed0b92c7f95a3719e3ef5dc610",
   "jighead": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__7/image-34f372bb-dd19-4d70-a017-673c367cff70.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=045bb6b4f16f475287fc5585d85c8dbd",
   "leader": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__6/image-8e0ad38e-5cea-46d2-99e0-7ff24304880b.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=d6f96a1e067f211c6853de9f77e705df"
+ },
+ "rig": {
+  "dropshot": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__6/image-efffd866-a942-4c3f-b329-eeb839118ddf.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=a6c616e15d089c83f533d07fb0f4650e",
+  "jig": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__9/image-43d4e165-1409-47bc-8ee7-5962f83ea915.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=31399539f1d45890257de58d2c06d3e5",
+  "carolina": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__6/image-49411fb5-60b6-402c-a347-9c0fd7ed1f4b.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=b5a83c9b7f868454bb77f561b1dcd3e3",
+  "texas": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__2/image-6cc96d22-6524-4d47-b534-ede890a36664.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=6e471d9599452c8c8efc57fd86f2586b",
+  "spinner": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__10/image-aaae1ea0-2f71-4e89-bd47-93fb3233dbba.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=3e07c931a331818811f9d561fadfa673",
+  "wobbler": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__4/image-66c27d18-a99e-4ff0-ad3b-73edfce2e8b4.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=7c584cc9cd406a5e6147fc698be70b76",
+  "pose": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__9/image-0e297413-7025-4246-9bd9-799b3657d8fa.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=aff45a597bf142c3a3bea6c7e7a78cdb",
+  "grund": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__9/image-c9c9b8f3-bd71-4828-97c9-176f906d2827.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=e9eb751d80ef00f91af692865c53100e",
+  "hegene": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__7/image-76344971-2016-463f-b41c-5faecdf2e378.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=95132d10e3069bf8764de789723abac5"
  }
 }

@@ -26,7 +26,7 @@ def trim(img: Image.Image, pad: int = 18) -> Image.Image:
 
 
 def main() -> int:
-    out = {'fish': [], 'bait': [], 'gear': [], 'credit': 'Illustrationen: KI-generiert mit Artlist (Bisszyt)'}
+    out = {'fish': [], 'bait': [], 'gear': [], 'rig': [], 'credit': 'Illustrationen: KI-generiert mit Artlist (Bisszyt)'}
     fails = []
     for group, items in URLS.items():
         d = os.path.join(ROOT, 'public', 'art', group)
@@ -35,7 +35,9 @@ def main() -> int:
             try:
                 req = urllib.request.Request(url, headers={'User-Agent': 'bisszyt-art/1.0'})
                 data = urllib.request.urlopen(req, timeout=30).read()
-                img = trim(Image.open(io.BytesIO(data)))
+                img = Image.open(io.BytesIO(data)).convert('RGB')
+                if group != 'rig':  # rig scenes fill the frame, no white margin to cut
+                    img = trim(img)
                 if k in FLIP:
                     img = img.transpose(Image.FLIP_LEFT_RIGHT)
                 if img.width > MAX_W:

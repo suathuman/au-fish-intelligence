@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp, FORECAST_DAYS } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
@@ -10,8 +10,15 @@ import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
 import BestBaits from '../components/BestBaits';
 import Guide from './Guide';
+import { artSrc, useArt } from '../components/fishPhoto';
+import { IcBook, IcSunrise } from '../components/icons';
 import { Rules } from './More';
 import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey, useLakeSpecies } from '../components/day';
+
+export type GuideView = 'days' | 'rigs' | 'baits' | 'knots' | 'guide' | 'rules';
+/** Lets other pages open the Ratgeber on a given view (and rig). Read once when the Ratgeber mounts. */
+let pending: { v: GuideView; rig?: string } | null = null;
+export const setGuideStart = (v: GuideView, rig?: string) => { pending = { v, rig }; window.dispatchEvent(new CustomEvent('aufish-guide', { detail: pending })); };
 
 export default function Fishing() {
   const app = useApp();
@@ -21,21 +28,40 @@ export default function Fishing() {
   const [pick, setSp] = useState<SpeciesId>('egli');
   // only species documented for this lake; fall back to the first one when the lake changes
   const sp: SpeciesId = present.includes(pick) ? pick : present[0] ?? 'egli';
-  const [view, setView] = useState<'days' | 'rigs' | 'baits' | 'knots' | 'guide' | 'rules'>('rigs');
+  const [view, setView] = useState<GuideView>(() => pending?.v ?? 'rigs');
+  const [rigOpen, setRigOpen] = useState<string | null>(() => pending?.rig ?? null);
+  useEffect(() => {
+    pending = null;
+    const on = (e: Event) => { const d = (e as CustomEvent<{ v: GuideView; rig?: string }>).detail; setView(d.v); setRigOpen(d.rig ?? null); pending = null; };
+    window.addEventListener('aufish-guide', on); return () => window.removeEventListener('aufish-guide', on);
+  }, []);
+  const art = useArt();
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, FORECAST_DAYS), [list]);
   const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
 
+  // picture tiles, like the Fishbrain guide: the picture says what is behind it, the label stays short
+  const TILE: Record<GuideView, { img?: string; ic?: JSX.Element; k: TKey }> = {
+    rigs: { img: artSrc(art, 'rig', 'dropshot') ?? undefined, k: 'sg.tackle' },
+    baits: { img: artSrc(art, 'bait', 'shad') ?? undefined, k: 'bb.tab' },
+    guide: { img: artSrc(art, 'fish', 'egli') ?? undefined, k: 'sg.fish' },
+    knots: { img: artSrc(art, 'gear', 'hook') ?? undefined, k: 'kn.tab' },
+    rules: { ic: <IcBook size={26} />, k: 'mo.rules' },
+    days: { ic: <IcSunrise size={26} />, k: 'fi.tabHours' },
+  };
   const switcher = (
-    <div className="chiprow" role="tablist">
-      {(['rigs', 'baits', 'knots', 'guide', 'rules', 'days'] as const).map((v) => (
-        <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{t(({ rigs: 'sg.tackle', baits: 'bb.tab', knots: 'kn.tab', guide: 'sg.fish', rules: 'mo.rules', days: 'fi.tabHours' } as const)[v])}</button>
+    <div className="gv-tiles" role="tablist">
+      {(['rigs', 'baits', 'guide', 'knots', 'rules', 'days'] as const).map((v) => (
+        <button key={v} role="tab" aria-selected={view === v} className={`gv-tile ${view === v ? 'on' : ''} ${TILE[v].img ? '' : 'ic'}`} onClick={() => setView(v)}>
+          <span className={`gv-pic gv-${v}`}>{TILE[v].img ? <img src={TILE[v].img} alt="" /> : TILE[v].ic}</span>
+          <span className="gv-l">{t(TILE[v].k)}</span>
+        </button>
       ))}
     </div>
   );
   if (view === 'guide') return <div className="stack">{switcher}<Guide only="fish" /></div>;
   if (view === 'baits') return <div className="stack">{switcher}<BestBaits /></div>;
-  if (view === 'rigs') return <div className="stack">{switcher}<Guide only="rigs" /></div>;
+  if (view === 'rigs') return <div className="stack">{switcher}<Guide only="rigs" startRig={rigOpen} /></div>;
   if (view === 'knots') return <div className="stack">{switcher}<Guide only="knots" /></div>;
   if (view === 'rules') return <div className="stack">{switcher}<Rules /></div>;
   return (

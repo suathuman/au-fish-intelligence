@@ -19,7 +19,7 @@ export const PHOTO_ID: Record<string, string> = {
 };
 
 /** Our illustrations (scripts/art_images.py): which fish and bait ids exist as /art/<group>/<id>.webp. */
-export interface Art { fish: string[]; bait: string[]; gear?: string[]; credit: string }
+export interface Art { fish: string[]; bait: string[]; gear?: string[]; rig?: string[]; credit: string }
 let artP: Promise<Art> | null = null;
 let artNow: Art | null = null;
 export function useArt(): Art | null {
@@ -30,7 +30,7 @@ export function useArt(): Art | null {
   }, []);
   return a;
 }
-export const artSrc = (art: Art | null, group: 'fish' | 'bait' | 'gear', id: string) => (art?.[group]?.includes(id) ? `/art/${group}/${id}.webp` : null);
+export const artSrc = (art: Art | null, group: 'fish' | 'bait' | 'gear' | 'rig', id: string) => (art?.[group]?.includes(id) ? `/art/${group}/${id}.webp` : null);
 
 export function FishPhoto({ id, credits, className }: { id: string; credits: Record<string, Credit>; className?: string }) {
   const art = useArt();

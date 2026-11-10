@@ -141,3 +141,58 @@
 .g-hero.art{object-fit:contain;background:#fff;padding:8px;max-height:200px}
 .bb-tile .bait-img{width:100%;max-width:84px;height:auto;object-fit:contain}
 .gear-img{object-fit:contain;background:#fff;border-radius:10px;padding:3px;flex:none}
+
+/* ---- visual guide (2026-11-10): picture first, short labels ---- */
+.gv-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:88px;gap:10px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;scroll-snap-type:x proximity}
+.gv-tiles::-webkit-scrollbar{display:none}
+.gv-tile{background:none;border:0;padding:0;color:var(--fg2);display:flex;flex-direction:column;gap:6px;align-items:stretch;scroll-snap-align:start;font:inherit}
+.gv-pic{height:64px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 0 2px transparent;transition:box-shadow .15s,transform .15s}
+.gv-pic img{width:100%;height:100%;object-fit:contain;padding:6px}
+.gv-pic.gv-rigs img{object-fit:cover;padding:0}
+.gv-tile.ic .gv-pic{background:var(--surf2);color:var(--fg2)}
+.gv-l{font-size:12.5px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gv-tile.on .gv-pic{box-shadow:0 0 0 2.5px var(--acc)}
+.gv-tile.on .gv-l{color:var(--fg)}
+.gv-tile:active .gv-pic{transform:scale(.96)}
+
+/* rigs as picture cards; the text opens on tap */
+.rig-img{display:block;width:100%;max-width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
+.rig-img.big{max-width:none;border-radius:0}
+.rig-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:640px){.rig-grid{grid-template-columns:1fr 1fr}}
+.rig-card{background:var(--surf);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.rig-card.hl{border-color:var(--acc)}
+.rig-card.away{opacity:.7}
+.rig-hero{position:relative;display:block;width:100%;border:0;padding:0;background:#0c2233;color:#fff;text-align:left;cursor:pointer}
+.rig-hero svg.rig-svg{max-width:none;height:150px;color:#cfe3f2}
+.rig-cap{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;background:linear-gradient(transparent,rgba(4,12,22,.82));display:flex;align-items:center;gap:8px}
+.rig-cap b{font-size:18px;letter-spacing:-.01em}
+.rig-cap .rg-kit{font-style:normal;font-size:11px;background:rgba(48,196,141,.9);color:#04140d;padding:2px 7px;border-radius:99px}
+.rig-fish{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:5px}
+.rig-fish span{font-size:11.5px;font-weight:600;background:rgba(4,12,22,.6);backdrop-filter:blur(6px);padding:3px 8px;border-radius:99px}
+.rig-card .rig-t{padding:12px 14px 14px;font-size:14px}
+.rig-card .rig-t p{margin:0 0 8px}
+.rig-legend{list-style:none}
+.rg-now .rig-img{max-width:72px;border-radius:8px}
+
+/* "Jetzt am besten" on Heute: big swipe cards */
+.np{margin:4px 0 6px}
+.np-row{display:grid;grid-auto-flow:column;grid-auto-columns:min(82%,340px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.np-row::-webkit-scrollbar{display:none}
+.np-card{scroll-snap-align:start;background:var(--surf);border:1px solid var(--line);border-radius:20px;overflow:hidden;padding:0;color:var(--fg);text-align:left;display:flex;flex-direction:column;font:inherit;cursor:pointer}
+.np-img{position:relative;display:block;background:#0c2233}
+.np-img .rig-svg{max-width:none;height:150px;color:#cfe3f2}
+.np-rank{position:absolute;left:10px;top:10px;width:26px;height:26px;border-radius:50%;background:rgba(4,12,22,.7);color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+.np-sc{position:absolute;right:10px;top:10px;font-weight:800;font-size:15px;padding:3px 10px;border-radius:99px}
+.np-who{display:flex;align-items:center;gap:10px;padding:10px 12px 4px}
+.np-who .np-fish{width:64px;height:40px;border-radius:8px}
+.np-who b{display:block;font-size:16px}
+.np-who small{display:block;color:var(--mut);font-size:12.5px}
+.np-baits{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 12px 12px}
+.np-bait{background:#fff;color:#1c2633;border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:6px 4px 5px;gap:2px}
+.np-bait img,.np-bait svg{width:100%;max-width:64px;height:38px;object-fit:contain}
+.np-bait small{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* fish guide: bigger pictures, less text in the row */
+.pn-list.guide .g-head .fish-ph{width:104px;height:64px;border-radius:12px}
+.pn-list.guide .g-head .g-name i{font-size:12px}

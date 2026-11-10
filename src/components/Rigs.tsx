@@ -1,4 +1,5 @@
 import type { RigId } from '../fishing/species';
+import { artSrc, useArt } from './fishPhoto';
 
 /** Line drawings of each rig (schematic, not to scale). Water surface at top, bottom at the dashed line. */
 const L = { stroke: 'currentColor', strokeWidth: 1.6, fill: 'none', strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -23,6 +24,10 @@ const DRAW: Record<RigId, JSX.Element> = {
   koederfisch: <><Surface /><Bottom /><path d="M14 8 L58 10" {...L} /><path d="M58 4 v18" stroke="#f07167" strokeWidth="4" strokeLinecap="round" /><path d="M58 22 V52" {...L} /><path d="M58 52 V58" stroke="#9fb3c2" strokeWidth="2.2" /><Shad x={58} y={62} s={1.1} c="#b8c7d3" /></>,
 };
 
-export function RigDrawing({ id }: { id: RigId }) {
+/** Rig picture: our underwater illustration (Artlist AI) when present, else the line drawing. */
+export function RigDrawing({ id, big }: { id: RigId; big?: boolean }) {
+  const art = useArt();
+  const a = artSrc(art, 'rig', id);
+  if (a) return <img className={`rig-img ${big ? 'big' : ''}`} src={a} alt="" loading="lazy" decoding="async" />;
   return <svg viewBox="0 0 160 90" className="rig-svg" role="img" aria-hidden="true">{DRAW[id]}</svg>;
 }

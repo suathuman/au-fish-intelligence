@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n, DICTS } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { inClosedSeason, type LegalRule } from '../fishing/rules';
@@ -18,14 +18,15 @@ const CATCH_2024: Record<string, { z: number; o: number }> = {
 };
 const dm = (s: string) => s.split('-').reverse().join('.');
 
-export default function Guide({ only }: { only?: 'fish' | 'rigs' | 'knots' } = {}) {
+export default function Guide({ only, startRig }: { only?: 'fish' | 'rigs' | 'knots'; startRig?: string | null } = {}) {
   const { t } = useI18n();
   const credits = useFishCredits();
   const art = useArt();
   const app = useApp();
   const [tabS, setTab] = useState<'fish' | 'rigs' | 'knots'>('fish');
   const tab = only ?? tabS;
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(startRig ?? null);
+  useEffect(() => { if (startRig) { setOpen(startRig); setTimeout(() => document.getElementById(`rig-${startRig}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); } }, [startRig]);
   const [lakeId, setLakeId] = useState<LakeId>(app.lakeInfo?.id ?? 'zurichsee');
   const lake = lakeById(lakeId);
   const { list, verified, minor } = speciesInLake(lakeId);
