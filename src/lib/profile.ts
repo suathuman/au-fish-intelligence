@@ -19,6 +19,7 @@ export interface Profile {
 
 const KEY = 'aufish:profile';
 const DAYS = 'aufish:activeDays';
+const TOTAL = 'aufish:activeTotal';
 const FIRST = 'aufish:firstSeen';
 const ASKED = 'aufish:profileAsked';
 const EVT = 'aufish-profile';
@@ -52,10 +53,12 @@ export const initials = (name: string) => name.split(/\s+/).filter(Boolean).slic
 export function markActiveDay(now = Date.now()) {
   const key = new Date(now).toISOString().slice(0, 10);
   const days = read<string[]>(DAYS, []);
-  if (!days.includes(key)) write(DAYS, [...days, key].slice(-60));
+  if (!days.includes(key)) { write(DAYS, [...days, key].slice(-60)); write(TOTAL, Math.max(read<number>(TOTAL, 0), days.length) + 1); }
   if (!read<number | null>(FIRST, null)) write(FIRST, now);
 }
-export const activeDays = () => read<string[]>(DAYS, []).length;
+/** All days with the app opened (the key list keeps only the last 60; the total keeps counting). */
+export const activeDays = () => Math.max(read<number>(TOTAL, 0), read<string[]>(DAYS, []).length);
+export const activeDayKeys = () => read<string[]>(DAYS, []);
 export const firstSeen = () => read<number | null>(FIRST, null);
 
 /** Ask for a profile only after ≥ 3 days of use, at most twice, and not again within 7 days of "not now". */
