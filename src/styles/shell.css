@@ -196,3 +196,5 @@
 /* fish guide: bigger pictures, less text in the row */
 .pn-list.guide .g-head .fish-ph{width:104px;height:64px;border-radius:12px}
 .pn-list.guide .g-head .g-name i{font-size:12px}
+.np-sc{background:rgba(4,12,22,.78);backdrop-filter:blur(6px)}
+.np-sc.c-iyi{color:#4ade80}.np-sc.c-orta{color:#facc15}.np-sc.c-kotu{color:#f87171}
