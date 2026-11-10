@@ -41,7 +41,7 @@ const routes: Record<string, (r: Request) => Promise<Response> | Response> = {
   verification: () => json({ error: 'verification history not available on this host' }, 404, 600),
 };
 
-const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media', 'wallet', 'referral', 'redeem', 'billing', 'orders', 'admin', 'comments', 'activity']);
+const COMMUNITY = new Set(['auth', 'me', 'u', 'posts', 'media', 'wallet', 'referral', 'redeem', 'billing', 'orders', 'admin', 'comments', 'activity', 'chats', 'league']);
 
 export const onRequest = async (ctx: { request: Request; params: { path?: string[] | string }; env: { KV?: KV } & CEnv & PushEnv; waitUntil?: (p: Promise<unknown>) => void }) => {
   setStoreImpl(makeStore(ctx.env.KV));
