@@ -10,6 +10,8 @@ export interface Profile {
   phone: string;
   /** other anglers may see the phone number (community, once accounts are live) */
   showPhone: boolean;
+  /** other anglers may see the e-mail (opt-in) */
+  showEmail?: boolean;
   /** favourite spot shown on the profile */
   spot: string;
   /** small JPEG data URL (≤ 256 px) */

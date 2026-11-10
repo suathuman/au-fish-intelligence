@@ -409,6 +409,7 @@ function ProfileSheet({ id, me, onMessage, onClose, onPost, onBlocked, onNeedSig
                 <p className="cm-stats"><span><b>{d.posts.length}</b> {t('cm.catches')}</span><span><b>{d.followers}</b> {t('cm.followers')}</span><span><b>{d.followingN}</b> {t('cm.followingN')}</span></p>
                 {d.user.spot ? <p className="cm-meta">{t('cm.spot')}: <b>{d.user.spot}</b></p> : null}
                 {d.user.phone && <a className="small" href={`tel:${d.user.phone.replace(/[^+0-9]/g, '')}`}>{d.user.phone}</a>}
+                {d.user.email && <a className="small" href={`mailto:${d.user.email}`}>{d.user.email}</a>}
               </div>
             </section>
             {!self && !d.blocked && (

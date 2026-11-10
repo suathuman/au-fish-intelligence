@@ -110,14 +110,14 @@ export default function Me({ onSettings, onShare }: { onSettings: () => void; on
               <>
                 <h2>{t('bd.sheetT')}</h2>
                 <p className="small muted">{t('bd.sheetB', { n: BADGE_PTS })}</p>
-                <ul className="bd-grid">
+                <ul className="bd-grid2">
                   {allBadges.map((b) => (
                     <li key={b.id} className={b.got ? 'got' : ''}>
-                      <span className="bd-ic">{BIG_SP[b.id] ? <FishPhoto id={BIG_SP[b.id]!} credits={credits} /> : BADGE_IC[b.id] ?? '★'}</span>
+                      <span className="bd2-ic">{BIG_SP[b.id] ? <FishPhoto id={BIG_SP[b.id]!} credits={credits} /> : BADGE_IC[b.id] ?? '★'}</span>
                       <b>{t(`bd.${b.id}` as TKey)}</b>
                       <small>{badgeHow(b.id, b.progress[1])}</small>
-                      <span className="bd-bar"><i style={{ width: `${Math.round((b.progress[0] / b.progress[1]) * 100)}%` }} /></span>
-                      <small className="bd-n">{b.got ? '✓' : `${b.progress[0]}/${b.progress[1]}`}</small>
+                      <span className="bd2-bar"><i style={{ width: `${Math.round((b.progress[0] / b.progress[1]) * 100)}%` }} /></span>
+                      <small className="bd2-n">{b.got ? '✓' : `${b.progress[0]}/${b.progress[1]}`}</small>
                     </li>
                   ))}
                 </ul>

@@ -31,6 +31,7 @@ export async function syncAccount(): Promise<void> {
         name: local.name.trim() || m.name,
         phone: local.phone && local.showPhone ? local.phone : m.phone ?? '', // a hidden number stays on the phone only
         showPhone: local.phone ? local.showPhone : m.showPhone,
+        showEmail: local.showEmail ?? m.showEmail,
         spot: local.spot || m.spot || '',
         photo,
       });
@@ -44,6 +45,7 @@ export async function syncAccount(): Promise<void> {
       email: acct.email ?? (same ? local!.email : ''),
       phone: acct.phone ?? (same ? local!.phone : ''),
       showPhone: acct.showPhone,
+      showEmail: !!acct.showEmail,
       spot: acct.spot ?? '',
       photo: acct.photo ?? null,
       createdAt: same ? local!.createdAt : undefined,

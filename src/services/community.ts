@@ -4,7 +4,7 @@ export interface CPost { id: string; species: string; caughtOn: string; place: s
 /** Conditions at the moment of the catch (from the journal entry or, for today's catches, the live data). */
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
 export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }
-export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean; terms?: boolean }
+export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean; showEmail?: boolean; terms?: boolean }
 export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled' | 'gift'; plan: 'yearly' | 'season' | 'monthly' | null; until: number | null }
 
 const TOK = 'aufish:session';
@@ -68,9 +68,9 @@ export async function exportData() {
   const url = URL.createObjectURL(await r.blob()); const a = document.createElement('a'); a.href = url; a.download = 'bisszyt-daten.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 export async function signOut() { try { await call('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ } setTok(null); me = null; emit(); }
-export async function updateMe(f: { name: string; phone: string; showPhone: boolean; spot: string; photo?: Blob | null; removePhoto?: boolean }) {
+export async function updateMe(f: { name: string; phone: string; showPhone: boolean; showEmail?: boolean; spot: string; photo?: Blob | null; removePhoto?: boolean }) {
   const fd = new FormData();
-  fd.append('name', f.name); fd.append('phone', f.phone); fd.append('showPhone', String(f.showPhone)); fd.append('spot', f.spot);
+  fd.append('name', f.name); fd.append('phone', f.phone); fd.append('showPhone', String(f.showPhone)); fd.append('showEmail', String(!!f.showEmail)); fd.append('spot', f.spot);
   if (f.photo) fd.append('photo', f.photo, 'avatar.jpg');
   else if (f.removePhoto) fd.append('removePhoto', 'true');
   me = (await call<{ user: Me }>('/api/me', { method: 'PUT', body: fd })).user; emit(); return me;

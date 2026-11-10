@@ -10,7 +10,8 @@ import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { baitOf } from '../lib/baits';
-import RodPicker from '../components/RodPicker';
+import RodPicker, { RodFits } from '../components/RodPicker';
+import GearArt from '../components/GearArt';
 import { dirKey } from '../lib/ratings';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 import { spNameKey } from '../components/day';
@@ -337,7 +338,17 @@ export function MyRods({ rods, onChange }: { rods: Rod[]; onChange: () => void }
   const [adding, setAdding] = useState(rods.length === 0);
   return (
     <section className="jr-rods">
-      {rods.map((r) => <div key={r.id} className="row line rod-row"><span><b>{r.name}</b></span><button className="btn-ghost small" onClick={() => { removeRod(r.id); onChange(); }} aria-label={t('j.delete')}><IcClose size={14} /></button></div>)}
+      {rods.map((r) => (
+        <div key={r.id} className="rod-card">
+          <div className="rod-h">
+            <GearArt kind="rod" size={44} />
+            <span className="rod-t"><b>{r.name}</b><small>{[r.lengthCm ? `${(r.lengthCm / 100).toFixed(2)} m` : '', r.castMinG != null && r.castMaxG != null ? `${r.castMinG}–${r.castMaxG} g` : ''].filter(Boolean).join(' · ')}</small></span>
+            <button className="icon-btn" onClick={() => { removeRod(r.id); onChange(); }} aria-label={t('j.delete')}><IcClose size={14} /></button>
+          </div>
+          <small className="rod-fl">{t('rp.fits')}</small>
+          <RodFits rod={r} />
+        </div>
+      ))}
       {adding ? <RodPicker onAdded={() => { onChange(); setAdding(false); }} /> : <button className="btn-ghost" onClick={() => setAdding(true)}>+ {t('jr.rodAdd')}</button>}
     </section>
   );

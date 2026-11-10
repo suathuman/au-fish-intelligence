@@ -17,7 +17,7 @@ export default function ProfileEditor() {
   const app = useApp();
   const p = useProfile();
   const [edit, setEdit] = useState(false);
-  const [f, setF] = useState(() => ({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null as string | null }));
+  const [f, setF] = useState(() => ({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, showEmail: p?.showEmail ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null as string | null }));
   const [err, setErr] = useState('');
   const [acct, setAcct] = useState(getMe());
   const [del, setDel] = useState(false);
@@ -25,7 +25,7 @@ export default function ProfileEditor() {
   const [canSign, setCanSign] = useState(false);
   const [signIn, setSignIn] = useState(false);
   useEffect(() => { communityConfig().then((c) => setCanSign(c.enabled && !!(c.google || c.email))); }, []);
-  const open = () => { setF({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null }); setErr(''); setEdit(true); };
+  const open = () => { setF({ name: p?.name ?? '', email: p?.email ?? '', phone: p?.phone ?? '', showPhone: p?.showPhone ?? false, showEmail: p?.showEmail ?? false, spot: p?.spot ?? '', photo: p?.photo ?? null }); setErr(''); setEdit(true); };
   const save = async () => {
     if (!f.name.trim()) return setErr(t('pf.needName'));
     if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return setErr(t('pf.badEmail'));
@@ -33,7 +33,7 @@ export default function ProfileEditor() {
     saveProfile(f); setEdit(false); setErr('');
     if (acct) {
       try {
-        const u = await updateMe({ name: f.name.trim(), phone: f.showPhone ? f.phone.trim() : '', showPhone: f.showPhone, spot: f.spot.trim(),
+        const u = await updateMe({ name: f.name.trim(), phone: f.showPhone ? f.phone.trim() : '', showPhone: f.showPhone, showEmail: f.showEmail, spot: f.spot.trim(),
           photo: f.photo?.startsWith('data:') ? dataUrlToBlob(f.photo) : null, removePhoto: !f.photo && !!acct.photo });
         saveProfile({ ...f, name: u.name, photo: u.photo ?? null }); // keep the account's photo address, not the big local copy
       } catch { setErr(t('pf.syncFail')); }
@@ -58,10 +58,10 @@ export default function ProfileEditor() {
         {p.photo ? <img className="pf-av" src={p.photo} alt="" /> : <div className="pf-av pf-ini" aria-hidden="true">{initials(p.name)}</div>}
         <div className="pf-txt">
           <b>{p.name}</b>
-          {p.email && <span className="small muted">{maskEmail(p.email)}</span>}
-          {p.phone && <span className="small muted">{maskPhone(p.phone)} · {p.showPhone ? t('pf.phonePublic') : t('pf.phoneHidden')}</span>}
+          {p.email && <span className="small muted">{p.showEmail ? p.email : maskEmail(p.email)} · {p.showEmail ? t('pf.emailPublic') : t('pf.private')}</span>}
+          {p.phone && <span className="small muted">{p.showPhone ? p.phone : maskPhone(p.phone)} · {p.showPhone ? t('pf.phonePublic') : t('pf.phoneHidden')}</span>}
           {p.spot && <span className="small muted">{t('cm.spot')}: {p.spot}</span>}
-          <span className="pf-lock small">{acct ? t('pf.privateAcct') : t('pf.localOnly')}</span>
+          <span className="pf-lock small">{!acct ? t('pf.localOnly') : p.showPhone || p.showEmail ? t('pf.visibleAcct', { what: [p.showEmail && t('pf.email'), p.showPhone && t('pf.phone')].filter(Boolean).join(' + ') }) : t('pf.privateAcct')}</span>
         </div>
         <button className="btn-ghost pf-edit" onClick={open}>{t('pf.edit')}</button>
         {err && <p className="alert alert-dikkat small pf-err">{err}</p>}
@@ -88,9 +88,10 @@ export default function ProfileEditor() {
         {f.photo && <button className="btn-ghost" onClick={() => setF({ ...f, photo: null })}>{t('pf.photoRemove')}</button>}
       </div>
       <label><span>{t('pf.name')} <span className="pf-vis pub">{t('pf.public')}</span></span><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="name" maxLength={60} /></label>
-      <label><span>{t('pf.email')} <span className="muted small">({t('pf.optional')})</span> <span className="pf-vis priv">{t('pf.private')}</span></span><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoComplete="email" inputMode="email" maxLength={120} /></label>
+      <label><span>{t('pf.email')} <span className="muted small">({t('pf.optional')})</span> {f.showEmail ? <span className="pf-vis pub">{t('pf.public')}</span> : <span className="pf-vis priv">{t('pf.private')}</span>}</span><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoComplete="email" inputMode="email" maxLength={120} /></label>
       <label><span>{t('pf.phone')} <span className="muted small">({t('pf.optional')})</span> {f.showPhone ? <span className="pf-vis pub">{t('pf.public')}</span> : <span className="pf-vis priv">{t('pf.private')}</span>}</span><input type="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} autoComplete="tel" inputMode="tel" maxLength={20} /></label>
       <label className="pf-check"><input type="checkbox" checked={f.showPhone} onChange={(e) => setF({ ...f, showPhone: e.target.checked })} /> {t('pf.showPhone')}</label>
+      <label className="pf-check"><input type="checkbox" checked={f.showEmail} onChange={(e) => setF({ ...f, showEmail: e.target.checked })} /> {t('pf.showEmail')}</label>
       <label><span>{t('pf.spot')} <span className="muted small">({t('pf.optional')})</span> <span className="pf-vis pub">{t('pf.public')}</span></span>
         <span className="pf-row"><input value={f.spot} onChange={(e) => setF({ ...f, spot: e.target.value })} maxLength={80} /><button className="btn-ghost" type="button" onClick={() => setF({ ...f, spot: app.spot.name })}>{t('pf.useSpot')}</button></span>
       </label>

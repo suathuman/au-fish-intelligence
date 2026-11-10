@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT', 'ALTER TABLE users ADD COLUMN kit TEXT'];
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT', 'ALTER TABLE users ADD COLUMN kit TEXT', 'ALTER TABLE users ADD COLUMN show_email INTEGER'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
@@ -164,7 +164,7 @@ function tokenFrom(req: Request): string | null {
 }
 const cookie = (tok: string, maxAge: number) => `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 
-export interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number; terms_at?: number | null; seen_activity?: number | null; gift_until?: number | null;
+export interface UserRow { id: string; google_sub: string | null; email: string | null; name: string; photo_key: string | null; phone: string | null; show_phone: number; spot: string | null; verified: number; created: number; terms_at?: number | null; show_email?: number | null; seen_activity?: number | null; gift_until?: number | null;
   ref_code?: string | null; referred_by?: string | null; stripe_customer?: string | null; sub_status?: string; sub_plan?: string | null; sub_until?: number | null; pay_fp?: string | null }
 export async function currentUser(env: Env, req: Request): Promise<UserRow | null> {
   const tok = tokenFrom(req);
@@ -177,7 +177,9 @@ export const isAdmin = (env: Env, u: UserRow | null) => !!u?.email && (env.ADMIN
 const media = (k: string | null) => (k ? `/api/media/${k}` : null);
 const publicUser = (u: UserRow, self = false) => ({
   id: u.id, name: u.name, photo: media(u.photo_key), spot: u.spot, verified: !!u.verified,
-  phone: self || u.show_phone ? u.phone : null, ...(self ? { email: u.email, showPhone: !!u.show_phone, terms: !!u.terms_at } : {}),
+  phone: self || u.show_phone ? u.phone : null,
+  // e-mail only when he chose to show it (opt-in, like the phone); he always sees his own
+  ...(self ? { email: u.email, showPhone: !!u.show_phone, showEmail: !!u.show_email, terms: !!u.terms_at } : u.show_email && u.email ? { email: u.email } : {}),
 });
 
 async function startSession(DB: D1, u: UserRow) {
@@ -407,8 +409,9 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       const phone = clean(b.phone, 20);
       if (phone && !/^\+?[0-9 ()-]{6,20}$/.test(phone)) return err(400, 'phone');
       const show = b.showPhone === true || b.showPhone === 'true' ? 1 : 0;
-      await DB.prepare('UPDATE users SET name = ?, phone = ?, show_phone = ?, spot = ?, photo_key = ? WHERE id = ?')
-        .bind(name, phone || null, show, clean(b.spot, 80) || null, photoKey, me.id).run();
+      const showMail = b.showEmail === true || b.showEmail === 'true' ? 1 : 0;
+      await DB.prepare('UPDATE users SET name = ?, phone = ?, show_phone = ?, show_email = ?, spot = ?, photo_key = ? WHERE id = ?')
+        .bind(name, phone || null, show, showMail, clean(b.spot, 80) || null, photoKey, me.id).run();
       const u = (await DB.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).first<UserRow>())!;
       return J({ user: publicUser(u, true) });
     }
