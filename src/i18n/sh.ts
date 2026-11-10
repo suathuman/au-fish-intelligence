@@ -1460,7 +1460,7 @@ export const sh: Record<TKey, string> = {
   'shop.ready': 'Spremno za narudžbu',
   'shop.order': 'Naruči',
   'shop.soon': 'Narudžba, novčanik i plaćanje otvaraju se s izlaskom na App Store / Google Play.',
-  'shop.note': 'Cijene s decathlon.ch na dan {date}, mogu se promijeniti; vrijedi cijena u trenutku narudžbe. Slike su crteži vrste artikla, ne fotografije proizvoda.',
+  'shop.note': 'Cijene s decathlon.ch na dan {date}, mogu se promijeniti; vrijedi cijena u trenutku narudžbe. Slike prikazuju vrstu artikla (generisano AI-jem), ne fotografije proizvoda; link otvara upravo ovaj proizvod.',
   'shop.patent': 'Umjetni mamci na mnogim jezerima traže dozvolu; provjeri pravila jezera.',
   'shop.openSet': "🎒 Oprema za ovu metodu",
   'shop.myRods': 'Moji štapovi',

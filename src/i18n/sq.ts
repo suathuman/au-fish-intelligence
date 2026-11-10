@@ -1459,7 +1459,7 @@ export const sq: Record<TKey, string> = {
   'shop.ready': 'Gati për porosi',
   'shop.order': 'Porosit',
   'shop.soon': 'Porosia, portofoli dhe pagesa hapen me publikimin në App Store / Google Play.',
-  'shop.note': 'Çmimet nga decathlon.ch më {date}, mund të ndryshojnë; vlen çmimi në momentin e porosisë. Imazhet janë vizatime të llojit të artikullit, jo foto produkti.',
+  'shop.note': 'Çmimet nga decathlon.ch më {date}, mund të ndryshojnë; vlen çmimi në momentin e porosisë. Imazhet tregojnë llojin e artikullit (krijuar me IA), jo foto produkti; lidhja hap pikërisht këtë produkt.',
   'shop.patent': 'Karremat artificialë kërkojnë leje në shumë liqene; kontrollo rregullat e liqenit.',
   'shop.openSet': "🎒 Pajisje për këtë metodë",
   'shop.myRods': 'Kallamat e mi',

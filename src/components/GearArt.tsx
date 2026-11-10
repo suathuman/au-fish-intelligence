@@ -1,7 +1,16 @@
 import type { GearKind } from '../data/gear';
+import { artSrc, useArt } from './fishPhoto';
 
 /** Our own flat drawings of each gear type (illustrations, not product photos). */
 export default function GearArt({ kind, size = 44 }: { kind: GearKind; size?: number }) {
+  const art = useArt();
+  // soft baits use the shad picture; every gear picture shows the item type, not the exact product ("Symbolbild")
+  const a = kind === 'softbait' || kind === 'shadset' ? artSrc(art, 'bait', 'shad') : artSrc(art, 'gear', kind);
+  if (a) return <img className="gear-img" src={a} alt="" width={size * 1.6} height={size} loading="lazy" decoding="async" />;
+  return <GearSvg kind={kind} size={size} />;
+}
+
+function GearSvg({ kind, size }: { kind: GearKind; size: number }) {
   const s = { width: size, height: size, viewBox: '0 0 48 48', 'aria-hidden': true } as const;
   const ink = '#1e3a5f', acc = '#0a84ff', warm = '#f59e0b', green = '#30c48d';
   switch (kind) {

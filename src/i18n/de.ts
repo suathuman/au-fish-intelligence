@@ -1458,7 +1458,7 @@ export const de: Record<TKey, string> = {
   'shop.ready': 'Bestellung möglich',
   'shop.order': 'Bestellen',
   'shop.soon': 'Bestellung, Guthaben und Bezahlung starten mit dem Launch im App Store / bei Google Play.',
-  'shop.note': 'Preise von decathlon.ch, Stand {date}, können sich ändern; es gilt der Preis bei der Bestellung. Die Bilder sind Zeichnungen des Teiletyps, keine Produktfotos.',
+  'shop.note': 'Preise von decathlon.ch, Stand {date}, können sich ändern; es gilt der Preis bei der Bestellung. Bilder sind Symbolbilder des Teiletyps (KI-generiert), keine Produktfotos – der Link öffnet genau dieses Produkt.',
   'shop.patent': 'Kunstköder brauchen an vielen Seen ein Patent; Seeregeln prüfen.',
   'shop.openSet': "🎒 Ausrüstung für diese Methode",
   'shop.myRods': 'Meine Ruten',

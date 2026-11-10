@@ -1459,7 +1459,7 @@ export const es: Record<TKey, string> = {
   'shop.ready': 'Listo para pedir',
   'shop.order': 'Pedir',
   'shop.soon': 'Pedido, monedero y pago se abren con el lanzamiento en App Store / Google Play.',
-  'shop.note': 'Precios de decathlon.ch a {date}, pueden cambiar; vale el precio en el momento del pedido. Las imágenes son dibujos del tipo de artículo, no fotos.',
+  'shop.note': 'Precios de decathlon.ch a {date}, pueden cambiar; vale el precio en el momento del pedido. Las imágenes muestran el tipo de artículo (generadas con IA), no fotos del producto; el enlace abre exactamente este producto.',
   'shop.patent': 'Los señuelos artificiales requieren licencia en muchos lagos; consulta las normas del lago.',
   'shop.openSet': "🎒 Equipo para esta técnica",
   'shop.myRods': 'Mis cañas',

@@ -1459,7 +1459,7 @@ export const pt: Record<TKey, string> = {
   'shop.ready': 'Pronto para encomendar',
   'shop.order': 'Encomendar',
   'shop.soon': 'Encomenda, carteira e pagamento abrem com o lançamento na App Store / Google Play.',
-  'shop.note': 'Preços da decathlon.ch a {date}, podem mudar; vale o preço no momento da encomenda. As imagens são desenhos do tipo de artigo, não fotos.',
+  'shop.note': 'Preços da decathlon.ch a {date}, podem mudar; vale o preço no momento da encomenda. As imagens mostram o tipo de artigo (geradas por IA), não fotos do produto; o link abre exatamente este produto.',
   'shop.patent': 'As amostras artificiais exigem licença em muitos lagos; consulta as regras do lago.',
   'shop.openSet': "🎒 Material para esta técnica",
   'shop.myRods': 'As minhas canas',

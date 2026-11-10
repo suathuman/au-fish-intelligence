@@ -1459,7 +1459,7 @@ export const fr: Record<TKey, string> = {
   'shop.ready': 'Commande possible',
   'shop.order': 'Commander',
   'shop.soon': "Commande, cagnotte et paiement ouvrent avec le lancement sur l'App Store / Google Play.",
-  'shop.note': "Prix de decathlon.ch au {date}, susceptibles de changer ; le prix au moment de la commande fait foi. Les images sont des dessins du type d'article, pas des photos.",
+  'shop.note': "Prix de decathlon.ch au {date}, susceptibles de changer ; le prix au moment de la commande fait foi. Les images montrent le type d'article (générées par IA), pas des photos du produit ; le lien ouvre exactement ce produit.",
   'shop.patent': 'Les leurres demandent un permis sur de nombreux lacs ; vérifie les règles du lac.',
   'shop.openSet': "🎒 Matériel pour cette technique",
   'shop.myRods': 'Mes cannes',

@@ -4,7 +4,7 @@ import type { TKey } from '../i18n/tr';
 import GearArt from './GearArt';
 import { IcClose } from './icons';
 import { communityConfig, getMe, onMe, placeOrder, wallet, type Address } from '../services/community';
-import { GEAR, PRICES_AS_OF, SETS, SHOP_MIN_CHF, decathlonSearch, gearById, lineTotal, type GearSet } from '../data/gear';
+import { GEAR, PRICES_AS_OF, SETS, SHOP_MIN_CHF, gearById, productUrl, lineTotal, type GearSet } from '../data/gear';
 
 const KEY = 'aufish:cart';
 const EVT = 'aufish-cart';
@@ -40,7 +40,7 @@ export function SetCard({ set, onAdded }: { set: GearSet; onAdded?: () => void }
           <li key={l.id}>
             <GearArt kind={g.kind} />
             <div className="gs-txt"><b>{l.qty > 1 ? `${l.qty} × ` : ''}{g.name}</b><span className="small muted">{t(`gk.${g.kind}` as TKey)}</span>
-              <a className="small" href={decathlonSearch(g.name)} target="_blank" rel="noreferrer">{t('shop.view')}</a></div>
+              <a className="small" href={productUrl(g)} target="_blank" rel="noreferrer">{t('shop.view')}</a></div>
             <span className="gs-p">{chf2(g.chf * l.qty)}</span>
           </li>
         ); })}

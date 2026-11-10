@@ -140,3 +140,4 @@
 .qc-grid .fish-ph.art,.me-life .fish-ph.art{object-fit:contain;padding:4px}
 .g-hero.art{object-fit:contain;background:#fff;padding:8px;max-height:200px}
 .bb-tile .bait-img{width:100%;max-width:84px;height:auto;object-fit:contain}
+.gear-img{object-fit:contain;background:#fff;border-radius:10px;padding:3px;flex:none}

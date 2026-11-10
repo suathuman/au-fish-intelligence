@@ -36,5 +36,15 @@
   "boilie": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__3/image-809c9dc0-02ca-4c7f-b0cb-4b437cd7be46.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=65531fc06d098739d9a437b45fa4517c",
   "bread": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__3/image-c0e7c54d-f8b5-41f4-8182-1698df4bc74e.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=86537950ae7234eb570a37550c61566f",
   "nymph": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__9/image-173a050d-8f4e-422f-937a-ed244e231338.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=6dd4f34313b100715c64b3f05a981aaa"
+ },
+ "gear": {
+  "rod": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__7/image-ae704df5-5ca5-4c73-b660-13fa19d58c2a.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=89ae110c6f682e8d452b506c60c73ef3",
+  "reel": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__9/image-a84fb88b-ab2f-4096-98b9-af0faf98dae3.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=b325f70a465990977dd9d561649870b8",
+  "braid": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__5/image-6eb83023-81ef-4d1e-a466-0d457bbb34b9.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=575395e4c9385c48b90a470f04ddb277",
+  "fluoro": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__4/image-7a13630f-5805-4c45-b43b-9ed12102e890.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=580c181f3cfa5257afde387ab58e9a84",
+  "dsweight": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__4/image-6e636977-cdde-41e4-aa58-d778d5a247d8.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=aa5fbf63d1d71e7966f223e258b13556",
+  "hook": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__8/image-46364217-8cf5-4458-8a20-6c461db37513.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=96dca0ed0b92c7f95a3719e3ef5dc610",
+  "jighead": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__7/image-34f372bb-dd19-4d70-a017-673c367cff70.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=045bb6b4f16f475287fc5585d85c8dbd",
+  "leader": "https://ai-toolkit-generations.imgix.net/content/-t-e-x-t_-t-o_-i-m-a-g-e-v1/media__6/image-8e0ad38e-5cea-46d2-99e0-7ff24304880b.png?auto=format%2Ccompress&cs=srgb&w=720&fit=max&s=d6f96a1e067f211c6853de9f77e705df"
  }
 }

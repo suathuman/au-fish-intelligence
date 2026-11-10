@@ -1459,7 +1459,7 @@ export const it: Record<TKey, string> = {
   'shop.ready': 'Pronto per ordinare',
   'shop.order': 'Ordina',
   'shop.soon': 'Ordine, portafoglio e pagamento aprono con il lancio su App Store / Google Play.',
-  'shop.note': "Prezzi da decathlon.ch al {date}, possono cambiare; vale il prezzo al momento dell'ordine. Le immagini sono disegni del tipo di articolo, non foto.",
+  'shop.note': "Prezzi da decathlon.ch al {date}, possono cambiare; vale il prezzo al momento dell'ordine. Le immagini mostrano il tipo di articolo (generate con IA), non foto del prodotto; il link apre esattamente questo prodotto.",
   'shop.patent': 'Le esche artificiali richiedono la patente in molti laghi; controlla le regole del lago.',
   'shop.openSet': "🎒 Attrezzatura per questa tecnica",
   'shop.myRods': 'Le mie canne',

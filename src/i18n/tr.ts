@@ -1471,7 +1471,7 @@ export const tr = {
   'shop.ready': 'Sipariş verilebilir',
   'shop.order': 'Sipariş ver',
   'shop.soon': 'Sipariş, cüzdan ve ödeme App Store / Google Play çıkışıyla açılıyor.',
-  'shop.note': "Fiyatlar decathlon.ch'den {date} tarihinde alındı ve değişebilir; geçerli olan sipariş anındaki fiyattır. Görseller ürün fotoğrafı değil, parçanın türünü gösteren çizimlerdir.",
+  'shop.note': "Fiyatlar decathlon.ch'den {date} tarihinde alındı ve değişebilir; geçerli olan sipariş anındaki fiyattır. Görseller ürün fotoğrafı değil, parçanın türünü gösteren temsili görsellerdir (yapay zekâ); bağlantı tam olarak bu ürünü açar.",
   'shop.patent': 'Yapay yem birçok gölde patent ister; gölün kuralına bak.',
   'shop.openSet': "🎒 Bu yöntem için takım",
   'shop.myRods': 'Benim oltalarım',
