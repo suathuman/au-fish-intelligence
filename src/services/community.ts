@@ -1,6 +1,6 @@
 /** Client for accounts + community posts (/api/auth, /api/me, /api/posts, /api/u). Off until the host enables it. */
 export interface Author { id: string; name: string; photo: string | null; verified: boolean }
-export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; kind?: 'catch' | 'q'; method?: string | null; bait?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; author?: Author }
+export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; kind?: 'catch' | 'q'; method?: string | null; bait?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; pb?: boolean; author?: Author }
 /** Conditions at the moment of the catch (from the journal entry or, for today's catches, the live data). */
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
 export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }

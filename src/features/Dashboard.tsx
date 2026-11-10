@@ -206,33 +206,33 @@ export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: Ri
                 <summary>{t('why.title')}</summary>
                 <p>{t('why.best', { species: t(spKey(top.species)), time: fmtTime(top.t) })}</p>
                 <ul>{pos.map((x) => <li key={x.key} className="pos">{t(x.detail, x.vars)}</li>)}{neg.map((x) => <li key={x.key} className="neg">{t('why.minus')}{t(x.detail, x.vars)}</li>)}</ul>
+                <p className="pn-legend pn-legend-hero"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
               </details>
             );
           })()}
 
           <div className="pn-tl" data-tour="time"><DayTimeline date={sel.date} items={sel.items} onHour={app.setSelT} /></div>
-          <p className="pn-legend pn-legend-hero"><i className="l-iyi" />{t('d.legend.good')}<i className="l-orta" />{t('d.legend.ok')}<i className="l-kotu" />{t('d.legend.weak')}<i className="l-yok" />{t('d.legend.none')}</p>
 
           <div className="pn-now">
             <div className="pn-stat">
               <span className="k">{t('d.statWind')}</span>
               <span className={`v t-${rateWind(nowWind).level}`}><WindArrow dir={nowDir} size={15} />{fmt(nowWind, 0)}</span>
-              <span className="s">{t(rateWind(nowWind).label)}</span><span className="r">{t('rng.wind')}</span>
+              <span className="s" title={t('rng.wind')}>{t(rateWind(nowWind).label)}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('d.statGust')}</span>
               <span className={`v t-${rateGust(nowGust).level}`}>{fmt(nowGust, 0)}</span>
-              <span className="s">{t(rateGust(nowGust).label)}</span><span className="r">{t('rng.gust')}</span>
+              <span className="s" title={t('rng.gust')}>{t(rateGust(nowGust).label)}</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.rain')}</span>
               <span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
-              <span className="s">{wx.rain.toFixed(1)} mm</span><span className="r">{wx.maxRain >= 0.1 ? t('rng.rainMax', { max: wx.maxRain.toFixed(1) }) : t('rng.rain')}</span>
+              <span className="s" title={wx.maxRain >= 0.1 ? t('rng.rainMax', { max: wx.maxRain.toFixed(1) }) : t('rng.rain')}>{wx.rain.toFixed(1)} mm</span>
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.water')}</span>
               <span className="v">{fmt(water, 1)}<small>°C</small></span>
-              <span className="s">{t(`moon.${moon}` as TKey)}</span>{tgt ? <span className="r">{t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] })}</span> : null}
+              <span className="s" title={tgt ? t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] }) : undefined}>{t(`moon.${moon}` as TKey)}</span>
             </div>
           </div>
           {isToday && o && app.region?.station && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t), station: app.region.station.name, km: app.region.station.distKm.toFixed(0) })}</p>}

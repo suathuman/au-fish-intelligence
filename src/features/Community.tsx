@@ -6,6 +6,7 @@ import { IcBell, IcChat, IcClose, IcPlus, IcShare } from '../components/icons';
 import Chats from '../components/Chats';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
+import { FishPhoto, useFishCredits } from '../components/fishPhoto';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { compressPhoto } from '../services/journal';
 import { getProfile } from '../lib/profile';
@@ -62,6 +63,7 @@ const status = (e: unknown) => (e as { status?: number })?.status;
 export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => void; draft?: Draft | null; onDraftUsed?: () => void }) {
   const { t } = useI18n();
   const app = useApp();
+  const credits = useFishCredits();
   const me = useMe();
   const unseen = useUnseen();
   const [enabled, setEnabled] = useState(false);
@@ -150,17 +152,19 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
 
       {enabled && (
         <>
-          <div className="cm-filter">
-            <div className="chips cm-scope" role="tablist">
-              <button role="tab" aria-selected={scope === 'foryou'} className={scope === 'foryou' ? 'on' : ''} onClick={() => { setScope('foryou'); setLakeSel(''); }}>{t('cm.foryou')}</button>
-              {me && <button role="tab" aria-selected={scope === 'following'} className={scope === 'following' ? 'on' : ''} onClick={() => setScope('following')}>{t('cm.following')}</button>}
-              {lake && <button role="tab" aria-selected={scope === 'lake'} className={scope === 'lake' ? 'on' : ''} onClick={() => setScope('lake')}>{lake}</button>}
-              {lakeSel && lakeSel !== myLake && scope === 'lake' && <button onClick={() => { setLakeSel(''); setScope('foryou'); }} aria-label={t('h.close')}>×</button>}
-            </div>
-            <select className="cm-sp" value={species} onChange={(e) => setSpecies(e.target.value)} aria-label={t('cm.species')}>
-              <option value="">{t('cm.allFish')}</option>
-              {fishes.map((r) => <option key={r} value={r}>{t(spNameKey(r))}</option>)}
-            </select>
+          {/* Fishbrain-like: three tabs, then fish picture tiles as the species filter */}
+          <div className="utabs cm-tabs" role="tablist">
+            <button role="tab" aria-selected={scope === 'foryou'} className={scope === 'foryou' ? 'on' : ''} onClick={() => { setScope('foryou'); setLakeSel(''); }}>{t('cm.feed')}</button>
+            {lake && <button role="tab" aria-selected={scope === 'lake'} className={scope === 'lake' ? 'on' : ''} onClick={() => setScope('lake')}>{lakeSel && lakeSel !== myLake ? lakeSel : t('cm.area')}</button>}
+            {me && <button role="tab" aria-selected={scope === 'following'} className={scope === 'following' ? 'on' : ''} onClick={() => setScope('following')}>{t('cm.following')}</button>}
+          </div>
+          <div className="cm-fish" role="group" aria-label={t('cm.species')}>
+            <button className={!species ? 'on' : ''} onClick={() => setSpecies('')}><span className="cm-fish-all">{t('cm.allFish')}</span></button>
+            {fishes.map((r) => (
+              <button key={r} className={species === r ? 'on' : ''} onClick={() => setSpecies(species === r ? '' : r)} aria-pressed={species === r}>
+                <FishPhoto id={r} credits={credits} /><span>{t(spNameKey(r))}</span>
+              </button>
+            ))}
           </div>
           {scope === 'foryou' && !species && today.length > 0 && (
             <section className="cm-today" aria-label={t('cm.todayT')}>
@@ -205,12 +209,12 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       </ul>
       </>}
 
-      <section className="cm-cta">
+      {(!enabled || feed.length < 3) && <section className="cm-cta">
         <b>{t('cm.ctaT')}</b>
         <p className="small">{enabled ? t('cm.ctaLive') : t('cm.ctaB')}</p>
         <div className="cm-cta-b"><button className="btn" onClick={share}>{enabled ? t('cm.post') : t('cm.ctaBtn')}</button><ShareApp compact /></div>
         {enabled && <button className="cm-link small" onClick={() => setRules(() => () => undefined)}>{t('cm.rulesT')}</button>}
-      </section>
+      </section>}
       {enabled && <InviteTeaser />}
 
       {open && <Lightbox open={open} onClose={() => setOpen(null)} />}
@@ -275,20 +279,25 @@ function PostCard({ x, me, onLike, onComments, onProfile, onGone, onBlocked, fla
       <header>
         <button className="cm-who-b" onClick={() => x.author && onProfile(x.author.id)}>
           <Avatar name={x.author?.name ?? ''} photo={x.author?.photo ?? null} />
-          <span><b>{x.author?.name}{x.author?.verified && <Verified label={t('cm.verified')} />}</b><small>{[x.place, x.lake].filter(Boolean).join(' · ')}</small></span>
+          <span><b>{x.author?.name}{x.author?.verified && <Verified label={t('cm.verified')} />}</b><small>{[date(x.caughtOn), x.lake || x.place, x.kind !== 'q' && x.species ? t(spNameKey(x.species)) : ''].filter(Boolean).join(' · ')}</small></span>
         </button>
         <PostMenu x={x} me={me} t={t} onGone={onGone} onReported={() => flash(t('cm.reported'))} onBlocked={onBlocked} />
       </header>
       {x.kind === 'q' || !x.img
         ? <div className="cm-q"><span className="chip am-chip">{t('cm.question')}{x.species && x.species !== 'all' ? ` · ${t(spNameKey(x.species))}` : ''}</span><p>{x.caption}</p></div>
-        : <img className="cm-photo" src={x.img} alt={t(spNameKey(x.species))} loading="lazy" onDoubleClick={() => !x.liked && onLike()} />}
+        : <div className="cm-pic">
+            <img className="cm-photo" src={x.img} alt={t(spNameKey(x.species))} loading="lazy" onDoubleClick={() => !x.liked && onLike()} />
+            {x.pb && <span className="cm-pb" title={t('cm.pbT')}>PB</span>}
+            {(x.lengthCm || (x.method && (METHODS as readonly string[]).includes(x.method))) && (
+              <div className="cm-size">{x.lengthCm ? <b>{x.lengthCm} cm</b> : null}{x.method && (METHODS as readonly string[]).includes(x.method) ? <span>{t(`am.m.${x.method}` as TKey)}</span> : null}</div>
+            )}
+          </div>}
       <div className="cm-acts">
         <button className={x.liked ? 'cm-ph on' : 'cm-ph'} onClick={onLike} aria-pressed={!!x.liked} aria-label={t('cm.like')}><Heart on={!!x.liked} /><span>{t('cm.like')}{x.likes ? ` · ${x.likes}` : ''}</span></button>
-        <button onClick={onComments} aria-label={t('cm.comments')}><Bubble /><span>{x.comments ?? 0}</span></button>
-        <button className="cm-sh" onClick={shareIt} aria-label={t('cm.share')}><IcShare size={22} /></button>
+        <button onClick={onComments} aria-label={t('cm.comments')}><Bubble /><span>{t('cm.comment')}</span></button>
+        <button className="cm-sh" onClick={shareIt} aria-label={t('cm.share')}><IcShare size={22} /><span>{t('cm.share')}</span></button>
       </div>
       {x.kind === 'q' ? <button className="btn-ghost cm-answer" onClick={onComments}>{t('cm.answer')}{x.comments ? ` (${x.comments})` : ''}</button> : <>
-      <p className="cm-cap"><b>{t(spNameKey(x.species))}</b>{x.lengthCm ? ` · ${x.lengthCm} cm` : ''} · {date(x.caughtOn)}{x.method && (METHODS as readonly string[]).includes(x.method) ? ` · ${t(`am.m.${x.method}` as TKey)}` : ''}</p>
       {cond && <p className="cm-cond small muted">{cond}</p>}
       {x.caption && <p className="cm-text">{x.caption}</p>}
       </>}

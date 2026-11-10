@@ -47,6 +47,7 @@ export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boole
   const [about, setAbout] = useState(false);
   const lakeName = app.lakeInfo?.name ?? app.region?.lake?.name ?? '';
   const [posts, setPosts] = useState<CPost[] | null>(null);
+  const [fsp, setFsp] = useState('');
   useEffect(() => {
     if (!lakeName) { setPosts([]); return; }
     let on = true; setPosts(null);
@@ -303,7 +304,7 @@ export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boole
         /* Fishbrain-like panel under the map: places, catches at this lake, baits at this lake */
         <section className="msheet">
           <div className="utabs msheet-tabs" role="tablist">
-            <button role="tab" aria-selected={sheet === 'spots'} className={sheet === 'spots' ? 'on' : ''} onClick={() => setSheet('spots')}>{t('ms.spots', { n: app.spots.length })}</button>
+            <button role="tab" aria-selected={sheet === 'spots'} className={sheet === 'spots' ? 'on' : ''} onClick={() => setSheet('spots')}>{app.spots.length > 1 ? t('ms.spots', { n: app.spots.length }) : t('ms.spotsT')}</button>
             <button role="tab" aria-selected={sheet === 'catches'} className={sheet === 'catches' ? 'on' : ''} onClick={() => setSheet('catches')}>{posts ? t('ms.catches', { n: posts.length }) : t('ms.catchesT')}</button>
             <button role="tab" aria-selected={sheet === 'baits'} className={sheet === 'baits' ? 'on' : ''} onClick={() => setSheet('baits')}>{t('bb.tab')}</button>
           </div>
@@ -335,14 +336,22 @@ export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boole
                   <button className="btn" onClick={() => openQuickCatch()}>{t('ms.log')}</button>
                 </div>
               ) : (
+                <>
+                {new Set(posts.map((p) => p.species)).size > 1 && (
+                  <div className="chiprow ms-fsp">
+                    <button className={!fsp ? 'on' : ''} onClick={() => setFsp('')}>{t('cm.allFish')}</button>
+                    {[...new Set(posts.map((p) => p.species))].map((sp) => <button key={sp} className={fsp === sp ? 'on' : ''} onClick={() => setFsp(fsp === sp ? '' : sp)}>{t(spNameKey(sp))}</button>)}
+                  </div>
+                )}
                 <div className="ms-grid">
-                  {posts.map((p) => (
+                  {posts.filter((p) => !fsp || p.species === fsp).map((p) => (
                     <button key={p.id} onClick={() => onOpenPost?.(p.id)} aria-label={p.species}>
                       <img src={p.img} alt="" loading="lazy" decoding="async" />
                       <span>{t(spNameKey(p.species))}</span>
                     </button>
                   ))}
                 </div>
+                </>
               )
           )}
           {sheet === 'baits' && <BestBaits initial="lake" />}

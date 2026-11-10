@@ -10,7 +10,7 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 ## What Fishbrain does (and we do too)
 | Pattern | Fishbrain screen | Bisszyt |
 |---|---|---|
-| Settings = plain list: icon · label · chevron, no descriptions | 01-settings | Settings sheet |
+| Settings = plain list: icon · label · chevron | 01-settings | **not adopted** – Suat wants our settings to stay as they are (10.11.2026) |
 | Profile: big round avatar, name, numbers with a small label *above*, no boxes; 2 pill buttons (white = main); small swipe cards (Stats, Life list, Streak) with title + 1 line | 02-profile | Du (`Me.tsx`, `.me-nums`, `.me-pills`, `.me-cards`) |
 | Best baits: fish name big + "N catches", fish picture on the right, 3 white bait tiles with a `#1` corner tab, "See more" | 03, 05 | `BestBaits.tsx` |
 | Map: edge-to-edge satellite, round floating buttons, species pills on top, bottom panel with 3 tabs "N Waters · N Catches · Best baits", catches as a 3-column photo grid | 04, 05 | `MapView.tsx` (`.mapx`, `.msheet`) |
@@ -27,8 +27,11 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 6. Horizontal swipe rows for "more of the same" (picks, cards, tiles) instead of long vertical lists.
 7. Never fake: counts are real, rules from official texts, heuristics marked as such (short).
 
+## Done 10.11.2026
+- Community: tabs Feed / Deine Gegend / Folge ich, fish picture tiles as filter, "date · lake · species" under the name, cm bar under the photo, labelled actions.
+- Heute: colour legend into "Warum?", range lines as tooltips.
+- Map: species pills in the catches tab.
+
 ## Still to do
-- Community: "Deine Gegend" tab (map card + fish tiles), PB badge, kg/cm bar under the photo.
-- Heute: fewer lines in the hero (legend, footnotes into "Warum?").
-- Settings as plain icon list.
-- Species filter pills on the map.
+- PB badge (needs the author's personal best per species from the server; only show when it is real).
+- Weight (kg) on posts: not captured yet.

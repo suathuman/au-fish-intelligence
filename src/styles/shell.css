@@ -260,3 +260,31 @@
 .me-card .me-bar{display:block;width:100%}
 .m-info{top:64px;bottom:auto}
 .m-about{top:116px;bottom:auto}
+
+/* community, Fishbrain-like */
+.cm-tabs{margin-top:2px}
+.cm-fish{display:grid;grid-auto-flow:column;grid-auto-columns:104px;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}
+.cm-fish::-webkit-scrollbar{display:none}
+.cm-fish button{background:var(--surf);border:1.5px solid var(--line2);border-radius:16px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--fg);font:600 12.5px/1.1 inherit}
+.cm-fish button.on{border-color:var(--acc)}
+.cm-fish .fish-ph{width:100%;height:44px;border-radius:10px}
+.cm-fish span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cm-fish .cm-fish-all{height:44px;display:grid;place-items:center;font-size:13px;font-weight:700;white-space:normal;text-align:center}
+.cm-card{background:transparent;border-radius:0;overflow:visible}
+.cm-card header{padding:0 0 10px}
+.cm-pic{border-radius:18px;overflow:hidden;background:var(--surf)}
+.cm-pic .cm-photo{border-radius:0}
+.cm-size{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--surf2)}
+.cm-size b{font-size:20px;letter-spacing:-.01em}
+.cm-size span{color:var(--fg2);font-size:14px}
+.cm-acts{justify-content:space-between;padding:10px 4px 2px}
+.cm-acts .cm-sh{margin-left:0}
+.cm-acts button span{font-size:15px}
+.cm-feed{display:flex;flex-direction:column;gap:26px}
+.cm-acts button span{white-space:nowrap;font-size:14.5px}
+.m-info{top:auto;bottom:150px}
+.m-about{top:auto;bottom:204px}
+.ms-fsp{margin:0 0 10px}
+.cm-pic{position:relative}
+.cm-pb{position:absolute;left:0;top:0;background:#f97316;color:#fff;font-weight:800;font-size:15px;padding:10px 10px 14px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.cm-acts{gap:2px;padding:10px 0 2px}.cm-acts button{padding:4px 2px}.cm-acts button span{font-size:14px}

@@ -440,11 +440,12 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   const FEED = `SELECT p.*, u.name AS u_name, u.photo_key AS u_photo, u.verified AS u_verified,
     (SELECT COUNT(*) FROM likes l WHERE l.post_id = p.id) AS n_likes,
     (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.hidden = 0) AS n_comments,
-    (SELECT COUNT(*) FROM likes l2 WHERE l2.post_id = p.id AND l2.user_id = ?) AS liked
+    (SELECT COUNT(*) FROM likes l2 WHERE l2.post_id = p.id AND l2.user_id = ?) AS liked,
+    ${PB_SQL} AS pb
     FROM posts p JOIN users u ON u.id = p.user_id`;
   const NB = ` AND p.user_id NOT IN (SELECT blocked FROM blocks WHERE blocker = ?) AND p.user_id NOT IN (SELECT blocker FROM blocks WHERE blocked = ?)`;
   const myId = me?.id ?? '';
-  const out = (p: FeedRow) => ({ ...postOut(p), likes: p.n_likes, comments: p.n_comments, liked: !!p.liked, author: { id: p.user_id, name: p.u_name, photo: media(p.u_photo), verified: !!p.u_verified } });
+  const out = (p: FeedRow) => ({ ...postOut(p), likes: p.n_likes, comments: p.n_comments, liked: !!p.liked, pb: !!p.pb, author: { id: p.user_id, name: p.u_name, photo: media(p.u_photo), verified: !!p.u_verified } });
 
   // /api/u/<id> public profile with posts
   // search anglers by name (2+ letters); people who blocked each other never find each other
@@ -685,8 +686,13 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   return err(404, 'not found');
 }
 
+/** "PB": the longest shared catch of this species by this angler — only once he has shared at least two measured ones. */
+export const PB_SQL = `(CASE WHEN p.length_cm IS NOT NULL
+      AND p.length_cm >= (SELECT MAX(p2.length_cm) FROM posts p2 WHERE p2.user_id = p.user_id AND p2.species = p.species AND p2.hidden = 0)
+      AND (SELECT COUNT(*) FROM posts p3 WHERE p3.user_id = p.user_id AND p3.species = p.species AND p3.hidden = 0 AND p3.length_cm IS NOT NULL) >= 2
+      THEN 1 ELSE 0 END)`;
 interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number; caption: string | null; length_cm: number | null; method?: string | null; cond?: string | null; kind?: string | null }
-interface FeedRow extends PostRow { u_name: string; u_photo: string | null; u_verified: number; n_likes: number; n_comments: number; liked: number }
+interface FeedRow extends PostRow { u_name: string; u_photo: string | null; u_verified: number; n_likes: number; n_comments: number; liked: number; pb?: number }
 const postOut = (p: PostRow, u?: UserRow) => ({
   id: p.id, species: p.species, caughtOn: p.caught_on, place: p.place, lake: p.lake, img: media(p.img_key), created: p.created, caption: p.caption ?? null, lengthCm: p.length_cm ?? null,
   kind: p.kind === 'q' ? 'q' : 'catch', method: p.method ?? null, cond: (() => { try { return p.cond ? JSON.parse(p.cond) as Record<string, number> : null; } catch { return null; } })(),
