@@ -4,8 +4,8 @@ import { SETS, lineTotal } from '../data/gear';
 
 /** What inviting friends is worth, computed from the real prices (15 % of each payment, rounded per payment). */
 const REF = 0.15;
-const perMonthly = Math.round(PLANS.monthly.chf * REF * 100) / 100; // 2.24 per monthly payment
-const perYearly = Math.round(PLANS.yearly.chf * REF * 100) / 100;   // 13.50 per yearly payment
+const perMonthly = Math.round(PLANS.monthly.chf * REF * 100) / 100; // 2.24 per monthly payment (14.90)
+const perYearly = Math.round(PLANS.yearly.chf * REF * 100) / 100;   // 13.35 per yearly payment (89.–)
 const dropshot = lineTotal(SETS.find((s) => s.tech === 'e-dropshot')!.items); // accessories set
 
 export default function InviteMath() {

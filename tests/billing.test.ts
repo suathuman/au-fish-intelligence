@@ -16,7 +16,7 @@ describe('Stripe webhook signature', () => {
   });
 });
 describe('referral share', () => {
-  it('is 15 % — CHF 14.95 gives CHF 2.24', () => { expect(Math.round(1495 * REF_PCT)).toBe(224); expect(Math.round(9000 * REF_PCT)).toBe(1350); });
+  it('is 15 % — CHF 14.90 gives CHF 2.24', () => { expect(Math.round(1490 * REF_PCT)).toBe(224); expect(Math.round(8900 * REF_PCT)).toBe(1335); });
 });
 
 import { addMonths, newGiftCode, normCode } from '../functions/lib/billing';
@@ -40,8 +40,26 @@ describe('gift codes', () => {
 
 import { perFriendYear } from '../src/components/InviteBoost';
 describe('invite calculator', () => {
-  it('uses the real prices: 15 % of 12 × 14.95 and of 90', () => {
-    expect(perFriendYear.monthly).toBe(26.91);
-    expect(perFriendYear.yearly).toBe(13.5);
+  it('uses the real prices: 15 % of 12 × 14.90 and of 89', () => {
+    expect(perFriendYear.monthly).toBe(26.82);
+    expect(perFriendYear.yearly).toBe(13.35);
+  });
+});
+
+describe('plans 89 / 34.90 / 14.90', () => {
+  it('yearly saving and per-month figures are computed from the plans really sold', async () => {
+    const { PLANS, savingPct, yearlySaving, yearlyVsMonthly } = await import('../src/lib/plans');
+    expect(yearlyVsMonthly).toBe(178.8);
+    expect(yearlySaving).toBe(89.8);
+    expect(savingPct).toBe(50);
+    expect(PLANS.yearly.perMonth).toBe(Math.round((PLANS.yearly.chf / 12) * 100) / 100);
+    expect(PLANS.season.perMonth).toBe(Math.round((PLANS.season.chf / 3) * 100) / 100);
+  });
+  it('Stripe interval maps to the plan (3-month price = season)', async () => {
+    const { planOf } = await import('../functions/lib/billing');
+    expect(planOf('year', 1)).toBe('yearly');
+    expect(planOf('month', 3)).toBe('season');
+    expect(planOf('month', 1)).toBe('monthly');
+    expect(planOf(undefined)).toBeNull();
   });
 });

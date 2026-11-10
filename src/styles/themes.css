@@ -472,3 +472,6 @@
 .lp-tc{stroke:var(--ok);stroke-width:1.5;stroke-dasharray:4 3}
 .lp-line{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}
 .st-box{margin:10px 0}
+.pro-plans .pro-plan:first-child{grid-column:1 / -1}
+.pro-founder{margin:8px 0 0;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.pro-plans .pro-plan:not(:first-child) .pro-price small{display:block;margin-top:2px}

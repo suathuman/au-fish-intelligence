@@ -7,7 +7,7 @@ import { PLANS } from '../lib/plans';
 
 const REF = 0.15; // functions/lib/billing.ts REF_PCT — 15 % of what an invited friend really pays
 const chf = (v: number) => `CHF ${v.toFixed(2)}`;
-/** Gear credit per friend and year: monthly plan 12 × 14.95 × 15 % = 26.91; yearly plan 90 × 15 % = 13.50. */
+/** Gear credit per friend and year: monthly plan 12 × 14.90 × 15 % = 26.82; yearly plan 89 × 15 % = 13.35. */
 export const perFriendYear = { monthly: Math.round(PLANS.monthly.chf * 12 * REF * 100) / 100, yearly: Math.round(PLANS.yearly.chf * REF * 100) / 100 };
 
 /**

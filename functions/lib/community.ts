@@ -19,7 +19,7 @@ export interface D1 { prepare(q: string): D1Stmt; batch(s: D1Stmt[]): Promise<un
 export interface R2Obj { body: ReadableStream; httpMetadata?: { contentType?: string } }
 export interface R2 { put(k: string, v: ArrayBuffer, o?: { httpMetadata?: { contentType?: string } }): Promise<unknown>; get(k: string): Promise<R2Obj | null>; delete(k: string | string[]): Promise<void> }
 export interface Env { DB?: D1; MEDIA?: R2; MEDIA_DB?: D1; ASSETS?: { fetch(r: Request | string): Promise<Response> }; GOOGLE_CLIENT_ID?: string; ADMIN_EMAILS?: string; JWKS_URL?: string; SUPPORT_EMAIL?: string;
-  STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; PAYWALL?: string; APP_URL?: string;
+  STRIPE_SECRET_KEY?: string; STRIPE_WEBHOOK_SECRET?: string; STRIPE_PRICE_YEARLY?: string; STRIPE_PRICE_MONTHLY?: string; STRIPE_PRICE_SEASON?: string; PAYWALL?: string; APP_URL?: string;
   RESEND_API_KEY?: string; MAIL_FROM?: string; RESEND_URL?: string }
 
 export const J = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
@@ -61,7 +61,7 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER'];
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
@@ -210,7 +210,10 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   if (area === 'auth' && a1 === 'config') {
     // featured: the developer's launch photos already live in his account (then the app hides its built-in copy)
     const featured = enabled ? !!(await env.DB!.prepare("SELECT 1 FROM posts WHERE id = 'su-1' AND hidden = 0").first().catch(() => null)) : false;
-    return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID ?? null : null, email: enabled && mail, billing: enabled && billingOn, paywall: enabled && billingOn && env.PAYWALL === 'on', featured, support: env.SUPPORT_EMAIL ?? null });
+    // founder seats left: a real count of marked founders (shown only while billing is live)
+    const fRow = enabled && billingOn ? await env.DB!.prepare('SELECT COUNT(*) AS n FROM users WHERE founder = 1').first<{ n: number }>().catch(() => null) : null;
+    const founderLeft = fRow ? Math.max(0, 100 - fRow.n) : null;
+    return J({ enabled, google: enabled ? env.GOOGLE_CLIENT_ID ?? null : null, email: enabled && mail, billing: enabled && billingOn, season: enabled && billingOn && !!env.STRIPE_PRICE_SEASON, founderLeft, paywall: enabled && billingOn && env.PAYWALL === 'on', featured, support: env.SUPPORT_EMAIL ?? null });
   }
   if (!enabled) return err(503, 'community not enabled on this host yet');
   const DB = env.DB!, MEDIA = store!;

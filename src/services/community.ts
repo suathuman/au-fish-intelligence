@@ -5,7 +5,7 @@ export interface CPost { id: string; species: string; caughtOn: string; place: s
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
 export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }
 export interface Me { id: string; name: string; photo: string | null; spot: string | null; verified: boolean; phone: string | null; email: string | null; showPhone: boolean; terms?: boolean }
-export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled' | 'gift'; plan: 'yearly' | 'monthly' | null; until: number | null }
+export interface Sub { status: 'none' | 'trial' | 'active' | 'past_due' | 'canceled' | 'gift'; plan: 'yearly' | 'season' | 'monthly' | null; until: number | null }
 
 const TOK = 'aufish:session';
 const tok = () => { try { return localStorage.getItem(TOK); } catch { return null; } };
@@ -166,7 +166,7 @@ export interface Gift { code: string; months: number; maxUses: number; uses: num
 export const adminGifts = () => call<{ gifts: Gift[] }>('/api/admin/gifts').then((r) => r.gifts);
 export const createGifts = (o: { months: number; uses: number; count: number; note: string; days?: number }) => call<{ codes: string[] }>('/api/admin/gifts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).then((r) => r.codes);
 export const claimRef = (code: string) => call('/api/referral', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) });
-export async function startTrial(plan: 'yearly' | 'monthly') { const r = await call<{ url: string }>('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) }); location.href = r.url; }
+export async function startTrial(plan: 'yearly' | 'season' | 'monthly') { const r = await call<{ url: string }>('/api/billing/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan }) }); location.href = r.url; }
 export async function manageSub() { const r = await call<{ url: string }>('/api/billing/portal', { method: 'POST' }); location.href = r.url; }
 export interface Address { name: string; street: string; zip: string; city: string; phone: string }
 export const placeOrder = (items: { id: string; qty: number }[], address: Address) => call<{ order: { id: string; totalRp: number }; payUrl?: string }>('/api/orders', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items, address }) });

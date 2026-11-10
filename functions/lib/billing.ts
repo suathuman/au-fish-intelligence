@@ -9,6 +9,10 @@
 import { GEAR, SHOP_MIN_CHF } from '../../src/data/gear';
 import { J, err, now, rid, clean, currentUser, isAdmin, type D1, type Env, type UserRow } from './community';
 
+/** Stripe recurring interval → our plan id (3-month price = season). */
+export const planOf = (interval?: string, count?: number): 'yearly' | 'season' | 'monthly' | null =>
+  interval === 'year' ? 'yearly' : interval === 'month' ? ((count ?? 1) === 3 ? 'season' : 'monthly') : null;
+export const FOUNDER_SEATS = 100;
 export const REF_PCT = 0.15;
 export const WELCOME_RP = 500;
 export const HOLD_DAYS = 14;
@@ -196,8 +200,14 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
         const st = String(o.status ?? '');
         const status = ev.type === 'customer.subscription.deleted' ? 'canceled' : st === 'trialing' ? 'trial' : st === 'active' ? 'active' : st === 'past_due' || st === 'unpaid' ? 'past_due' : 'canceled';
         const until = Number((st === 'trialing' ? o.trial_end : null) ?? o.current_period_end ?? (o.items as { data?: { current_period_end?: number }[] })?.data?.[0]?.current_period_end ?? 0) * 1000 || null;
-        const interval = (o.items as { data?: { price?: { recurring?: { interval?: string } } }[] })?.data?.[0]?.price?.recurring?.interval;
-        await DB.prepare('UPDATE users SET sub_status = ?, sub_until = ?, sub_plan = COALESCE(?, sub_plan) WHERE id = ?').bind(status, until, interval === 'year' ? 'yearly' : interval === 'month' ? 'monthly' : null, u.id).run();
+        const rec = (o.items as { data?: { price?: { recurring?: { interval?: string; interval_count?: number } } }[] })?.data?.[0]?.price?.recurring;
+        const plan = planOf(rec?.interval, rec?.interval_count);
+        await DB.prepare('UPDATE users SET sub_status = ?, sub_until = ?, sub_plan = COALESCE(?, sub_plan) WHERE id = ?').bind(status, until, plan, u.id).run();
+        // founder price lock: the first FOUNDER_SEATS paying yearly members are marked once and keep their price
+        if (status === 'active' && plan === 'yearly') {
+          const n = await DB.prepare('SELECT COUNT(*) AS n FROM users WHERE founder = 1').first<{ n: number }>().catch(() => null);
+          if (n && n.n < FOUNDER_SEATS) await DB.prepare('UPDATE users SET founder = 1 WHERE id = ? AND COALESCE(founder, 0) = 0').bind(u.id).run().catch(() => undefined);
+        }
       }
     }
     return J({ received: true });
@@ -251,7 +261,7 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
     const b = await balances(DB, me.id);
     const friends = (await DB.prepare('SELECT name, sub_status, sub_plan FROM users WHERE referred_by = ? ORDER BY created DESC LIMIT 200').bind(me.id).all<{ name: string; sub_status: string; sub_plan: string | null }>()).results;
     const active = friends.filter((f) => f.sub_status === 'active');
-    const perMonthRp = active.reduce((a, f) => a + (f.sub_plan === 'yearly' ? 0 : Math.round(1495 * REF_PCT)), 0);
+    const perMonthRp = active.reduce((a, f) => a + (f.sub_plan === 'yearly' ? 0 : Math.round(1490 * REF_PCT)), 0);
     return J({
       code, link: `${app}/r/${code}`, availableRp: b.available, pendingRp: b.pending, minOrderRp: SHOP_MIN_CHF * 100,
       friends: friends.map((f) => ({ name: f.name.split(/\s+/)[0], status: f.sub_status })), activeFriends: active.length, monthlyRp: perMonthRp,
@@ -267,7 +277,8 @@ export async function billing(req: Request, env: Env, path: string[]): Promise<R
   if (area === 'billing' && a1 === 'checkout' && m === 'POST') {
     if (!stripeOn) return err(503, 'billing not configured');
     const b = (await req.json().catch(() => ({}))) as { plan?: string };
-    const price = b.plan === 'monthly' ? env.STRIPE_PRICE_MONTHLY! : env.STRIPE_PRICE_YEARLY!;
+    // the 3-month season plan is optional: without its Stripe price the yearly plan is used
+    const price = b.plan === 'monthly' ? env.STRIPE_PRICE_MONTHLY! : b.plan === 'season' && env.STRIPE_PRICE_SEASON ? env.STRIPE_PRICE_SEASON : env.STRIPE_PRICE_YEARLY!;
     const form: Record<string, string> = {
       mode: 'subscription', 'line_items[0][price]': price, 'line_items[0][quantity]': '1',
       ...((me.gift_until ?? 0) > now() + 2 * DAY ? { 'subscription_data[trial_end]': String(Math.floor(me.gift_until! / 1000)) } : { 'subscription_data[trial_period_days]': '7' }),

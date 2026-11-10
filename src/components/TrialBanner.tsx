@@ -17,7 +17,7 @@ export default function TrialBanner() {
   const left = s.until - Date.now();
   if (left > 2 * 86400e3 || left < 0) return null;
   const day = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(s.until);
-  const price = s.plan === 'monthly' ? `${chf(PLANS.monthly.chf)} / ${t('pro.month')}` : `${chf(PLANS.yearly.chf)} / ${t('pro.year')}`;
+  const price = s.plan === 'monthly' ? `${chf(PLANS.monthly.chf)} / ${t('pro.month')}` : s.plan === 'season' ? `${chf(PLANS.season.chf)} / ${t('pro.months3')}` : `${chf(PLANS.yearly.chf)} / ${t('pro.year')}`;
   return (
     <div className="banner trial-b" role="status">
       <span>{t('trial.ends', { day, price })}</span>
