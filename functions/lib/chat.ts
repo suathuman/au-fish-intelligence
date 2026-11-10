@@ -109,7 +109,9 @@ export async function chat(req: Request, DB: D1, me: Me | null, path: string[], 
   if (!a2 && m === 'GET') {
     const before = Number(new URL(req.url).searchParams.get('before')) || now + 1;
     const msgs = (await DB.prepare('SELECT id, user_id, body, created FROM chat_msgs WHERE chat_id = ? AND created < ? ORDER BY created DESC LIMIT 50').bind(c.id, before).all<{ id: string; user_id: string; body: string; created: number }>()).results;
-    await DB.prepare('INSERT INTO chat_state (chat_id, user_id, read_at, notified) VALUES (?, ?, ?, 0) ON CONFLICT(chat_id, user_id) DO UPDATE SET read_at = excluded.read_at, notified = 0').bind(c.id, me.id, now).run();
+    // read up to the newest message actually shown (not "now": a message sent in the same millisecond stays unread)
+    const seen = msgs[0]?.created ?? 0;
+    await DB.prepare('INSERT INTO chat_state (chat_id, user_id, read_at, notified) VALUES (?, ?, ?, 0) ON CONFLICT(chat_id, user_id) DO UPDATE SET read_at = MAX(chat_state.read_at, excluded.read_at), notified = 0').bind(c.id, me.id, seen).run();
     const st = await DB.prepare('SELECT read_at FROM chat_state WHERE chat_id = ? AND user_id = ?').bind(c.id, other).first<{ read_at: number }>();
     return J({ status: c.status, mine: c.by_user === me.id, otherRead: st?.read_at ?? 0, msgs: msgs.reverse().map((x) => ({ id: x.id, mine: x.user_id === me.id, body: x.body, t: x.created })) });
   }
@@ -139,7 +141,8 @@ export async function chat(req: Request, DB: D1, me: Me | null, path: string[], 
 async function post(DB: D1, c: ChatRow, me: Me, body: string, now: number, subject: string) {
   await DB.prepare('INSERT INTO chat_msgs (id, chat_id, user_id, body, created) VALUES (?, ?, ?, ?, ?)').bind(rid(), c.id, me.id, body, now).run();
   await DB.prepare('UPDATE chats SET last = ? WHERE id = ?').bind(now, c.id).run();
-  await DB.prepare('INSERT INTO chat_state (chat_id, user_id, read_at) VALUES (?, ?, ?) ON CONFLICT(chat_id, user_id) DO UPDATE SET read_at = excluded.read_at').bind(c.id, me.id, now).run();
+  // the sender has seen everything before his own message; one from the other side in the same millisecond stays unread
+  await DB.prepare('INSERT INTO chat_state (chat_id, user_id, read_at) VALUES (?, ?, ?) ON CONFLICT(chat_id, user_id) DO UPDATE SET read_at = MAX(chat_state.read_at, excluded.read_at)').bind(c.id, me.id, now - 1).run();
   const other = c.a === me.id ? c.b : c.a;
   const st = await DB.prepare('SELECT muted, notified, read_at FROM chat_state WHERE chat_id = ? AND user_id = ?').bind(c.id, other).first<{ muted: number; notified: number; read_at: number }>();
   if (st?.muted) return;

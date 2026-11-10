@@ -59,19 +59,30 @@ export function rankBaits(list: { species: string; bait: BaitId | null; count?: 
 /**
  * Expert picks per species (HEURISTIC: common Swiss/central-European angling practice, not counted data).
  * w = base weight; m = months (Zurich) when that bait is especially good (+3). Shown as "Faustregel".
+ * Checked 10.11.2026 against:
+ *  - Zander: soft plastic on a jig head = "die erfolgreichste Zandermethode für Uferangler", wobblers at night
+ *    (barsch-alarm.de/news/?p=12546)
+ *  - Egli: drop-shot (no-action shads, worms) best after the first cold nights, autumn/winter
+ *    (barsch-alarm.de/news/drop-shotten-auf-barsch); underspin/shad in autumn (barsch-alarm.de/news/underspin-power-fuer-den-herbst)
+ *  - Seeforelle: silver soft plastics on jig heads, slim wobblers/minnows (barsch-alarm.de community thread "Seeforelle")
+ *  - Felchen: anglers fish them with the Hegene (Kanton Schwyz, Felchen brochure, sz.ch)
+ *  - Trüsche: fish pieces "Topköder", worm bundles, baitfish; lakes Oct/Nov and Mar/Apr, rivers Nov–Feb
+ *    (anglerboard.de "Die Quappe (Lota lota)")
+ *  - Alet/Döbel: corn, maggots, worms; small spinners/wobblers; bread at the surface (anglerboard.de "Döbel")
+ *  Hecht, Karpfen, Rotauge, Wels: widely agreed practice; not tied to one source here (nicht einzeln verifiziert).
  */
 type Pick = { k: BaitId; w: number; m?: number[] };
 export const BAIT_GUIDE: Record<string, Pick[]> = {
-  egli: [{ k: 'shad', w: 9, m: [9, 10, 11, 12, 1, 2] }, { k: 'worm', w: 8 }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'wobbler', w: 5, m: [6, 7, 8] }, { k: 'maggot', w: 5, m: [12, 1, 2] }, { k: 'twister', w: 5 }],
+  egli: [{ k: 'shad', w: 9, m: [9, 10, 11, 12, 1, 2] }, { k: 'worm', w: 8, m: [11, 12, 1, 2] }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'wobbler', w: 5, m: [6, 7, 8] }, { k: 'maggot', w: 5, m: [12, 1, 2] }, { k: 'twister', w: 5 }],
   hecht: [{ k: 'shad', w: 9, m: [10, 11, 12, 1] }, { k: 'deadbait', w: 8, m: [11, 12, 1, 2] }, { k: 'jerk', w: 7, m: [5, 6, 9, 10] }, { k: 'spinner', w: 6, m: [6, 7, 8] }, { k: 'wobbler', w: 6, m: [5, 6, 9] }, { k: 'spoon', w: 5 }],
   zander: [{ k: 'shad', w: 9 }, { k: 'deadbait', w: 8, m: [11, 12, 1, 2] }, { k: 'wobbler', w: 6, m: [6, 7, 8, 9] }, { k: 'worm', w: 4 }],
-  forelle: [{ k: 'spoon', w: 8, m: [3, 4, 5, 9] }, { k: 'wobbler', w: 7, m: [3, 4, 5] }, { k: 'spinner', w: 6 }, { k: 'worm', w: 5 }],
+  forelle: [{ k: 'spoon', w: 8, m: [3, 4, 5, 9] }, { k: 'wobbler', w: 7, m: [3, 4, 5] }, { k: 'spinner', w: 6 }, { k: 'shad', w: 5, m: [3, 4, 10, 11] }, { k: 'worm', w: 5 }],
   felchen: [{ k: 'nymph', w: 10 }, { k: 'maggot', w: 4 }],
-  alet: [{ k: 'bread', w: 7 }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'worm', w: 6 }, { k: 'maggot', w: 5 }, { k: 'corn', w: 4 }],
+  alet: [{ k: 'maggot', w: 7 }, { k: 'worm', w: 7 }, { k: 'bread', w: 6, m: [6, 7, 8] }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'corn', w: 6 }],
   rotauge: [{ k: 'maggot', w: 9 }, { k: 'worm', w: 7 }, { k: 'bread', w: 6 }, { k: 'corn', w: 5 }],
   karpfen: [{ k: 'boilie', w: 9 }, { k: 'corn', w: 8 }, { k: 'bread', w: 6, m: [6, 7, 8] }, { k: 'worm', w: 4 }],
   wels: [{ k: 'deadbait', w: 9, m: [6, 7, 8] }, { k: 'shad', w: 7, m: [6, 7, 8, 9] }, { k: 'worm', w: 6 }],
-  truesche: [{ k: 'worm', w: 9, m: [11, 12, 1, 2] }, { k: 'deadbait', w: 7, m: [12, 1, 2] }],
+  truesche: [{ k: 'deadbait', w: 9, m: [10, 11, 3, 4] }, { k: 'worm', w: 8, m: [10, 11, 12, 1, 2, 3, 4] }],
 };
 /** The species' bait picks ranked for this month. */
 export const picksFor = (sp: string, month: number): BaitId[] =>
