@@ -13,6 +13,7 @@ import { billing } from './billing';
 import { pushId, ensurePushSchema } from './push';
 import { translate, type Lang } from '../../src/i18n/core';
 import { isBait } from '../../src/lib/baits';
+import { chat } from './chat';
 
 // ---- minimal Cloudflare binding types (no extra dependency) ----
 export interface D1Stmt { bind(...v: unknown[]): D1Stmt; first<T = Record<string, unknown>>(): Promise<T | null>; all<T = Record<string, unknown>>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -355,6 +356,8 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       gifts: await q('SELECT code, at, until FROM gift_uses WHERE user_id = ?', me.id),
       wallet: await q('SELECT amount_rp, kind, created, available_at FROM ledger WHERE user_id = ?', me.id),
       orders: await q('SELECT * FROM orders WHERE user_id = ?', me.id).catch(() => []),
+      messages: await q('SELECT chat_id, body, created FROM chat_msgs WHERE user_id = ?', me.id).catch(() => []),
+      kit: (me as UserRow & { kit?: string | null }).kit ? JSON.parse(String((me as UserRow & { kit?: string | null }).kit)) : null,
     };
     return new Response(JSON.stringify(data, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="bisszyt-daten.json"', 'cache-control': 'no-store' } });
   }
@@ -423,6 +426,9 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         DB.prepare('DELETE FROM follows WHERE follower = ? OR followee = ?').bind(me.id, me.id),
         DB.prepare('UPDATE push_subs SET user_id = NULL WHERE user_id = ?').bind(me.id),
         DB.prepare('DELETE FROM blocks WHERE blocker = ? OR blocked = ?').bind(me.id, me.id),
+        DB.prepare('DELETE FROM chat_msgs WHERE chat_id IN (SELECT id FROM chats WHERE a = ? OR b = ?)').bind(me.id, me.id),
+        DB.prepare('DELETE FROM chat_state WHERE chat_id IN (SELECT id FROM chats WHERE a = ? OR b = ?)').bind(me.id, me.id),
+        DB.prepare('DELETE FROM chats WHERE a = ? OR b = ?').bind(me.id, me.id),
         DB.prepare('DELETE FROM users WHERE id = ?').bind(me.id),
       ]);
       return J({ ok: true }, 200, { 'set-cookie': cookie('', 0) });
@@ -477,6 +483,8 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   }
 
   // /api/activity — what happened around me (Petri Heil, comments, new followers); PUT marks it read
+  // /api/chats — direct messages (requests, accept/decline, mute; blocks and "who may write" respected)
+  if (area === 'chats') return chat(req, DB, me ? { id: me.id, name: me.name } : null, path.slice(1), J, err, (env as { PUSH_SUBJECT?: string }).PUSH_SUBJECT || 'mailto:humansuat@gmail.com');
   if (area === 'activity') {
     if (!me) return err(401, 'not signed in');
     if (m === 'PUT') { await DB.prepare('UPDATE users SET seen_activity = ? WHERE id = ?').bind(now(), me.id).run(); return J({ ok: true }); }

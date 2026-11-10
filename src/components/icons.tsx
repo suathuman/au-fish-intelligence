@@ -19,6 +19,7 @@ export const IcTarget = (p: I) => <S {...p}><circle cx="12" cy="12" r="8" /><cir
 export const IcStar = (p: I) => <S {...p}><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8L12 4Z" /></S>;
 export const IcPin = (p: I) => <S {...p}><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></S>;
 export const IcUser = (p: I) => <S {...p}><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></S>;
+export const IcChat = (p: I) => <S {...p}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" /><path d="M8.5 9.5h7M8.5 12.5h4" /></S>;
 export const IcPlus = (p: I) => <S {...p}><path d="M12 5v14M5 12h14" /></S>;
 export const IcClose = (p: I) => <S {...p}><path d="M6 6l12 12M18 6 6 18" /></S>;
 export const IcChevron = (p: I) => <S {...p}><path d="m9 6 6 6-6 6" /></S>;

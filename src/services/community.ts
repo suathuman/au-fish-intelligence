@@ -189,3 +189,14 @@ export function lakeBaits(lake: string): Promise<LakeBaits> {
 /** Own rods kept with the account (same list on every device). */
 export const getKit = () => call<{ kit: { rods?: unknown[] } | null }>('/api/me/kit').then((r) => r.kit);
 export const putKit = (rods: unknown[]) => call('/api/me/kit', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rods }) });
+
+/** Direct messages. */
+export interface ChatItem { id: string; status: 'request' | 'open'; mine: boolean; incoming: boolean; last: number; unread: number; muted: boolean; other: { id: string; name: string; photo: string | null }; preview: string; lastMine: boolean }
+export interface ChatMsg { id: string; mine: boolean; body: string; t: number }
+export type DmPolicy = 'all' | 'follows' | 'none';
+export const listChats = () => call<{ dm: DmPolicy; chats: ChatItem[] }>('/api/chats');
+export const openChat = (id: string) => call<{ status: 'request' | 'open'; mine: boolean; otherRead: number; msgs: ChatMsg[] }>(`/api/chats/${encodeURIComponent(id)}`);
+export const startChat = (to: string, body: string) => call<{ id: string; status: string }>('/api/chats', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ to, body }) });
+export const sendMsg = (id: string, body: string) => call(`/api/chats/${encodeURIComponent(id)}/msg`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) });
+export const chatAction = (id: string, a: 'accept' | 'decline' | 'mute' | 'unmute') => call(`/api/chats/${encodeURIComponent(id)}/${a === 'unmute' ? 'mute' : a}`, { method: a === 'unmute' ? 'DELETE' : 'POST' });
+export const setDmPolicy = (dm: DmPolicy) => call('/api/chats/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dm }) });

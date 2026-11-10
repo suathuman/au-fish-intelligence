@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { IcBell, IcClose, IcPlus, IcShare } from '../components/icons';
+import { IcBell, IcChat, IcClose, IcPlus, IcShare } from '../components/icons';
+import Chats from '../components/Chats';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
 import { SPECIES, speciesInLake } from '../fishing/species';
@@ -16,6 +17,7 @@ import {
   acceptTerms, activity, addComment, communityConfig, createPost, deleteComment, deletePost, getMe, getPost, listComments, listPosts, loadGsi, markActivitySeen, onActivity, onMe,
   postLink, reportComment, reportPost, sendEmailLink, setBlock, setFollow, signInGoogle, takeSharedPost, toggleLike, topPosts, unseenActivity, userProfile,
   searchUsers, todayLakes, type FoundUser, type Activity, type CComment, type Cond, type CPost, type Me, type Profile, type TodayLake,
+  listChats,
 } from '../services/community';
 import { useAngler } from '../lib/angler';
 import { InviteTeaser } from '../components/InviteBoost';
@@ -79,6 +81,9 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
   const [profile, setProfile] = useState<string | null>(null);
   const [rules, setRules] = useState<null | (() => void)>(null);
   const [acts, setActs] = useState(false);
+  const [dmOpen, setDmOpen] = useState<null | { to: { id: string; name: string; photo: string | null } | null }>(null);
+  const [dmUnread, setDmUnread] = useState(0);
+  useEffect(() => { if (!me) return; const f = () => listChats().then((r) => setDmUnread(r.chats.reduce((a, c) => a + (c.muted ? 0 : c.unread) + (c.incoming ? 1 : 0), 0))).catch(() => undefined); f(); const iv = setInterval(f, 60e3); return () => clearInterval(iv); }, [me, dmOpen]);
   const [find, setFind] = useState(false);
   const [msg, setMsg] = useState('');
   const p = COMMUNITY;
@@ -136,6 +141,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       {enabled && (
         <div className="cm-bar">
           {me ? <button className="cm-me" onClick={() => setProfile(me.id)} aria-label={t('cm.myProfile')}><Avatar name={me.name} photo={me.photo} size={32} /><span className="small">{t('cm.myProfile')}</span></button> : <span className="small muted">{t('cm.joinHint')}</span>}
+          {me && <button className="icon-btn cm-bell" onClick={() => setDmOpen({ to: null })} aria-label={dmUnread ? `${t('dm.title')} (${dmUnread})` : t('dm.title')}><IcChat size={20} />{dmUnread > 0 && <span className="cm-badge">{dmUnread > 9 ? '9+' : dmUnread}</span>}</button>}
           {me && <button className="icon-btn cm-bell" onClick={() => setActs(true)} aria-label={unseen ? `${t('cm.activity')} (${unseen})` : t('cm.activity')}><IcBell size={20} />{unseen > 0 && <span className="cm-badge">{unseen > 9 ? '9+' : unseen}</span>}</button>}
           <button className="btn cm-share" onClick={share}><IcPlus size={16} /> {t('cm.post')}</button>
         </div>
@@ -218,7 +224,8 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
         </div>
       )}
       {comments && <CommentsSheet post={comments} me={me} withRules={withRules} onClose={() => setComments(null)} onCount={(n) => update({ ...comments, comments: n })} onNeedSignIn={() => setSignIn(true)} onProfile={(id) => { setComments(null); setProfile(id); }} />}
-      {profile && <ProfileSheet id={profile} me={me} onClose={() => setProfile(null)} onPost={(x) => { setProfile(null); setSingle(x); }} onBlocked={(uid) => { setProfile(null); blocked(uid); }} onNeedSignIn={() => { setProfile(null); setSignIn(true); }} />}
+      {dmOpen && <Chats startWith={dmOpen.to} onClose={() => setDmOpen(null)} />}
+      {profile && <ProfileSheet id={profile} me={me} onMessage={(u) => { setProfile(null); setDmOpen({ to: u }); }} onClose={() => setProfile(null)} onPost={(x) => { setProfile(null); setSingle(x); }} onBlocked={(uid) => { setProfile(null); blocked(uid); }} onNeedSignIn={() => { setProfile(null); setSignIn(true); }} />}
       {find && <SearchSheet onClose={() => setFind(false)} onProfile={(id) => { setFind(false); setProfile(id); }} />}
       {acts && <ActivitySheet onClose={() => setActs(false)} onPost={(id) => { setActs(false); getPost(id).then(setSingle).catch(() => flash(t('cm.postGone'))); }} onProfile={(id) => { setActs(false); setProfile(id); }} />}
       {signIn && enabled && <SignIn onDone={() => { setSignIn(false); withRules(() => setCompose(draft ?? {})); }} onClose={() => setSignIn(false)} />}
@@ -356,7 +363,7 @@ function CommentsSheet({ post, me, withRules, onClose, onCount, onNeedSignIn, on
   );
 }
 
-function ProfileSheet({ id, me, onClose, onPost, onBlocked, onNeedSignIn }: { id: string; me: Me | null; onClose: () => void; onPost: (p: CPost) => void; onBlocked: (uid: string) => void; onNeedSignIn: () => void }) {
+function ProfileSheet({ id, me, onMessage, onClose, onPost, onBlocked, onNeedSignIn }: { id: string; me: Me | null; onMessage: (u: { id: string; name: string; photo: string | null }) => void; onClose: () => void; onPost: (p: CPost) => void; onBlocked: (uid: string) => void; onNeedSignIn: () => void }) {
   const { t } = useI18n();
   const [d, setD] = useState<Profile | null>(null);
   useEffect(() => { userProfile(id).then(setD).catch(() => setD(null)); }, [id]);
@@ -390,7 +397,12 @@ function ProfileSheet({ id, me, onClose, onPost, onBlocked, onNeedSignIn }: { id
                 {d.user.phone && <a className="small" href={`tel:${d.user.phone.replace(/[^+0-9]/g, '')}`}>{d.user.phone}</a>}
               </div>
             </section>
-            {!self && !d.blocked && <button className={d.following ? 'btn-ghost cm-follow' : 'btn cm-follow'} onClick={follow} aria-pressed={d.following}>{d.following ? t('cm.unfollow') : t('cm.follow')}</button>}
+            {!self && !d.blocked && (
+              <div className="cm-prof-act">
+                <button className={d.following ? 'btn-ghost cm-follow' : 'btn cm-follow'} onClick={follow} aria-pressed={d.following}>{d.following ? t('cm.unfollow') : t('cm.follow')}</button>
+                <button className="btn-ghost cm-follow" onClick={() => (me ? onMessage({ id: d.user.id, name: d.user.name, photo: d.user.photo ?? null }) : onNeedSignIn())}>{t('dm.message')}</button>
+              </div>
+            )}
             {d.blocked ? <p className="small muted">{t('cm.blockedInfo')}</p> : d.posts.length === 0 ? <p className="small muted">{t('cm.noPosts')}</p> : (
               <ul className="cm-grid">{d.posts.map((x) => <li key={x.id}><button onClick={() => onPost(x)}><img src={x.img} alt="" loading="lazy" /><span className="cm-tag">{t(spNameKey(x.species))}</span></button></li>)}</ul>
             )}

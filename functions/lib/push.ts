@@ -341,3 +341,11 @@ async function job(DB: D1, v: Vapid, subject: string, force: string | null) {
   const social = await socialDigest(DB, v, subject, now, local);
   return { subs: subs.length, cells: groups.size, failed, sent, social };
 }
+
+/** A direct-message notice to one account (all of its phones with community notices on). Respects the daily quiet budget. */
+export async function notifyUser(DB: D1, subject: string, userId: string, payload: { title: string; body: string; tag: string; url?: string }) {
+  await ensurePushSchema(DB);
+  const v = await vapid(DB);
+  const subs = (await DB.prepare('SELECT * FROM push_subs WHERE user_id = ? AND social = 1').bind(userId).all<Row>()).results;
+  for (const r of subs) await deliver(DB, v, subject, r, payload).catch(() => undefined);
+}
