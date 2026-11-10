@@ -7,7 +7,7 @@ import { zurichParts } from './time';
  */
 export interface Badge { id: string; got: boolean; progress: [number, number] }
 const NO = 'Yok';
-const BIG: Record<string, number> = { Egli: 30, Hecht: 70, Zander: 60 };
+export const BIG: Record<string, number> = { Egli: 30, Hecht: 70, Zander: 60 };
 
 export function badges(list: Catch[]): Badge[] {
   const fish = list.filter((c) => c.species !== NO);

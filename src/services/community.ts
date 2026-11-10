@@ -202,3 +202,11 @@ export const startChat = (to: string, body: string) => call<{ id: string; status
 export const sendMsg = (id: string, body: string) => call(`/api/chats/${encodeURIComponent(id)}/msg`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ body }) });
 export const chatAction = (id: string, a: 'accept' | 'decline' | 'mute' | 'unmute') => call(`/api/chats/${encodeURIComponent(id)}/${a === 'unmute' ? 'mute' : a}`, { method: a === 'unmute' ? 'DELETE' : 'POST' });
 export const setDmPolicy = (dm: DmPolicy) => call('/api/chats/settings', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dm }) });
+
+export interface LeagueRowC { id: string; name: string; photo: string | null; points: number; catches: number; species: number; rank: number }
+export interface League { month: string; current: boolean; endsAt: number; rules: { catch: number; perDay: number; length: number; species: number; like: number; likeCap: number }; table: LeagueRowC[]; me: LeagueRowC | null; players: number; biggest: { species: string; cm: number; postId: string; img: string | null; user: { id: string; name: string; photo: string | null } }[] }
+export const league = (lake?: string, month?: string) => {
+  const q = new URLSearchParams(); if (lake) q.set('lake', lake); if (month) q.set('month', month);
+  const s = q.toString();
+  return call<League>(`/api/league${s ? `?${s}` : ''}`);
+};

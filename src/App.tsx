@@ -140,7 +140,7 @@ function Shell() {
                 {pv === 'guide' && <Fishing />}
               </div>
             )}
-            {tab === 'harita' && <MapView guide={wPick} onOpenPost={(id) => { queuePost(id); setTab('diger'); }} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
+            {tab === 'harita' && <MapView guide={wPick} onOpenPost={(id) => { queuePost(id); setTab('diger'); }} onGuide={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); setTab('panel'); window.scrollTo({ top: 0 }); }} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
             {tab === 'diger' && <More onLog={() => setTab('du')} draft={draft} onDraftUsed={() => setDraft(null)} />}
             {tab === 'du' && <Me onSettings={() => setSettings(true)} onShare={(d) => { setDraft(d); setTab('diger'); }} />}
           </ErrorBoundary>

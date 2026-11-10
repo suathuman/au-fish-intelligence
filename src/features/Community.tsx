@@ -6,6 +6,7 @@ import { IcBell, IcChat, IcClose, IcPlus, IcShare } from '../components/icons';
 import Chats from '../components/Chats';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
+import League from '../components/League';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { compressPhoto } from '../services/journal';
@@ -55,7 +56,7 @@ const useDate = () => {
 
 /** Number of new Petri Heil / comments / followers (badge on the Community tab and the bell). */
 export const useUnseen = () => { const [n, setN] = useState(unseenActivity()); useEffect(() => onActivity(() => setN(unseenActivity())), []); return n; };
-type Scope = 'foryou' | 'following' | 'lake';
+type Scope = 'foryou' | 'following' | 'lake' | 'league';
 /** Errors the server explains: 428 = community rules not yet accepted, 422 = text with insults. */
 const status = (e: unknown) => (e as { status?: number })?.status;
 
@@ -96,7 +97,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
 
   useEffect(() => { communityConfig().then((c) => setEnabled(c.enabled)); }, []);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || scope === 'league') return;
     listPosts(undefined, q()).then((l) => { setFeed(l); setMore(l.length === 30); }).catch(() => setFeed([]));
   }, [enabled, scope, lake, species, me?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (enabled) { topPosts().then(setTop).catch(() => undefined); todayLakes().then(setToday).catch(() => undefined); } }, [enabled, me?.id]);
@@ -156,8 +157,11 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
           <div className="utabs cm-tabs" role="tablist">
             <button role="tab" aria-selected={scope === 'foryou'} className={scope === 'foryou' ? 'on' : ''} onClick={() => { setScope('foryou'); setLakeSel(''); }}>{t('cm.feed')}</button>
             {lake && <button role="tab" aria-selected={scope === 'lake'} className={scope === 'lake' ? 'on' : ''} onClick={() => setScope('lake')}>{lakeSel && lakeSel !== myLake ? lakeSel : t('cm.area')}</button>}
+            <button role="tab" aria-selected={scope === 'league'} className={scope === 'league' ? 'on' : ''} onClick={() => setScope('league')}>🏆 {t('lg.tab')}</button>
             {me && <button role="tab" aria-selected={scope === 'following'} className={scope === 'following' ? 'on' : ''} onClick={() => setScope('following')}>{t('cm.following')}</button>}
           </div>
+          {scope === 'league' && <League lake={myLake} onShare={share} onProfile={(id) => setProfile(id)} onPost={(id) => { getPost(id).then(setSingle).catch(() => flash(t('cm.postGone'))); }} />}
+          {scope !== 'league' && <>
           <div className="cm-fish" role="group" aria-label={t('cm.species')}>
             <button className={!species ? 'on' : ''} onClick={() => setSpecies('')}><span className="cm-fish-all">{t('cm.allFish')}</span></button>
             {fishes.map((r) => (
@@ -186,6 +190,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
           {feed.length === 0 && <p className="small muted cm-empty">{scope === 'following' ? t('cm.followEmpty') : t('cm.emptyFeed')}</p>}
           <div className="cm-feed">{feed.map(card)}</div>
           {more && <div ref={end} className="cm-end"><button className="btn-ghost" onClick={() => void loadMore()}>{t('cm.loadMore')}</button></div>}
+          </>}
         </>
       )}
 
@@ -209,7 +214,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       </ul>
       </>}
 
-      {(!enabled || feed.length < 3) && <section className="cm-cta">
+      {(!enabled || (feed.length < 3 && scope !== 'league')) && <section className="cm-cta">
         <b>{t('cm.ctaT')}</b>
         <p className="small">{enabled ? t('cm.ctaLive') : t('cm.ctaB')}</p>
         <div className="cm-cta-b"><button className="btn" onClick={share}>{enabled ? t('cm.post') : t('cm.ctaBtn')}</button><ShareApp compact /></div>

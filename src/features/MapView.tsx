@@ -12,6 +12,9 @@ import { searchPlaces, type Place } from '../services/search';
 import { RegionFacts } from '../components/RegionCard';
 import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav, IcPin } from '../components/icons';
 import BestBaits from '../components/BestBaits';
+import NowPicks from '../components/NowPicks';
+import type { GuideView } from './Fishing';
+import type { RigId } from '../fishing/species';
 import { openQuickCatch } from '../components/QuickCatch';
 import { spNameKey } from '../components/day';
 import { listPosts, type CPost } from '../services/community';
@@ -26,7 +29,7 @@ const dot = (cls: string) => L.divIcon({ className: `dot ${cls}`, html: '<span><
 let osmP: Promise<OsmSpot[]> | null = null;
 const loadOsm = () => (osmP ??= fetch('/meta/osm.json').then((r) => r.json()).then((j) => j.spots as OsmSpot[]).catch(() => { osmP = null; return []; }));
 
-export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boolean; onChosen?: () => void; onOpenPost?: (id: string) => void } = {}) {
+export default function MapView({ guide, onChosen, onOpenPost, onGuide }: { guide?: boolean; onChosen?: () => void; onOpenPost?: (id: string) => void; onGuide?: (v: GuideView, rig?: RigId) => void } = {}) {
   const app = useApp();
   const { t } = useI18n();
   const el = useRef<HTMLDivElement>(null);
@@ -331,9 +334,10 @@ export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boole
           {sheet === 'catches' && (
             posts === null ? <p className="small muted">{t('app.loading')}</p>
               : posts.length === 0 ? (
-                <div className="ms-empty">
-                  <b>{t('ms.noCatches', { lake: lakeName || t('ms.here') })}</b>
-                  <button className="btn" onClick={() => openQuickCatch()}>{t('ms.log')}</button>
+                <div className="ms-empty2">
+                  {/* no shared catches yet: what works here instead (same picture cards as on Heute) */}
+                  <NowPicks onOpen={(v, rig) => onGuide?.(v, rig)} />
+                  <button className="btn ms-log" onClick={() => openQuickCatch()}>{t('ms.log')}</button>
                 </div>
               ) : (
                 <>
@@ -354,7 +358,7 @@ export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boole
                 </>
               )
           )}
-          {sheet === 'baits' && <BestBaits initial="lake" />}
+          {sheet === 'baits' && <BestBaits initial="now" />}
         </section>
       )}
     </div>

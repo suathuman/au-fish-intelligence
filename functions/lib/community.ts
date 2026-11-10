@@ -9,6 +9,7 @@
  *  - users can delete their account and all posts (also an App Store requirement).
  */
 
+import { LEAGUE_RULES, biggest, leagueTable, monthRange, zurichMonth, type LeaguePost } from './league';
 import { billing } from './billing';
 import { pushId, ensurePushSchema } from './push';
 import { translate, type Lang } from '../../src/i18n/core';
@@ -531,6 +532,24 @@ export async function community(req: Request, env: Env, path: string[]): Promise
   }
 
   // /api/posts
+  // /api/league?month=YYYY-MM&lake=… — monthly table of shared catches (rules in league.ts, shown in the app)
+  if (area === 'league' && m === 'GET') {
+    const u = new URL(req.url);
+    const cur = zurichMonth(now());
+    const ym = /^\d{4}-\d{2}$/.test(u.searchParams.get('month') ?? '') ? u.searchParams.get('month')! : cur;
+    const lakeQ = clean(u.searchParams.get('lake'), 40);
+    const [from, to] = monthRange(ym);
+    const rows = (await DB.prepare(`SELECT p.id, p.user_id, p.species, p.length_cm, p.created, p.img_key, u.name AS u_name, u.photo_key AS u_photo
+      FROM posts p JOIN users u ON u.id = p.user_id
+      WHERE p.hidden = 0 AND (p.kind IS NULL OR p.kind = 'catch') AND p.created >= ? AND p.created < ?${lakeQ ? ' AND p.lake = ?' : ''}${NB}`)
+      .bind(...[from, to, ...(lakeQ ? [lakeQ] : []), myId, myId]).all<LeaguePost>()).results;
+    const lk = (await DB.prepare(`SELECT l.post_id AS id, COUNT(*) AS n FROM likes l JOIN posts p ON p.id = l.post_id
+      WHERE l.user_id != p.user_id AND p.created >= ? AND p.created < ? GROUP BY l.post_id`).bind(from, to).all<{ id: string; n: number }>()).results;
+    const table = leagueTable(rows, new Map(lk.map((x) => [x.id, x.n])), media);
+    const mine = me ? table.find((r) => r.id === me.id) ?? null : null;
+    return J({ month: ym, current: ym === cur, endsAt: to, rules: LEAGUE_RULES, table: table.slice(0, 50), me: mine, players: table.length, biggest: biggest(rows, media).slice(0, 6) });
+  }
+
   if (area === 'posts') {
     if (!a1 && m === 'GET') {
       const q = new URL(req.url).searchParams;
