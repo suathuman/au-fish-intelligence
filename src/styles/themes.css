@@ -475,3 +475,11 @@
 .pro-plans .pro-plan:first-child{grid-column:1 / -1}
 .pro-founder{margin:8px 0 0;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 10%,transparent)}
 .pro-plans .pro-plan:not(:first-child) .pro-price small{display:block;margin-top:2px}
+/* paywall layout B */
+.pro-b{grid-template-columns:1fr!important;gap:10px}
+.pro-b .pro-plan{grid-template-columns:1fr auto;align-items:center;padding:16px 16px 14px;grid-column:auto!important}
+.pro-l{display:grid;gap:2px;min-width:0}.pro-l b{font-size:17px}.pro-l span{font-size:13.5px;color:var(--fg2)}.pro-l s{font-size:12.5px;color:var(--mut)}
+.pro-r{font-size:21px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.pro-r small{font-size:13px;font-weight:600;color:var(--fg2)}
+.pro-b .pro-save{position:absolute;top:-10px;right:14px;background:#ef4766;color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.pro-b .pro-save.alt{background:var(--surf2);color:var(--fg)}
+.pro-plans .pro-plan:not(:first-child) .pro-price small{display:block}

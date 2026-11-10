@@ -8,18 +8,26 @@ import { putCatch } from '../services/journal';
 import { currentHourIndex } from '../lib/time';
 import { spNameKey } from './day';
 import { IcClose, IcFish } from './icons';
+import { FishPhoto, useFishCredits } from './fishPhoto';
+import { SPECIES as ALL_SP } from '../fishing/species';
+
+const photoId = (rule: string) => ALL_SP.find((x) => x.rule === rule)?.id ?? rule;
 
 const FALLBACK = ['Egli', 'Hecht', 'Zander', 'Forelle', 'Felchen'];
 const LAST = 'aufish:last-species';
 
 /** One-tap catch: time, spot and weather are filled in automatically; details can be added later. */
-export default function QuickCatch() {
+/** Opened by the centre  in the tab bar (event), or by its own floating button where there is no tab bar. */
+export const openQuickCatch = () => window.dispatchEvent(new Event('aufish-qc'));
+export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
   const app = useApp();
   const { t } = useI18n();
   // species documented for this lake (survey or rules, not fully protected), angler-relevant first; max 5 + "other"
   const lakeList = speciesInLake(app.lakeInfo?.id ?? null).list.filter((x) => x.status !== 'listed').map((x) => x.rule).filter((r) => !(app.lakeInfo?.rules.find((q) => q.species === r)?.protectedAllYear));
-  const SPECIES = [...(lakeList.length ? lakeList : FALLBACK).slice(0, 5), 'Diğer'];
+  const SPECIES = [...(lakeList.length ? lakeList : FALLBACK).slice(0, fab ? 5 : 8), 'Diğer'];
   const [open, setOpen] = useState(false);
+  const credits = useFishCredits();
+  useEffect(() => { const f = () => setOpen((o) => !o); window.addEventListener('aufish-qc', f); return () => window.removeEventListener('aufish-qc', f); }, []);
   // the button steps aside while scrolling down (it covered scores at the right edge) and returns on scroll up
   const [hide, setHide] = useState(false);
   const lastY = useRef(0);
@@ -57,14 +65,29 @@ export default function QuickCatch() {
   return (
     <>
       {open && <div className="qc-scrim" onClick={() => setOpen(false)} />}
-      {open && (
+      {open && fab && (
         <div className="qc-menu">
           {SPECIES.map((s) => <button key={s} className={s === last ? 'on' : ''} onClick={() => save(s)}>{t(spNameKey(s))}</button>)}
         </div>
       )}
-      <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
+      {open && !fab && (
+        <div className="qc-sheet" role="dialog" aria-label={t('qc.title')}>
+          <div className="grab" />
+          <h2>{t('qc.title')}</h2>
+          <p className="small muted">{t('qc.sub')}</p>
+          <div className="qc-grid">
+            {SPECIES.map((s) => (
+              <button key={s} className={s === last ? 'on' : ''} onClick={() => save(s)}>
+                {s === 'Diğer' ? <span className="fish-ph qc-other">+</span> : <FishPhoto id={photoId(s)} credits={credits} />}
+                <span>{t(spNameKey(s))}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {fab && <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
         {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
-      </button>
+      </button>}
       {toast && <div className="toast qc-toast" role="status"><span>{toast}</span>{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
     </>
   );

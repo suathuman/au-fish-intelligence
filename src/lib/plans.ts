@@ -21,6 +21,15 @@ export const PLANS = {
 } as const;
 export const yearlyVsMonthly = Math.round(PLANS.monthly.chf * 12 * 100) / 100; // 178.80
 export const savingPct = Math.floor((1 - PLANS.yearly.chf / yearlyVsMonthly) * 100); // 50
+/**
+ * Paywall layout B (owner's decision 10.11.2026, like Fishbrain): the per-month figure is large on the right, the billed
+ * amount stays visible on the left; the 12 × / 3 × monthly total is shown struck through.
+ * OPEN: the owner checks Apple 3.1.2 (billed amount prominence) and PBV Art. 16 (struck-through comparison) before launch;
+ * SHOW_STRIKE = false switches the struck-through totals off without touching the layout.
+ */
+export const SHOW_STRIKE = true;
+export const seasonVsMonthly = Math.round(PLANS.monthly.chf * 3 * 100) / 100; // 44.70
+export const seasonPct = Math.floor((1 - PLANS.season.chf / seasonVsMonthly) * 100); // 21
 export const yearlySaving = Math.round((PLANS.monthly.chf * 12 - PLANS.yearly.chf) * 100) / 100; // 89.80
 
 export function trialDaysLeft(now = Date.now()): number {

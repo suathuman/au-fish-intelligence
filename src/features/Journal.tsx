@@ -9,6 +9,7 @@ import { Card, fmt } from '../components/ui';
 import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO_CATCH, LURE_COLORS, type Catch } from '../services/journal';
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
 import { SPECIES, speciesInLake } from '../fishing/species';
+import { baitOf } from '../lib/baits';
 import { dirKey } from '../lib/ratings';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 import { spNameKey } from '../components/day';
@@ -319,7 +320,7 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved, onShare }: { c: Catc
           <button className="btn" onClick={save}>{isNew ? t('j.save') : t('jr.save')}</button>
           {!isNew && c.species !== NO_CATCH && <ShareCatchImage c={c} />}
           {!isNew && c.photo && c.species !== NO_CATCH && onShare && (
-            <button className="btn-ghost" onClick={() => onShare({ photo: c.photo!, species: c.species, caughtOn: new Date(c.t).toISOString().slice(0, 10), place: c.spotName, lengthCm: c.lengthCm, cond: Object.fromEntries(Object.entries({ water: c.waterTemp, air: c.airTemp, wind: c.wind, dir: c.windDir, pressure: c.pressure }).filter(([, v]) => typeof v === 'number')) })}>{t('jr.shareCommunity')}</button>
+            <button className="btn-ghost" onClick={() => onShare({ photo: c.photo!, species: c.species, caughtOn: new Date(c.t).toISOString().slice(0, 10), place: c.spotName, lengthCm: c.lengthCm, bait: baitOf(c.bait, c.technique), cond: Object.fromEntries(Object.entries({ water: c.waterTemp, air: c.airTemp, wind: c.wind, dir: c.windDir, pressure: c.pressure }).filter(([, v]) => typeof v === 'number')) })}>{t('jr.shareCommunity')}</button>
           )}
           {!isNew && (confirm
             ? <div className="row"><button className="btn-ghost danger" onClick={async () => { await deleteCatch(c.id); onSaved(); }}>{t('j.confirm')}</button><button className="btn-ghost" onClick={() => setConfirm(false)}>{t('j.cancel')}</button></div>

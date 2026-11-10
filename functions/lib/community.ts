@@ -12,6 +12,7 @@
 import { billing } from './billing';
 import { pushId, ensurePushSchema } from './push';
 import { translate, type Lang } from '../../src/i18n/core';
+import { isBait } from '../../src/lib/baits';
 
 // ---- minimal Cloudflare binding types (no extra dependency) ----
 export interface D1Stmt { bind(...v: unknown[]): D1Stmt; first<T = Record<string, unknown>>(): Promise<T | null>; all<T = Record<string, unknown>>(): Promise<{ results: T[] }>; run(): Promise<unknown> }
@@ -61,7 +62,7 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER'];
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
@@ -539,6 +540,15 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       for (const r of rows) { const g = by.get(r.lake) ?? { lake: r.lake, n: 0, last: 0, species: {} }; g.n += r.n; g.last = Math.max(g.last, r.last); g.species[r.species] = r.n; by.set(r.lake, g); }
       return J({ day: zurichDay(), lakes: [...by.values()].sort((a, b) => b.n - a.n || b.last - a.last) });
     }
+    // "Beste Köder": shared catches with a bait kind per species at one lake (last 365 days; counts only, no spots or people)
+    if (a1 === 'baits' && m === 'GET') {
+      const lake = clean(new URL(req.url).searchParams.get('lake'), 40);
+      if (!lake) return err(400, 'lake');
+      const rows = (await DB.prepare(`SELECT species, bait, COUNT(*) AS n FROM posts WHERE hidden = 0 AND COALESCE(kind, 'catch') = 'catch'
+        AND lake = ? AND bait IS NOT NULL AND created > ? GROUP BY species, bait`).bind(lake, now() - 365 * 86400e3).all<{ species: string; bait: string; n: number }>()).results;
+      const total = await DB.prepare(`SELECT COUNT(*) AS n FROM posts WHERE hidden = 0 AND COALESCE(kind, 'catch') = 'catch' AND lake = ? AND created > ?`).bind(lake, now() - 365 * 86400e3).first<{ n: number }>();
+      return J({ lake, catches: total?.n ?? 0, rows: rows.filter((r) => isBait(r.bait)) });
+    }
     // the week's favourites: most "Petri Heil" in the last 7 days
     if (a1 === 'top' && m === 'GET') {
       const rows = (await DB.prepare(`SELECT * FROM (${FEED} WHERE p.hidden = 0${NB} AND p.created > ? AND COALESCE(p.kind, 'catch') = 'catch') WHERE n_likes > 0 ORDER BY n_likes DESC, created DESC LIMIT 6`).bind(myId, myId, myId, now() - 7 * 86400e3).all<FeedRow>()).results;
@@ -568,6 +578,8 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       if (caption && offensive(caption)) return err(422, 'offensive');
       if (question && caption.length < 8) return err(400, 'question');
       const method = clean(fd.get('method'), 40) || null;
+      const baitIn = clean(fd.get('bait'), 20);
+      const bait = isBait(baitIn) ? baitIn : null;
       // conditions at the moment of the catch (sent by the app only for today's catches): numbers only
       let cond: string | null = null;
       try {
@@ -584,8 +596,8 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         key = `p/${id}.${img.type.split('/')[1] === 'jpeg' ? 'jpg' : img.type.split('/')[1]}`;
         await MEDIA.put(key, img.buf, { httpMetadata: { contentType: img.type } });
       }
-      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm, method, cond, kind) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), caption || null, question ? null : lengthCm, question ? null : method, question ? null : cond, question ? 'q' : 'catch').run();
+      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm, method, cond, kind, bait) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), caption || null, question ? null : lengthCm, question ? null : method, question ? null : cond, question ? 'q' : 'catch', question ? null : bait).run();
       const p = (await DB.prepare(`${FEED} WHERE p.id = ?`).bind(me.id, id).first<FeedRow>())!;
       return J({ post: out(p) }, 201);
     }

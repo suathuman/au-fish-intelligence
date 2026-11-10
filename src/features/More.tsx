@@ -8,7 +8,7 @@ import { firstName, useProfile } from '../lib/profile';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
-import Journal, { MyRods } from './Journal';
+import { MyRods } from './Journal';
 import { listRods } from '../services/rods';
 import Community, { type Draft } from './Community';
 import GearShop from '../components/GearShop';
@@ -24,20 +24,11 @@ import { pushSupported, isStandalone, currentSub, enablePush, disablePush, saveP
 import { spNameKey, useLakeSpecies } from '../components/day';
 import { IcCheck } from '../components/icons';
 
-type Sec = 'gunluk' | 'topluluk' | 'ekipman';
-const SECS: { id: Sec; key: TKey }[] = [{ id: 'topluluk', key: 'cm.tab' }, { id: 'gunluk', key: 'mo.journal' }, { id: 'ekipman', key: 'mo.tackle' }];
-
-/** Log tab: catches and the angler's own gear. Settings, values, sources live behind the gear icon; rules in the Fish tab. */
-export default function More() {
-  const { t } = useI18n();
-  const [s, setS] = useState<Sec>('topluluk');
-  const [draft, setDraft] = useState<Draft | null>(null);
+/** Community tab (Fangbuch and gear live on the "Du" page now). A catch shared from the Fangbuch arrives as a draft. */
+export default function More({ onLog, draft, onDraftUsed }: { onLog: () => void; draft: Draft | null; onDraftUsed: () => void }) {
   return (
     <div className="stack">
-      <div className="seg seg-top">{SECS.map((x) => <button key={x.id} className={s === x.id ? 'on' : ''} onClick={() => setS(x.id)}>{t(x.key)}</button>)}</div>
-      {s === 'gunluk' && <Journal onShare={(d) => { setDraft(d); setS('topluluk'); }} />}
-      {s === 'topluluk' && <Community onLog={() => setS('gunluk')} draft={draft} onDraftUsed={() => setDraft(null)} />}
-      {s === 'ekipman' && <Tackle />}
+      <Community onLog={onLog} draft={draft} onDraftUsed={onDraftUsed} />
     </div>
   );
 }

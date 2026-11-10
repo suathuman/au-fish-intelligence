@@ -6,9 +6,11 @@ import { I18nProvider, useI18n } from './i18n';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import SpotBar from './components/SpotBar';
 import { HourSheet } from './components/sheets';
-import QuickCatch from './components/QuickCatch';
+import QuickCatch, { openQuickCatch } from './components/QuickCatch';
+import Me from './features/Me';
+import type { Draft } from './features/Community';
 import { useAge } from './components/ui';
-import { IcPeople, IcFish, IcGear, IcMap, IcOverview, IcWind } from './components/icons';
+import { IcPeople, IcGear, IcMap, IcPlus, IcUser, IcWind } from './components/icons';
 import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
@@ -52,19 +54,26 @@ const loginToken = (() => {
   return /^[A-Za-z0-9_-]{20,80}$/.test(tk) ? tk : null;
 })();
 
+/** Bottom bar: Community · Karte · ＋ (catch) · Prognose · Du. Prognose holds today, the 10 days and the guide. */
 const TABS = [
-  { id: 'panel', key: 'tab.panel', Icon: IcOverview },
-  { id: 'tahmin', key: 'tab.forecast', Icon: IcWind },
-  { id: 'balik', key: 'tab.fish', Icon: IcFish },
-  { id: 'harita', key: 'tab.map', Icon: IcMap },
   { id: 'diger', key: 'cm.tab', Icon: IcPeople },
+  { id: 'harita', key: 'tab.map', Icon: IcMap },
+  { id: 'panel', key: 'tab.forecast', Icon: IcWind },
+  { id: 'du', key: 'tab.me', Icon: IcUser },
 ] as const;
+type PView = 'heute' | 'tage' | 'guide';
 type Tab = (typeof TABS)[number]['id'];
+const startOf = (): { tab: Tab; pv: PView } => {
+  const st = getCustom().start;
+  return st === 'tahmin' ? { tab: 'panel', pv: 'tage' } : st === 'balik' ? { tab: 'panel', pv: 'guide' } : st === 'harita' ? { tab: 'harita', pv: 'heute' } : { tab: 'panel', pv: 'heute' };
+};
 
 function Shell() {
   const { t } = useI18n();
   const age = useAge();
-  const [tab, setTab] = useState<Tab>(() => (sharedPost() || openCommunity ? 'diger' : getCustom().start)); // own start view (Mein Bisszyt) // a shared catch link or a community notification opens the community
+  const [tab, setTab] = useState<Tab>(() => (sharedPost() || openCommunity ? 'diger' : startOf().tab)); // own start view (Mein Bisszyt); a shared catch link or a community notification opens the community
+  const [pv, setPv] = useState<PView>(() => startOf().pv);
+  const [draft, setDraft] = useState<Draft | null>(null);
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const f = (e: MessageEvent) => { if ((e.data as { type?: string; url?: string })?.type === 'open' && String((e.data as { url?: string }).url).includes('open=community')) { setTab('diger'); activity().catch(() => undefined); } };
@@ -116,14 +125,22 @@ function Shell() {
         </header>
         {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
-        {tab !== 'diger' && !wPick && <SpotBar onMap={() => setTab('harita')} />}
+        {tab !== 'diger' && tab !== 'du' && !wPick && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>
-            {tab === 'panel' && <Dashboard goFish={() => setTab('balik')} />}
-            {tab === 'tahmin' && <Forecast />}
-            {tab === 'balik' && <Fishing />}
+            {tab === 'panel' && (
+              <div className="stack">
+                <div className="utabs" role="tablist">
+                  {(['heute', 'tage', 'guide'] as const).map((x) => <button key={x} role="tab" aria-selected={pv === x} className={pv === x ? 'on' : ''} onClick={() => { setPv(x); window.scrollTo({ top: 0 }); }}>{t(`pv.${x}`)}</button>)}
+                </div>
+                {pv === 'heute' && <Dashboard goFish={() => setPv('guide')} />}
+                {pv === 'tage' && <Forecast />}
+                {pv === 'guide' && <Fishing />}
+              </div>
+            )}
             {tab === 'harita' && <MapView guide={wPick} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
-            {tab === 'diger' && <More />}
+            {tab === 'diger' && <More onLog={() => setTab('du')} draft={draft} onDraftUsed={() => setDraft(null)} />}
+            {tab === 'du' && <Me onSettings={() => setSettings(true)} onShare={(d) => { setDraft(d); setTab('diger'); }} />}
           </ErrorBoundary>
         </main>
         <HourSheet />
@@ -131,14 +148,17 @@ function Shell() {
         {!welcome && <Gate />}
         {tour && !welcome && <Tour onDone={() => setTour(false)} />}
         {welcome && <Welcome start={wStep} onMap={() => { setWelcome(false); setWPick(true); setTab('harita'); }} onClose={() => setWelcome(false)} />}
-        {tab !== 'diger' && tab !== 'harita' && <QuickCatch />}
+        <QuickCatch fab={false} />
         <nav className="tabs">
-          {TABS.map(({ id, key, Icon }) => (
-            <button key={id} data-tour={`tab-${id}`} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
-              <Icon size={22} />
-              {id === 'diger' && unseen > 0 && tab !== 'diger' && <i className="tab-dot" aria-label={String(unseen)} />}
-              <span>{t(key)}</span>
-            </button>
+          {TABS.map(({ id, key, Icon }, i) => (
+            <span key={id} className="tab-slot">
+              {i === 2 && <button className="tab-plus" data-tour="tab-plus" onClick={openQuickCatch} aria-label={t('qc.button')}><IcPlus size={26} /></button>}
+              <button data-tour={`tab-${id}`} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                <Icon size={22} />
+                {id === 'diger' && unseen > 0 && tab !== 'diger' && <i className="tab-dot" aria-label={String(unseen)} />}
+                <span>{t(key)}</span>
+              </button>
+            </span>
           ))}
         </nav>
       </div>

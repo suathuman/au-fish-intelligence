@@ -8,6 +8,7 @@ import type { SpeciesId } from '../fishing/rules';
 import { TECHNIQUES } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
 import { scoreLevel, scoreKey } from '../lib/ratings';
+import BestBaits from '../components/BestBaits';
 import Guide from './Guide';
 import { Rules } from './More';
 import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey, useLakeSpecies } from '../components/day';
@@ -20,21 +21,20 @@ export default function Fishing() {
   const [pick, setSp] = useState<SpeciesId>('egli');
   // only species documented for this lake; fall back to the first one when the lake changes
   const sp: SpeciesId = present.includes(pick) ? pick : present[0] ?? 'egli';
-  const [view, setView] = useState<'days' | 'rigs' | 'knots' | 'guide' | 'rules'>('days');
+  const [view, setView] = useState<'days' | 'rigs' | 'baits' | 'knots' | 'guide' | 'rules'>('rigs');
   const list = useBestByHour(sp);
   const days = useMemo(() => groupDays(list).slice(0, FORECAST_DAYS), [list]);
   const n = app.personal.n[SPECIES_TR[sp]] ?? 0;
 
   const switcher = (
-    <div className="seg seg-top seg-scroll">
-      <button className={view === 'days' ? 'on' : ''} onClick={() => setView('days')}>{t('fi.tabHours')}</button>
-      <button className={view === 'rigs' ? 'on' : ''} onClick={() => setView('rigs')}>{t('sg.tackle')}</button>
-      <button className={view === 'knots' ? 'on' : ''} onClick={() => setView('knots')}>{t('kn.tab')}</button>
-      <button className={view === 'guide' ? 'on' : ''} onClick={() => setView('guide')}>{t('sg.fish')}</button>
-      <button className={view === 'rules' ? 'on' : ''} onClick={() => setView('rules')}>{t('mo.rules')}</button>
+    <div className="chiprow" role="tablist">
+      {(['rigs', 'baits', 'knots', 'guide', 'rules', 'days'] as const).map((v) => (
+        <button key={v} role="tab" aria-selected={view === v} className={view === v ? 'on' : ''} onClick={() => setView(v)}>{t(({ rigs: 'sg.tackle', baits: 'bb.tab', knots: 'kn.tab', guide: 'sg.fish', rules: 'mo.rules', days: 'fi.tabHours' } as const)[v])}</button>
+      ))}
     </div>
   );
   if (view === 'guide') return <div className="stack">{switcher}<Guide only="fish" /></div>;
+  if (view === 'baits') return <div className="stack">{switcher}<BestBaits /></div>;
   if (view === 'rigs') return <div className="stack">{switcher}<Guide only="rigs" /></div>;
   if (view === 'knots') return <div className="stack">{switcher}<Guide only="knots" /></div>;
   if (view === 'rules') return <div className="stack">{switcher}<Rules /></div>;

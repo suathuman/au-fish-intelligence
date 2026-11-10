@@ -1,6 +1,6 @@
 /** Client for accounts + community posts (/api/auth, /api/me, /api/posts, /api/u). Off until the host enables it. */
 export interface Author { id: string; name: string; photo: string | null; verified: boolean }
-export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; kind?: 'catch' | 'q'; method?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; author?: Author }
+export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; kind?: 'catch' | 'q'; method?: string | null; bait?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; author?: Author }
 /** Conditions at the moment of the catch (from the journal entry or, for today's catches, the live data). */
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
 export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }
@@ -121,10 +121,11 @@ let shared: string | null = (() => {
 export const sharedPost = () => shared;
 export const takeSharedPost = () => { const s = shared; shared = null; return s; };
 export const postLink = (id: string) => `${location.origin}/?post=${encodeURIComponent(id)}`;
-export async function createPost(p: { photo?: Blob | null; question?: boolean; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; method?: string; cond?: Cond | null }) {
+export async function createPost(p: { photo?: Blob | null; question?: boolean; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; method?: string; bait?: string | null; cond?: Cond | null }) {
   const fd = new FormData();
   if (p.photo && !p.question) fd.append('photo', p.photo, 'catch.jpg');
   if (p.question) fd.append('kind', 'q');
+  if (p.bait) fd.append('bait', p.bait);
   fd.append('species', p.species); fd.append('caughtOn', p.caughtOn); fd.append('place', p.place); fd.append('lake', p.lake);
   if (p.caption) fd.append('caption', p.caption); if (p.lengthCm) fd.append('lengthCm', String(p.lengthCm));
   if (p.method) fd.append('method', p.method); if (p.cond) fd.append('cond', JSON.stringify(p.cond));
@@ -173,3 +174,14 @@ export const placeOrder = (items: { id: string; qty: number }[], address: Addres
 export interface AdminOrder { id: string; u_name: string; u_email: string | null; items: { id: string; qty: number }[]; total_rp: number; address: Address; status: string; created: number }
 export const setOrderStatus = (id: string, status: 'new' | 'ordered' | 'shipped' | 'cancelled') => call(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status }) });
 export const adminOrders = () => call<{ orders: AdminOrder[] }>('/api/admin/orders').then((r) => r.orders);
+
+/** "Beste Köder" at one lake: counts of shared catches per species and bait kind (no people, no spots). */
+export interface LakeBaits { lake: string; catches: number; rows: { species: string; bait: string; n: number }[] }
+const baitCache = new Map<string, { t: number; p: Promise<LakeBaits> }>();
+export function lakeBaits(lake: string): Promise<LakeBaits> {
+  const c = baitCache.get(lake);
+  if (c && Date.now() - c.t < 10 * 60e3) return c.p;
+  const p = fetch(`/api/posts/baits?lake=${encodeURIComponent(lake)}`).then((r) => (r.ok ? r.json() : { lake, catches: 0, rows: [] })).catch(() => ({ lake, catches: 0, rows: [] }));
+  baitCache.set(lake, { t: Date.now(), p });
+  return p;
+}
