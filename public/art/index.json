@@ -1,0 +1,41 @@
+{
+ "fish": [
+  "egli",
+  "hecht",
+  "zander",
+  "forelle",
+  "alet",
+  "felchen",
+  "rotauge",
+  "karpfen",
+  "wels",
+  "truesche",
+  "seesaibling",
+  "brachsmen",
+  "aesche",
+  "schleie",
+  "rotfeder",
+  "barbe",
+  "hasel",
+  "laube",
+  "kaulbarsch",
+  "sonnenbarsch"
+ ],
+ "bait": [
+  "shad",
+  "twister",
+  "creature",
+  "wobbler",
+  "jerk",
+  "spinner",
+  "spoon",
+  "worm",
+  "maggot",
+  "deadbait",
+  "corn",
+  "boilie",
+  "bread",
+  "nymph"
+ ],
+ "credit": "Illustrationen: KI-generiert mit Artlist (Bisszyt)"
+}
