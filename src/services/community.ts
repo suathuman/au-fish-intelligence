@@ -185,3 +185,7 @@ export function lakeBaits(lake: string): Promise<LakeBaits> {
   baitCache.set(lake, { t: Date.now(), p });
   return p;
 }
+
+/** Own rods kept with the account (same list on every device). */
+export const getKit = () => call<{ kit: { rods?: unknown[] } | null }>('/api/me/kit').then((r) => r.kit);
+export const putKit = (rods: unknown[]) => call('/api/me/kit', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rods }) });

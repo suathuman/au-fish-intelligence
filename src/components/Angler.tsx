@@ -1,3 +1,4 @@
+import RodPicker from './RodPicker';
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n, type T } from '../i18n';
@@ -6,7 +7,7 @@ import type { Lake } from '../fishing/lakes';
 import { inClosedSeason, type LegalRule } from '../fishing/rules';
 import { FREE_RULES } from '../fishing/freeRules';
 import { METHODS, permitFor, setMethods, setPermit, toggleTarget, useAngler, type Method, type Permit } from '../lib/angler';
-import { addRod, listRods, removeRod, type Rod } from '../services/rods';
+import { listRods, removeRod, type Rod } from '../services/rods';
 import { IcClose } from './icons';
 
 const dm = (s: string) => s.split('-').reverse().join('.');
@@ -94,7 +95,6 @@ export function AnglerSheet({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
   const a = useAngler();
   const [rods, setRods] = useState<Rod[]>(listRods());
-  const [rn, setRn] = useState(''); const [lo, setLo] = useState(''); const [hi, setHi] = useState('');
   const lake = app.lakeInfo;
   const tog = (m: Method) => setMethods(a.methods.includes(m) ? a.methods.filter((x) => x !== m) : [...a.methods, m]);
   return (
@@ -119,12 +119,7 @@ export function AnglerSheet({ onClose }: { onClose: () => void }) {
         <h3 className="am-h">{t('am.rodsT')}</h3>
         <p className="small muted">{t('am.rodsB')}</p>
         {rods.map((r) => <div key={r.id} className="row line"><span>{r.name}{r.castMinG && r.castMaxG ? ` · ${r.castMinG}–${r.castMaxG} g` : ''}</span><button className="btn-ghost small" onClick={() => { removeRod(r.id); setRods(listRods()); }} aria-label={t('j.delete')}><IcClose size={14} /></button></div>)}
-        <div className="am-rod">
-          <input placeholder={t('jr.rodName')} value={rn} onChange={(e) => setRn(e.target.value)} maxLength={60} />
-          <input placeholder={t('am.from')} inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ''))} aria-label={t('am.from')} />
-          <input placeholder={t('am.to')} inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ''))} aria-label={t('am.to')} />
-          <button className="btn-ghost" onClick={() => { if (addRod(rn, +lo || undefined, +hi || undefined)) { setRn(''); setLo(''); setHi(''); setRods(listRods()); } }}>{t('jr.rodAdd')}</button>
-        </div>
+        <RodPicker onAdded={() => setRods(listRods())} />
         <p className="pn-legend">{t('am.private')}</p>
       </div>
     </div>

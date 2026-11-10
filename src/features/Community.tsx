@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { IcBell, IcClose, IcPlus, IcSearch, IcShare } from '../components/icons';
+import { IcBell, IcClose, IcPlus, IcShare } from '../components/icons';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
 import { SPECIES, speciesInLake } from '../fishing/species';
@@ -136,7 +136,6 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
       {enabled && (
         <div className="cm-bar">
           {me ? <button className="cm-me" onClick={() => setProfile(me.id)} aria-label={t('cm.myProfile')}><Avatar name={me.name} photo={me.photo} size={32} /><span className="small">{t('cm.myProfile')}</span></button> : <span className="small muted">{t('cm.joinHint')}</span>}
-          <button className="icon-btn" onClick={() => setFind(true)} aria-label={t('cm.search')}><IcSearch size={20} /></button>
           {me && <button className="icon-btn cm-bell" onClick={() => setActs(true)} aria-label={unseen ? `${t('cm.activity')} (${unseen})` : t('cm.activity')}><IcBell size={20} />{unseen > 0 && <span className="cm-badge">{unseen > 9 ? '9+' : unseen}</span>}</button>}
           <button className="btn cm-share" onClick={share}><IcPlus size={16} /> {t('cm.post')}</button>
         </div>

@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT'];
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT', 'ALTER TABLE users ADD COLUMN kit TEXT'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
@@ -357,6 +357,20 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       orders: await q('SELECT * FROM orders WHERE user_id = ?', me.id).catch(() => []),
     };
     return new Response(JSON.stringify(data, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="bisszyt-daten.json"', 'cache-control': 'no-store' } });
+  }
+  // the angler's own rods (and later other personal lists), so they appear on every device he signs in on
+  if (area === 'me' && a1 === 'kit' && (m === 'GET' || m === 'PUT')) {
+    if (!me) return err(401, 'not signed in');
+    if (m === 'GET') { const r = await DB.prepare('SELECT kit FROM users WHERE id = ?').bind(me.id).first<{ kit: string | null }>(); return J({ kit: r?.kit ? JSON.parse(r.kit) : null }); }
+    const b = (await req.json().catch(() => null)) as { rods?: unknown } | null;
+    const rods = (Array.isArray(b?.rods) ? b!.rods : []).slice(0, 30).flatMap((x) => {
+      const o = x as Record<string, unknown>;
+      const name = clean(o.name, 60); if (!name) return [];
+      const n = (v: unknown) => (typeof v === 'number' && v > 0 && v <= 500 ? Math.round(v) : undefined);
+      return [{ id: clean(o.id, 40) || rid(8), name, castMinG: n(o.castMinG), castMaxG: n(o.castMaxG), lengthCm: n(o.lengthCm) && n(o.lengthCm)! >= 100 ? n(o.lengthCm) : undefined }];
+    });
+    await DB.prepare('UPDATE users SET kit = ? WHERE id = ?').bind(JSON.stringify({ rods }), me.id).run();
+    return J({ ok: true });
   }
   if (area === 'me' && a1 === 'terms' && m === 'PUT') {
     if (!me) return err(401, 'not signed in');

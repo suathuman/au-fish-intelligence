@@ -483,3 +483,6 @@
 .pro-b .pro-save{position:absolute;top:-10px;right:14px;background:#ef4766;color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
 .pro-b .pro-save.alt{background:var(--surf2);color:var(--fg)}
 .pro-plans .pro-plan:not(:first-child) .pro-price small{display:block}
+.pro-trial{margin:8px 0 0;text-align:center;font-size:13px;color:var(--fg2)}
+.pro-terms summary{font-size:12.5px;color:var(--mut);cursor:pointer}
+.pro-feat{margin-top:14px}

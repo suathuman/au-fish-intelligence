@@ -10,6 +10,7 @@ import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { baitOf } from '../lib/baits';
+import RodPicker from '../components/RodPicker';
 import { dirKey } from '../lib/ratings';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 import { spNameKey } from '../components/day';
@@ -333,17 +334,12 @@ function Editor({ c, isNew, rods, onRods, onClose, onSaved, onShare }: { c: Catc
 
 export function MyRods({ rods, onChange }: { rods: Rod[]; onChange: () => void }) {
   const { t } = useI18n();
-  const [name, setName] = useState('');
+  const [adding, setAdding] = useState(rods.length === 0);
   return (
-    <details className="jr-rods">
-      <summary>{t('jr.myRods')} {rods.length ? `(${rods.length})` : ''}</summary>
-      <p className="small muted">{t('jr.rodHint')}</p>
-      {rods.map((r) => <div key={r.id} className="row line"><span>{r.name}</span><button className="btn-ghost small" onClick={() => { removeRod(r.id); onChange(); }} aria-label={t('j.delete')}><IcClose size={14} /></button></div>)}
-      <div className="row jr-addrod">
-        <input placeholder={t('jr.rodName')} value={name} onChange={(e) => setName(e.target.value)} />
-        <button className="btn-ghost" onClick={() => { if (addRod(name)) { setName(''); onChange(); } }}>{t('jr.rodAdd')}</button>
-      </div>
-    </details>
+    <section className="jr-rods">
+      {rods.map((r) => <div key={r.id} className="row line rod-row"><span><b>{r.name}</b></span><button className="btn-ghost small" onClick={() => { removeRod(r.id); onChange(); }} aria-label={t('j.delete')}><IcClose size={14} /></button></div>)}
+      {adding ? <RodPicker onAdded={() => { onChange(); setAdding(false); }} /> : <button className="btn-ghost" onClick={() => setAdding(true)}>+ {t('jr.rodAdd')}</button>}
+    </section>
   );
 }
 

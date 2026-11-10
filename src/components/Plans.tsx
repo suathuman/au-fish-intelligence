@@ -1,4 +1,3 @@
-import { gearById } from '../data/gear';
 import { useEffect, useState } from 'react';
 import { communityConfig, getMe, getSub, manageSub, onMe, startTrial } from '../services/community';
 import { SignIn } from '../features/Community';
@@ -9,7 +8,7 @@ import { IcCheck } from './icons';
 import { FOUNDER_SEATS, PLANS, SHOW_STRIKE, TRIAL_DAYS, chf, savingPct, seasonPct, seasonVsMonthly, yearlyVsMonthly, type PlanId } from '../lib/plans';
 import { firstName, useProfile } from '../lib/profile';
 
-const FEATURES: TKey[] = ['pro.f.ch', 'pro.f.days', 'pro.f.water', 'pro.f.best', 'pro.f.tackle', 'pro.f.map', 'pro.f.log', 'pro.f.community', 'pro.f.noads'];
+const FEATURES: TKey[] = ['pro.s.best', 'pro.s.tackle', 'pro.s.rules', 'pro.s.water', 'pro.s.community'];
 
 /** Bisszyt Pro: what it includes, the two plans and the 7-day trial. Purchase opens with store billing. */
 export default function Plans() {
@@ -35,7 +34,6 @@ export default function Plans() {
       <div className="pro-head">
         <span className="pro-badge">PRO</span> <SwissBadge />
         <h3>{name ? t('pro.titleName', { name }) : t('pro.title')}</h3>
-        <p className="small muted">{t('pro.sub', { n: TRIAL_DAYS })}</p>
       </div>
       {/* layout B: billed amount on the left (always visible), per-month figure large on the right */}
       <div className="pro-plans pro-b" role="radiogroup" aria-label={t('pro.title')}>
@@ -62,20 +60,15 @@ export default function Plans() {
           {on && cfg.founderLeft != null && cfg.founderLeft > 0 && <b> {t('pro.founderLeft', { n: cfg.founderLeft, of: FOUNDER_SEATS })}</b>}
         </p>
       )}
-      <p className="pro-value">{t('pro.value', { m: `CHF ${(PLANS.yearly.chf / 12).toFixed(2)}`, p: `CHF ${gearById('shad-box').chf.toFixed(2)}` })}</p>
-      <ul className="pro-feat">{FEATURES.map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}</ul>
-      <ol className="pro-tl">
-        <li><b>{t('pro.tl.today')}</b><span>{t('pro.tl.todayB')}</span></li>
-        <li><b>{t('pro.tl.day5')}</b><span>{t('pro.tl.day5B')}</span></li>
-        <li><b>{t('pro.tl.day7')}</b><span>{t('pro.tl.day7B', { v: plan === 'yearly' ? `${chf(PLANS.yearly.chf)} / ${t('pro.year')}` : plan === 'season' ? `${chf(PLANS.season.chf)} / ${t('pro.months3')}` : `${chf(PLANS.monthly.chf)} / ${t('pro.month')}` })}</span></li>
-      </ol>
       {on && (sub.status === 'trial' || sub.status === 'active' || sub.status === 'past_due')
         ? <button className="btn pro-cta" onClick={() => manageSub().catch(() => setErr(t('pro.fail')))}>{t('pro.manage')}</button>
         : <button className="btn pro-cta" disabled={!on || busy} aria-describedby="pro-soon" onClick={go}>{t('pro.cta', { n: TRIAL_DAYS })}</button>}
+      <p className="pro-trial">{t('pro.trialLine', { n: TRIAL_DAYS, v: plan === 'yearly' ? `${chf(PLANS.yearly.chf)} / ${t('pro.year')}` : plan === 'season' ? `${chf(PLANS.season.chf)} / ${t('pro.months3')}` : `${chf(PLANS.monthly.chf)} / ${t('pro.month')}` })}</p>
       {err && <p className="alert alert-dikkat small">{err}</p>}
       {!on && <p id="pro-soon" className="pn-legend">{t('pro.soon')}</p>}
       {signIn && (cfg.google || cfg.email) && <SignIn onDone={() => { setSignIn(false); }} onClose={() => setSignIn(false)} />}
-      <p className="pn-legend">{t('pro.terms', { n: TRIAL_DAYS })}</p>
+      <ul className="pro-feat">{FEATURES.map((k) => <li key={k}><IcCheck size={16} /><span>{t(k)}</span></li>)}</ul>
+      <details className="pro-terms"><summary>{t('pro.termsT')}</summary><p className="pn-legend">{t('pro.terms', { n: TRIAL_DAYS })}</p></details>
     </div>
   );
 }

@@ -9,7 +9,6 @@ import { HourSheet } from './components/sheets';
 import QuickCatch, { openQuickCatch } from './components/QuickCatch';
 import Me from './features/Me';
 import type { Draft } from './features/Community';
-import { useAge } from './components/ui';
 import { IcPeople, IcGear, IcMap, IcPlus, IcUser, IcWind } from './components/icons';
 import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
@@ -54,11 +53,11 @@ const loginToken = (() => {
   return /^[A-Za-z0-9_-]{20,80}$/.test(tk) ? tk : null;
 })();
 
-/** Bottom bar: Community · Karte · ＋ (catch) · Prognose · Du. Prognose holds today, the 10 days and the guide. */
+/** Bottom bar: Prognose · Karte · ＋ (catch) · Community · Du. Prognose holds today, the 10 days and the guide. */
 const TABS = [
-  { id: 'diger', key: 'cm.tab', Icon: IcPeople },
-  { id: 'harita', key: 'tab.map', Icon: IcMap },
   { id: 'panel', key: 'tab.forecast', Icon: IcWind },
+  { id: 'harita', key: 'tab.map', Icon: IcMap },
+  { id: 'diger', key: 'cm.tab', Icon: IcPeople },
   { id: 'du', key: 'tab.me', Icon: IcUser },
 ] as const;
 type PView = 'heute' | 'tage' | 'guide';
@@ -70,7 +69,6 @@ const startOf = (): { tab: Tab; pv: PView } => {
 
 function Shell() {
   const { t } = useI18n();
-  const age = useAge();
   const [tab, setTab] = useState<Tab>(() => (sharedPost() || openCommunity ? 'diger' : startOf().tab)); // own start view (Mein Bisszyt); a shared catch link or a community notification opens the community
   const [pv, setPv] = useState<PView>(() => startOf().pv);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -116,8 +114,8 @@ function Shell() {
       <div className="app">
         <header className="top">
           <div className="top-l">
-            <div className="brand"><img src="/icons/icon.svg" alt="" width="22" height="22" />Bisszyt</div>
-            <div className="sub">{data.lastRefresh ? t('app.updated', { age: age(data.lastRefresh) }) : t('app.loading')} · {t('app.auto')}</div>
+            {/* each page names itself (no brand line, no "updated" line: data refreshes on its own) */}
+            <h1 className="pg-title">{t(TABS.find((x) => x.id === tab)?.key ?? 'tab.forecast')}</h1>
           </div>
           <div className="top-r">
             <button className="icon-btn" onClick={() => setSettings(true)} aria-label={t('set.title')}><IcGear /></button>

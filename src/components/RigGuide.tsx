@@ -141,11 +141,12 @@ export function RigList({ open, setOpen, who, notHere = () => false }: { open: s
 }
 
 /** Knots for beginners. Steps checked against animatedknots.com and takemefishing.org (09.11.2026); links to the animations. */
+/** Short videos checked 10.11.2026 on YouTube: length, channel, views and that the knot shown is the one named. */
 const KNOTS = [
-  { id: 'palomar', url: 'https://www.animatedknots.com/palomar-knot', steps: 6 },
-  { id: 'clinch', url: 'https://www.animatedknots.com/improved-clinch-knot', steps: 5 },
-  { id: 'uni', url: 'https://www.animatedknots.com/uni-knot', steps: 6 },
-  { id: 'doubleuni', url: 'https://takemefishing.org/blog/june-2019/braid-to-fluorocarbon-knot-steps-for-tying-the-uni-to-uni', steps: 5 },
+  { id: 'palomar', url: 'https://www.animatedknots.com/palomar-knot', steps: 6, yt: 'uWw_f7CQQLg', len: '0:48', by: 'Wired2Fish' },
+  { id: 'clinch', url: 'https://www.animatedknots.com/improved-clinch-knot', steps: 5, yt: '2YO7JWNdVC0', len: '1:19', by: 'Fishing with Nat' },
+  { id: 'uni', url: 'https://www.animatedknots.com/uni-knot', steps: 6, yt: 'IOv8vJqK1H0', len: '1:17', by: 'Fishing with Nat' },
+  { id: 'doubleuni', url: 'https://takemefishing.org/blog/june-2019/braid-to-fluorocarbon-knot-steps-for-tying-the-uni-to-uni', steps: 5, yt: 'N6u9VS8lLvI', len: '1:56', by: 'Fishing with Nat' },
 ] as const;
 
 /** Simple sketch of what the knot connects (not a tying diagram). */
@@ -179,7 +180,11 @@ export function Knots() {
           <summary><KnotSketch id={k.id} /><span><b>{t(`kn.${k.id}` as TKey)}</b><small>{t(`kn.${k.id}.use` as TKey)}</small></span></summary>
           <ol>{Array.from({ length: k.steps }, (_, i) => <li key={i}>{t(`kn.${k.id}.${i + 1}` as TKey)}</li>)}</ol>
           <p className="small"><b>{t('kn.tip')}</b> {t(`kn.${k.id}.tip` as TKey)}</p>
-          <a className="small" href={k.url} target="_blank" rel="noreferrer">{t('kn.anim')}</a>
+          <div className="kn-links">
+            <a className="btn kn-video" href={`https://www.youtube.com/watch?v=${k.yt}`} target="_blank" rel="noreferrer">▶ {t('kn.video', { len: k.len })}</a>
+            <a className="small" href={k.url} target="_blank" rel="noreferrer">{t('kn.anim')}</a>
+          </div>
+          <p className="pn-legend">{t('kn.videoBy', { by: k.by })}</p>
         </details>
       ))}
       <p className="note">{t('kn.note')}</p>

@@ -9,7 +9,7 @@ import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { Card, SourceLine, fmt } from '../components/ui';
 import { MyRods } from './Journal';
-import { listRods } from '../services/rods';
+import { listRods, onRods } from '../services/rods';
 import Community, { type Draft } from './Community';
 import GearShop from '../components/GearShop';
 import { LakeRules } from '../components/LakeRules';
@@ -54,12 +54,13 @@ export function Rules() {
 export function Tackle() {
   const { t } = useI18n();
   const [rods, setRods] = useState(() => listRods());
+  useEffect(() => onRods(() => setRods(listRods())), []);
   return (
     <>
-      <AnglerRow />
-      <GearShop />
       <h3 className="cm-h">{t('shop.myRods')}</h3>
       <MyRods rods={rods} onChange={() => setRods(listRods())} />
+      <AnglerRow />
+      <GearShop />
       <p className="note">{t('t.note')}</p>
     </>
   );

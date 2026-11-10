@@ -55,3 +55,24 @@ export function rankBaits(list: { species: string; bait: BaitId | null; count?: 
     return { species, n: baits.reduce((a, b) => a + b.n, 0), baits };
   }).sort((a, b) => b.n - a.n);
 }
+
+/**
+ * Expert picks per species (HEURISTIC: common Swiss/central-European angling practice, not counted data).
+ * w = base weight; m = months (Zurich) when that bait is especially good (+3). Shown as "Faustregel".
+ */
+type Pick = { k: BaitId; w: number; m?: number[] };
+export const BAIT_GUIDE: Record<string, Pick[]> = {
+  egli: [{ k: 'shad', w: 9, m: [9, 10, 11, 12, 1, 2] }, { k: 'worm', w: 8 }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'wobbler', w: 5, m: [6, 7, 8] }, { k: 'maggot', w: 5, m: [12, 1, 2] }, { k: 'twister', w: 5 }],
+  hecht: [{ k: 'shad', w: 9, m: [10, 11, 12, 1] }, { k: 'deadbait', w: 8, m: [11, 12, 1, 2] }, { k: 'jerk', w: 7, m: [5, 6, 9, 10] }, { k: 'spinner', w: 6, m: [6, 7, 8] }, { k: 'wobbler', w: 6, m: [5, 6, 9] }, { k: 'spoon', w: 5 }],
+  zander: [{ k: 'shad', w: 9 }, { k: 'deadbait', w: 8, m: [11, 12, 1, 2] }, { k: 'wobbler', w: 6, m: [6, 7, 8, 9] }, { k: 'worm', w: 4 }],
+  forelle: [{ k: 'spoon', w: 8, m: [3, 4, 5, 9] }, { k: 'wobbler', w: 7, m: [3, 4, 5] }, { k: 'spinner', w: 6 }, { k: 'worm', w: 5 }],
+  felchen: [{ k: 'nymph', w: 10 }, { k: 'maggot', w: 4 }],
+  alet: [{ k: 'bread', w: 7 }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'worm', w: 6 }, { k: 'maggot', w: 5 }, { k: 'corn', w: 4 }],
+  rotauge: [{ k: 'maggot', w: 9 }, { k: 'worm', w: 7 }, { k: 'bread', w: 6 }, { k: 'corn', w: 5 }],
+  karpfen: [{ k: 'boilie', w: 9 }, { k: 'corn', w: 8 }, { k: 'bread', w: 6, m: [6, 7, 8] }, { k: 'worm', w: 4 }],
+  wels: [{ k: 'deadbait', w: 9, m: [6, 7, 8] }, { k: 'shad', w: 7, m: [6, 7, 8, 9] }, { k: 'worm', w: 6 }],
+  truesche: [{ k: 'worm', w: 9, m: [11, 12, 1, 2] }, { k: 'deadbait', w: 7, m: [12, 1, 2] }],
+};
+/** The species' bait picks ranked for this month. */
+export const picksFor = (sp: string, month: number): BaitId[] =>
+  (BAIT_GUIDE[sp] ?? []).map((p) => ({ k: p.k, s: p.w + (p.m?.includes(month) ? 3 : 0) })).sort((a, b) => b.s - a.s).map((p) => p.k);

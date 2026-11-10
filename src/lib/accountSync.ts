@@ -6,6 +6,7 @@
  * - After that the account is the source; this phone mirrors it.
  */
 import { dataUrlToBlob, getProfile, saveProfile, type Profile } from './profile';
+import { mergeAccountRods } from '../services/rods';
 import { getMe, importFeatured, isAdminMe, onMe, updateMe, type Me } from '../services/community';
 
 const FLAG = (id: string) => `aufish:linked:${id}`;
@@ -35,6 +36,7 @@ export async function syncAccount(): Promise<void> {
       });
     }
     set(FLAG(m.id));
+    await mergeAccountRods().catch(() => undefined);
     // mirror the account on this phone (a different person signing in replaces the previous local profile)
     const same = local && samePerson(local, acct);
     saveProfile({
