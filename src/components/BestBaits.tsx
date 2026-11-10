@@ -19,12 +19,12 @@ type Src = 'now' | 'lake' | 'mine';
  * "Beste Köder": per species the baits that really caught fish — at this lake (shared community catches) or in the
  * angler's own Fangbuch. Counts only; nothing is estimated. Empty until people log catches with a bait.
  */
-export default function BestBaits() {
+export default function BestBaits({ initial = 'now' }: { initial?: Src } = {}) {
   const { t } = useI18n();
   const app = useApp();
   const credits = useFishCredits();
   const lake = app.lakeInfo?.name ?? '';
-  const [src, setSrc] = useState<Src>('now');
+  const [src, setSrc] = useState<Src>(initial);
   const present = useLakeSpecies();
   const month = Number(zurichParts(Date.now()).date.slice(5, 7));
   const [data, setData] = useState<LakeBaits | null>(null);

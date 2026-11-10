@@ -1,0 +1,34 @@
+# Bisszyt design rules (Stand 10.11.2026)
+
+Reference: the Fishbrain screenshots Suat sent on 10.11.2026 are in `design/reference/fishbrain-2026-11/`
+(never deployed: only `dist/` goes to Cloudflare Pages). We copy **patterns**, never Fishbrain's images,
+texts, colours or logo. Their pictures show other people: never use them in the app or in marketing.
+
+## The rule in one line
+**Picture first, one short title, one number — the rest only on tap.**
+
+## What Fishbrain does (and we do too)
+| Pattern | Fishbrain screen | Bisszyt |
+|---|---|---|
+| Settings = plain list: icon · label · chevron, no descriptions | 01-settings | Settings sheet |
+| Profile: big round avatar, name, numbers with a small label *above*, no boxes; 2 pill buttons (white = main); small swipe cards (Stats, Life list, Streak) with title + 1 line | 02-profile | Du (`Me.tsx`, `.me-nums`, `.me-pills`, `.me-cards`) |
+| Best baits: fish name big + "N catches", fish picture on the right, 3 white bait tiles with a `#1` corner tab, "See more" | 03, 05 | `BestBaits.tsx` |
+| Map: edge-to-edge satellite, round floating buttons, species pills on top, bottom panel with 3 tabs "N Waters · N Catches · Best baits", catches as a 3-column photo grid | 04, 05 | `MapView.tsx` (`.mapx`, `.msheet`) |
+| Tabs: active = accent colour text + small half-moon under it, no divider line | 03–07 | `.utabs` (our accent, not their red) |
+| Community: Feed / Your area / Groups; post = avatar, name, "date · lake · species", Follow; photo carousel; PB badge; bar "11.7 kg 82 cm"; Like · Comment · Share | 06, 07 | Community (to do: area tab with fish tiles, PB badge, kg/cm bar) |
+| Paywall: hero picture carousel with a 2-colour headline; plans: per-month price big on the right, billed amount left, struck-through 12× monthly, "Save 44%"; 7-day trial toggle; one big button; "Recurring billing. Cancel anytime" | 08, 09 | `Plans.tsx` (layout B; legality of the strike price: Suat checks) |
+
+## Our rules
+1. **Max one sentence** of help text per screen; everything else behind "Warum?", (i) or a tap.
+2. **Every list item gets a picture** (fish, bait, rig, gear: `public/art/…`, Artlist AI, credited).
+3. Numbers big, labels small and muted, above the number.
+4. One primary action per screen = white pill. Secondary = dark pill.
+5. Cards: radius 18–20, no borders where a background colour already separates.
+6. Horizontal swipe rows for "more of the same" (picks, cards, tiles) instead of long vertical lists.
+7. Never fake: counts are real, rules from official texts, heuristics marked as such (short).
+
+## Still to do
+- Community: "Deine Gegend" tab (map card + fish tiles), PB badge, kg/cm bar under the photo.
+- Heute: fewer lines in the hero (legend, footnotes into "Warum?").
+- Settings as plain icon list.
+- Species filter pills on the map.

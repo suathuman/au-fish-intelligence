@@ -18,7 +18,7 @@ import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
-import { activity, redeemPending, captureRef, communityConfig, loadMe, sharedPost, signInEmailLink } from './services/community';
+import { activity, redeemPending, captureRef, communityConfig, loadMe, queuePost, sharedPost, signInEmailLink } from './services/community';
 import { useUnseen } from './features/Community';
 import { linkCurrentSub } from './services/push';
 import Gate from './components/Gate';
@@ -123,7 +123,7 @@ function Shell() {
         </header>
         {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
-        {tab !== 'diger' && tab !== 'du' && !wPick && <SpotBar onMap={() => setTab('harita')} />}
+        {tab !== 'diger' && tab !== 'du' && tab !== 'harita' && !wPick && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>
             {tab === 'panel' && (
@@ -136,7 +136,7 @@ function Shell() {
                 {pv === 'guide' && <Fishing />}
               </div>
             )}
-            {tab === 'harita' && <MapView guide={wPick} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
+            {tab === 'harita' && <MapView guide={wPick} onOpenPost={(id) => { queuePost(id); setTab('diger'); }} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
             {tab === 'diger' && <More onLog={() => setTab('du')} draft={draft} onDraftUsed={() => setDraft(null)} />}
             {tab === 'du' && <Me onSettings={() => setSettings(true)} onShare={(d) => { setDraft(d); setTab('diger'); }} />}
           </ErrorBoundary>

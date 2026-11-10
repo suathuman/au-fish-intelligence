@@ -10,7 +10,11 @@ import { resolveRegion, findLake, loadLakeIndex, type Region, type LakeIndexEntr
 import { LAKES } from '../fishing/lakes';
 import { searchPlaces, type Place } from '../services/search';
 import { RegionFacts } from '../components/RegionCard';
-import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav } from '../components/icons';
+import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav, IcPin } from '../components/icons';
+import BestBaits from '../components/BestBaits';
+import { openQuickCatch } from '../components/QuickCatch';
+import { spNameKey } from '../components/day';
+import { listPosts, type CPost } from '../services/community';
 import { navUrl } from '../lib/nav';
 
 const WMTS = (layer: string, ext: string) => `https://wmts.geo.admin.ch/1.0.0/${layer}/default/current/3857/{z}/{x}/{y}.${ext}`;
@@ -22,7 +26,7 @@ const dot = (cls: string) => L.divIcon({ className: `dot ${cls}`, html: '<span><
 let osmP: Promise<OsmSpot[]> | null = null;
 const loadOsm = () => (osmP ??= fetch('/meta/osm.json').then((r) => r.json()).then((j) => j.spots as OsmSpot[]).catch(() => { osmP = null; return []; }));
 
-export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen?: () => void } = {}) {
+export default function MapView({ guide, onChosen, onOpenPost }: { guide?: boolean; onChosen?: () => void; onOpenPost?: (id: string) => void } = {}) {
   const app = useApp();
   const { t } = useI18n();
   const el = useRef<HTMLDivElement>(null);
@@ -39,6 +43,16 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
   const shown = useRef(new Set<string>());
   const [viewBathy, setViewBathy] = useState<Bathy | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
+  const [sheet, setSheet] = useState<'spots' | 'catches' | 'baits'>('spots');
+  const [about, setAbout] = useState(false);
+  const lakeName = app.lakeInfo?.name ?? app.region?.lake?.name ?? '';
+  const [posts, setPosts] = useState<CPost[] | null>(null);
+  useEffect(() => {
+    if (!lakeName) { setPosts([]); return; }
+    let on = true; setPosts(null);
+    listPosts(undefined, { lake: lakeName }).then((r) => { if (on) setPosts(r.filter((p) => p.img && p.kind !== 'q')); }).catch(() => { if (on) setPosts([]); });
+    return () => { on = false; };
+  }, [lakeName]);
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
   const [q, setQ] = useState('');
@@ -235,7 +249,7 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
   const cantonTxt = !pick ? '' : pick.canton === 'checking' ? t('m.checking') : pick.canton ? t('m.canton', { c: pick.canton }) : t('m.outsideCH');
 
   return (
-    <div className="stack">
+    <div className="stack mapx">
       <div className="mapwrap">
         <div ref={el} className="map" />
         <div className="msearch">
@@ -263,16 +277,10 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
           <button className="fab" onClick={goMain} aria-label={t('m.main')}><IcStar /></button>
           <button className={`fab ${follow ? 'on' : ''}`} onClick={() => (follow ? setFollow(false) : locate(true))} aria-label={t('m.follow')}><IcLocate /></button>
         </div>
+        <button className={`fab m-info ${about ? 'on' : ''}`} onClick={() => setAbout(!about)} aria-label={t('m.about')} aria-expanded={about}>i</button>
+        {about && <div className="m-about" role="note"><p>{t('m.aboutCH')}</p><p className="muted">{t('m.osmNote')}</p></div>}
       </div>
-      {msg && <p className="small">{msg}</p>}
-      {!pick && jump.length > 0 && (
-        <div className="m-jump" role="group" aria-label={t('m.jump')}>
-          <span>{t('m.jump')}</span>
-          {jump.map((l) => <button key={l.gkz} className="chip c-yok" onClick={() => { map.current?.fitBounds([[l.bbox[0], l.bbox[1]], [l.bbox[2], l.bbox[3]]], { padding: [16, 16] }); setMsg(t('m.zoomed')); }}>{l.name}</button>)}
-        </div>
-      )}
-      {nearest && nearest.d < 5000 && <button className="pn-link" onClick={() => { app.selectSpot(nearest.s.id); map.current?.setView([nearest.s.lat, nearest.s.lng], 17); }}>{t('m.nearYou', { name: nearest.s.builtin ? t('spot.main') : nearest.s.name, d: Math.round(nearest.d) })}</button>}
-
+      {msg && <p className="small m-msg">{msg}</p>}
       {pick ? (
         <Card title={pick.region?.lake ? pick.region.lake.name : t('m.picked')} right={<button className="icon-btn" onClick={() => { setPick(null); pickMarker.current?.remove(); }} aria-label={t('h.close')}><IcClose size={18} /></button>}>
           <div className="pick-h">
@@ -291,25 +299,55 @@ export default function MapView({ guide, onChosen }: { guide?: boolean; onChosen
             </div>
           </div>
         </Card>
-      ) : <p className="muted small">{t('m.hintCH')}</p>}
-
-      <Card title={t('m.saved')}>
-        {[...app.spots].sort((a, b) => Number(!!b.fav) - Number(!!a.fav)).map((s) => (
-          <div key={s.id} className="row line">
-            <button className={`linkbtn ${s.id === app.spot.id ? 'on' : ''}`} onClick={() => { app.selectSpot(s.id); map.current?.setView([s.lat, s.lng], 17); }}>{s.builtin ? t('spot.main') : s.name}</button>
-            <span className="btnrow" style={{ marginTop: 0 }}>
-              <button className={`heart ${s.fav ? 'on' : ''}`} onClick={() => app.toggleFav(s.id)} aria-label={s.fav ? t('fav.remove') : t('fav.add')}><IcHeart size={18} filled={!!s.fav} /></button>
-              <a className="nav-btn sm" href={navUrl(s.lat, s.lng)} target="_blank" rel="noreferrer" aria-label={t('nav.go')} title={t('nav.go')}><IcNav size={16} /></a>
-              {!s.builtin && <button className="btn-ghost small" onClick={() => app.removeSpot(s.id)}>{t('m.delete')}</button>}
-            </span>
+      ) : (
+        /* Fishbrain-like panel under the map: places, catches at this lake, baits at this lake */
+        <section className="msheet">
+          <div className="utabs msheet-tabs" role="tablist">
+            <button role="tab" aria-selected={sheet === 'spots'} className={sheet === 'spots' ? 'on' : ''} onClick={() => setSheet('spots')}>{t('ms.spots', { n: app.spots.length })}</button>
+            <button role="tab" aria-selected={sheet === 'catches'} className={sheet === 'catches' ? 'on' : ''} onClick={() => setSheet('catches')}>{posts ? t('ms.catches', { n: posts.length }) : t('ms.catchesT')}</button>
+            <button role="tab" aria-selected={sheet === 'baits'} className={sheet === 'baits' ? 'on' : ''} onClick={() => setSheet('baits')}>{t('bb.tab')}</button>
           </div>
-        ))}
-      </Card>
-
-      <Card title={t('m.about')}>
-        <p className="small">{t('m.aboutCH')}</p>
-        <p className="small muted">{t('m.osmNote')}</p>
-      </Card>
+          {sheet === 'spots' && (
+            <>
+              <ul className="ms-spots">
+                {[...app.spots].sort((a, b) => Number(!!b.fav) - Number(!!a.fav)).map((s) => (
+                  <li key={s.id} className={s.id === app.spot.id ? 'on' : ''}>
+                    <button className="ms-spot" onClick={() => { app.selectSpot(s.id); map.current?.setView([s.lat, s.lng], 17); }}><IcPin size={18} /><b>{s.builtin ? t('spot.main') : s.name}</b></button>
+                    <button className={`heart ${s.fav ? 'on' : ''}`} onClick={() => app.toggleFav(s.id)} aria-label={s.fav ? t('fav.remove') : t('fav.add')}><IcHeart size={18} filled={!!s.fav} /></button>
+                    <a className="nav-btn sm" href={navUrl(s.lat, s.lng)} target="_blank" rel="noreferrer" aria-label={t('nav.go')} title={t('nav.go')}><IcNav size={16} /></a>
+                    {!s.builtin && <button className="icon-btn" onClick={() => app.removeSpot(s.id)} aria-label={t('m.delete')}><IcClose size={16} /></button>}
+                  </li>
+                ))}
+              </ul>
+              {jump.length > 0 && (
+                <div className="chiprow ms-jump" role="group" aria-label={t('m.jump')}>
+                  {jump.map((l) => <button key={l.gkz} onClick={() => { map.current?.fitBounds([[l.bbox[0], l.bbox[1]], [l.bbox[2], l.bbox[3]]], { padding: [16, 16] }); }}>{l.name}</button>)}
+                </div>
+              )}
+              {nearest && nearest.d < 5000 && <button className="pn-link" onClick={() => { app.selectSpot(nearest.s.id); map.current?.setView([nearest.s.lat, nearest.s.lng], 17); }}>{t('m.nearYou', { name: nearest.s.builtin ? t('spot.main') : nearest.s.name, d: Math.round(nearest.d) })}</button>}
+            </>
+          )}
+          {sheet === 'catches' && (
+            posts === null ? <p className="small muted">{t('app.loading')}</p>
+              : posts.length === 0 ? (
+                <div className="ms-empty">
+                  <b>{t('ms.noCatches', { lake: lakeName || t('ms.here') })}</b>
+                  <button className="btn" onClick={() => openQuickCatch()}>{t('ms.log')}</button>
+                </div>
+              ) : (
+                <div className="ms-grid">
+                  {posts.map((p) => (
+                    <button key={p.id} onClick={() => onOpenPost?.(p.id)} aria-label={p.species}>
+                      <img src={p.img} alt="" loading="lazy" decoding="async" />
+                      <span>{t(spNameKey(p.species))}</span>
+                    </button>
+                  ))}
+                </div>
+              )
+          )}
+          {sheet === 'baits' && <BestBaits initial="lake" />}
+        </section>
+      )}
     </div>
   );
 }

@@ -120,6 +120,8 @@ let shared: string | null = (() => {
 })();
 export const sharedPost = () => shared;
 export const takeSharedPost = () => { const s = shared; shared = null; return s; };
+/** Open one post in the Community tab (e.g. a catch tapped on the map). */
+export const queuePost = (id: string) => { shared = id; };
 export const postLink = (id: string) => `${location.origin}/?post=${encodeURIComponent(id)}`;
 export async function createPost(p: { photo?: Blob | null; question?: boolean; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; method?: string; bait?: string | null; cond?: Cond | null }) {
   const fd = new FormData();

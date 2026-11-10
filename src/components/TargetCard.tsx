@@ -67,7 +67,7 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
                 <button onClick={() => onPick(sp)}>
                   <span className="n">{t(spKey(sp))}</span>
                   <span className="w">{ds.bestT == null ? t('score.blocked') : good.length ? good.slice(0, 2).map(rangeTxt).join(', ') : t('ta.noWindow')}</span>
-                  <span className={`chip ${lg.cls}`}>{lg.cls === 'c-iyi' ? t('leg.open') : lg.txt}</span>
+                  <span className={`chip ${lg.cls}`}>{lg.cls === 'c-iyi' ? t('leg.open') : lg.cls === 'c-yok' ? t('leg.unknownShort') : lg.txt.includes('.') ? t('leg.closedShort') : lg.txt}</span>
                   <span className={`s t-${ds.bestT == null ? 'yok' : scoreLevel(ds.score, false)}`}>{ds.bestT == null ? '—' : ds.score}</span>
                 </button>
               </li>

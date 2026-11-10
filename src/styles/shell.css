@@ -198,3 +198,65 @@
 .pn-list.guide .g-head .g-name i{font-size:12px}
 .np-sc{background:rgba(4,12,22,.78);backdrop-filter:blur(6px)}
 .np-sc.c-iyi{color:#4ade80}.np-sc.c-orta{color:#facc15}.np-sc.c-kotu{color:#f87171}
+
+/* compare list: a long rule chip must never squeeze the time column to one character */
+.ta-cmp button{grid-template-columns:minmax(64px,max-content) minmax(60px,1fr) minmax(0,auto) 30px}
+.ta-cmp .chip{max-width:118px;white-space:normal;line-height:1.2;font-size:11px;text-align:center}
+.ta-cmp .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+
+/* tabs: active = accent text + small half-moon below (no divider line); inactive stays readable */
+.utabs{border-bottom:0;gap:26px}
+.utabs button{color:var(--fg2);font-weight:700;padding:10px 0 14px}
+.utabs button.on{color:var(--acc)}
+.utabs button.on::after{left:50%;right:auto;width:22px;height:11px;bottom:0;transform:translateX(-50%);border-radius:22px 22px 0 0;background:var(--acc)}
+
+/* map page (Fishbrain-like): edge-to-edge map, panel with tabs slides over its lower edge */
+.mapx{gap:0}
+.mapx .mapwrap{margin:0 -16px;border-radius:0;border:0;box-shadow:none}
+.mapx .map{height:58dvh}
+.mapx .mapbtns{bottom:40px}
+.m-info{position:absolute;right:10px;bottom:40px;z-index:500;font:700 18px/1 Georgia,serif;font-style:italic}
+.m-about{position:absolute;right:10px;left:68px;bottom:96px;z-index:600;background:rgba(10,20,34,.95);color:#e6edf5;border-radius:14px;padding:10px 12px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.m-about p{margin:0 0 6px}.m-about p:last-child{margin:0}
+.m-msg{margin:8px 0 0}
+.msheet{position:relative;z-index:2;margin:-24px -16px 0;padding:8px 16px 16px;background:var(--bg);border-radius:24px 24px 0 0;min-height:30dvh}
+.msheet::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:var(--line2);margin:2px auto 4px}
+.msheet-tabs{justify-content:space-around;margin-bottom:12px}
+.ms-spots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ms-spots li{display:flex;align-items:center;gap:6px;background:var(--surf);border-radius:14px;padding:4px 6px 4px 4px;border:1px solid transparent}
+.ms-spots li.on{border-color:var(--acc)}
+.ms-spot{flex:1;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--fg);padding:10px;font:inherit;text-align:left;min-width:0}
+.ms-spot b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-spot svg{color:var(--acc);flex:none}
+.ms-jump{margin-top:12px}
+.ms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:0 -16px}
+.ms-grid button{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--surf2);overflow:hidden}
+.ms-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.ms-grid span{position:absolute;left:6px;bottom:6px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.5);padding:2px 7px;border-radius:99px}
+.ms-empty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:18px 8px}
+.ms-empty .btn{border-radius:99px;padding:12px 26px;background:#fff;color:#071020;font-weight:700}
+@media (min-width:700px){.mapx .mapwrap,.msheet{margin-left:-24px;margin-right:-24px}.ms-grid{margin:0 -24px}}
+
+/* Du page, Fishbrain-like: big avatar, plain numbers, two pills, small swipe cards */
+.me .me-head{grid-template-columns:104px 1fr;gap:16px}
+.me .me-av{width:104px;height:104px;border-width:0;background:var(--surf)}
+.me .me-id h2{font-size:24px;margin:0 0 2px;letter-spacing:-.02em}
+.me-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px}
+.me-nums button{background:none;border:0;padding:4px 0;text-align:left;color:var(--fg);display:flex;flex-direction:column;gap:2px;font:inherit}
+.me-nums span{font-size:13px;color:var(--mut)}
+.me-nums b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.me-nums b small{font-size:14px;color:var(--mut);font-weight:600}
+.me-pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.me-pill{border:0;border-radius:99px;padding:14px 10px;font:700 15.5px/1.1 inherit;background:var(--surf2);color:var(--fg)}
+.me-pill.main{background:#fff;color:#071020}
+.me-cards{display:grid;grid-auto-flow:column;grid-auto-columns:min(66%,250px);gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+.me-cards::-webkit-scrollbar{display:none}
+.me-card{background:var(--surf);border:0;border-radius:18px;padding:14px;text-align:left;color:var(--fg);display:flex;flex-direction:column;gap:10px;min-height:104px;justify-content:space-between;font:inherit}
+.me-card-h{display:flex;align-items:center;gap:8px}
+.me-card-h b{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-card-h svg:last-child{color:var(--mut)}
+.me-card small{color:var(--mut);font-size:12.5px;line-height:1.35}
+.me-card .me-lv{width:28px;height:28px;font-size:14px}
+.me-card .me-bar{display:block;width:100%}
+.m-info{top:64px;bottom:auto}
+.m-about{top:116px;bottom:auto}

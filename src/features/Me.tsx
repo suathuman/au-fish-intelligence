@@ -8,7 +8,8 @@ import type { TKey } from '../i18n/tr';
 import Journal from './Journal';
 import { Tackle } from './More';
 import type { Draft } from './Community';
-import { IcCamera, IcStar } from '../components/icons';
+import { IcCamera, IcChevron, IcFish, IcStar } from '../components/icons';
+import { openQuickCatch } from '../components/QuickCatch';
 import { POINT_RULES, progress, weekStreak } from '../lib/progress';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
 import { SPECIES, speciesInLake } from '../fishing/species';
@@ -50,25 +51,39 @@ export default function Me({ onSettings, onShare }: { onSettings: () => void; on
           <p className="muted">{shown ? <span className="me-bd"><IcStar size={13} /> {t(`bd.${shown}` as TKey)}</span> : (p?.spot || (app.spot.builtin ? t('spot.main') : app.spot.name))}</p>
         </div>
       </section>
-      <button className="me-level" onClick={() => setInfo('points')}>
-        <span className="me-lv">{pr.level}</span>
-        <span className="me-lv-t"><b>{t(`lv.${pr.level}` as TKey)}</b><span>{pr.next ? t('lv.toNext', { n: pr.next - pr.points }) : t('lv.max')}</span>
-          <span className="me-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span></span>
-        <span className="me-pts"><b>{pr.points}</b><small>{t('lv.points')}</small></span>
-      </button>
-      {(streak > 0 || nextBadge) && (
-        <div className="me-nudges">
-          {streak > 0 && <span className="me-nudge">🔥 {t(streak === 1 ? 'lv.streak1' : 'lv.streak', { n: streak })}</span>}
-          {nextBadge && <span className="me-nudge">★ {t('lv.nextBadge', { b: t(`bd.${nextBadge.id}` as TKey), n: nextBadge.progress[1] - nextBadge.progress[0] })}</span>}
-        </div>
-      )}
-      <div className="me-stats">
-        <button onClick={() => setInfo('points')}><b>{fish}</b><span>{t('me.fish')}</span></button>
-        <button onClick={() => setInfo('life')}><b>{species}<small>/{life.length}</small></b><span>{t('me.species')}</span></button>
-        <button onClick={() => setInfo('points')}><b>{got.length}</b><span>{t('me.badges')}</span></button>
-        <button onClick={() => setInfo('points')}><b>{activeDays()}</b><span>{t('me.days')}</span></button>
+      {/* numbers like Fishbrain: label above, big figure, no boxes */}
+      <div className="me-nums">
+        <button onClick={() => setInfo('points')}><span>{t('me.fish')}</span><b>{fish}</b></button>
+        <button onClick={() => setInfo('life')}><span>{t('me.species')}</span><b>{species}<small>/{life.length}</small></b></button>
+        <button onClick={() => setInfo('points')}><span>{t('me.badges')}</span><b>{got.length}</b></button>
+        <button onClick={() => setInfo('points')}><span>{t('me.days')}</span><b>{activeDays()}</b></button>
       </div>
-      {!name && <button className="btn-ghost me-edit" onClick={onSettings}>{t('me.addProfile')}</button>}
+      <div className="me-pills">
+        <button className="me-pill main" onClick={() => openQuickCatch()}>{t('me.log')}</button>
+        <button className="me-pill" onClick={onSettings}>{t('me.edit')}</button>
+      </div>
+      {/* level, species list, streak: small swipe cards, one line each */}
+      <div className="me-cards">
+        <button className="me-card" onClick={() => setInfo('points')}>
+          <span className="me-card-h"><span className="me-lv">{pr.level}</span><b>{t(`lv.${pr.level}` as TKey)}</b><IcChevron size={16} /></span>
+          <span className="me-bar" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+          <small>{pr.next ? t('lv.toNext', { n: pr.next - pr.points }) : t('lv.max')}</small>
+        </button>
+        <button className="me-card" onClick={() => setInfo('life')}>
+          <span className="me-card-h"><IcFish size={20} /><b>{t('lv.lifeT')}</b><IcChevron size={16} /></span>
+          <small>{t('me.lifeLine', { n: caught.size, of: life.length })}</small>
+        </button>
+        <button className="me-card" onClick={() => setInfo('points')}>
+          <span className="me-card-h"><span className="me-fire">🔥</span><b>{t('me.streakT')}</b><IcChevron size={16} /></span>
+          <small>{streak > 0 ? t(streak === 1 ? 'lv.streak1' : 'lv.streak', { n: streak }) : t('me.streakNone')}</small>
+        </button>
+        {nextBadge && (
+          <button className="me-card" onClick={() => setInfo('points')}>
+            <span className="me-card-h"><IcStar size={18} /><b>{t(`bd.${nextBadge.id}` as TKey)}</b><IcChevron size={16} /></span>
+            <small>{t('lv.nextBadge', { b: t(`bd.${nextBadge.id}` as TKey), n: nextBadge.progress[1] - nextBadge.progress[0] })}</small>
+          </button>
+        )}
+      </div>
       <div className="utabs" role="tablist">
         <button role="tab" aria-selected={v === 'log'} className={v === 'log' ? 'on' : ''} onClick={() => setV('log')}>{t('mo.journal')}</button>
         <button role="tab" aria-selected={v === 'gear'} className={v === 'gear' ? 'on' : ''} onClick={() => setV('gear')}>{t('mo.tackle')}</button>
