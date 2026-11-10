@@ -241,7 +241,7 @@ export const tr = {
   'sp.Seesaibling': 'Seesaibling', 'sp.Äsche': 'Äsche', 'sp.Diğer': 'Diğer',
 
   // more
-  'mo.journal': 'Kayıtlar', 'mo.notify': 'Bildirim', 'mo.guide': 'Değerler', 'mo.rules': 'Kurallar', 'mo.tackle': 'Ekipman',
+  'mo.journal': "Av günlüğü", 'mo.notify': 'Bildirim', 'mo.guide': 'Değerler', 'mo.rules': 'Kurallar', 'mo.tackle': 'Ekipman',
   'mo.reliability': 'Güvenilirlik', 'mo.sources': 'Kaynaklar',
   'j.new': 'Yeni', 'j.history': 'Geçmiş', 'j.stats': 'İstatistik',
   'j.count': 'Adet', 'j.length': 'Boy (cm)', 'j.weight': 'Ağırlık (g)', 'j.technique': 'Teknik (dropshot, jig…)',
@@ -711,6 +711,9 @@ export const tr = {
   'tk.r.season': 'Bu mevsimde bilinen etkili yöntem.',
   'tk.r.baitRule': 'Yem balığı: canlı yem balığı birçok gölde yasak, ölü yem balığı da kurala bağlı; gölün kuralına bak.',
   'tk.alts': 'Diğer uygun yöntemler',
+  'jr.places': "Yerlerim",
+  'jr.fish1': "1 balık",
+  'jr.fishN': "{n} balık",
   'ch.country': "İsviçre",
   'pf.emailPublic': "başkalarına görünür",
   'pf.visibleAcct': "👁 Başkalarına görünen: isim, {what}. Geri kalan her şey gizli.",

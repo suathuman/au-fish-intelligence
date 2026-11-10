@@ -228,7 +228,7 @@ export const sq: Record<TKey, string> = {
   'sp.Egli': "Perka (Egli)", 'sp.Zander': "Sanxhari (Zander)", 'sp.Hecht': "Mlyshi (Hecht)", 'sp.Forelle': "Trofta", 'sp.Felchen': "Koregoni (Felchen)",
   'sp.Seesaibling': "Salvelini arktik", 'sp.Äsche': "Hiri (Äsche)", 'sp.Diğer': "Tjetër",
 
-  'mo.journal': "Kapjet", 'mo.notify': "Njoftimet", 'mo.guide': "Vlerat", 'mo.rules': "Rregullat", 'mo.tackle': "Pajisjet",
+  'mo.journal': "Ditari", 'mo.notify': "Njoftimet", 'mo.guide': "Vlerat", 'mo.rules': "Rregullat", 'mo.tackle': "Pajisjet",
   'mo.reliability': "Besueshmëria", 'mo.sources': "Burimet",
   'j.new': "E re", 'j.history': "Historiku", 'j.stats': "Statistikat",
   'j.count': "Numri", 'j.length': "Gjatësia (cm)", 'j.weight': "Pesha (g)", 'j.technique': "Teknika (drop shot, jig…)",
@@ -699,6 +699,9 @@ export const sq: Record<TKey, string> = {
   'tk.r.season': 'Metodë e njohur dhe efektive në këtë stinë.',
   'tk.r.baitRule': 'Peshk karrem: i gjalli është i ndaluar në shumë liqene dhe i ngordhuri është gjithashtu i rregulluar; kontrollo rregullat e liqenit.',
   'tk.alts': 'Metoda të tjera të përshtatshme',
+  'jr.places': "Vendet e mia",
+  'jr.fish1': "1 peshk",
+  'jr.fishN': "{n} peshq",
   'ch.country': "Zvicër",
   'pf.emailPublic': "e dukshme për të tjerët",
   'pf.visibleAcct': "👁 E dukshme për të tjerët: emri, {what}. Gjithçka tjetër mbetet private.",

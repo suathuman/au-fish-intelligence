@@ -16,7 +16,7 @@ import { dirKey } from '../lib/ratings';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 import { spNameKey } from '../components/day';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
-import { IcCamera, IcClose, IcPlus, IcChevron } from '../components/icons';
+import { IcCamera, IcClose, IcPlus, IcChevron, IcPin } from '../components/icons';
 
 const OTHER = 'Diğer';
 const photoId = (rule: string) => SPECIES.find((s) => s.rule === rule)?.id ?? rule;
@@ -125,7 +125,18 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
     } catch { setErr(t('j.importFail')); }
   };
 
-  const shown = filter ? list.filter((c) => c.species === filter) : list;
+  const [place, setPlace] = useState('');
+  // "where did I catch what": every place of the diary with its fish count and the species caught there
+  const places = useMemo(() => {
+    const m = new Map<string, { name: string; n: number; sp: Map<string, number> }>();
+    for (const c of list) {
+      if (c.species === NO_CATCH) continue;
+      const x = m.get(c.spotName) ?? { name: c.spotName, n: 0, sp: new Map<string, number>() };
+      x.n += fishCount(c); x.sp.set(c.species, (x.sp.get(c.species) ?? 0) + fishCount(c)); m.set(c.spotName, x);
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n);
+  }, [list]);
+  const shown = list.filter((c) => (!filter || c.species === filter) && (!place || c.spotName === place));
   const st = stats(shown, zurichDateKey);
   const year = String(new Date().getFullYear());
   const rodName = (id?: string | null) => rods.find((r) => r.id === id)?.name;
@@ -156,7 +167,21 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
         </p>
       </section>
 
-      <MonthTasks />
+
+      {places.length > 0 && (
+        <section className="jr-places" aria-label={t('jr.places')}>
+          <h3 className="jr-ph">{t('jr.places')}</h3>
+          <div className="jr-prow">
+            {places.map((x) => (
+              <button key={x.name} className={place === x.name ? 'on' : ''} onClick={() => setPlace(place === x.name ? '' : x.name)} aria-pressed={place === x.name}>
+                <span className="jr-pn"><IcPin size={15} /><b>{x.name}</b></span>
+                <span className="jr-pc">{t(x.n === 1 ? 'jr.fish1' : 'jr.fishN', { n: x.n })}</span>
+                <span className="jr-pf">{[...x.sp].sort((u, v) => v[1] - u[1]).slice(0, 3).map(([sp]) => <FishPhoto key={sp} id={sp} credits={credits} className="xs" />)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {list.length > 0 && (
         <>
@@ -217,6 +242,7 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
           {toast.c && <button onClick={() => { setEdit(toast.c!); setToast(null); }}>{t('jr.details')}</button>}
         </div>
       )}
+      <MonthTasks />
       {edit && <Editor c={edit} isNew={!list.some((x) => x.id === edit.id)} rods={rods} onRods={() => setRods(listRods())} onClose={() => setEdit(null)} onSaved={async () => { setEdit(null); await reload(); }} onShare={onShare ? (d) => { setEdit(null); onShare(d); } : undefined} />}
     </>
   );

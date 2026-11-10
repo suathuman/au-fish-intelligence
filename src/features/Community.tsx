@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { IcBell, IcChat, IcClose, IcPlus, IcShare } from '../components/icons';
+import { IcBell, IcChat, IcClose, IcGear, IcPlus, IcShare } from '../components/icons';
+import { openSettings } from '../lib/ui';
 import Chats from '../components/Chats';
 import { COMMUNITY, type Post } from '../data/community';
 import ShareApp from '../components/ShareApp';
@@ -141,12 +142,14 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
 
   return (
     <div className="stack">
+      {!enabled && <div className="cm-bar"><span /><button className="icon-btn cm-bell" onClick={openSettings} aria-label={t('set.title')}><IcGear size={20} /></button></div>}
       {enabled && (
         <div className="cm-bar">
           {me ? <button className="cm-me" onClick={() => setProfile(me.id)} aria-label={t('cm.myProfile')}><Avatar name={me.name} photo={me.photo} size={32} /><span className="small">{t('cm.myProfile')}</span></button> : <span className="small muted">{t('cm.joinHint')}</span>}
           {me && <button className="icon-btn cm-bell" onClick={() => setDmOpen({ to: null })} aria-label={dmUnread ? `${t('dm.title')} (${dmUnread})` : t('dm.title')}><IcChat size={20} />{dmUnread > 0 && <span className="cm-badge">{dmUnread > 9 ? '9+' : dmUnread}</span>}</button>}
           {me && <button className="icon-btn cm-bell" onClick={() => setActs(true)} aria-label={unseen ? `${t('cm.activity')} (${unseen})` : t('cm.activity')}><IcBell size={20} />{unseen > 0 && <span className="cm-badge">{unseen > 9 ? '9+' : unseen}</span>}</button>}
           <button className="btn cm-share" onClick={share}><IcPlus size={16} /> {t('cm.post')}</button>
+          <button className="icon-btn cm-bell" onClick={openSettings} aria-label={t('set.title')}><IcGear size={20} /></button>
         </div>
       )}
       {msg && <p className="toast" role="status">{msg}</p>}
@@ -163,7 +166,7 @@ export default function Community({ onLog, draft, onDraftUsed }: { onLog: () => 
           {scope === 'league' && <League lake={myLake} onShare={share} onProfile={(id) => setProfile(id)} onPost={(id) => { getPost(id).then(setSingle).catch(() => flash(t('cm.postGone'))); }} />}
           {scope !== 'league' && <>
           <div className="cm-fish" role="group" aria-label={t('cm.species')}>
-            <button className={!species ? 'on' : ''} onClick={() => setSpecies('')}><span className="cm-fish-all">{t('cm.allFish')}</span></button>
+            <button className={!species ? 'on' : ''} onClick={() => setSpecies('')}><span className="cm-fish-stack" aria-hidden="true">{fishes.slice(0, 3).map((r) => <FishPhoto key={r} id={r} credits={credits} />)}</span><span>{t('cm.allFish')}</span></button>
             {fishes.map((r) => (
               <button key={r} className={species === r ? 'on' : ''} onClick={() => setSpecies(species === r ? '' : r)} aria-pressed={species === r}>
                 <FishPhoto id={r} credits={credits} /><span>{t(spNameKey(r))}</span>

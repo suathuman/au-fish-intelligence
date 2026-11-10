@@ -400,3 +400,40 @@
 .rp .chiprow{max-width:100%}
 .rp-free{box-sizing:border-box;max-width:100%}
 .rp .pn-legend{overflow-wrap:anywhere}
+
+/* light themes: the primary pill is dark (a white pill disappears on a light page) */
+:is([data-theme="alpine"],[data-theme="glacier"]) :is(.me-pill.main,.ms-log,.lg-share){background:#0b1b2e;color:#fff}
+:is([data-theme="alpine"],[data-theme="glacier"]) .me-pill{background:rgba(11,27,46,.08)}
+:is([data-theme="alpine"],[data-theme="glacier"]) :is(.np-bait,.bb-tile,.gv-pic,.w-mpic){box-shadow:inset 0 0 0 1px rgba(11,27,46,.08)}
+
+/* pages without the header bar: own gear button, content starts below the status bar */
+.content.nohead{padding-top:calc(env(safe-area-inset-top) + 14px)}
+.me{position:relative}
+.me-gear{position:absolute;right:0;top:0;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--surf);border:1px solid var(--line2);display:grid;place-items:center}
+.me .me-head{padding-right:52px}
+.cm-bar .cm-bell{width:44px;height:44px;border-radius:50%;background:var(--surf);border:1px solid var(--line2);display:grid;place-items:center;position:relative}
+.content.nohead .mapx .mapwrap{margin-top:calc(-14px - env(safe-area-inset-top))}
+.mapx .msearch{top:calc(env(safe-area-inset-top) + 10px);right:112px}
+.m-gear{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:500;display:grid;place-items:center}
+.mapx .map-hint{top:calc(env(safe-area-inset-top) + 64px)}
+/* fish guide rows: picture column as wide as the picture (text ran under it) */
+.pn-list.guide .g-head{grid-template-columns:104px minmax(0,1fr) 16px}
+.pn-list.guide .g-name{min-width:0;overflow-wrap:anywhere}
+/* "all fish" tile: three fish stacked instead of an empty tile */
+.cm-fish-stack{position:relative;width:100%;height:44px;display:block}
+.cm-fish-stack .fish-ph{position:absolute;width:62%;height:30px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.cm-fish-stack .fish-ph:nth-child(1){left:0;top:0}
+.cm-fish-stack .fish-ph:nth-child(2){left:19%;top:7px}
+.cm-fish-stack .fish-ph:nth-child(3){left:38%;top:14px}
+/* diary: my spots */
+.jr-ph{margin:4px 0 8px;font-size:17px}
+.jr-prow{display:grid;grid-auto-flow:column;grid-auto-columns:min(62%,220px);gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px}
+.jr-prow::-webkit-scrollbar{display:none}
+.jr-prow button{background:var(--surf);border:1.5px solid transparent;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px;color:var(--fg);text-align:left;font:inherit}
+.jr-prow button.on{border-color:var(--acc)}
+.jr-pn{display:flex;align-items:center;gap:6px;min-width:0}.jr-pn svg{color:var(--acc);flex:none}
+.jr-pn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jr-pc{font-size:20px;font-weight:800}
+.jr-pf{display:flex;gap:4px}.jr-pf .fish-ph.xs{width:46px;height:28px;margin:0}
+.m-gear{right:60px}.mapx .leaflet-top{top:env(safe-area-inset-top)}
+.qc-toast{position:fixed}.qc-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#c9ffe4;display:grid;place-items:center}

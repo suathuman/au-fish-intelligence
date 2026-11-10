@@ -228,7 +228,7 @@ export const it: Record<TKey, string> = {
   'sp.Egli': "Pesce persico", 'sp.Zander': "Lucioperca", 'sp.Hecht': "Luccio", 'sp.Forelle': "Trota", 'sp.Felchen': "Coregone",
   'sp.Seesaibling': "Salmerino alpino", 'sp.Äsche': "Temolo", 'sp.Diğer': "Altro",
 
-  'mo.journal': "Catture", 'mo.notify': "Notifiche", 'mo.guide': "Valori", 'mo.rules': "Regole", 'mo.tackle': "Attrezzatura",
+  'mo.journal': "Diario", 'mo.notify': "Notifiche", 'mo.guide': "Valori", 'mo.rules': "Regole", 'mo.tackle': "Attrezzatura",
   'mo.reliability': "Affidabilità", 'mo.sources': "Fonti",
   'j.new': "Nuova", 'j.history': "Storico", 'j.stats': "Statistiche",
   'j.count': "Numero", 'j.length': "Lunghezza (cm)", 'j.weight': "Peso (g)", 'j.technique': "Tecnica (drop shot, jig…)",
@@ -699,6 +699,9 @@ export const it: Record<TKey, string> = {
   'tk.r.season': 'Metodo noto ed efficace in questa stagione.',
   'tk.r.baitRule': 'Pesce esca: il vivo è vietato in molti laghi e anche il morto è regolato; controlla le regole del lago.',
   'tk.alts': 'Altri metodi adatti',
+  'jr.places': "I miei posti",
+  'jr.fish1': "1 pesce",
+  'jr.fishN': "{n} pesci",
   'ch.country': "Svizzera",
   'pf.emailPublic': "visibile agli altri",
   'pf.visibleAcct': "👁 Visibile agli altri: nome, {what}. Il resto resta privato.",

@@ -228,7 +228,7 @@ export const fr: Record<TKey, string> = {
   'sp.Egli': "Perche", 'sp.Zander': "Sandre", 'sp.Hecht': "Brochet", 'sp.Forelle': "Truite", 'sp.Felchen': "Corégone (féra/palée)",
   'sp.Seesaibling': "Omble chevalier", 'sp.Äsche': "Ombre", 'sp.Diğer': "Autre",
 
-  'mo.journal': "Prises", 'mo.notify': "Notifications", 'mo.guide': "Valeurs", 'mo.rules': "Règles", 'mo.tackle': "Matériel",
+  'mo.journal': "Carnet", 'mo.notify': "Notifications", 'mo.guide': "Valeurs", 'mo.rules': "Règles", 'mo.tackle': "Matériel",
   'mo.reliability': "Fiabilité", 'mo.sources': "Sources",
   'j.new': "Nouveau", 'j.history': "Historique", 'j.stats': "Statistiques",
   'j.count': "Nombre", 'j.length': "Taille (cm)", 'j.weight': "Poids (g)", 'j.technique': "Technique (drop shot, jig…)",
@@ -699,6 +699,9 @@ export const fr: Record<TKey, string> = {
   'tk.r.season': 'Méthode reconnue en cette saison.',
   'tk.r.baitRule': "Poisson d'appât : le vif est interdit sur de nombreux lacs et le mort est aussi réglementé ; vérifiez les règles du lac.",
   'tk.alts': 'Autres méthodes adaptées',
+  'jr.places': "Mes coins",
+  'jr.fish1': "1 poisson",
+  'jr.fishN': "{n} poissons",
   'ch.country': "Suisse",
   'pf.emailPublic': "visible par les autres",
   'pf.visibleAcct': "👁 Visible par les autres : nom, {what}. Le reste reste privé.",

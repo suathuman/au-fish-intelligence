@@ -8,7 +8,7 @@ import type { TKey } from '../i18n/tr';
 import Journal from './Journal';
 import { Tackle } from './More';
 import type { Draft } from './Community';
-import { IcCamera, IcChevron, IcFish, IcStar } from '../components/icons';
+import { IcCamera, IcChevron, IcFish, IcGear, IcStar } from '../components/icons';
 import { openQuickCatch } from '../components/QuickCatch';
 import { SwissFlag } from '../components/SwissBadge';
 import { LEVELS, POINT_RULES, progress, weekStreak } from '../lib/progress';
@@ -56,6 +56,7 @@ export default function Me({ onSettings, onShare }: { onSettings: () => void; on
   const initials = name ? name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase() : '';
   return (
     <div className="stack me">
+      <button className="icon-btn me-gear" onClick={onSettings} aria-label={t('set.title')}><IcGear size={20} /></button>
       <section className="me-head">
         <div className="me-av" aria-hidden="true">
           {p?.photo ? <img src={p.photo} alt="" /> : initials ? <span>{initials}</span> : <IcCamera size={26} />}

@@ -10,7 +10,8 @@ import { resolveRegion, findLake, loadLakeIndex, type Region, type LakeIndexEntr
 import { LAKES } from '../fishing/lakes';
 import { searchPlaces, type Place } from '../services/search';
 import { RegionFacts } from '../components/RegionCard';
-import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav, IcPin } from '../components/icons';
+import { IcStar, IcClose, IcHeart, IcLocate, IcSearch, IcNav, IcPin, IcGear } from '../components/icons';
+import { openSettings } from '../lib/ui';
 import BestBaits from '../components/BestBaits';
 import NowPicks from '../components/NowPicks';
 import type { GuideView } from './Fishing';
@@ -281,6 +282,7 @@ export default function MapView({ guide, onChosen, onOpenPost, onGuide }: { guid
           <button className="fab" onClick={goMain} aria-label={t('m.main')}><IcStar /></button>
           <button className={`fab ${follow ? 'on' : ''}`} onClick={() => (follow ? setFollow(false) : locate(true))} aria-label={t('m.follow')}><IcLocate /></button>
         </div>
+        <button className="fab m-gear" onClick={openSettings} aria-label={t('set.title')}><IcGear size={20} /></button>
         <button className={`fab m-info ${about ? 'on' : ''}`} onClick={() => setAbout(!about)} aria-label={t('m.about')} aria-expanded={about}>i</button>
         {about && <div className="m-about" role="note"><p>{t('m.aboutCH')}</p><p className="muted">{t('m.osmNote')}</p></div>}
       </div>

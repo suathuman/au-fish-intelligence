@@ -15,6 +15,7 @@ import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
 import Fishing, { setGuideStart } from './features/Fishing';
 import BestBaits from './components/BestBaits';
+import { onOpenSettings } from './lib/ui';
 import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
@@ -93,6 +94,7 @@ function Shell() {
     return () => { clearInterval(id); clearTimeout(stop); };
   }, [welcome, tab]);
   const [settings, setSettings] = useState(false);
+  useEffect(() => onOpenSettings(() => setSettings(true)), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
   const [loginMsg, setLoginMsg] = useState('');
   useEffect(() => startAccountSync(), []);
@@ -113,7 +115,7 @@ function Shell() {
   return (
     <DataCtx.Provider value={data}>
       <div className="app">
-        <header className="top">
+        {tab === 'panel' && <header className="top">
           <div className="top-l">
             {/* each page names itself (no brand line, no "updated" line: data refreshes on its own) */}
             {/* Fishbrain-like: no big page title; the forecast shows the spot right in the header */}
@@ -123,10 +125,10 @@ function Shell() {
           <div className="top-r">
             <button className="icon-btn" onClick={() => setSettings(true)} aria-label={t('set.title')}><IcGear /></button>
           </div>
-        </header>
+        </header>}
         {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
-        <main className="content">
+        <main className={`content ${tab === 'panel' ? '' : 'nohead'}`}>
           <ErrorBoundary name={tab} key={tab}>
             {tab === 'panel' && (
               <div className="stack">

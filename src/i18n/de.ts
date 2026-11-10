@@ -228,7 +228,7 @@ export const de: Record<TKey, string> = {
   'sp.Egli': 'Egli', 'sp.Zander': 'Zander', 'sp.Hecht': 'Hecht', 'sp.Forelle': 'Forelle', 'sp.Felchen': 'Felchen',
   'sp.Seesaibling': 'Seesaibling', 'sp.Äsche': 'Äsche', 'sp.Diğer': 'Andere',
 
-  'mo.journal': 'Fänge', 'mo.notify': 'Mitteilungen', 'mo.guide': 'Werte', 'mo.rules': 'Regeln', 'mo.tackle': 'Ausrüstung',
+  'mo.journal': "Fangbuch", 'mo.notify': 'Mitteilungen', 'mo.guide': 'Werte', 'mo.rules': 'Regeln', 'mo.tackle': 'Ausrüstung',
   'mo.reliability': 'Zuverlässigkeit', 'mo.sources': 'Quellen',
   'j.new': 'Neu', 'j.history': 'Verlauf', 'j.stats': 'Statistik',
   'j.count': 'Anzahl', 'j.length': 'Länge (cm)', 'j.weight': 'Gewicht (g)', 'j.technique': 'Technik (Dropshot, Jig…)',
@@ -698,6 +698,9 @@ export const de: Record<TKey, string> = {
   'tk.r.season': 'In dieser Jahreszeit eine bekannt fängige Methode.',
   'tk.r.baitRule': 'Köderfisch: lebende Köderfische sind an vielen Seen verboten, auch tote sind geregelt; Seeregeln prüfen.',
   'tk.alts': 'Weitere passende Methoden',
+  'jr.places': "Meine Plätze",
+  'jr.fish1': "1 Fisch",
+  'jr.fishN': "{n} Fische",
   'ch.country': "Schweiz",
   'pf.emailPublic': "für andere sichtbar",
   'pf.visibleAcct': "👁 Für andere sichtbar: Name, {what}. Alles andere bleibt privat.",

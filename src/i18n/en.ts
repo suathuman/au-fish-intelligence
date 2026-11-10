@@ -228,7 +228,7 @@ export const en: Record<TKey, string> = {
   'sp.Egli': 'Perch', 'sp.Zander': 'Zander', 'sp.Hecht': 'Pike', 'sp.Forelle': 'Trout', 'sp.Felchen': 'Whitefish',
   'sp.Seesaibling': 'Arctic char', 'sp.Äsche': 'Grayling', 'sp.Diğer': 'Other',
 
-  'mo.journal': 'Catches', 'mo.notify': 'Notifications', 'mo.guide': 'Values', 'mo.rules': 'Rules', 'mo.tackle': 'Tackle',
+  'mo.journal': "Logbook", 'mo.notify': 'Notifications', 'mo.guide': 'Values', 'mo.rules': 'Rules', 'mo.tackle': 'Tackle',
   'mo.reliability': 'Reliability', 'mo.sources': 'Sources',
   'j.new': 'New', 'j.history': 'History', 'j.stats': 'Statistics',
   'j.count': 'Count', 'j.length': 'Length (cm)', 'j.weight': 'Weight (g)', 'j.technique': 'Technique (drop shot, jig…)',
@@ -698,6 +698,9 @@ export const en: Record<TKey, string> = {
   'tk.r.season': 'A known effective method in this season.',
   'tk.r.baitRule': 'Bait fish: live bait fish are banned on many lakes and dead bait fish are regulated too; check the lake rules.',
   'tk.alts': 'Other suitable methods',
+  'jr.places': "My spots",
+  'jr.fish1': "1 fish",
+  'jr.fishN': "{n} fish",
   'ch.country': "Switzerland",
   'pf.emailPublic': "visible to others",
   'pf.visibleAcct': "👁 Visible to others: name, {what}. Everything else stays private.",

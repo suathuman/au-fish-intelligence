@@ -64,7 +64,7 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
     } catch (e) {
       setToast(t('qc.failed', { e: e instanceof Error ? e.message : String(e) })); setOk(false);
     }
-    later(12000);
+    later(8000);
     setOpen(false);
   };
   // one tap more: a photo for the catch just saved (photos make the Fangbuch and the community worth looking at)
@@ -108,7 +108,7 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
       {fab && <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
         {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
       </button>}
-      {toast && <div className="toast qc-toast" role="status"><span>{toast}</span>{ok && lastCatch.current && <label className="qc-photo"><input type="file" accept="image/*" capture="environment" onChange={(e) => void addPhoto(e.target.files?.[0])} hidden />📷 {t('qc.photo', { n: PHOTO_PTS })}</label>}{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
+      {toast && <div className="toast qc-toast" role="status"><button className="qc-x" onClick={() => setToast('')} aria-label={t('h.close')}><IcClose size={14} /></button><span>{toast}</span>{ok && lastCatch.current && <label className="qc-photo"><input type="file" accept="image/*" capture="environment" onChange={(e) => void addPhoto(e.target.files?.[0])} hidden />📷 {t('qc.photo', { n: PHOTO_PTS })}</label>}{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
     </>
   );
 }

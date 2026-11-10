@@ -229,7 +229,7 @@ export const sh: Record<TKey, string> = {
   'sp.Egli': "Grgeč", 'sp.Zander': "Smuđ", 'sp.Hecht': "Štuka", 'sp.Forelle': "Pastrva", 'sp.Felchen': "Ozimica (Felchen)",
   'sp.Seesaibling': "Jezerska zlatovčica", 'sp.Äsche': "Lipljen", 'sp.Diğer': "Ostalo",
 
-  'mo.journal': "Ulovi", 'mo.notify': "Obavijesti", 'mo.guide': "Vrijednosti", 'mo.rules': "Pravila", 'mo.tackle': "Oprema",
+  'mo.journal': "Dnevnik", 'mo.notify': "Obavijesti", 'mo.guide': "Vrijednosti", 'mo.rules': "Pravila", 'mo.tackle': "Oprema",
   'mo.reliability': "Pouzdanost", 'mo.sources': "Izvori",
   'j.new': "Novo", 'j.history': "Povijest", 'j.stats': "Statistika",
   'j.count': "Broj", 'j.length': "Dužina (cm)", 'j.weight': "Težina (g)", 'j.technique': "Tehnika (drop shot, jig…)",
@@ -700,6 +700,9 @@ export const sh: Record<TKey, string> = {
   'tk.r.season': 'Poznata djelotvorna metoda u ovo doba godine.',
   'tk.r.baitRule': 'Riba mamac: živa je zabranjena na mnogim jezerima, a i mrtva je regulirana; provjeri pravila jezera.',
   'tk.alts': 'Druge prikladne metode',
+  'jr.places': "Moja mjesta",
+  'jr.fish1': "1 riba",
+  'jr.fishN': "{n} riba",
   'ch.country': "Švicarska",
   'pf.emailPublic': "vidljivo drugima",
   'pf.visibleAcct': "👁 Vidljivo drugima: ime, {what}. Sve ostalo ostaje privatno.",
