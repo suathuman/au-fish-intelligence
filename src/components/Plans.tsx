@@ -5,7 +5,7 @@ import SwissBadge from './SwissBadge';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { IcCheck } from './icons';
-import { FOUNDER_SEATS, PLANS, SHOW_STRIKE, TRIAL_DAYS, chf, savingPct, seasonPct, seasonVsMonthly, yearlyVsMonthly, type PlanId } from '../lib/plans';
+import { FOUNDER_SEATS, PLANS, SHOW_SAVE, SHOW_STRIKE, TRIAL_DAYS, chf, savingPct, seasonPct, seasonVsMonthly, yearlyVsMonthly, type PlanId } from '../lib/plans';
 import { firstName, useProfile } from '../lib/profile';
 
 const FEATURES: TKey[] = ['pro.s.best', 'pro.s.tackle', 'pro.s.rules', 'pro.s.water', 'pro.s.community'];
@@ -38,13 +38,13 @@ export default function Plans() {
       {/* layout B: billed amount on the left (always visible), per-month figure large on the right */}
       <div className="pro-plans pro-b" role="radiogroup" aria-label={t('pro.title')}>
         <button role="radio" aria-checked={plan === 'yearly'} className={`pro-plan ${plan === 'yearly' ? 'on' : ''}`} onClick={() => setPlan('yearly')}>
-          <span className="pro-save">{t('pro.saveP', { p: savingPct })}</span>
+          <span className="pro-save">{SHOW_SAVE ? t('pro.saveP', { p: savingPct }) : t('pro.bestValue')}</span>
           <span className="pro-l"><b>{t('pro.yearly')}</b><span>{t('pro.billedY', { v: chf(PLANS.yearly.chf) })}</span>{SHOW_STRIKE && <s>{chf(yearlyVsMonthly)}</s>}</span>
           <span className="pro-r">{chf(PLANS.yearly.perMonth)}<small> / {t('pro.mo')}</small></span>
         </button>
         {(!on || cfg.season) && (
           <button role="radio" aria-checked={plan === 'season'} className={`pro-plan ${plan === 'season' ? 'on' : ''}`} onClick={() => setPlan('season')}>
-            <span className="pro-save alt">{t('pro.saveP', { p: seasonPct })}</span>
+            {SHOW_SAVE && <span className="pro-save alt">{t('pro.saveP', { p: seasonPct })}</span>}
             <span className="pro-l"><b>{t('pro.season')}</b><span>{t('pro.billedS', { v: chf(PLANS.season.chf) })}</span>{SHOW_STRIKE && <s>{chf(seasonVsMonthly)}</s>}</span>
             <span className="pro-r">{chf(PLANS.season.perMonth)}<small> / {t('pro.mo')}</small></span>
           </button>

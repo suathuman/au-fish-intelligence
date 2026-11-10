@@ -1,6 +1,6 @@
 /** Client for accounts + community posts (/api/auth, /api/me, /api/posts, /api/u). Off until the host enables it. */
 export interface Author { id: string; name: string; photo: string | null; verified: boolean }
-export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; kind?: 'catch' | 'q'; method?: string | null; bait?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; pb?: boolean; author?: Author }
+export interface CPost { id: string; species: string; caughtOn: string; place: string | null; lake: string | null; img: string; created: number; caption?: string | null; lengthCm?: number | null; weightG?: number | null; kind?: 'catch' | 'q'; method?: string | null; bait?: string | null; cond?: Cond | null; likes?: number; comments?: number; liked?: boolean; pb?: boolean; author?: Author }
 /** Conditions at the moment of the catch (from the journal entry or, for today's catches, the live data). */
 export interface Cond { water?: number; air?: number; wind?: number; gust?: number; dir?: number; pressure?: number }
 export interface CComment { id: string; body: string; created: number; parent?: string | null; mine: boolean; author: Author }
@@ -123,13 +123,13 @@ export const takeSharedPost = () => { const s = shared; shared = null; return s;
 /** Open one post in the Community tab (e.g. a catch tapped on the map). */
 export const queuePost = (id: string) => { shared = id; };
 export const postLink = (id: string) => `${location.origin}/?post=${encodeURIComponent(id)}`;
-export async function createPost(p: { photo?: Blob | null; question?: boolean; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; method?: string; bait?: string | null; cond?: Cond | null }) {
+export async function createPost(p: { photo?: Blob | null; question?: boolean; species: string; caughtOn: string; place: string; lake: string; caption?: string; lengthCm?: number | null; weightG?: number | null; method?: string; bait?: string | null; cond?: Cond | null }) {
   const fd = new FormData();
   if (p.photo && !p.question) fd.append('photo', p.photo, 'catch.jpg');
   if (p.question) fd.append('kind', 'q');
   if (p.bait) fd.append('bait', p.bait);
   fd.append('species', p.species); fd.append('caughtOn', p.caughtOn); fd.append('place', p.place); fd.append('lake', p.lake);
-  if (p.caption) fd.append('caption', p.caption); if (p.lengthCm) fd.append('lengthCm', String(p.lengthCm));
+  if (p.caption) fd.append('caption', p.caption); if (p.lengthCm) fd.append('lengthCm', String(p.lengthCm)); if (p.weightG) fd.append('weightG', String(p.weightG));
   if (p.method) fd.append('method', p.method); if (p.cond) fd.append('cond', JSON.stringify(p.cond));
   return (await call<{ post: CPost }>('/api/posts', { method: 'POST', body: fd })).post;
 }

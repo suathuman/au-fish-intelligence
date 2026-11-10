@@ -451,3 +451,14 @@
 /* community top bar on 320 px with long labels: the share pill shrinks, nothing leaves the screen */
 @media (max-width:360px){.cm-bar{gap:6px}.cm-bar .cm-share{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;padding-left:12px;padding-right:12px;font-size:14px}.cm-bar .cm-bell,.cm-bar .me-gear{flex:none;width:40px;height:40px}}
 @media (max-width:360px){.cm-bar .cm-share{display:block;white-space:nowrap}.cm-bar .cm-share svg{display:none}}
+/* fish that are closed, protected or without a known rule: own collapsed list under the comparison */
+.ta-off{margin-top:12px;border:1px solid var(--line2);border-radius:16px;background:var(--surf);padding:0 14px}
+.ta-off summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;font-weight:700;cursor:pointer;list-style:none}
+.ta-off summary::-webkit-details-marker{display:none}
+.ta-off summary b{background:var(--surf2);border-radius:99px;min-width:26px;text-align:center;padding:2px 8px;font-size:13px}
+.ta-off h3{margin:6px 0 8px;font-size:12.5px;font-weight:700;color:var(--mut);text-transform:none}
+.ta-off ul{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.ta-off li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px}
+.ta-off li img,.ta-off-ph{width:56px;height:36px;object-fit:cover;border-radius:8px;background:var(--surf2)}
+.ta-off li .chip{max-width:150px;white-space:normal;line-height:1.2;font-size:11px;text-align:center}
+.ta-off .pn-legend{margin:0 0 12px}

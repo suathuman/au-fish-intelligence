@@ -9,6 +9,7 @@
  * The hourly call comes from .github/workflows/push.yml (Pages Functions have no cron of their own).
  */
 import type { D1 } from './community';
+import { snapshot } from './verify';
 import { J, err, clean } from './community';
 import { b64u, newVapid, sendPush, unb64u, type Vapid } from './webpush';
 import { buildForecastUrl, parseForecast, isThunder } from '../../src/services/openmeteo';
@@ -243,6 +244,7 @@ export function morningNote(r: Row, all: { t: number; score: number; sp: Species
 async function run(req: Request, env: PushEnv, DB: D1, v: Vapid, subject: string): Promise<Response> {
   if (!(await cronAllowed(req, env))) return err(401, 'no');
   await DB.prepare("INSERT INTO kv (k, v) VALUES ('push_last_run', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(String(Date.now())).run();
+  await snapshot(DB).catch(() => undefined); // data check + verification history; never blocks the notifications
   return J(await job(DB, v, subject, new URL(req.url).searchParams.get('force')));
 }
 
@@ -259,6 +261,7 @@ export async function maybeRun(env: PushEnv): Promise<void> {
   await DB.prepare("INSERT OR IGNORE INTO kv (k, v) VALUES ('push_last_run', '0')").run();
   const claimed = (await DB.prepare("UPDATE kv SET v = ? WHERE k = 'push_last_run' AND CAST(v AS INTEGER) < ?").bind(String(now), now - 55 * 60e3).run()) as { meta?: { changes?: number } };
   if (!claimed.meta?.changes) return;
+  await snapshot(DB, now).catch(() => undefined); // data check + verification history; never blocks the notifications
   await job(DB, await vapid(DB), env.PUSH_SUBJECT || 'mailto:humansuat@gmail.com', null);
 }
 

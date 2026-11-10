@@ -296,8 +296,8 @@ function PostCard({ x, me, onLike, onComments, onProfile, onGone, onBlocked, fla
         : <div className="cm-pic">
             <img className="cm-photo" src={x.img} alt={t(spNameKey(x.species))} loading="lazy" onDoubleClick={() => !x.liked && onLike()} />
             {x.pb && <span className="cm-pb" title={t('cm.pbT')}>PB</span>}
-            {(x.lengthCm || (x.method && (METHODS as readonly string[]).includes(x.method))) && (
-              <div className="cm-size">{x.lengthCm ? <b>{x.lengthCm} cm</b> : null}{x.method && (METHODS as readonly string[]).includes(x.method) ? <span>{t(`am.m.${x.method}` as TKey)}</span> : null}</div>
+            {(x.lengthCm || x.weightG || (x.method && (METHODS as readonly string[]).includes(x.method))) && (
+              <div className="cm-size">{x.weightG ? <b>{kg(x.weightG)} kg</b> : null}{x.lengthCm ? <b>{x.lengthCm} cm</b> : null}{x.method && (METHODS as readonly string[]).includes(x.method) ? <span>{t(`am.m.${x.method}` as TKey)}</span> : null}</div>
             )}
           </div>}
       <div className="cm-acts">
@@ -555,6 +555,9 @@ export function SignIn({ onDone, onClose }: { onDone: () => void; onClose: () =>
 }
 
 /** What a journal entry hands to the composer. */
+/** "1,2" kg → 1200 g; empty or implausible (under 10 g, over 100 kg) → null. */
+export const gramsOf = (s: string): number | null => { const n = Number(s.trim().replace(',', '.')); return s.trim() && Number.isFinite(n) && n >= 0.01 && n <= 100 ? Math.round(n * 1000) : null; };
+const kg = (g: number) => (g >= 10000 ? (g / 1000).toFixed(1) : (g / 1000).toFixed(2)).replace(/\.?0+$/, '');
 export interface Draft { question?: boolean; photo?: Blob; species?: string; caughtOn?: string; place?: string; lengthCm?: number | null; method?: string; bait?: BaitId | null; cond?: Cond | null }
 
 function Compose({ draft, onClose, onPosted, onNeedRules }: { draft: Draft; onClose: () => void; onPosted: (p: CPost) => void; onNeedRules: () => void }) {
@@ -566,6 +569,7 @@ function Compose({ draft, onClose, onPosted, onNeedRules }: { draft: Draft; onCl
   const [date, setDate] = useState(draft.caughtOn ?? new Date().toISOString().slice(0, 10));
   const [place, setPlace] = useState(draft.place ?? app.spot.name);
   const [len, setLen] = useState(draft.lengthCm ? String(draft.lengthCm) : '');
+  const [wt, setWt] = useState('');
   const [caption, setCaption] = useState('');
   const [method, setMethod] = useState(draft.method ?? '');
   const [bait, setBait] = useState<BaitId | ''>(draft.bait ?? '');
@@ -600,7 +604,7 @@ function Compose({ draft, onClose, onPosted, onNeedRules }: { draft: Draft; onCl
     try {
       // re-encoding removes the photo's metadata (incl. GPS) before upload
       const blob = await compressPhoto(file as File, 1600);
-      onPosted(await createPost({ photo: blob, species, caughtOn: date, place, lake: app.lakeInfo?.name ?? '', caption: caption.trim(), lengthCm: len ? Number(len) : null, method: method || undefined, bait: bait || null, cond: withCond ? cond : null }));
+      onPosted(await createPost({ photo: blob, species, caughtOn: date, place, lake: app.lakeInfo?.name ?? '', caption: caption.trim(), lengthCm: len ? Number(len) : null, weightG: gramsOf(wt), method: method || undefined, bait: bait || null, cond: withCond ? cond : null }));
     } catch (e) {
       if (status(e) === 428) onNeedRules(); else setErr(status(e) === 422 ? t('cm.offensive') : t('cm.postFail'));
     } finally { setBusy(false); }
@@ -629,7 +633,10 @@ function Compose({ draft, onClose, onPosted, onNeedRules }: { draft: Draft; onCl
             <label>{t('cm.species')}<select value={species} onChange={(e) => setSpecies(e.target.value)}>{list.map((s) => <option key={s.id} value={s.rule}>{t(spNameKey(s.rule))}</option>)}</select></label>
             <label>{t('cm.length')}<input type="number" inputMode="numeric" min={3} max={250} value={len} onChange={(e) => setLen(e.target.value)} placeholder="cm" /></label>
           </span>
-          <label>{t('cm.method')}<select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">–</option>{METHODS.map((m) => <option key={m} value={m}>{t(`am.m.${m}` as TKey)}</option>)}</select></label>
+          <span className="pf-row">
+            <label>{t('cm.weight')}<input type="text" inputMode="decimal" value={wt} onChange={(e) => setWt(e.target.value)} placeholder="kg" maxLength={6} /></label>
+            <label>{t('cm.method')}<select value={method} onChange={(e) => setMethod(e.target.value)}><option value="">–</option>{METHODS.map((m) => <option key={m} value={m}>{t(`am.m.${m}` as TKey)}</option>)}</select></label>
+          </span>
           <label>{t('bb.baitLabel')}<select value={bait} onChange={(e) => setBait(e.target.value as BaitId | '')}><option value="">–</option>{BAITS.map((k) => <option key={k} value={k}>{t(`bb.k.${k}` as TKey)}</option>)}</select></label>
           {cond && <label className="cm-cond-t"><input type="checkbox" checked={withCond} onChange={(e) => setWithCond(e.target.checked)} /> <span><b>{t('cm.condAdd')}</b><small className="muted"> {condLine(t, cond)}</small></span></label>}
           <label>{t('cm.place')}<input value={place} onChange={(e) => setPlace(e.target.value)} maxLength={80} /></label>

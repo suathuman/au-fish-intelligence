@@ -6,7 +6,7 @@ import type { TKey } from '../i18n/tr';
 import type { Score } from '../fishing/engine';
 import { SPECIES_TR } from '../fishing/engine';
 import { scoredInLake, speciesInLake } from '../fishing/species';
-import type { SpeciesId } from '../fishing/rules';
+import { inClosedSeason, type SpeciesId, type LegalRule } from '../fishing/rules';
 import type { MergedHour } from '../services/openmeteo';
 import { weatherKey } from '../services/openmeteo';
 import { sunTimes } from '../lib/sun';
@@ -33,15 +33,24 @@ export function usePresenceVerified(): boolean {
   const app = useApp();
   return speciesInLake(app.lakeInfo?.id ?? null).verified;
 }
+/** May this species be targeted at this lake at that time, by a rule we know (open season, not protected)? */
+export function fishable(lake: { rules: LegalRule[] } | null | undefined, sp: SpeciesId, ms: number): boolean {
+  const r = lake?.rules.find((x) => x.species === SPECIES_TR[sp]);
+  return !!r && !r.protectedAllYear && !(r.closed && inClosedSeason(r, ms));
+}
 export function useBestByHour(species?: SpeciesId): HourBest[] {
   const app = useApp();
   const present = useLakeSpecies();
+  const lake = app.lakeInfo;
   const target = species ?? (app.target !== 'all' && present.includes(app.target) ? app.target : undefined);
   return useMemo(() => (app.scores[target ?? present[0]!] ?? []).map((_, i) => {
-    const list = (target ? [target] : present).map((sp) => app.scores[sp]?.[i]).filter((x): x is Score => !!x);
+    const all = (target ? [target] : present).map((sp) => app.scores[sp]?.[i]).filter((x): x is Score => !!x);
+    // "all fish": the best hour never comes from a fish in closed season or one whose rule we do not know
+    const ok = target ? all : all.filter((x) => fishable(lake, x.species, x.t));
+    const list = ok.length ? ok : all;
     const b = list.reduce((a, x) => (x.score > a.score ? x : a));
     return { t: b.t, score: b.score, blocked: list.every((x) => x.blocked), species: b.species, s: b };
-  }), [app.scores, target, present]);
+  }), [app.scores, target, present, lake]);
 }
 
 export function groupDays<X extends { t: number }>(list: X[]) {

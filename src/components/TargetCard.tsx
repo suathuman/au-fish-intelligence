@@ -7,6 +7,7 @@ import { fmtTime, zurichParts } from '../lib/time';
 import { scoreLevel, scoreKey, ten } from '../lib/ratings';
 import { ranges, rangeTxt, spKey, useLakeSpecies, type HourBest } from './day';
 import { useAngler } from '../lib/angler';
+import { artSrc, useArt } from './fishPhoto';
 
 /**
  * Typical depth (m) by season — general angling rule of thumb for Swiss pre-alpine lakes, NOT measured.
@@ -32,6 +33,7 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
   const app = useApp();
   const { t } = useI18n();
   const present = useLakeSpecies();
+  const art = useArt();
   const lake = app.lakeInfo;
   const dayOf = (sp: SpeciesId): HourBest[] => app.scores[sp]
     .filter((s) => zurichParts(s.t).date === date)
@@ -60,25 +62,46 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
       // his target fish first (set on first run or in Settings), each group still by score
       .sort((a, b) => Number(mine.includes(SPECIES_TR[b.sp])) - Number(mine.includes(SPECIES_TR[a.sp])));
     if (!rows.length) return null;
+    // only fish that may be taken today and whose rule we know are compared; the rest moves to its own list
+    const state = (sp: SpeciesId) => { const c = legal(sp, noon).cls; return c === 'c-iyi' ? 'open' : c === 'c-yok' ? 'unknown' : 'closed'; };
+    const open = rows.filter((r) => state(r.sp) === 'open');
+    const closed = rows.filter((r) => state(r.sp) === 'closed');
+    const unknown = rows.filter((r) => state(r.sp) === 'unknown');
+    const offRow = (sp: SpeciesId, txt: string, cls: string) => {
+      const src = artSrc(art, 'fish', sp);
+      return (
+        <li key={sp}>
+          {src ? <img src={src} alt="" loading="lazy" /> : <span className="ta-off-ph" />}
+          <b>{t(spKey(sp))}</b>
+          <span className={`chip ${cls}`}>{txt}</span>
+        </li>
+      );
+    };
     return (
       <section className="pn-sec">
         <div className="pn-h"><h2>{t('ta.compare')}</h2></div>
-        <ul className="ta-cmp">
-          {rows.map(({ sp, ds, good }) => {
-            const lg = legal(sp, noon);
-            return (
+        {open.length > 0 ? (
+          <ul className="ta-cmp">
+            {open.map(({ sp, ds, good }) => (
               <li key={sp}>
                 <button onClick={() => onPick(sp)}>
                   <span className="n">{mine.includes(SPECIES_TR[sp]) && <i className="ta-star" aria-label={t('ta.mine')}>★ </i>}{t(spKey(sp))}</span>
                   <span className="w">{ds.bestT == null ? t('score.blocked') : good.length ? good.slice(0, 2).map(rangeTxt).join(', ') : t('ta.noWindow')}</span>
-                  <span className={`chip ${lg.cls}`}>{lg.cls === 'c-iyi' ? t('leg.open') : lg.cls === 'c-yok' ? t('leg.unknownShort') : lg.txt.includes('.') ? t('leg.closedShort') : lg.txt}</span>
+                  <span className="chip c-iyi">{t('leg.open')}</span>
                   <span className={`s t-${ds.bestT == null ? 'yok' : scoreLevel(ds.score, false)}`}>{ds.bestT == null ? '—' : ten(ds.score)}</span>
                 </button>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+        ) : <p className="small muted">{t('ta.noneOpen')}</p>}
         <p className="pn-legend">{t('ta.compareNote')}</p>
+        {(closed.length > 0 || unknown.length > 0) && (
+          <details className="ta-off">
+            <summary><span>🚫 {t('ta.offTitle')}</span><b>{closed.length + unknown.length}</b></summary>
+            {closed.length > 0 && (<><h3>{t('ta.offClosed')}</h3><ul>{closed.map(({ sp }) => offRow(sp, legal(sp, noon).txt, 'c-kotu'))}</ul></>)}
+            {unknown.length > 0 && (<><h3>{t('ta.offUnknown')}</h3><ul>{unknown.map(({ sp }) => offRow(sp, t('leg.unknownShort'), 'c-yok'))}</ul><p className="pn-legend">{t('ta.offUnknownNote')}</p></>)}
+          </details>
+        )}
       </section>
     );
   }

@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS blocks (blocker TEXT NOT NULL, blocked TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS likes_created ON likes(created DESC);
 `;
 /** Columns added after launch: applied once per isolate, "duplicate column" errors are expected and ignored. */
-const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT', 'ALTER TABLE users ADD COLUMN kit TEXT', 'ALTER TABLE users ADD COLUMN show_email INTEGER'];
+const MIGRATIONS = ['ALTER TABLE users ADD COLUMN gift_until INTEGER', 'ALTER TABLE posts ADD COLUMN kind TEXT', 'ALTER TABLE comments ADD COLUMN parent_id TEXT', 'ALTER TABLE posts ADD COLUMN method TEXT', 'ALTER TABLE posts ADD COLUMN cond TEXT', 'ALTER TABLE users ADD COLUMN terms_at INTEGER', 'ALTER TABLE users ADD COLUMN seen_activity INTEGER', 'ALTER TABLE users ADD COLUMN founder INTEGER', 'ALTER TABLE posts ADD COLUMN bait TEXT', 'ALTER TABLE users ADD COLUMN kit TEXT', 'ALTER TABLE users ADD COLUMN show_email INTEGER', 'ALTER TABLE posts ADD COLUMN weight_g INTEGER'];
 
 /**
  * Minimal word filter (Apple guideline 1.2 asks for filtering of objectionable content). Reports + auto-hide after 3 stay the main tool.
@@ -350,7 +350,7 @@ export async function community(req: Request, env: Env, path: string[]): Promise
     const { google_sub: _g, pay_fp: _f, ...user } = me as UserRow & Record<string, unknown>;
     const data = {
       exported: new Date().toISOString(), user,
-      posts: await q('SELECT id, species, caught_on, place, lake, caption, length_cm, method, cond, kind, created FROM posts WHERE user_id = ?', me.id),
+      posts: await q('SELECT id, species, caught_on, place, lake, caption, length_cm, weight_g, method, cond, kind, created FROM posts WHERE user_id = ?', me.id),
       comments: await q('SELECT id, post_id, body, created FROM comments WHERE user_id = ?', me.id),
       petriHeil: await q('SELECT post_id, created FROM likes WHERE user_id = ?', me.id),
       following: await q('SELECT f.followee AS user_id, u.name, f.created FROM follows f JOIN users u ON u.id = f.followee WHERE f.follower = ?', me.id),
@@ -619,6 +619,8 @@ export async function community(req: Request, env: Env, path: string[]): Promise
       if (!/^\d{4}-\d{2}(-\d{2})?$/.test(caught) || caught > new Date(now() + 86400e3).toISOString().slice(0, 10)) return err(400, 'date');
       const len = Number(fd.get('lengthCm'));
       const lengthCm = Number.isFinite(len) && len >= 3 && len <= 250 ? Math.round(len) : null;
+      const wg = Number(fd.get('weightG'));
+      const weightG = Number.isFinite(wg) && wg >= 10 && wg <= 100000 ? Math.round(wg) : null; // 10 g – 100 kg
       const caption = clean(fd.get('caption'), 500);
       if (caption && offensive(caption)) return err(422, 'offensive');
       if (question && caption.length < 8) return err(400, 'question');
@@ -641,8 +643,8 @@ export async function community(req: Request, env: Env, path: string[]): Promise
         key = `p/${id}.${img.type.split('/')[1] === 'jpeg' ? 'jpg' : img.type.split('/')[1]}`;
         await MEDIA.put(key, img.buf, { httpMetadata: { contentType: img.type } });
       }
-      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm, method, cond, kind, bait) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), caption || null, question ? null : lengthCm, question ? null : method, question ? null : cond, question ? 'q' : 'catch', question ? null : bait).run();
+      await DB.prepare('INSERT INTO posts (id, user_id, species, caught_on, place, lake, img_key, created, caption, length_cm, method, cond, kind, bait, weight_g) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(id, me.id, species, caught, clean(fd.get('place'), 80) || null, clean(fd.get('lake'), 40) || null, key, now(), caption || null, question ? null : lengthCm, question ? null : method, question ? null : cond, question ? 'q' : 'catch', question ? null : bait, question ? null : weightG).run();
       const p = (await DB.prepare(`${FEED} WHERE p.id = ?`).bind(me.id, id).first<FeedRow>())!;
       return J({ post: out(p) }, 201);
     }
@@ -713,10 +715,10 @@ export const PB_SQL = `(CASE WHEN p.length_cm IS NOT NULL
       AND p.length_cm >= (SELECT MAX(p2.length_cm) FROM posts p2 WHERE p2.user_id = p.user_id AND p2.species = p.species AND p2.hidden = 0)
       AND (SELECT COUNT(*) FROM posts p3 WHERE p3.user_id = p.user_id AND p3.species = p.species AND p3.hidden = 0 AND p3.length_cm IS NOT NULL) >= 2
       THEN 1 ELSE 0 END)`;
-interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number; caption: string | null; length_cm: number | null; method?: string | null; cond?: string | null; kind?: string | null }
+interface PostRow { id: string; user_id: string; species: string; caught_on: string; place: string | null; lake: string | null; img_key: string; created: number; hidden: number; reports: number; caption: string | null; length_cm: number | null; weight_g?: number | null; method?: string | null; cond?: string | null; kind?: string | null }
 interface FeedRow extends PostRow { u_name: string; u_photo: string | null; u_verified: number; n_likes: number; n_comments: number; liked: number; pb?: number }
 const postOut = (p: PostRow, u?: UserRow) => ({
-  id: p.id, species: p.species, caughtOn: p.caught_on, place: p.place, lake: p.lake, img: media(p.img_key), created: p.created, caption: p.caption ?? null, lengthCm: p.length_cm ?? null,
+  id: p.id, species: p.species, caughtOn: p.caught_on, place: p.place, lake: p.lake, img: media(p.img_key), created: p.created, caption: p.caption ?? null, lengthCm: p.length_cm ?? null, weightG: p.weight_g ?? null,
   kind: p.kind === 'q' ? 'q' : 'catch', method: p.method ?? null, cond: (() => { try { return p.cond ? JSON.parse(p.cond) as Record<string, number> : null; } catch { return null; } })(),
   ...(u ? { author: { id: u.id, name: u.name, photo: media(u.photo_key), verified: !!u.verified } } : {}),
 });

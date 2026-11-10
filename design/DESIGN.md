@@ -39,6 +39,8 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 - First run: fish + methods by tapping pictures; patent question.
 - League (monthly, per lake / Switzerland), badges & level ladder, rods by brand · casting weight · length.
 
-## Still to do
-- PB badge (needs the author's personal best per species from the server; only show when it is real).
-- Weight (kg) on posts: not captured yet.
+## Done 11.11.2026
+- Day comparison lists only fish that are open and have a known rule; closed, protected and rule-unknown fish sit in their own folded list "Jetzt nicht befischen". "All fish" best hours ignore them too.
+- Weight (kg) on posts; PB badge live.
+- Paywall: no struck-through totals and no "Spare x %" (PBV Art. 16/17 read; safe side). Badge "Tiefster Monatspreis".
+- Small phones (320 px) checked in 9 languages and 5 themes.

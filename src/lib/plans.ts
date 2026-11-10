@@ -24,10 +24,14 @@ export const savingPct = Math.floor((1 - PLANS.yearly.chf / yearlyVsMonthly) * 1
 /**
  * Paywall layout B (owner's decision 10.11.2026, like Fishbrain): the per-month figure is large on the right, the billed
  * amount stays visible on the left; the 12 × / 3 × monthly total is shown struck through.
- * OPEN: the owner checks Apple 3.1.2 (billed amount prominence) and PBV Art. 16 (struck-through comparison) before launch;
- * SHOW_STRIKE = false switches the struck-through totals off without touching the layout.
+ * PBV (SR 942.211, Stand 1.1.2025, read 10.11.2026) Art. 16 Abs. 1 allows a comparison price only as Selbstvergleich
+ * (really offered at that price before), Einführungspreis or Konkurrenzvergleich; Art. 17 treats numeric reduction
+ * hints ("Spare 50 %") the same way. "12 × the monthly plan" is none of the three, so both are OFF (safe side, not legal
+ * advice). The per-month figures of all plans stay visible side by side, which lets people compare honestly.
+ * Apple 3.1.2 (billed amount prominence) stays for the owner to check before the store launch.
  */
-export const SHOW_STRIKE = true;
+export const SHOW_STRIKE = false;
+export const SHOW_SAVE = false;
 export const seasonVsMonthly = Math.round(PLANS.monthly.chf * 3 * 100) / 100; // 44.70
 export const seasonPct = Math.floor((1 - PLANS.season.chf / seasonVsMonthly) * 100); // 21
 export const yearlySaving = Math.round((PLANS.monthly.chf * 12 - PLANS.yearly.chf) * 100) / 100; // 89.80

@@ -69,19 +69,28 @@ export function rankBaits(list: { species: string; bait: BaitId | null; count?: 
  *  - Trüsche: fish pieces "Topköder", worm bundles, baitfish; lakes Oct/Nov and Mar/Apr, rivers Nov–Feb
  *    (anglerboard.de "Die Quappe (Lota lota)")
  *  - Alet/Döbel: corn, maggots, worms; small spinners/wobblers; bread at the surface (anglerboard.de "Döbel")
- *  Hecht, Karpfen, Rotauge, Wels: widely agreed practice; not tied to one source here (nicht einzeln verifiziert).
+ *  - Hecht: soft plastic on a jig head, casting/deep wobblers, jerkbait, lead-head spinner and spoon from autumn to March
+ *    (barsch-alarm.de/news/sechser-im-hechtlotto); jerkbaits/floating wobblers at dusk in July/August, strong-smelling
+ *    dead sea fish (herring, mackerel) in winter, best May–December (anglerboard.de "Der Hecht (Esox lucius)")
+ *  - Rotauge: hemp and maggot in winter; corn, redworm, bread/paste in summer; best Mar/Apr and Sep/Oct
+ *    (anglerboard.de "Steckbrief: Rotauge (Rutilus rutilus)")
+ *  - Karpfen: boilies first, corn (hard/canned), bread crust at the surface in summer and early autumn, maggot bundles;
+ *    worm is caught on but not recommended (blinker.de "Steckbrief Karpfen", "Die 4 besten Karpfenköder")
+ *  - Wels: bundle of lobworms, large baitfish, large spoon; best April to early June, warm water until September
+ *    (blinker.de "Steckbrief Wels")
+ *  All read 10.–11.11.2026. Weights (w) are our ranking of what the sources name, not measured catch rates.
  */
 type Pick = { k: BaitId; w: number; m?: number[] };
 export const BAIT_GUIDE: Record<string, Pick[]> = {
   egli: [{ k: 'shad', w: 9, m: [9, 10, 11, 12, 1, 2] }, { k: 'worm', w: 8, m: [11, 12, 1, 2] }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'wobbler', w: 5, m: [6, 7, 8] }, { k: 'maggot', w: 5, m: [12, 1, 2] }, { k: 'twister', w: 5 }],
-  hecht: [{ k: 'shad', w: 9, m: [10, 11, 12, 1] }, { k: 'deadbait', w: 8, m: [11, 12, 1, 2] }, { k: 'jerk', w: 7, m: [5, 6, 9, 10] }, { k: 'spinner', w: 6, m: [6, 7, 8] }, { k: 'wobbler', w: 6, m: [5, 6, 9] }, { k: 'spoon', w: 5 }],
+  hecht: [{ k: 'shad', w: 9, m: [10, 11, 12, 1, 2, 3] }, { k: 'deadbait', w: 8, m: [12, 1, 2] }, { k: 'jerk', w: 7, m: [7, 8, 10, 11] }, { k: 'wobbler', w: 6, m: [7, 8, 10, 11] }, { k: 'spinner', w: 6, m: [10, 11] }, { k: 'spoon', w: 5, m: [10, 11, 12, 1, 2] }],
   zander: [{ k: 'shad', w: 9 }, { k: 'deadbait', w: 8, m: [11, 12, 1, 2] }, { k: 'wobbler', w: 6, m: [6, 7, 8, 9] }, { k: 'worm', w: 4 }],
   forelle: [{ k: 'spoon', w: 8, m: [3, 4, 5, 9] }, { k: 'wobbler', w: 7, m: [3, 4, 5] }, { k: 'spinner', w: 6 }, { k: 'shad', w: 5, m: [3, 4, 10, 11] }, { k: 'worm', w: 5 }],
   felchen: [{ k: 'nymph', w: 10 }, { k: 'maggot', w: 4 }],
   alet: [{ k: 'maggot', w: 7 }, { k: 'worm', w: 7 }, { k: 'bread', w: 6, m: [6, 7, 8] }, { k: 'spinner', w: 6, m: [6, 7, 8, 9] }, { k: 'corn', w: 6 }],
-  rotauge: [{ k: 'maggot', w: 9 }, { k: 'worm', w: 7 }, { k: 'bread', w: 6 }, { k: 'corn', w: 5 }],
-  karpfen: [{ k: 'boilie', w: 9 }, { k: 'corn', w: 8 }, { k: 'bread', w: 6, m: [6, 7, 8] }, { k: 'worm', w: 4 }],
-  wels: [{ k: 'deadbait', w: 9, m: [6, 7, 8] }, { k: 'shad', w: 7, m: [6, 7, 8, 9] }, { k: 'worm', w: 6 }],
+  rotauge: [{ k: 'maggot', w: 8, m: [11, 12, 1, 2] }, { k: 'worm', w: 7, m: [6, 7, 8] }, { k: 'bread', w: 6, m: [6, 7, 8] }, { k: 'corn', w: 6, m: [6, 7, 8] }],
+  karpfen: [{ k: 'boilie', w: 9 }, { k: 'corn', w: 8 }, { k: 'bread', w: 6, m: [6, 7, 8, 9] }, { k: 'maggot', w: 5 }, { k: 'worm', w: 3 }],
+  wels: [{ k: 'worm', w: 9, m: [4, 5, 6] }, { k: 'deadbait', w: 9, m: [4, 5, 6, 7, 8, 9] }, { k: 'spoon', w: 6 }],
   truesche: [{ k: 'deadbait', w: 9, m: [10, 11, 3, 4] }, { k: 'worm', w: 8, m: [10, 11, 12, 1, 2, 3, 4] }],
 };
 /** The species' bait picks ranked for this month. */
