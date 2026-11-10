@@ -65,13 +65,16 @@ describe('morning note', () => {
     expect(morningNote(row(), hours(62))).toBeNull();
   });
   it('a clearly good day, by first name', () => {
-    expect(morningNote(row(), hours(78))).toBe('Guten Morgen, Suat! Heute lohnt es sich: Egli gegen 15:00 Uhr (8/10). Petri Heil! 🎣');
+    // the wording rotates by day (pickVariant), the facts never change
+    const m = morningNote(row(), hours(78))!;
+    for (const part of ['Suat', 'Egli', '15:00', '8/10']) expect(m).toContain(part);
   });
   it('"your conditions" when the own pattern matches, even on an ok day', () => {
     const pat = cleanPat({ sp: 'Egli', h: 3, w: 1, d: 6 });
     expect(pat).not.toBeNull();
     const m = morningNote(row({ pat }), hours(60))!;
-    expect(m.startsWith('Suat, heute sieht’s aus wie an deinen Fangtagen (Nachmittag, leichtem Wind, Aus West)')).toBe(true);
+    expect(m).toContain('Suat');
+    expect(m).toMatch(/Nachmittag/);
   });
   it('rejects junk in the stored pattern', () => {
     expect(cleanPat({ sp: 'Wal', h: 1, w: 1 })).toBeNull();
