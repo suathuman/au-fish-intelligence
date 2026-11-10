@@ -37,5 +37,15 @@
   "bread",
   "nymph"
  ],
+ "gear": [
+  "rod",
+  "reel",
+  "braid",
+  "fluoro",
+  "dsweight",
+  "hook",
+  "jighead",
+  "leader"
+ ],
  "credit": "Illustrationen: KI-generiert mit Artlist (Bisszyt)"
 }
