@@ -223,7 +223,7 @@ export const sq: Record<TKey, string> = {
   'm.main': "Skela e Au",
 
   'qc.button': "Kapje",
-  'qc.saved': "{species} u ruajt – pikë të fituara. Foto dhe gjatësia japin më shumë: Ti › Kapjet.",
+  'qc.saved': "{species} u ruajt ✓",
   'qc.failed': "Nuk u ruajt: {e}",
   'sp.Egli': "Perka (Egli)", 'sp.Zander': "Sanxhari (Zander)", 'sp.Hecht': "Mlyshi (Hecht)", 'sp.Forelle': "Trofta", 'sp.Felchen': "Koregoni (Felchen)",
   'sp.Seesaibling': "Salvelini arktik", 'sp.Äsche': "Hiri (Äsche)", 'sp.Diğer': "Tjetër",
@@ -699,6 +699,8 @@ export const sq: Record<TKey, string> = {
   'tk.r.season': 'Metodë e njohur dhe efektive në këtë stinë.',
   'tk.r.baitRule': 'Peshk karrem: i gjalli është i ndaluar në shumë liqene dhe i ngordhuri është gjithashtu i rregulluar; kontrollo rregullat e liqenit.',
   'tk.alts': 'Metoda të tjera të përshtatshme',
+  'qc.photo': "Foto · +{n} pikë",
+  'qc.photoOk': "Foto u ruajt · +{n} pikë",
   'cm.pbT': "Rekord personal: kapja më e gjatë e ndarë e këtij lloji",
   'ms.spotsT': "Vende",
   'cm.feed': "Rrjedha",

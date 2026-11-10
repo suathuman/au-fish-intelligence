@@ -235,7 +235,7 @@ export const tr = {
 
   // quick catch
   'qc.button': 'Tuttum',
-  'qc.saved': "{species} kaydedildi – puan kazandın. Fotoğraf ve boy daha çok kazandırır: Sen › Kayıtlar.",
+  'qc.saved': "{species} kaydedildi ✓",
   'qc.failed': 'Kaydedilemedi: {e}',
   'sp.Egli': 'Egli', 'sp.Zander': 'Zander', 'sp.Hecht': 'Hecht', 'sp.Forelle': 'Forelle', 'sp.Felchen': 'Felchen',
   'sp.Seesaibling': 'Seesaibling', 'sp.Äsche': 'Äsche', 'sp.Diğer': 'Diğer',
@@ -711,6 +711,8 @@ export const tr = {
   'tk.r.season': 'Bu mevsimde bilinen etkili yöntem.',
   'tk.r.baitRule': 'Yem balığı: canlı yem balığı birçok gölde yasak, ölü yem balığı da kurala bağlı; gölün kuralına bak.',
   'tk.alts': 'Diğer uygun yöntemler',
+  'qc.photo': "Fotoğraf · +{n} puan",
+  'qc.photoOk': "Fotoğraf kaydedildi · +{n} puan",
   'cm.pbT': "Kişisel rekor: bu türün paylaşılan en uzun avı",
   'ms.spotsT': "Yerler",
   'cm.feed': "Akış",

@@ -288,3 +288,4 @@
 .cm-pic{position:relative}
 .cm-pb{position:absolute;left:0;top:0;background:#f97316;color:#fff;font-weight:800;font-size:15px;padding:10px 10px 14px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
 .cm-acts{gap:2px;padding:10px 0 2px}.cm-acts button{padding:4px 2px}.cm-acts button span{font-size:14px}
+.qc-photo{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#071020;font-weight:700;border-radius:99px;padding:8px 14px;cursor:pointer;white-space:nowrap}

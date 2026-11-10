@@ -223,7 +223,7 @@ export const en: Record<TKey, string> = {
   'm.main': 'Au pier',
 
   'qc.button': 'Catch',
-  'qc.saved': "{species} saved – points earned. A photo and length earn more: You › Catches.",
+  'qc.saved': "{species} saved ✓",
   'qc.failed': 'Could not save: {e}',
   'sp.Egli': 'Perch', 'sp.Zander': 'Zander', 'sp.Hecht': 'Pike', 'sp.Forelle': 'Trout', 'sp.Felchen': 'Whitefish',
   'sp.Seesaibling': 'Arctic char', 'sp.Äsche': 'Grayling', 'sp.Diğer': 'Other',
@@ -698,6 +698,8 @@ export const en: Record<TKey, string> = {
   'tk.r.season': 'A known effective method in this season.',
   'tk.r.baitRule': 'Bait fish: live bait fish are banned on many lakes and dead bait fish are regulated too; check the lake rules.',
   'tk.alts': 'Other suitable methods',
+  'qc.photo': "Photo · +{n} points",
+  'qc.photoOk': "Photo saved · +{n} points",
   'cm.pbT': "Personal best: the longest shared catch of this species",
   'ms.spotsT': "Spots",
   'cm.feed': "Feed",

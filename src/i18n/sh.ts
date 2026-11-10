@@ -224,7 +224,7 @@ export const sh: Record<TKey, string> = {
   'm.main': "Mol Au",
 
   'qc.button': "Ulov",
-  'qc.saved': "{species} spremljeno – bodovi osvojeni. Fotografija i dužina donose više: Ti › Ulovi.",
+  'qc.saved': "{species} spremljeno ✓",
   'qc.failed': "Spremanje nije uspjelo: {e}",
   'sp.Egli': "Grgeč", 'sp.Zander': "Smuđ", 'sp.Hecht': "Štuka", 'sp.Forelle': "Pastrva", 'sp.Felchen': "Ozimica (Felchen)",
   'sp.Seesaibling': "Jezerska zlatovčica", 'sp.Äsche': "Lipljen", 'sp.Diğer': "Ostalo",
@@ -700,6 +700,8 @@ export const sh: Record<TKey, string> = {
   'tk.r.season': 'Poznata djelotvorna metoda u ovo doba godine.',
   'tk.r.baitRule': 'Riba mamac: živa je zabranjena na mnogim jezerima, a i mrtva je regulirana; provjeri pravila jezera.',
   'tk.alts': 'Druge prikladne metode',
+  'qc.photo': "Fotografija · +{n} bodova",
+  'qc.photoOk': "Fotografija spremljena · +{n} bodova",
   'cm.pbT': "Lični rekord: najduži podijeljeni ulov ove vrste",
   'ms.spotsT': "Mjesta",
   'cm.feed': "Feed",

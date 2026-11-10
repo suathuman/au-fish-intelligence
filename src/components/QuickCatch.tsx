@@ -4,7 +4,8 @@ import { speciesInLake } from '../fishing/species';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
-import { putCatch } from '../services/journal';
+import { compressPhoto, putCatch, type Catch } from '../services/journal';
+import { POINT_RULES } from '../lib/progress';
 import { currentHourIndex } from '../lib/time';
 import { spNameKey } from './day';
 import { IcClose, IcFish } from './icons';
@@ -37,6 +38,9 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
     return () => window.removeEventListener('scroll', on);
   }, []);
   const [toast, setToast] = useState('');
+  const lastCatch = useRef<Catch | null>(null);
+  const hideT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const later = (ms: number) => { if (hideT.current) clearTimeout(hideT.current); hideT.current = setTimeout(() => setToast(''), ms); };
   const [ok, setOk] = useState(false);
   const prof = useProfile();
   const last = (() => { try { return localStorage.getItem(LAST) ?? 'Egli'; } catch { return 'Egli'; } })();
@@ -46,11 +50,13 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
       const f = app.forecast.data;
       const h = f ? f.hours[currentHourIndex(f.times)] : null;
       const now = Date.now();
-      await putCatch({
+      const c: Catch = {
         id: crypto.randomUUID(), t: now, species, count: 1, lengthCm: null, weightG: null, technique: '', bait: '', note: '',
         spotId: app.spot.id, spotName: app.spot.builtin ? t('spot.main') : app.spot.name, lat: app.spot.lat, lng: app.spot.lng,
         wind: h?.windSpeed ?? null, windDir: h?.windDir ?? null, airTemp: h?.temperature ?? null, waterTemp: app.waterTempAt(now), pressure: h?.pressure ?? null,
-      });
+      };
+      await putCatch(c);
+      lastCatch.current = c;
       try { localStorage.setItem(LAST, species); } catch { /* ignore */ }
       navigator.vibrate?.(25);
       app.reloadCatches();
@@ -58,8 +64,22 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
     } catch (e) {
       setToast(t('qc.failed', { e: e instanceof Error ? e.message : String(e) })); setOk(false);
     }
-    setTimeout(() => setToast(''), 7000);
+    later(12000);
     setOpen(false);
+  };
+  // one tap more: a photo for the catch just saved (photos make the Fangbuch and the community worth looking at)
+  const PHOTO_PTS = POINT_RULES.find(([k]) => k === 'photo')?.[1] ?? 0;
+  const addPhoto = async (f: File | undefined) => {
+    const c = lastCatch.current;
+    if (!f || !c) return;
+    try {
+      const photo = await compressPhoto(f);
+      await putCatch({ ...c, photo });
+      lastCatch.current = null;
+      app.reloadCatches();
+      setToast(t('qc.photoOk', { n: PHOTO_PTS })); setOk(false);
+    } catch (e) { setToast(t('qc.failed', { e: e instanceof Error ? e.message : String(e) })); setOk(false); }
+    later(5000);
   };
 
   return (
@@ -88,7 +108,7 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
       {fab && <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
         {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
       </button>}
-      {toast && <div className="toast qc-toast" role="status"><span>{toast}</span>{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
+      {toast && <div className="toast qc-toast" role="status"><span>{toast}</span>{ok && lastCatch.current && <label className="qc-photo"><input type="file" accept="image/*" capture="environment" onChange={(e) => void addPhoto(e.target.files?.[0])} hidden />📷 {t('qc.photo', { n: PHOTO_PTS })}</label>}{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
     </>
   );
 }

@@ -223,7 +223,7 @@ export const it: Record<TKey, string> = {
   'm.main': "Pontile Au",
 
   'qc.button': "Cattura",
-  'qc.saved': "{species} salvato – punti guadagnati. Foto e lunghezza ne danno di più: Tu › Catture.",
+  'qc.saved': "{species} salvato ✓",
   'qc.failed': "Impossibile salvare: {e}",
   'sp.Egli': "Pesce persico", 'sp.Zander': "Lucioperca", 'sp.Hecht': "Luccio", 'sp.Forelle': "Trota", 'sp.Felchen': "Coregone",
   'sp.Seesaibling': "Salmerino alpino", 'sp.Äsche': "Temolo", 'sp.Diğer': "Altro",
@@ -699,6 +699,8 @@ export const it: Record<TKey, string> = {
   'tk.r.season': 'Metodo noto ed efficace in questa stagione.',
   'tk.r.baitRule': 'Pesce esca: il vivo è vietato in molti laghi e anche il morto è regolato; controlla le regole del lago.',
   'tk.alts': 'Altri metodi adatti',
+  'qc.photo': "Foto · +{n} punti",
+  'qc.photoOk': "Foto salvata · +{n} punti",
   'cm.pbT': "Record personale: la cattura condivisa più lunga di questa specie",
   'ms.spotsT': "Posti",
   'cm.feed': "Feed",

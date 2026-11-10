@@ -223,7 +223,7 @@ export const fr: Record<TKey, string> = {
   'm.main': "Ponton d'Au",
 
   'qc.button': "Prise",
-  'qc.saved': "{species} enregistré – points gagnés. Photo et taille rapportent plus : Toi › Prises.",
+  'qc.saved': "{species} enregistré ✓",
   'qc.failed': "Impossible d'enregistrer : {e}",
   'sp.Egli': "Perche", 'sp.Zander': "Sandre", 'sp.Hecht': "Brochet", 'sp.Forelle': "Truite", 'sp.Felchen': "Corégone (féra/palée)",
   'sp.Seesaibling': "Omble chevalier", 'sp.Äsche': "Ombre", 'sp.Diğer': "Autre",
@@ -699,6 +699,8 @@ export const fr: Record<TKey, string> = {
   'tk.r.season': 'Méthode reconnue en cette saison.',
   'tk.r.baitRule': "Poisson d'appât : le vif est interdit sur de nombreux lacs et le mort est aussi réglementé ; vérifiez les règles du lac.",
   'tk.alts': 'Autres méthodes adaptées',
+  'qc.photo': "Photo · +{n} points",
+  'qc.photoOk': "Photo enregistrée · +{n} points",
   'cm.pbT': "Record personnel : la plus longue prise partagée de cette espèce",
   'ms.spotsT': "Lieux",
   'cm.feed': "Fil",

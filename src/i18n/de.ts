@@ -223,7 +223,7 @@ export const de: Record<TKey, string> = {
   'm.main': 'Steg Au',
 
   'qc.button': 'Fang',
-  'qc.saved': "{species} gespeichert – Punkte gesammelt. Foto und Länge bringen mehr: Du › Fänge.",
+  'qc.saved': "{species} gespeichert ✓",
   'qc.failed': 'Speichern fehlgeschlagen: {e}',
   'sp.Egli': 'Egli', 'sp.Zander': 'Zander', 'sp.Hecht': 'Hecht', 'sp.Forelle': 'Forelle', 'sp.Felchen': 'Felchen',
   'sp.Seesaibling': 'Seesaibling', 'sp.Äsche': 'Äsche', 'sp.Diğer': 'Andere',
@@ -698,6 +698,8 @@ export const de: Record<TKey, string> = {
   'tk.r.season': 'In dieser Jahreszeit eine bekannt fängige Methode.',
   'tk.r.baitRule': 'Köderfisch: lebende Köderfische sind an vielen Seen verboten, auch tote sind geregelt; Seeregeln prüfen.',
   'tk.alts': 'Weitere passende Methoden',
+  'qc.photo': "Foto · +{n} Punkte",
+  'qc.photoOk': "Foto gespeichert · +{n} Punkte",
   'cm.pbT': "Persönlicher Rekord: der längste geteilte Fang dieser Art",
   'ms.spotsT': "Plätze",
   'cm.feed': "Feed",

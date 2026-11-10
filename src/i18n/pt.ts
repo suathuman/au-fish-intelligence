@@ -223,7 +223,7 @@ export const pt: Record<TKey, string> = {
   'm.main': "Pontão de Au",
 
   'qc.button': "Captura",
-  'qc.saved': "{species} guardado – pontos ganhos. Foto e medida dão mais: Tu › Capturas.",
+  'qc.saved': "{species} guardado ✓",
   'qc.failed': "Não foi possível guardar: {e}",
   'sp.Egli': "Perca", 'sp.Zander': "Lúcio-perca", 'sp.Hecht': "Lúcio", 'sp.Forelle': "Truta", 'sp.Felchen': "Corégono",
   'sp.Seesaibling': "Salvelino-ártico", 'sp.Äsche': "Peixe-sombra (Äsche)", 'sp.Diğer': "Outro",
@@ -699,6 +699,8 @@ export const pt: Record<TKey, string> = {
   'tk.r.season': 'Método conhecido e eficaz nesta estação.',
   'tk.r.baitRule': 'Peixe isco: o vivo é proibido em muitos lagos e o morto também é regulado; consulte as regras do lago.',
   'tk.alts': 'Outros métodos adequados',
+  'qc.photo': "Foto · +{n} pontos",
+  'qc.photoOk': "Foto guardada · +{n} pontos",
   'cm.pbT': "Recorde pessoal: a captura partilhada mais longa desta espécie",
   'ms.spotsT': "Locais",
   'cm.feed': "Feed",
