@@ -437,3 +437,17 @@
 .jr-pf{display:flex;gap:4px}.jr-pf .fish-ph.xs{width:46px;height:28px;margin:0}
 .m-gear{right:60px}.mapx .leaflet-top{top:env(safe-area-inset-top)}
 .qc-toast{position:fixed}.qc-x{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#c9ffe4;display:grid;place-items:center}
+/* small phones (≤ 360 px): post actions and tab labels stay on one line inside the screen */
+.tabs button span{white-space:nowrap;overflow-wrap:normal}
+@media (max-width:360px){
+  .tabs button{font-size:10px;letter-spacing:-.2px}
+  .cm-acts button{gap:4px;padding:4px 1px;min-width:0}.cm-acts button span{font-size:12.5px}
+  .cm-acts button svg{width:19px;height:19px;flex:none}
+}
+/* own chat bubble: readable on the light themes too */
+[data-theme="alpine"] .dm-b.me,[data-theme="glacier"] .dm-b.me{color:#fff}
+/* "Mein Fischen" row: was a bare browser-grey button */
+.am-row{background:var(--surf2);border:1px solid var(--line2);border-radius:14px;padding:12px 14px}
+/* community top bar on 320 px with long labels: the share pill shrinks, nothing leaves the screen */
+@media (max-width:360px){.cm-bar{gap:6px}.cm-bar .cm-share{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;padding-left:12px;padding-right:12px;font-size:14px}.cm-bar .cm-bell,.cm-bar .me-gear{flex:none;width:40px;height:40px}}
+@media (max-width:360px){.cm-bar .cm-share{display:block;white-space:nowrap}.cm-bar .cm-share svg{display:none}}
