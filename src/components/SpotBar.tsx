@@ -1,15 +1,15 @@
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
-import { IcHeart, IcPin } from './icons';
+import { IcHeart, IcPin, IcMap } from './icons';
 
 /** Spot picker: favourites first, then the rest; heart toggles the current spot as favourite. */
-export default function SpotBar({ onMap }: { onMap: () => void }) {
+export default function SpotBar({ onMap, compact }: { onMap: () => void; compact?: boolean }) {
   const app = useApp();
   const { t } = useI18n();
   const name = (s: typeof app.spot) => (s.builtin ? t('spot.main') : s.name);
   const favs = app.spots.filter((s) => s.fav), rest = app.spots.filter((s) => !s.fav);
   return (
-    <div className="spotbar">
+    <div className={`spotbar ${compact ? 'compact' : ''}`}>
       <div className="spotsel">
         <IcPin size={16} />
         <select value={app.spot.id} onChange={(e) => app.selectSpot(e.target.value)} aria-label={t('spot.select')}>
@@ -20,7 +20,9 @@ export default function SpotBar({ onMap }: { onMap: () => void }) {
           <IcHeart size={18} filled={!!app.spot.fav} />
         </button>
       </div>
-      <button className="btn-ghost small" onClick={onMap}>{t('spot.fromMap')}</button>
+      {compact
+        ? <button className="icon-btn sb-map" onClick={onMap} aria-label={t('spot.fromMap')} title={t('spot.fromMap')}><IcMap size={20} /></button>
+        : <button className="btn-ghost small" onClick={onMap}>{t('spot.fromMap')}</button>}
     </div>
   );
 }

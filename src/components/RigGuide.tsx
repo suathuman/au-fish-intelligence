@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { ten } from '../lib/ratings';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
@@ -14,14 +15,22 @@ import { currentHourIndex, fmtTime, zurichParts } from '../lib/time';
 import { RigDrawing } from './Rigs';
 import { spKey, useLakeSpecies } from './day';
 import { useCustom } from '../lib/custom';
+import { listRods, onRods, type Rod } from '../services/rods';
 
 const MONTHS = ['mo.1', 'mo.2', 'mo.3', 'mo.4', 'mo.5', 'mo.6', 'mo.7', 'mo.8', 'mo.9', 'mo.10', 'mo.11', 'mo.12'] as const;
+
+/** The species anglers here fish most: shown first when they bite reasonably (ranking bonus, not a fake score). */
+const POPULAR: Partial<Record<SpeciesId, number>> = { egli: 15, hecht: 15, zander: 8, forelle: 8 };
+/** A rod fits a method when their casting weights overlap. */
+export const rodFits = (r: Rod, w: [number, number]) => r.castMinG == null || r.castMaxG == null || (r.castMinG <= w[1] && r.castMaxG >= w[0]);
 
 /**
  * "What fits right now, here": every rig × every species of this lake rated for the current hour
  * (species bite score + how well the rig suits wind, depth, light, water temperature). HEURISTIC, like the score.
  */
-export function useRigNow() {
+export function useRigNow(at?: number | null, opts: { knownRulesOnly?: boolean } = {}) {
+  const [rv, setRv] = useState(0);
+  useEffect(() => onRods(() => setRv((v) => v + 1)), []);
   const app = useApp();
   const present = useLakeSpecies();
   const angler = useAngler();
@@ -29,7 +38,9 @@ export function useRigNow() {
   return useMemo(() => {
     const f = app.forecast.data;
     if (!f) return [];
-    const i0 = currentHourIndex(f.times);
+    const now0 = currentHourIndex(f.times);
+    // a chosen day: its best hour is passed in; otherwise now
+    const i0 = at != null ? Math.max(0, f.hours.findIndex((h) => h.t >= at)) : now0;
     // now, or — during the night ban / a storm — the next hour where fishing is allowed (within 18 h)
     let i = i0;
     for (let k = i0; k < Math.min(f.hours.length, i0 + 18); k++) {
@@ -43,19 +54,26 @@ export function useRigNow() {
     const isTwilight = !!(sun.sunrise && sun.sunset && Math.min(Math.abs(h.t - sun.sunrise), Math.abs(h.t - sun.sunset)) <= 90 * 60e3);
     const lake = app.lakeInfo;
     const out: { sp: SpeciesId; rig: RigId; tech: string; fit: number; score: number; total: number; t: number; later: boolean; owned: boolean | null }[] = [];
+    const rods = listRods().filter((r) => r.castMinG != null && r.castMaxG != null);
     for (const sp of present) {
       const s = app.scores[sp]?.find((x) => x.t === h.t);
       if (!s || s.blocked) continue;
+      // never suggest a fish that is closed or protected; for the picks only fish whose rule here is known (and open)
+      const rule = lake?.rules.find((r) => r.species === SPECIES_TR[sp]);
+      if (rule && (rule.protectedAllYear || inClosedSeason(rule, h.t))) continue;
+      if (opts.knownRulesOnly && !rule) continue;
       const res = advise({ species: sp, hour: h, isDark, isTwilight, depthNear: app.geo?.maxDepthNear ?? null, waterTemp: app.waterTempAt(h.t) },
         { lakeId: lake?.id, freeAllowed: lake?.free.allowed, permit: effectivePermit(lake), methods: angler.methods });
       if ('none' in res) continue;
       // tackle box set: the best method he can tie with what he has; only if he has nothing fitting, the overall best (marked)
-      const own = kit.length ? res.ranked.find((r) => kit.includes(r.tech.rig)) : undefined;
+      // his rods: prefer methods his rods can cast; his tackle box: methods he can tie
+      const fitsRod = (r: (typeof res.ranked)[number]) => !rods.length || rods.some((rd) => rodFits(rd, r.tech.weightG));
+      const own = kit.length ? res.ranked.find((r) => kit.includes(r.tech.rig) && fitsRod(r)) ?? res.ranked.find((r) => kit.includes(r.tech.rig)) : res.ranked.find(fitsRod);
       const best = own ?? res.ranked[0]!;
-      out.push({ sp, rig: best.tech.rig, tech: best.tech.id, fit: best.fit, score: s.score, total: Math.round(0.5 * s.score + 0.5 * best.fit), t: h.t, later: i !== i0, owned: kit.length ? !!own : null });
+      out.push({ sp, rig: best.tech.rig, tech: best.tech.id, fit: best.fit, score: s.score, total: Math.round(0.5 * s.score + 0.5 * best.fit), t: h.t, later: at == null && i !== i0, owned: kit.length ? !!own && kit.includes(own.tech.rig) : null });
     }
-    return out.sort((a, b) => b.total - a.total);
-  }, [app.forecast.data, app.scores, app.geo, app.lakeInfo, app.spot, present, angler.methods, app, kit]);
+    return out.sort((a, b) => b.total + (b.total >= 50 ? POPULAR[b.sp] ?? 0 : 0) - (a.total + (a.total >= 50 ? POPULAR[a.sp] ?? 0 : 0)));
+  }, [app.forecast.data, app.scores, app.geo, app.lakeInfo, app.spot, present, angler.methods, app, kit, at, opts.knownRulesOnly, rv]);
 }
 
 /** Month strip for one rig: good / ok / quiet season, closed season of the lake marked. */
@@ -99,8 +117,8 @@ export function RigNow({ onOpen }: { onOpen: (r: RigId) => void }) {
             <button onClick={() => onOpen(x.rig)}>
               <span className="rg-rank">{i + 1}</span>
               <RigDrawing id={x.rig} />
-              <span className="rg-txt"><b>{t(`tech.${x.tech}` as TKey)}</b><span>{t(spKey(x.sp))} · {t('rg.why', { score: x.score, fit: x.fit })}</span>{x.owned != null && <span className={x.owned ? 'rg-kit' : 'rg-kit no'}>{t(x.owned ? 'cu.inKit' : 'cu.notInKit')}</span>}</span>
-              <span className={`chip ${x.total >= 70 ? 'c-iyi' : x.total >= 55 ? 'c-orta' : 'c-kotu'}`}>{x.total}</span>
+              <span className="rg-txt"><b>{t(`tech.${x.tech}` as TKey)}</b><span>{t(spKey(x.sp))} · {t('rg.why', { score: ten(x.score), fit: ten(x.fit) })}</span>{x.owned != null && <span className={x.owned ? 'rg-kit' : 'rg-kit no'}>{t(x.owned ? 'cu.inKit' : 'cu.notInKit')}</span>}</span>
+              <span className={`chip ${x.total >= 70 ? 'c-iyi' : x.total >= 55 ? 'c-orta' : 'c-kotu'}`}>{ten(x.total)}</span>
             </button>
           </li>
         ))}

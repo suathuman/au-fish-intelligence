@@ -7,7 +7,7 @@ import { SPECIES_TR, dayScore } from '../fishing/engine';
 import type { SpeciesId } from '../fishing/rules';
 import { TECHNIQUES } from '../fishing/tackle';
 import { fmtTime } from '../lib/time';
-import { scoreLevel, scoreKey } from '../lib/ratings';
+import { scoreLevel, scoreKey, ten } from '../lib/ratings';
 import BestBaits from '../components/BestBaits';
 import Guide from './Guide';
 import { artSrc, useArt } from '../components/fishPhoto';
@@ -76,7 +76,7 @@ export default function Fishing() {
           <section key={d.date} className="fishday">
             <div className="fd-h">
               <div><b>{dayName(d.date)}</b> <span className="muted">{dayShort(d.date)}</span></div>
-              {s.bestT == null ? <span className="badge b-yok">{t('score.blocked')}</span> : <span className={`badge b-${scoreLevel(s.score, false)}`}>{t(scoreKey(s.score, false))} · {s.score}</span>}
+              {s.bestT == null ? <span className="badge b-yok">{t('score.blocked')}</span> : <span className={`badge b-${scoreLevel(s.score, false)}`}>{t(scoreKey(s.score, false))} · {ten(s.score)}</span>}
             </div>
             <DayTimeline date={d.date} items={d.items} onHour={app.setSelT} />
             <div className="small">

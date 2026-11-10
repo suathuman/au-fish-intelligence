@@ -14,6 +14,7 @@ import Settings from './components/Settings';
 import Dashboard from './features/Dashboard';
 import Forecast from './features/Forecast';
 import Fishing, { setGuideStart } from './features/Fishing';
+import BestBaits from './components/BestBaits';
 import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
@@ -60,7 +61,7 @@ const TABS = [
   { id: 'diger', key: 'cm.tab', Icon: IcPeople },
   { id: 'du', key: 'tab.me', Icon: IcUser },
 ] as const;
-type PView = 'heute' | 'tage' | 'guide';
+type PView = 'heute' | 'tage' | 'koeder' | 'guide';
 type Tab = (typeof TABS)[number]['id'];
 const startOf = (): { tab: Tab; pv: PView } => {
   const st = getCustom().start;
@@ -115,7 +116,9 @@ function Shell() {
         <header className="top">
           <div className="top-l">
             {/* each page names itself (no brand line, no "updated" line: data refreshes on its own) */}
-            <h1 className="pg-title">{t(TABS.find((x) => x.id === tab)?.key ?? 'tab.forecast')}</h1>
+            {/* Fishbrain-like: no big page title; the forecast shows the spot right in the header */}
+            <h1 className="sr-only">{t(TABS.find((x) => x.id === tab)?.key ?? 'tab.forecast')}</h1>
+            {tab === 'panel' && !wPick && <SpotBar compact onMap={() => setTab('harita')} />}
           </div>
           <div className="top-r">
             <button className="icon-btn" onClick={() => setSettings(true)} aria-label={t('set.title')}><IcGear /></button>
@@ -123,16 +126,17 @@ function Shell() {
         </header>
         {loginMsg && <div className="banner" role="status">{loginMsg}<button onClick={() => setLoginMsg('')}>OK</button></div>}
         <TrialBanner />
-        {tab !== 'diger' && tab !== 'du' && tab !== 'harita' && !wPick && <SpotBar onMap={() => setTab('harita')} />}
         <main className="content">
           <ErrorBoundary name={tab} key={tab}>
             {tab === 'panel' && (
               <div className="stack">
                 <div className="utabs" role="tablist">
-                  {(['heute', 'tage', 'guide'] as const).map((x) => <button key={x} role="tab" aria-selected={pv === x} className={pv === x ? 'on' : ''} onClick={() => { setPv(x); window.scrollTo({ top: 0 }); }}>{t(`pv.${x}`)}</button>)}
+                  {/* forecast (day chips choose the day) · baits (the favourite part, one tap away) · guide */}
+                  {(['heute', 'koeder', 'guide'] as const).map((x) => <button key={x} role="tab" aria-selected={pv === x || (x === 'heute' && pv === 'tage')} className={pv === x || (x === 'heute' && pv === 'tage') ? 'on' : ''} onClick={() => { setPv(x); window.scrollTo({ top: 0 }); }}>{t(`pv.${x}`)}</button>)}
                 </div>
-                {pv === 'heute' && <Dashboard goFish={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); window.scrollTo({ top: 0 }); }} />}
-                {pv === 'tage' && <Forecast />}
+                {pv === 'heute' && <Dashboard onDays={() => { setPv('tage'); window.scrollTo({ top: 0 }); }} goFish={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); window.scrollTo({ top: 0 }); }} />}
+                {pv === 'tage' && <><button className="pn-link pv-back" onClick={() => setPv('heute')}>‹ {t('pv.heute')}</button><Forecast /></>}
+                {pv === 'koeder' && <BestBaits />}
                 {pv === 'guide' && <Fishing />}
               </div>
             )}

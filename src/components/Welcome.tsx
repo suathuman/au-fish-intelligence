@@ -13,12 +13,21 @@ import { SignIn } from '../features/Community';
 import type { SpeciesId } from '../fishing/rules';
 import type { TKey } from '../i18n/tr';
 import { ALL_SPECIES, SPECIES_TR } from '../fishing/engine';
-import { setPermit, type Permit } from '../lib/angler';
+import { METHODS, getAngler, setMethods, setPermit, toggleTarget, type Method, type Permit } from '../lib/angler';
+import { FishPhoto, useFishCredits } from './fishPhoto';
+import BaitArt from './BaitArt';
+import { RigDrawing } from './Rigs';
+import { useLakeSpecies } from './day';
+
+/** A picture for each method, so the question is answered by looking. */
+const METHOD_PIC: Record<Method, JSX.Element> = {
+  natural: <BaitArt k="worm" size={64} />, soft: <BaitArt k="shad" size={64} />, finesse: <RigDrawing id="dropshot" />,
+  hard: <BaitArt k="wobbler" size={64} />, deadbait: <BaitArt k="deadbait" size={64} />,
+};
 
 const KEY = 'aufish:welcomed';
 export const welcomed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return true; } };
 const done = () => { try { localStorage.setItem(KEY, '1'); } catch { /* ignore */ } };
-const FISH: (SpeciesId | 'all')[] = [...ALL_SPECIES, 'all'];
 const fishKey = (f: SpeciesId | 'all'): TKey => (f === 'all' ? 'w.fishAll' : (`sp.${SPECIES_TR[f]}` as TKey));
 
 /**
@@ -41,6 +50,11 @@ export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => vo
   const [gift, setGift] = useState<number | null>(null); // months, when the link carries a gift code
   useEffect(() => { if (ref) checkCode(ref).then((r) => setGift(r.kind === 'gift' && r.valid ? r.months ?? 3 : null)); }, [ref]);
   const [permit, setP] = useState<Permit | null>(null);
+  const credits = useFishCredits();
+  const lakeFish = useLakeSpecies();
+  // several fish and methods can be chosen (most anglers fish for more than one)
+  const [fishes, setFishes] = useState<SpeciesId[]>(app.target && app.target !== 'all' ? [app.target] : []);
+  const [methods, setM] = useState<Method[]>(getAngler().methods.length < METHODS.length ? getAngler().methods : []);
   const lake = app.lakeInfo;
 
   const useGps = () => {
@@ -59,7 +73,10 @@ export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => vo
     }, (e) => { setBusy(false); setMsg(e.code === 1 ? t('m.geoDenied') : e.code === 3 ? t('m.geoSlow') : t('m.geoErr', { e: e.message })); }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 5 * 60e3 }); // a rough fix is enough to find the nearest lake, and it is fast indoors
   };
   const finish = () => {
-    app.setTarget(fish);
+    app.setTarget(fishes.length === 1 ? fishes[0]! : fishes.length ? fishes[0]! : fish);
+    const have = getAngler().targets;
+    for (const f of fishes) if (!have.includes(SPECIES_TR[f])) toggleTarget(SPECIES_TR[f]);
+    if (methods.length) setMethods(methods);
     if (lake && permit) setPermit(lake.id, permit);
     const n = name.trim();
     if (n && !getProfile()) saveProfile({ name: n, email: '', phone: '', showPhone: false, spot: '', photo: null });
@@ -99,8 +116,22 @@ export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => vo
         {step === 2 && <>
           <h2>{t('w.fishT')}</h2>
           <p className="w-lead">{t('w.fishB')}</p>
-          <div className="w-fish" role="radiogroup" aria-label={t('w.fishT')}>
-            {FISH.map((f) => <button key={f} role="radio" aria-checked={fish === f} className={fish === f ? 'on' : ''} onClick={() => setFish(f)}>{t(fishKey(f))}</button>)}
+          <div className="w-fishpics" role="group" aria-label={t('w.fishT')}>
+            {(lakeFish.length ? lakeFish : ALL_SPECIES).map((f) => {
+              const on = fishes.includes(f);
+              return (
+                <button key={f} aria-pressed={on} className={on ? 'on' : ''} onClick={() => { setFishes(on ? fishes.filter((x) => x !== f) : [...fishes, f]); setFish(f); }}>
+                  <FishPhoto id={SPECIES_TR[f]} credits={credits} /><span>{t(fishKey(f))}</span>{on && <i className="w-tick"><IcCheck size={12} /></i>}
+                </button>
+              );
+            })}
+          </div>
+          <p className="w-q">{t('am.methodsT')}</p>
+          <div className="w-methods" role="group" aria-label={t('am.methodsT')}>
+            {METHODS.map((m) => {
+              const on = methods.includes(m);
+              return <button key={m} aria-pressed={on} className={on ? 'on' : ''} onClick={() => setM(on ? methods.filter((x) => x !== m) : [...methods, m])}><span className="w-mpic">{METHOD_PIC[m]}</span><span>{t(`am.m.${m}` as TKey)}</span>{on && <i className="w-tick"><IcCheck size={12} /></i>}</button>;
+            })}
           </div>
           {lake?.free.allowed === true && <>
             <p className="w-q">{t('am.permitQ', { lake: lake.name })}</p>

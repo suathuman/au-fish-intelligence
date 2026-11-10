@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { useLakeSpecies } from './day';
 import type { SpeciesId } from '../fishing/rules';
 import { fmtDay, fmtTime } from '../lib/time';
-import { dirKey, ratePressureTrend, rateGust, rateRain, rateWind, windSide, scoreLevel, scoreKey, type Rated } from '../lib/ratings';
+import { dirKey, ratePressureTrend, rateGust, rateRain, rateWind, windSide, scoreLevel, scoreKey, type Rated, ten } from '../lib/ratings';
 import { modelLabel } from '../services/openmeteo';
 import { bottomAt, offsetPoint } from '../services/bathy';
 import { WindArrow, fmt } from './ui';
@@ -57,7 +57,7 @@ export function HourSheet() {
         <div className="seg" style={{ marginTop: 14 }}>
           {scores.map((s) => (
             <button key={s.species} className={shown?.species === s.species ? 'on' : ''} onClick={() => setSp(s.species)}>
-              {t(spKey(s.species))} <b className={`t-${scoreLevel(s.score, s.blocked)}`}>{s.blocked ? '—' : s.score}</b>
+              {t(spKey(s.species))} <b className={`t-${scoreLevel(s.score, s.blocked)}`}>{s.blocked ? '—' : ten(s.score)}</b>
             </button>
           ))}
         </div>

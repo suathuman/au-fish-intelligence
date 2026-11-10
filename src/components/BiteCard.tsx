@@ -1,3 +1,4 @@
+import { ten } from '../lib/ratings';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { SPECIES_TR } from '../fishing/engine';
@@ -79,7 +80,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
           {permit == null && <PermitSwitch lake={lake} />}
           {adv.fit < 45 && <p className="small tk-none">{t('tk.noneGood')}</p>}
           <div className="bite-rig">
-            <div className="row"><b>{t(adv.techKey)}</b><span className={`chip ${fitCls(adv.fit)}`}>{t('tk.fit', { n: adv.fit })}</span></div>
+            <div className="row"><b>{t(adv.techKey)}</b><span className={`chip ${fitCls(adv.fit)}`}>{t('tk.fit', { n: ten(adv.fit) })}</span></div>
             <dl>
               <dt>{t('q.weight')}</dt><dd>{t('adv.weight', { lo: adv.weightG[0], hi: adv.weightG[1] })}</dd>
               <dt>{t('q.colour')}</dt><dd>{t(adv.colourKey)}</dd>
@@ -100,7 +101,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
             {alts.length > 0 && (
               <div className="tk-alt">
                 <b className="small">{t('tk.alts')}</b>
-                <ul>{alts.map((a) => <li key={a.tech.id}><span>{t(`tech.${a.tech.id}` as TKey)}</span><span className="muted small">{a.tech.weightG[0]}–{a.tech.weightG[1]} g</span><span className={`chip ${fitCls(a.fit)}`}>{a.fit}</span>{top(a) && <p className="small muted">{t(top(a)!.key, top(a)!.vars)}</p>}</li>)}</ul>
+                <ul>{alts.map((a) => <li key={a.tech.id}><span>{t(`tech.${a.tech.id}` as TKey)}</span><span className="muted small">{a.tech.weightG[0]}–{a.tech.weightG[1]} g</span><span className={`chip ${fitCls(a.fit)}`}>{ten(a.fit)}</span>{top(a) && <p className="small muted">{t(top(a)!.key, top(a)!.vars)}</p>}</li>)}</ul>
               </div>
             )}
             {weak.length > 0 && <>

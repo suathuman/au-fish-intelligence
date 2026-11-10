@@ -13,7 +13,7 @@ import { fmtTime, fmtWeekdayShort, zurichDateKey } from '../lib/time';
 import { latestValid, maxGustSince } from '../services/meteoswiss';
 import { moonPhaseIndex } from '../lib/moon';
 import { dayScore } from '../fishing/engine';
-import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey } from '../lib/ratings';
+import { rateGust, rateRain, rateWind, scoreLevel, scoreKey, dayTitleKey, ten } from '../lib/ratings';
 import { useLakeSpecies, useBestByHour, groupDays, useDayName, dayShort, daySummary, DayTimeline, daySlots, slotWeather, spKey, tempRange, ranges, rangeTxt } from '../components/day';
 import { DepthProfile } from '../components/sheets';
 import LakeTempProfile from '../components/LakeTempProfile';
@@ -42,7 +42,7 @@ import type { TKey } from '../i18n/tr';
  */
 const avgCloud = (hs: MergedHour[]) => { const c = hs.map((h) => h.cloud).filter((x): x is number => x != null); return c.length ? c.reduce((a, b) => a + b, 0) / c.length : null; };
 
-export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: RigId) => void }) {
+export default function Dashboard({ goFish, onDays }: { goFish: (v?: GuideView, rig?: RigId) => void; onDays?: () => void }) {
   const app = useApp();
   const { t } = useI18n();
   const custom = useCustom();
@@ -126,7 +126,7 @@ export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: Ri
                       <span className={`t-${rateWind(w.wAvg).level}`}><WindArrow dir={w.dir} size={13} />{w.wMax?.toFixed(0)}</span>
                       <span className={`t-${rateRain(w.maxRain).level}`}>{w.prob != null ? `${w.prob.toFixed(0)}%` : '—'}</span>
                     </span>
-                    <span className={`pn-badge b-${lvl}`}>{past ? t('slot.past') : tp ? tp.score : '—'}</span>
+                    <span className={`pn-badge b-${lvl}`}>{past ? t('slot.past') : tp ? ten(tp.score) : '—'}</span>
                   </button>
                 </li>
               );
@@ -156,7 +156,7 @@ export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: Ri
             <span className="n">{k === 0 ? t('day.today') : k === 1 ? t('day.tomorrow') : fmtWeekdayShort(Date.parse(d.date + 'T12:00:00Z'))}</span>
             <span className="d">{dayShort(d.date)}</span>
             {(() => { const dh = (hoursByDay.find((x) => x.date === d.date)?.items ?? []).filter((h) => { const hr = zurichParts(h.t).hour; return hr >= 7 && hr < 19; }); const all = hoursByDay.find((x) => x.date === d.date)?.items ?? []; const hs = dh.length ? dh : all; const c = blockCode(hs); return <WxIcon code={c} night={!dh.length && hs.length > 0 && isNight(hs[0].t, app.spot.lat, app.spot.lng)} size={22} title={t(weatherKey(c))} />; })()}
-            <span className={`sc t-${dsc(dayScores[k])}`}>{dayScores[k] ?? '—'}{k === bestIdx && <i />}</span>
+            <span className={`sc t-${dsc(dayScores[k])}`}>{dayScores[k] == null ? '—' : ten(dayScores[k]!)}{k === bestIdx && <i />}</span>
             {(() => {
               // best window of the day (≥ 65), the one holding the day's best hour
               const good = ranges(d.items, (h) => !h.blocked && h.score >= 65);
@@ -173,6 +173,7 @@ export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: Ri
             })()}
           </button>
         ))}
+        {onDays && <button className="pn-dchip pn-dmore" onClick={onDays}><span className="n">{t('d.allDays')}</span><IcChevron size={18} /></button>}
       </nav>
 
       <div className="pn-target" role="group" aria-label={t('tg.label')}>
@@ -189,11 +190,12 @@ export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: Ri
         <section className="pn-hero" data-tour="score" data-sky={heroSky}>
           <p className="pn-day">{dayName(sel.date)}, {dayShort(sel.date)}</p>
           {farDays.has(sel.date) && <p className="pn-far">{t('d.farNote')}</p>}
+          <p className="pn-scale">{t('d.scale')}</p>
           <div className="pn-verdict">
             {ds.bestT == null
               ? <h1 className="v-none">{isToday ? t('d.dayOver') : t('d.dayClosed')}</h1>
               : <><h1 className={`v-${scoreLevel(ds.score, false)}`}>{t(dayTitleKey(ds.score, sel.items.filter((b) => !b.blocked && b.score >= 65).length))}</h1>
-                <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ds.score}</span></>}
+                <span className={`pn-score s-${scoreLevel(ds.score, false)}`}>{ten(ds.score)}<small>/10</small></span></>}
           </div>
           <p className="pn-sum">{daySummary(t, sel.items, selHours)}{top ? `. ${t('d.bestHour', { time: fmtTime(top.t), species: t(spKey(top.species)) })}` : ''}</p>
           <WindowLine items={sel.items} top={top} />
@@ -239,7 +241,7 @@ export default function Dashboard({ goFish }: { goFish: (v?: GuideView, rig?: Ri
         </section>
       )}
 
-      {isToday && <NowPicks onOpen={(v, rig) => goFish(v, rig)} />}
+      {sel && <NowPicks onOpen={(v, rig) => goFish(v, rig)} at={isToday ? null : top?.t ?? null} dayLabel={isToday ? undefined : dayName(sel.date)} />}
       {sel && <TargetRules t0={isToday ? Date.now() : sel.items[0].t} compact />}
       {custom.order.filter((id) => !custom.hidden.includes(id) && id !== 'today').map((id) => <Fragment key={id}>{blocks[id]}</Fragment>)}
       <CustomizeHint />
@@ -287,7 +289,7 @@ function WindowLine({ items, top }: { items: { t: number; score: number; species
   if (!win.length || !top) return null;
   if (inWindow(win, zurichParts(top.t).hour)) return <p className="pn-win">✓ {t('cu.inWinYes')}</p>;
   const b = items.filter((x) => !x.blocked && x.t + 3600e3 > Date.now() && inWindow(win, zurichParts(x.t).hour)).sort((a, c) => c.score - a.score)[0];
-  return <p className="pn-win">{b ? t('cu.inWin', { time: fmtTime(b.t), species: t(spKey(b.species)), score: b.score }) : t('cu.inWinNone')}</p>;
+  return <p className="pn-win">{b ? t('cu.inWin', { time: fmtTime(b.t), species: t(spKey(b.species)), score: ten(b.score) }) : t('cu.inWinNone')}</p>;
 }
 
 /** Gentle, one-time invitation to shape the panel; afterwards a small link stays at the end. */

@@ -289,3 +289,29 @@
 .cm-pb{position:absolute;left:0;top:0;background:#f97316;color:#fff;font-weight:800;font-size:15px;padding:10px 10px 14px;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
 .cm-acts{gap:2px;padding:10px 0 2px}.cm-acts button{padding:4px 2px}.cm-acts button span{font-size:14px}
 .qc-photo{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#071020;font-weight:700;border-radius:99px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+
+/* compact header (Fishbrain-like): spot pill + round buttons, no big page title */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.top .top-l{flex:1;min-width:0}
+.top .spotbar.compact{padding:0;margin:0;max-width:none;gap:8px}
+.top .spotbar.compact .spotsel{border-radius:99px;padding:0 10px 0 14px;background:var(--surf);border-color:var(--line2)}
+.top .spotbar.compact .spotsel select{padding:10px 0;font-size:15px}
+.top .icon-btn,.top .sb-map{width:44px;height:44px;border-radius:50%;background:var(--surf);border:1px solid var(--line2);display:grid;place-items:center;flex:none}
+.top{gap:10px}
+.pn-dmore{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:84px;color:var(--acc)}
+.pn-dmore .n{white-space:normal;text-align:center;font-size:12.5px;line-height:1.2}
+.pv-back{margin-bottom:-4px}
+.pn-score small{font-size:.5em;opacity:.7;margin-left:1px}
+.pn-scale{margin:2px 0 0;font-size:12px;color:var(--mut)}
+
+/* first run: answer by tapping pictures */
+.w-fishpics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w-fishpics button,.w-methods button{position:relative;background:var(--surf);border:1.5px solid var(--line2);border-radius:14px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--fg);font:600 12.5px/1.15 inherit}
+.w-fishpics button.on,.w-methods button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--surf))}
+.w-fishpics .fish-ph{width:100%;height:46px;border-radius:10px}
+.w-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w-mpic{width:100%;height:46px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.w-mpic img,.w-mpic svg{max-width:100%;max-height:46px;object-fit:contain}
+.w-mpic .rig-img{max-width:none;width:100%;height:46px;object-fit:cover;border-radius:0}
+.w-tick{position:absolute;right:6px;top:6px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#04101c;display:grid;place-items:center}
+.ta-star{font-style:normal;color:#facc15}

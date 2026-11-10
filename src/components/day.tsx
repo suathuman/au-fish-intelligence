@@ -11,7 +11,7 @@ import type { MergedHour } from '../services/openmeteo';
 import { weatherKey } from '../services/openmeteo';
 import { sunTimes } from '../lib/sun';
 import { fmtTime, fmtWeekday, fmtDayMonth, zurichParts, zurichDateKey } from '../lib/time';
-import { dirKey, rateGust, rateRain, rateWind, scoreLevel, scoreKey, windSide, SLOTS, type Level } from '../lib/ratings';
+import { dirKey, rateGust, rateRain, rateWind, scoreLevel, scoreKey, windSide, SLOTS, type Level, ten } from '../lib/ratings';
 import { WindArrow } from './ui';
 import { IcSunrise, IcSunset, IcDrop } from './icons';
 
@@ -218,7 +218,7 @@ export function SlotCard({ slot, onOpen }: { slot: Slot; onOpen?: (t: number) =>
     <button className={`slot s-${lvl} ${past ? 'past' : ''}`} onClick={() => top && onOpen?.(top.t)}>
       <div className="slot-h">
         <span className="slot-t">{t(slot.key)} <span className="slot-r">{slot.range}</span></span>
-        <span className={`badge b-${lvl}`}>{past ? t('slot.past') : top ? `${t(scoreKey(top.score, false))} · ${top.score}` : t('score.blocked')}</span>
+        <span className={`badge b-${lvl}`}>{past ? t('slot.past') : top ? `${t(scoreKey(top.score, false))} · ${ten(top.score)}` : t('score.blocked')}</span>
       </div>
       {top && !past && <div className="slot-best">{t('slot.bestAt', { species: t(spKey(top.species)), time: fmtTime(top.t) })}</div>}
       <div className="slot-wind">

@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import { bestSpots, type Candidate } from '../fishing/bestSpots';
 import type { MergedHour } from '../services/openmeteo';
 import type { SpeciesId } from '../fishing/rules';
-import { scoreLevel, compassKey } from '../lib/ratings';
+import { scoreLevel, compassKey, ten } from '../lib/ratings';
 import { spKey } from './day';
 import { IcNav } from './icons';
 import { navUrl } from '../lib/nav';
@@ -64,7 +64,7 @@ export default function PotentialSpots({ hour, species }: { hour: MergedHour | n
                     <b>{c.name || (c.kind === 'pier' ? t('bs.pier') : t('bs.shoreShort'))}{c.depth != null ? ` · ${t('bs.depth', { d: c.depth.toFixed(0) })}` : ''}</b>
                     <span>{distTxt(c.distM)} · {t('bs.faces', { dir: c.facing != null ? t(compassKey(c.facing)) : '—' })}{why ? ` · ${t(why.label)}` : ''}</span>
                   </span>
-                  <span className={`pn-badge b-${lvl}`}>{c.score.blocked ? '—' : c.score.score}</span>
+                  <span className={`pn-badge b-${lvl}`}>{c.score.blocked ? '—' : ten(c.score.score)}</span>
                 </button>
                 <a className="nav-btn" href={navUrl(c.lat, c.lng)} target="_blank" rel="noreferrer" aria-label={t('nav.go')} title={t('nav.go')}><IcNav size={18} /></a>
               </li>

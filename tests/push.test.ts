@@ -110,7 +110,7 @@ describe('push notifications (Cloudflare)', () => {
     expect(daily.title).toBe('Morgen: Halbinsel Au');
     // one of the warm variants (picked per day + person), always with the name, hour, species and score
     expect(daily.body).toMatch(/Suat/);
-    expect(daily.body).toMatch(/\d\d:00 Uhr:? (Egli|Zander|Hecht),? .+ \(\d+\)/);
+    expect(daily.body).toMatch(/\d\d:00 Uhr:? (Egli|Zander|Hecht),? .+ \(\d+\/10\)/);
     got.length = 0;
     const r2 = await (await call('push/run', 'POST', undefined, { 'x-cron-secret': 's3cret' })).json() as { sent: number };
     expect(r2.sent).toBe(got.length); // whatever is due at this hour (e.g. the morning note), but no second storm message

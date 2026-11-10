@@ -4,8 +4,9 @@ import type { TKey } from '../i18n/tr';
 import { dayScore, SPECIES_TR, TEMP_PREF } from '../fishing/engine';
 import { inClosedSeason, type SpeciesId } from '../fishing/rules';
 import { fmtTime, zurichParts } from '../lib/time';
-import { scoreLevel, scoreKey } from '../lib/ratings';
+import { scoreLevel, scoreKey, ten } from '../lib/ratings';
 import { ranges, rangeTxt, spKey, useLakeSpecies, type HourBest } from './day';
+import { useAngler } from '../lib/angler';
 
 /**
  * Typical depth (m) by season — general angling rule of thumb for Swiss pre-alpine lakes, NOT measured.
@@ -27,6 +28,7 @@ const DEPTH: Record<SpeciesId, [[number, number], [number, number]][]> = {
 
 /** Per-day analysis for the chosen target fish (or a species comparison when "all" is selected). */
 export default function TargetCard({ date, target, onPick }: { date: string; target: SpeciesId | null; onPick: (sp: SpeciesId) => void }) {
+  const mine = useAngler().targets;
   const app = useApp();
   const { t } = useI18n();
   const present = useLakeSpecies();
@@ -54,7 +56,9 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
       const ds = dayScore(items.map((x) => x.s));
       const good = ranges(items, (h) => !h.blocked && h.score >= 65);
       return { sp, ds, good };
-    }).sort((a, b) => (b.ds.bestT == null ? -1 : b.ds.score) - (a.ds.bestT == null ? -1 : a.ds.score));
+    }).sort((a, b) => (b.ds.bestT == null ? -1 : b.ds.score) - (a.ds.bestT == null ? -1 : a.ds.score))
+      // his target fish first (set on first run or in Settings), each group still by score
+      .sort((a, b) => Number(mine.includes(SPECIES_TR[b.sp])) - Number(mine.includes(SPECIES_TR[a.sp])));
     if (!rows.length) return null;
     return (
       <section className="pn-sec">
@@ -65,10 +69,10 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
             return (
               <li key={sp}>
                 <button onClick={() => onPick(sp)}>
-                  <span className="n">{t(spKey(sp))}</span>
+                  <span className="n">{mine.includes(SPECIES_TR[sp]) && <i className="ta-star" aria-label={t('ta.mine')}>★ </i>}{t(spKey(sp))}</span>
                   <span className="w">{ds.bestT == null ? t('score.blocked') : good.length ? good.slice(0, 2).map(rangeTxt).join(', ') : t('ta.noWindow')}</span>
                   <span className={`chip ${lg.cls}`}>{lg.cls === 'c-iyi' ? t('leg.open') : lg.cls === 'c-yok' ? t('leg.unknownShort') : lg.txt.includes('.') ? t('leg.closedShort') : lg.txt}</span>
-                  <span className={`s t-${ds.bestT == null ? 'yok' : scoreLevel(ds.score, false)}`}>{ds.bestT == null ? '—' : ds.score}</span>
+                  <span className={`s t-${ds.bestT == null ? 'yok' : scoreLevel(ds.score, false)}`}>{ds.bestT == null ? '—' : ten(ds.score)}</span>
                 </button>
               </li>
             );
@@ -96,10 +100,10 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
   return (
     <section className="pn-sec ta">
       <div className="pn-h"><h2>{t('ta.title', { species: t(spKey(target)) })}</h2>
-        <span className={`pn-score s-${ds.bestT == null ? 'yok' : scoreLevel(ds.score, false)}`}>{ds.bestT == null ? '—' : ds.score}</span></div>
+        <span className={`pn-score s-${ds.bestT == null ? 'yok' : scoreLevel(ds.score, false)}`}>{ds.bestT == null ? '—' : ten(ds.score)}</span></div>
       <dl className="ta-dl">
         <dt>{t('ta.verdict')}</dt>
-        <dd>{ds.bestT == null ? t('score.blocked') : t(scoreKey(ds.score, false))}{peak ? ` · ${t('ta.peak', { time: fmtTime(peak.t), s: peak.score })}` : ''}</dd>
+        <dd>{ds.bestT == null ? t('score.blocked') : t(scoreKey(ds.score, false))}{peak ? ` · ${t('ta.peak', { time: fmtTime(peak.t), s: ten(peak.score) })}` : ''}</dd>
         <dt>{t('ta.when')}</dt>
         <dd>{good.length ? good.slice(0, 3).map(rangeTxt).join(', ') : t('ta.noWindow')}</dd>
         <dt>{t('ta.depth')}</dt>

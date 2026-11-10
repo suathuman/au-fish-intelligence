@@ -1,3 +1,4 @@
+import { ten } from '../lib/ratings';
 import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../i18n';
 import { useApp } from '../hooks/useData';
@@ -44,7 +45,7 @@ export default function Gate() {
       <div className="gate-in">
         <p className="gate-kicker">{name ? t('gate.kickerName', { name }) : t('gate.kicker')}</p>
         <p className="small gate-used">{t('trial.used', { n: activeDays() })}{app.catches.length ? ` ${t('trial.catches', { n: app.catches.length })}` : ''} {t('gate.keep')}</p>
-        {today && <div className="gate-live"><span>{app.spot.name}{today.tomorrow ? ` · ${t('gate.tomorrow')}` : ''}</span><b>{today.win ? t('gate.window', { w: today.win }) : t('gate.noWindow')}</b><span className="small">{t('gate.score', { n: today.score })}</span></div>}
+        {today && <div className="gate-live"><span>{app.spot.name}{today.tomorrow ? ` · ${t('gate.tomorrow')}` : ''}</span><b>{today.win ? t('gate.window', { w: today.win }) : t('gate.noWindow')}</b><span className="small">{t('gate.score', { n: ten(today.score) })}</span></div>}
         <Plans />
         <details className="gate-code"><summary>{t('gift.have')}</summary><RedeemCode onNeedSignIn={() => setSignIn(true)} /></details>
         {signIn && <SignIn onDone={() => setSignIn(false)} onClose={() => setSignIn(false)} />}

@@ -232,11 +232,11 @@ export function morningNote(r: Row, all: { t: number; score: number; sp: Species
       if (pat.d != null && h.dir != null && (h.wind ?? 0) >= 4 && dirBin(h.dir) === pat.d) m.push(translate(lang, DIRS[pat.d] as TKey));
       if (m.length >= 2 && (!best || m.length > best.m.length || (m.length === best.m.length && h.score > best.score))) best = { t: h.t, score: h.score, m };
     }
-    if (best) return greet(r, 'push.mineN', 'push.mine', { species: translate(lang, SPKEY[sp]), hour: hh(best.t), score: best.score, what: best.m.join(', ') });
+    if (best) return greet(r, 'push.mineN', 'push.mine', { species: translate(lang, SPKEY[sp]), hour: hh(best.t), score: Math.round(best.score / 10), what: best.m.join(', ') });
   }
   const top = hours.reduce<(typeof hours)[number] | null>((a, h) => (!a || h.score > a.score ? h : a), null);
   if (!top || top.score < 70) return null;
-  return greet(r, 'push.mornN', 'push.morn', { species: translate(lang, SPKEY[top.sp]), hour: hh(top.t), score: top.score });
+  return greet(r, 'push.mornN', 'push.morn', { species: translate(lang, SPKEY[top.sp]), hour: hh(top.t), score: Math.round(top.score / 10) });
 }
 
 /** Hourly job (GitHub Actions; app traffic as a backup, see maybeRun). */
@@ -332,7 +332,7 @@ async function job(DB: D1, v: Vapid, subject: string, force: string | null) {
         const s = b.score;
         const label = translate(L(r), s >= 80 ? 'score.veryGood' : s >= 70 ? 'score.good' : s >= 55 ? 'score.ok' : 'score.weak');
         const hour = String(zurichParts(b.t).hour).padStart(2, '0');
-        if (await deliver(DB, v, subject, r, { title: translate(L(r), 'push.dailyTitleS', { spot }), body: greet(r, 'push.dailyN', 'push.daily', { hour, species: translate(L(r), SPKEY[b.sp]), label, score: s }), tag: 'daily' })) {
+        if (await deliver(DB, v, subject, r, { title: translate(L(r), 'push.dailyTitleS', { spot }), body: greet(r, 'push.dailyN', 'push.daily', { hour, species: translate(L(r), SPKEY[b.sp]), label, score: Math.round(s / 10) }), tag: 'daily' })) {
           await DB.prepare('UPDATE push_subs SET last_daily = ? WHERE id = ?').bind(local.date, r.id).run(); await spend(DB, r, local.date); sent++;
         }
       }

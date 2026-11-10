@@ -71,3 +71,5 @@ export const SLOTS = [
   { id: 'os', key: 'slot.os', from: 14, to: 18 },
   { id: 'aksam', key: 'slot.aksam', from: 18, to: 22 },
 ] as const;
+/** Scores are 0–100 inside; people see 0–10 (simpler to read). Colours and thresholds stay on the 0–100 scale. */
+export const ten = (x: number) => Math.round(x / 10);

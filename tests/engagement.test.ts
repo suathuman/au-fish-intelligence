@@ -65,7 +65,7 @@ describe('morning note', () => {
     expect(morningNote(row(), hours(62))).toBeNull();
   });
   it('a clearly good day, by first name', () => {
-    expect(morningNote(row(), hours(78))).toBe('Guten Morgen, Suat! Heute lohnt es sich: Egli gegen 15:00 Uhr (78). Petri Heil! 🎣');
+    expect(morningNote(row(), hours(78))).toBe('Guten Morgen, Suat! Heute lohnt es sich: Egli gegen 15:00 Uhr (8/10). Petri Heil! 🎣');
   });
   it('"your conditions" when the own pattern matches, even on an ok day', () => {
     const pat = cleanPat({ sp: 'Egli', h: 3, w: 1, d: 6 });
