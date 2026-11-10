@@ -4,6 +4,7 @@ import type { TKey } from '../i18n/tr';
 import { league, type League as L } from '../services/community';
 import { spNameKey } from './day';
 import { IcClose } from './icons';
+import { SwissFlag } from './SwissBadge';
 
 const Avi = ({ name, photo, size = 40 }: { name: string; photo: string | null; size?: number }) =>
   photo ? <img className="cm-avi" src={photo} alt="" style={{ width: size, height: size }} /> : <span className="cm-avi cm-avi-i" style={{ width: size, height: size, fontSize: size * 0.42 }} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>;
@@ -35,7 +36,7 @@ export default function League({ lake, onShare, onProfile, onPost }: { lake: str
       </div>
       <div className="chiprow">
         {lake && <button className={where === 'lake' ? 'on' : ''} onClick={() => setWhere('lake')}>{lake}</button>}
-        <button className={where === 'ch' ? 'on' : ''} onClick={() => setWhere('ch')}>🇨🇭 {t('lg.ch')}</button>
+        <button className={where === 'ch' ? 'on' : ''} onClick={() => setWhere('ch')}><SwissFlag size={14} /> {t('lg.ch')}</button>
       </div>
       {err && <p className="small muted">{t('lg.err')}</p>}
 

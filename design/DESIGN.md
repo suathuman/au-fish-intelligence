@@ -32,6 +32,13 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 - Heute: colour legend into "Warum?", range lines as tooltips.
 - Map: species pills in the catches tab.
 
+## Done 10.11.2026 (evening)
+- Header: no big page title; spot pill + round buttons. Tabs Vorhersage · Köder · Ratgeber (10-day details from the day chips).
+- Scores shown 0–10 everywhere (inside 0–100), explained under the day verdict.
+- Picks: chosen day, never closed/protected, only fish with a known rule, popular fish first, his rods and tackle box.
+- First run: fish + methods by tapping pictures; patent question.
+- League (monthly, per lake / Switzerland), badges & level ladder, rods by brand · casting weight · length.
+
 ## Still to do
 - PB badge (needs the author's personal best per species from the server; only show when it is real).
 - Weight (kg) on posts: not captured yet.

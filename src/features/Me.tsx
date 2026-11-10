@@ -10,6 +10,7 @@ import { Tackle } from './More';
 import type { Draft } from './Community';
 import { IcCamera, IcChevron, IcFish, IcStar } from '../components/icons';
 import { openQuickCatch } from '../components/QuickCatch';
+import { SwissFlag } from '../components/SwissBadge';
 import { LEVELS, POINT_RULES, progress, weekStreak } from '../lib/progress';
 import { BIG } from '../lib/badges';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
@@ -43,7 +44,7 @@ export default function Me({ onSettings, onShare }: { onSettings: () => void; on
   const allBadges = badges(app.catches);
   const badgeHow = (id: string, need: number) => {
     if (BIG_SP[id]) return t('bdh.big', { fish: t(spNameKey(BIG_SP[id]!)), cm: BIG[BIG_SP[id]!]! });
-    if (id === 'first' || id.startsWith('fish')) return t('bdh.catch', { n: need });
+    if (id === 'first' || id.startsWith('fish')) return need === 1 ? t('bdh.catch1') : t('bdh.catch', { n: need });
     if (id.startsWith('species')) return t('bdh.species', { n: need });
     if (id.startsWith('days')) return t('bdh.days', { n: need });
     if (id === 'early' || id === 'late' || id === 'honest' || id === 'photos') return t(`bdh.${id}` as TKey, { n: need });
@@ -62,6 +63,7 @@ export default function Me({ onSettings, onShare }: { onSettings: () => void; on
         <div className="me-id">
           <h2>{name || t('me.anon')}</h2>
           <p className="muted">{shown ? <span className="me-bd"><IcStar size={13} /> {t(`bd.${shown}` as TKey)}</span> : (p?.spot || (app.spot.builtin ? t('spot.main') : app.spot.name))}</p>
+          <p className="me-ch"><SwissFlag size={14} /> {t('ch.country')}</p>
         </div>
       </section>
       {/* numbers like Fishbrain: label above, big figure, no boxes */}

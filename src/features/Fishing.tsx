@@ -12,6 +12,7 @@ import BestBaits from '../components/BestBaits';
 import Guide from './Guide';
 import { artSrc, useArt } from '../components/fishPhoto';
 import { IcBook, IcSunrise } from '../components/icons';
+import SwissBadge from '../components/SwissBadge';
 import { Rules } from './More';
 import { useBestByHour, groupDays, useDayName, dayShort, DayTimeline, ranges, rangeTxt, spKey, spNameKey, useLakeSpecies } from '../components/day';
 
@@ -63,7 +64,7 @@ export default function Fishing() {
   if (view === 'baits') return <div className="stack">{switcher}<BestBaits /></div>;
   if (view === 'rigs') return <div className="stack">{switcher}<Guide only="rigs" startRig={rigOpen} /></div>;
   if (view === 'knots') return <div className="stack">{switcher}<Guide only="knots" /></div>;
-  if (view === 'rules') return <div className="stack">{switcher}<Rules /></div>;
+  if (view === 'rules') return <div className="stack">{switcher}<SwissBadge /><Rules /></div>;
   return (
     <div className="stack">
       {switcher}

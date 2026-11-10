@@ -392,3 +392,11 @@
 .gs-items li{grid-template-columns:72px minmax(0,1fr) auto}
 .gs-items li .gear-img{width:72px;height:46px;padding:3px}
 .gs-txt{min-width:0}.gs-txt b{display:block;overflow-wrap:anywhere}
+.me-ch{display:flex;align-items:center;gap:6px;margin:2px 0 0;font-size:13.5px;color:var(--fg2)}.ch-badge{align-self:flex-start}
+.pn-dmore{scroll-snap-align:none}
+.pn-days{scroll-padding-inline:16px}
+.jr-rods,.rp,.rp-prev{min-width:0;max-width:100%}
+.rp{overflow:hidden}
+.rp .chiprow{max-width:100%}
+.rp-free{box-sizing:border-box;max-width:100%}
+.rp .pn-legend{overflow-wrap:anywhere}

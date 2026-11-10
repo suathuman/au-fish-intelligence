@@ -106,7 +106,7 @@ function SeasonStrip({ rig, species }: { rig: RigId; species: SpeciesId[] }) {
 
 export function RigNow({ onOpen }: { onOpen: (r: RigId) => void }) {
   const { t } = useI18n();
-  const list = useRigNow().slice(0, 3);
+  const list = useRigNow(null, { knownRulesOnly: true }).slice(0, 3);
   if (!list.length) return <p className="small muted">{t('rg.nowNone')}</p>;
   return (
     <section className="rg-now">
