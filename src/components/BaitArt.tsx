@@ -1,7 +1,16 @@
 import type { BaitId } from '../lib/baits';
+import { artSrc, useArt } from './fishPhoto';
 
 /** Our own bait illustrations (no third-party artwork): simple, colourful, readable at 64 px on a light tile. */
 export default function BaitArt({ k, size = 72 }: { k: BaitId; size?: number }) {
+  const art = useArt();
+  const a = artSrc(art, 'bait', k);
+  if (a) return <img className="bait-img" src={a} alt="" width={size} height={Math.round(size * 0.62)} loading="lazy" decoding="async" />;
+  return <BaitSvg k={k} size={size} />;
+}
+
+/** Fallback drawings while the pictures load or if one is missing. */
+function BaitSvg({ k, size }: { k: BaitId; size: number }) {
   const ink = '#1c2633';
   const common = { width: size, height: size * 0.62, viewBox: '0 0 100 62', 'aria-hidden': true } as const;
   switch (k) {

@@ -711,6 +711,8 @@ export const tr = {
   'tk.r.season': 'Bu mevsimde bilinen etkili yöntem.',
   'tk.r.baitRule': 'Yem balığı: canlı yem balığı birçok gölde yasak, ölü yem balığı da kurala bağlı; gölün kuralına bak.',
   'tk.alts': 'Diğer uygun yöntemler',
+  'sg.art': "İllüstrasyon: Artlist ile yapay zekâ üretimi",
+  'sg.realPhoto': "Gerçek fotoğrafı gör",
   'lv.points': "puan",
   'lv.toNext': "Sonraki seviyeye {n} puan kaldı",
   'lv.max': "En yüksek seviyedesin – helal!",

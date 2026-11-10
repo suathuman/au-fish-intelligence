@@ -135,3 +135,8 @@
 .me-life li.got{opacity:1;filter:none}.me-life li.got span{font-weight:700}
 .me-life .fish-ph{width:100%;height:56px;object-fit:cover;border-radius:10px}
 .qc-toast{z-index:70}
+/* illustrations (white background) sit on a white tile, never cropped */
+.fish-ph.art{object-fit:contain;background:#fff;padding:2px}
+.qc-grid .fish-ph.art,.me-life .fish-ph.art{object-fit:contain;padding:4px}
+.g-hero.art{object-fit:contain;background:#fff;padding:8px;max-height:200px}
+.bb-tile .bait-img{width:100%;max-width:84px;height:auto;object-fit:contain}

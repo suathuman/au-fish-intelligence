@@ -1,0 +1,16 @@
+name: Art images
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/art_images.py', 'scripts/art_urls.json', '.github/workflows/art.yml']
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow && python3 scripts/art_images.py && ls -la public/art/fish public/art/bait && cat public/art/index.json
+      - run: |
+          git config user.name "art-bot"; git config user.email "actions@github.com"
+          git add public/art && (git diff --cached --quiet || git commit -m "data: Bisszyt illustrations (Artlist AI)") && for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 5; done

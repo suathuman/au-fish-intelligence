@@ -698,6 +698,8 @@ export const de: Record<TKey, string> = {
   'tk.r.season': 'In dieser Jahreszeit eine bekannt fängige Methode.',
   'tk.r.baitRule': 'Köderfisch: lebende Köderfische sind an vielen Seen verboten, auch tote sind geregelt; Seeregeln prüfen.',
   'tk.alts': 'Weitere passende Methoden',
+  'sg.art': "Illustration: KI-generiert mit Artlist",
+  'sg.realPhoto': "Echtes Foto ansehen",
   'lv.points': "Punkte",
   'lv.toNext': "noch {n} Punkte bis zum nächsten Level",
   'lv.max': "Höchstes Level erreicht – Respekt!",

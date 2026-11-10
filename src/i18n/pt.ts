@@ -699,6 +699,8 @@ export const pt: Record<TKey, string> = {
   'tk.r.season': 'Método conhecido e eficaz nesta estação.',
   'tk.r.baitRule': 'Peixe isco: o vivo é proibido em muitos lagos e o morto também é regulado; consulte as regras do lago.',
   'tk.alts': 'Outros métodos adequados',
+  'sg.art': "Ilustração: gerada por IA com Artlist",
+  'sg.realPhoto': "Ver uma foto real",
   'lv.points': "pontos",
   'lv.toNext': "faltam {n} pontos para o próximo nível",
   'lv.max': "Nível máximo atingido – respeito!",

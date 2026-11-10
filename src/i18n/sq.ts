@@ -699,6 +699,8 @@ export const sq: Record<TKey, string> = {
   'tk.r.season': 'Metodë e njohur dhe efektive në këtë stinë.',
   'tk.r.baitRule': 'Peshk karrem: i gjalli është i ndaluar në shumë liqene dhe i ngordhuri është gjithashtu i rregulluar; kontrollo rregullat e liqenit.',
   'tk.alts': 'Metoda të tjera të përshtatshme',
+  'sg.art': "Ilustrim: krijuar me IA (Artlist)",
+  'sg.realPhoto': "Shiko një foto të vërtetë",
   'lv.points': "pikë",
   'lv.toNext': "edhe {n} pikë deri te niveli tjetër",
   'lv.max': "Niveli më i lartë – respekt!",

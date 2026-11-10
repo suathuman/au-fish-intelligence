@@ -18,8 +18,27 @@ export const PHOTO_ID: Record<string, string> = {
   Forelle: 'forelle', Felchen: 'felchen', Seesaibling: 'seesaibling', 'Äsche': 'aesche',
 };
 
+/** Our illustrations (scripts/art_images.py): which fish and bait ids exist as /art/<group>/<id>.webp. */
+export interface Art { fish: string[]; bait: string[]; credit: string }
+let artP: Promise<Art> | null = null;
+let artNow: Art | null = null;
+export function useArt(): Art | null {
+  const [a, setA] = useState<Art | null>(artNow);
+  useEffect(() => {
+    artP ??= fetch('/art/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((x: Art | null) => (artNow = x ?? { fish: [], bait: [], credit: '' }));
+    void artP.then(setA);
+  }, []);
+  return a;
+}
+export const artSrc = (art: Art | null, group: 'fish' | 'bait', id: string) => (art?.[group].includes(id) ? `/art/${group}/${id}.webp` : null);
+
 export function FishPhoto({ id, credits, className }: { id: string; credits: Record<string, Credit>; className?: string }) {
-  const c = credits[PHOTO_ID[id] ?? id];
+  const art = useArt();
+  const pid = PHOTO_ID[id] ?? id;
+  const a = artSrc(art, 'fish', pid);
+  if (a) return <img className={`fish-ph art ${className ?? ''}`} src={a} alt="" loading="lazy" decoding="async" />;
+  const c = credits[pid];
+  if (!art && !c) return <span className={`fish-ph empty ${className ?? ''}`} aria-hidden="true" />;
   if (!c) return <span className={`fish-ph empty ${className ?? ''}`} aria-hidden="true" />;
   return <img className={`fish-ph ${className ?? ''}`} src={`/fish/${c.file}`} alt="" loading="lazy" decoding="async" />;
 }

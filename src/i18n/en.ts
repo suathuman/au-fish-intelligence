@@ -698,6 +698,8 @@ export const en: Record<TKey, string> = {
   'tk.r.season': 'A known effective method in this season.',
   'tk.r.baitRule': 'Bait fish: live bait fish are banned on many lakes and dead bait fish are regulated too; check the lake rules.',
   'tk.alts': 'Other suitable methods',
+  'sg.art': "Illustration: AI-generated with Artlist",
+  'sg.realPhoto': "See a real photo",
   'lv.points': "points",
   'lv.toNext': "{n} points to the next level",
   'lv.max': "Highest level reached – respect!",

@@ -699,6 +699,8 @@ export const fr: Record<TKey, string> = {
   'tk.r.season': 'Méthode reconnue en cette saison.',
   'tk.r.baitRule': "Poisson d'appât : le vif est interdit sur de nombreux lacs et le mort est aussi réglementé ; vérifiez les règles du lac.",
   'tk.alts': 'Autres méthodes adaptées',
+  'sg.art': "Illustration : générée par IA avec Artlist",
+  'sg.realPhoto': "Voir une vraie photo",
   'lv.points': "points",
   'lv.toNext': "encore {n} points jusqu’au niveau suivant",
   'lv.max': "Niveau maximal atteint – respect !",

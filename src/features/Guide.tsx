@@ -7,7 +7,7 @@ import { speciesForRig, speciesInLake } from '../fishing/species';
 import { PRESENCE } from '../fishing/lakes';
 import { useApp } from '../hooks/useData';
 import { spNameKey } from '../components/day';
-import { FishPhoto, useFishCredits } from '../components/fishPhoto';
+import { FishPhoto, artSrc, useArt, useFishCredits } from '../components/fishPhoto';
 import { RigDrawing } from '../components/Rigs';
 import { Knots, RigList, RigNow } from '../components/RigGuide';
 import { IcChevron } from '../components/icons';
@@ -21,6 +21,7 @@ const dm = (s: string) => s.split('-').reverse().join('.');
 export default function Guide({ only }: { only?: 'fish' | 'rigs' | 'knots' } = {}) {
   const { t } = useI18n();
   const credits = useFishCredits();
+  const art = useArt();
   const app = useApp();
   const [tabS, setTab] = useState<'fish' | 'rigs' | 'knots'>('fish');
   const tab = only ?? tabS;
@@ -76,7 +77,7 @@ export default function Guide({ only }: { only?: 'fish' | 'rigs' | 'knots' } = {
                   </button>
                   {isOpen && (
                     <div className="g-body">
-                      {c && <img className="g-hero" src={`/fish/${c.file}`} alt={t(spNameKey(sp.rule))} loading="lazy" />}
+                      {(artSrc(art, 'fish', sp.id) ?? (c && `/fish/${c.file}`)) && <img className={`g-hero ${artSrc(art, 'fish', sp.id) ? 'art' : ''}`} src={artSrc(art, 'fish', sp.id) ?? `/fish/${c!.file}`} alt={t(spNameKey(sp.rule))} loading="lazy" />}
                       <dl>
                         <dt>{t('sg.where')}</dt><dd>{t(`sg.${sp.id}.where` as TKey)}</dd>
                         <dt>{t('sg.how')}</dt><dd>{t(`sg.${sp.id}.how` as TKey)}</dd>
@@ -90,7 +91,8 @@ export default function Guide({ only }: { only?: 'fish' | 'rigs' | 'knots' } = {
                         </div>
                       )}
                       {lakeId === 'zurichsee' && CATCH_2024[sp.rule] && <p className="small muted">{t('sg.catch', { z: CATCH_2024[sp.rule].z.toLocaleString('de-CH'), o: CATCH_2024[sp.rule].o.toLocaleString('de-CH') })}</p>}
-                      {c && <p className="g-credit"><a href={c.source} target="_blank" rel="noreferrer">{t('sg.photo', { author: c.author || '—', licence: c.licence })}</a></p>}
+                      {artSrc(art, 'fish', sp.id) && <p className="g-credit">{t('sg.art')}</p>}
+                      {c && <p className="g-credit"><a href={c.source} target="_blank" rel="noreferrer">{artSrc(art, 'fish', sp.id) ? `${t('sg.realPhoto')} · ` : ''}{t('sg.photo', { author: c.author || '—', licence: c.licence })}</a></p>}
                     </div>
                   )}
                 </li>
