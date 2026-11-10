@@ -1,6 +1,6 @@
 """Download the Bisszyt illustrations (generated with Artlist AI, see scripts/art_urls.json) and store them as webp.
 
-Fish: field-guide style paintings, all facing left (egli is mirrored). Baits: product-style pictures without brands.
+Fish: field-guide style paintings, all facing left (hecht is mirrored). Baits: product-style pictures without brands.
 Writes public/art/{fish,bait}/<id>.webp and public/art/index.json (which ids exist, plus the credit line).
 """
 import io, json, os, sys, time, urllib.request
@@ -8,7 +8,7 @@ from PIL import Image, ImageChops
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URLS = json.load(open(os.path.join(ROOT, 'scripts', 'art_urls.json')))
-FLIP = {'egli'}  # generated facing right
+FLIP = {'hecht'}  # generated facing right
 MAX_W = 640
 
 
