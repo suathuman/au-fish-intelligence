@@ -82,6 +82,9 @@ export default function Dashboard({ goFish, onDays }: { goFish: (v?: GuideView, 
   const isToday = sel?.date === zurichDateKey(Date.now());
 
   // "Now" strip: measured wind if today, else the day's forecast summary.
+  // rain measured at the station in the last hour (10-minute sums); null when the station has no rain gauge
+  const rainObs = (app.obs.data ?? []).filter((x) => x.t > Date.now() - 3600e3 && x.precip10 != null);
+  const rain1h = isToday && rainObs.length >= 3 ? rainObs.reduce((a, x) => a + (x.precip10 ?? 0), 0) : null;
   const nowWind = isToday && o ? o.windSpeed : wx.wAvg;
   const nowDir = isToday && o ? o.windDir : wx.dir;
   const nowGust = isToday && o ? (o.windGust == null && gust1h == null ? null : Math.max(o.windGust ?? 0, gust1h ?? 0)) : wx.gMax;
@@ -228,8 +231,11 @@ export default function Dashboard({ goFish, onDays }: { goFish: (v?: GuideView, 
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.rain')}</span>
-              <span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
-              <span className="s" title={wx.maxRain >= 0.1 ? t('rng.rainMax', { max: wx.maxRain.toFixed(1) }) : t('rng.rain')}>{wx.rain.toFixed(1)} mm</span>
+              {rain1h != null
+                ? <><span className={`v t-${rateRain(rain1h).level}`}>{rain1h.toFixed(1)}<small>mm</small></span>
+                  <span className="s">{rain1h >= 0.1 ? t('d.rainNow') : t('d.dryNow')}</span></>
+                : <><span className={`v t-${rateRain(wx.maxRain).level}`}>{wx.prob != null ? wx.prob.toFixed(0) : '—'}<small>%</small></span>
+                  <span className="s" title={wx.maxRain >= 0.1 ? t('rng.rainMax', { max: wx.maxRain.toFixed(1) }) : t('rng.rain')}>{wx.rain.toFixed(1)} mm</span></>}
             </div>
             <div className="pn-stat">
               <span className="k">{t('q.water')}</span>
@@ -237,7 +243,7 @@ export default function Dashboard({ goFish, onDays }: { goFish: (v?: GuideView, 
               <span className="s" title={tgt ? t('rng.water', { lo: TEMP_PREF[tgt][0], hi: TEMP_PREF[tgt][1] }) : undefined}>{t(`moon.${moon}` as TKey)}</span>
             </div>
           </div>
-          {isToday && o && app.region?.station && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t), station: app.region.station.name, km: app.region.station.distKm.toFixed(0) })}</p>}
+          {isToday && o && app.region?.station && <p className="pn-foot">{t('d.nowMeasured', { time: fmtTime(o.t), age: age(o.t), station: app.region.station.name, km: app.region.station.distKm.toFixed(0) })}{rain1h != null && wx.rain >= 0.1 ? ` · ${t('d.rainDay', { mm: wx.rain.toFixed(1), p: wx.prob != null ? wx.prob.toFixed(0) : '—' })}` : ''}</p>}
         </section>
       )}
 

@@ -24,14 +24,26 @@ export function kindOf(code: number | null): Kind {
   }
 }
 
-/** Representative code for a block of hours — same rule as the text: wet/fog/thunder wins, otherwise mean cloud. */
+/**
+ * Representative code for a block of hours. Thunder always wins. Rain, snow or fog only when the block is really
+ * like that: at least a third of its hours carry such a code, or 0.5 mm fall in total. One drizzle hour with 0.1 mm
+ * no longer turns a whole block (or day) into a rain symbol. Otherwise the mean cloud cover decides.
+ */
 export function blockCode(hours: MergedHour[]): number | null {
   const codes = hours.map((h) => h.weatherCode).filter((c): c is number => c != null);
+  const thunder = codes.filter((c) => c >= 95);
+  if (thunder.length) return Math.max(...thunder);
   const wet = codes.filter((c) => c >= 45);
-  if (wet.length) return Math.max(...wet);
+  const mm = hours.reduce((a, h) => a + (h.precip ?? 0), 0);
+  if (wet.length && (wet.length * 3 >= hours.length || mm >= 0.5)) {
+    // the most frequent wet code; on a tie the stronger one
+    const n = new Map<number, number>(); for (const c of wet) n.set(c, (n.get(c) ?? 0) + 1);
+    return [...n].sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]![0];
+  }
   const cl = hours.map((h) => h.cloud).filter((c): c is number => c != null);
   if (cl.length) { const m = cl.reduce((a, b) => a + b, 0) / cl.length; return m < 20 ? 0 : m < 70 ? 2 : 3; }
-  return codes.length ? Math.max(...codes) : null;
+  const dry = codes.filter((c) => c < 45);
+  return dry.length ? Math.max(...dry) : codes.length ? Math.max(...codes) : null;
 }
 
 /** true when the instant is between sunset and sunrise at that place */
