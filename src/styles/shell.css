@@ -462,3 +462,5 @@
 .ta-off li img,.ta-off-ph{width:56px;height:36px;object-fit:cover;border-radius:8px;background:var(--surf2)}
 .ta-off li .chip{max-width:150px;white-space:normal;line-height:1.2;font-size:11px;text-align:center}
 .ta-off .pn-legend{margin:0 0 12px}
+/* wide screens: the top bar lines up with the 720 px content column */
+@media (min-width:760px){.top{padding-left:max(18px,calc((100vw - 720px)/2 + 16px));padding-right:max(18px,calc((100vw - 720px)/2 + 16px))}}

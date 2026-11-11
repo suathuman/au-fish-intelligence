@@ -51,6 +51,28 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
   };
   const noon = Date.parse(date + 'T11:00:00Z');
 
+  // fish that are closed, protected or without a known rule at this lake: own folded list, shown in both views
+  const state = (sp: SpeciesId) => { const c = legal(sp, noon).cls; return c === 'c-iyi' ? 'open' : c === 'c-yok' ? 'unknown' : 'closed'; };
+  const closed = present.filter((sp) => state(sp) === 'closed');
+  const unknown = present.filter((sp) => state(sp) === 'unknown');
+  const offRow = (sp: SpeciesId, txt: string, cls: string) => {
+    const src = artSrc(art, 'fish', sp);
+    return (
+      <li key={sp}>
+        {src ? <img src={src} alt="" loading="lazy" /> : <span className="ta-off-ph" />}
+        <b>{t(spKey(sp))}</b>
+        <span className={`chip ${cls}`}>{txt}</span>
+      </li>
+    );
+  };
+  const offEl = (closed.length > 0 || unknown.length > 0) ? (
+    <details className="ta-off">
+      <summary><span>🚫 {t('ta.offTitle')}</span><b>{closed.length + unknown.length}</b></summary>
+      {closed.length > 0 && (<><h3>{t('ta.offClosed')}</h3><ul>{closed.map((sp) => offRow(sp, legal(sp, noon).txt, 'c-kotu'))}</ul></>)}
+      {unknown.length > 0 && (<><h3>{t('ta.offUnknown')}</h3><ul>{unknown.map((sp) => offRow(sp, t('leg.unknownShort'), 'c-yok'))}</ul><p className="pn-legend">{t('ta.offUnknownNote')}</p></>)}
+    </details>
+  ) : null;
+
   if (!target) {
     // comparison: which species is worth targeting on this day?
     const rows = present.map((sp) => {
@@ -62,21 +84,7 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
       // his target fish first (set on first run or in Settings), each group still by score
       .sort((a, b) => Number(mine.includes(SPECIES_TR[b.sp])) - Number(mine.includes(SPECIES_TR[a.sp])));
     if (!rows.length) return null;
-    // only fish that may be taken today and whose rule we know are compared; the rest moves to its own list
-    const state = (sp: SpeciesId) => { const c = legal(sp, noon).cls; return c === 'c-iyi' ? 'open' : c === 'c-yok' ? 'unknown' : 'closed'; };
     const open = rows.filter((r) => state(r.sp) === 'open');
-    const closed = rows.filter((r) => state(r.sp) === 'closed');
-    const unknown = rows.filter((r) => state(r.sp) === 'unknown');
-    const offRow = (sp: SpeciesId, txt: string, cls: string) => {
-      const src = artSrc(art, 'fish', sp);
-      return (
-        <li key={sp}>
-          {src ? <img src={src} alt="" loading="lazy" /> : <span className="ta-off-ph" />}
-          <b>{t(spKey(sp))}</b>
-          <span className={`chip ${cls}`}>{txt}</span>
-        </li>
-      );
-    };
     return (
       <section className="pn-sec">
         <div className="pn-h"><h2>{t('ta.compare')}</h2></div>
@@ -95,13 +103,7 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
           </ul>
         ) : <p className="small muted">{t('ta.noneOpen')}</p>}
         <p className="pn-legend">{t('ta.compareNote')}</p>
-        {(closed.length > 0 || unknown.length > 0) && (
-          <details className="ta-off">
-            <summary><span>🚫 {t('ta.offTitle')}</span><b>{closed.length + unknown.length}</b></summary>
-            {closed.length > 0 && (<><h3>{t('ta.offClosed')}</h3><ul>{closed.map(({ sp }) => offRow(sp, legal(sp, noon).txt, 'c-kotu'))}</ul></>)}
-            {unknown.length > 0 && (<><h3>{t('ta.offUnknown')}</h3><ul>{unknown.map(({ sp }) => offRow(sp, t('leg.unknownShort'), 'c-yok'))}</ul><p className="pn-legend">{t('ta.offUnknownNote')}</p></>)}
-          </details>
-        )}
+        {offEl}
       </section>
     );
   }
@@ -145,6 +147,7 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
         </ul>
       )}
       <p className="pn-legend">{t('ta.note')}</p>
+      {offEl}
     </section>
   );
 }
