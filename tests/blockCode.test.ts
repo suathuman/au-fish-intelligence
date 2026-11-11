@@ -8,8 +8,9 @@ describe('weather symbol for a block of hours', () => {
   it('one drizzle hour with 0.1 mm does not make the block rainy', () => {
     expect(blockCode([h(3), h(51, 0.1), h(3), h(3), h(3), h(3)])).toBe(3);
   });
-  it('a third of the hours wet, or 0.5 mm in total, is rain', () => {
-    expect(blockCode([h(51, 0.1), h(3), h(3)])).toBe(51);
+  it('half of the hours wet, or 0.5 mm in total, is rain', () => {
+    expect(blockCode([h(51, 0.1), h(3), h(3)])).toBe(3);
+    expect(blockCode([h(51, 0.1), h(51, 0.1), h(3)])).toBe(51);
     expect(blockCode([h(3), h(61, 1.5), h(3), h(3), h(3), h(3)])).toBe(61);
   });
   it('thunder always wins', () => {

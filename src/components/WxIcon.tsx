@@ -26,7 +26,7 @@ export function kindOf(code: number | null): Kind {
 
 /**
  * Representative code for a block of hours. Thunder always wins. Rain, snow or fog only when the block is really
- * like that: at least a third of its hours carry such a code, or 0.5 mm fall in total. One drizzle hour with 0.1 mm
+ * like that: at least half of its hours carry such a code, or 0.5 mm fall in total. One drizzle hour with 0.1 mm
  * no longer turns a whole block (or day) into a rain symbol. Otherwise the mean cloud cover decides.
  */
 export function blockCode(hours: MergedHour[]): number | null {
@@ -35,7 +35,7 @@ export function blockCode(hours: MergedHour[]): number | null {
   if (thunder.length) return Math.max(...thunder);
   const wet = codes.filter((c) => c >= 45);
   const mm = hours.reduce((a, h) => a + (h.precip ?? 0), 0);
-  if (wet.length && (wet.length * 3 >= hours.length || mm >= 0.5)) {
+  if (wet.length && (wet.length * 2 >= hours.length || mm >= 0.5)) {
     // the most frequent wet code; on a tie the stronger one
     const n = new Map<number, number>(); for (const c of wet) n.set(c, (n.get(c) ?? 0) + 1);
     return [...n].sort((x, y) => y[1] - x[1] || y[0] - x[0])[0]![0];
