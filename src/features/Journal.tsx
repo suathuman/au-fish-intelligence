@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import { Card, fmt } from '../components/ui';
-import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, NO_CATCH, LURE_COLORS, type Catch } from '../services/journal';
+import { listCatches, putCatch, deleteCatch, compressPhoto, stats, fishCount, catchesCsv, NO_CATCH, LURE_COLORS, type Catch } from '../services/journal';
 import { listRods, addRod, removeRod, type Rod } from '../services/rods';
 import { SPECIES, speciesInLake } from '../fishing/species';
 import { baitOf } from '../lib/baits';
@@ -15,6 +15,7 @@ import GearArt from '../components/GearArt';
 import { dirKey } from '../lib/ratings';
 import { fmtLong, fmtDay, fmtTime, zurichDateKey } from '../lib/time';
 import { spNameKey } from '../components/day';
+import { zurichParts } from '../lib/time';
 import { FishPhoto, useFishCredits } from '../components/fishPhoto';
 import { IcCamera, IcClose, IcPlus, IcChevron, IcPin } from '../components/icons';
 
@@ -105,6 +106,13 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `bisszyt-fangbuch-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+  // the same list as a table (no photos) for Excel / Numbers, e.g. to fill in the canton's catch statistics
+  const exportCsv = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([catchesCsv(list, zurichParts, (sp) => t(spNameKey(sp)))], { type: 'text/csv;charset=utf-8' }));
+    a.download = `bisszyt-fangbuch-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   };
   const importJ = async (f?: File) => {
@@ -219,6 +227,7 @@ export default function Journal({ onShare }: { onShare?: (d: Draft) => void } = 
           <Achievements list={list} />
           {st.biggest && <Card title={t('j.biggest')}><div className="small">{t(spNameKey(st.biggest.species))} · {st.biggest.lengthCm} cm · {fmtLong(st.biggest.t)} · {st.biggest.spotName}</div></Card>}
           <button className="btn-ghost" onClick={() => void exportJ()}>{t('j.export')}</button>
+          <button className="btn-ghost" onClick={exportCsv}>{t('j.csv')}</button>
           <label className="btn-ghost">{t('j.import')}<input type="file" accept="application/json,.json" hidden onChange={(e) => { void importJ(e.target.files?.[0]); e.target.value = ''; }} /></label>
         </>
       )}

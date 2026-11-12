@@ -1680,4 +1680,5 @@ export const sh: Record<TKey, string> = {
   'na.t': "Da ti javimo veče prije dobrog dana?",
   'na.b': "Veče prije dobrog dana i kad dolazi oluja. Nekoliko poruka sedmično, bez reklama.",
   'w.resT': "{day} · {spot}",
+  'j.csv': "Spremi kao tabelu (CSV za Excel)",
 };

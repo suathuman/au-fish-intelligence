@@ -1691,6 +1691,7 @@ export const tr = {
   'na.t': "İyi bir günden önceki akşam haber verelim mi?",
   'na.b': "İyi bir günden önceki akşam ve fırtınada haber veririz. Haftada birkaç mesaj, reklam yok.",
   'w.resT': "{day} · {spot}",
+  'j.csv': "Tablo olarak kaydet (Excel için CSV)",
 } as const;
 
 export type TKey = keyof typeof tr;

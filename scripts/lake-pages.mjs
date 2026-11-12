@@ -30,6 +30,159 @@ const slug = (l) => l.id;
 const srcTitle = (s) => s.title.split(' — ')[0].split(' (')[0].trim();
 const lakeTitle = (l) => (l.part && !/^(CH|ganzer See)$/.test(l.part) && l.name === 'Bodensee' ? `${l.name} (${l.part.split(' (')[0]})` : l.name);
 
+// ---- French and Italian pages for the lakes of French- and Italian-speaking Switzerland (same data, same structure) ----
+/** lake id → second language of its public page */
+export const LANG_OF = { neuchatel: 'fr', murtensee: 'fr', gruyere: 'fr', schiffenensee: 'fr', leman: 'fr', joux: 'fr', bielersee: 'fr', lugano: 'it', maggiore: 'it', poschiavo: 'it' };
+const SEG = { fr: 'fr/lac', it: 'it/lago' };
+export const pathL = (l, lang) => `/${SEG[lang]}/${slug(l)}/`;
+const alt = (l) => (LANG_OF[l.id] ? `\n<link rel="alternate" hreflang="de-CH" href="${SITE}/see/${slug(l)}/"><link rel="alternate" hreflang="${LANG_OF[l.id]}-CH" href="${SITE}${pathL(l, LANG_OF[l.id])}">` : '');
+const X = {
+  fr: {
+    html: 'fr-CH', og: 'fr_CH', months: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+    day: (d, m, M) => `${d === 1 ? '1er' : d} ${M[m - 1]}`, endFeb: 'fin février', season: (a, b) => `du ${a} au ${b}`,
+    lake: { bielersee: 'Lac de Bienne', murtensee: 'Lac de Morat', schiffenensee: 'Lac de Schiffenen', leman: 'Léman', neuchatel: 'Lac de Neuchâtel', gruyere: 'Lac de la Gruyère', joux: 'Lac de Joux' },
+    at: (n) => (/^Lac /.test(n) ? `au ${n.replace(/^Lac /, 'lac ')}` : `au ${n}`),
+    canton: { BE: 'Berne', NE: 'Neuchâtel', VD: 'Vaud', FR: 'Fribourg', VS: 'Valais', GE: 'Genève' },
+    fish: { Forelle: 'Truite', Seesaibling: 'Omble chevalier', Felchen: 'Corégone (féra, palée)', Hecht: 'Brochet', Egli: 'Perche', Zander: 'Sandre', Wels: 'Silure', Karpfen: 'Carpe', Schleie: 'Tanche', Barbe: 'Barbeau', Laube: 'Ablette', 'Äsche': 'Ombre', Aal: 'Anguille', Regenbogenforelle: 'Truite arc-en-ciel', Bachsaibling: 'Saumon de fontaine', 'Kanadische Seeforelle': 'Cristivomer (truite de lac canadienne)', Agone: 'Agone', Pigo: 'Pigo' },
+    t: {
+      title: (n) => `Pêcher ${n} : périodes de protection, tailles minimales, permis | Bisszyt`, ogt: (n) => `Pêcher ${n} : périodes de protection et tailles minimales`,
+      desc: (n, c, st) => `Périodes de protection, tailles minimales, captures par jour et heures de pêche ${n} (${c}), tirées du texte officiel, avec la source. État : ${st}.`,
+      open: 'Ouvrir l’app', all: 'Tous les lacs', h1: (n) => `Pêcher ${n}`, lead: (c, many) => `Périodes de protection, tailles minimales et heures de pêche tirées du texte officiel. Canton${many ? 's' : ''} : ${c}.`,
+      stand: 'État du texte lu :', old: '. C’est une version plus ancienne : à vérifier auprès du canton avant de pêcher.',
+      today: (n) => `Aujourd’hui ${n}`, todayC: 'À ne pas pêcher aujourd’hui (protection ou espèce protégée) : ', todayO: 'D’après le tableau, aucune des espèces listées n’est en période de protection aujourd’hui.',
+      h2rules: 'Périodes de protection, tailles minimales et captures par jour', th: ['Poisson', 'Période de protection', 'Taille minimale', 'Captures par jour'],
+      prot: 'protégé toute l’année', none: 'aucune période dans le texte', now: 'en protection aujourd’hui', pcs: (x) => `${x} par jour`,
+      dash: '« – » signifie : le texte lu ne donne pas de chiffre. Cela ne veut pas dire qu’il n’existe aucune règle.',
+      norules: 'Pour ce lac, nous n’avons trouvé ni période de protection ni taille minimale dans le texte lu. À vérifier directement auprès du canton (sources ci-dessous).',
+      hoursH: 'Heures de pêche', hoursNone: 'Nous n’avons pas trouvé d’heures de pêche dans le texte lu (non vérifié).',
+      hAny: 'Le texte officiel ne limite pas les heures de pêche.', hWin: (a, b, c, d) => `Pendant l’heure d’été de ${a} h à ${b} h, le reste de l’année de ${c} h à ${d} h.`,
+      hSun: (a, b) => `De ${a} minutes avant le lever du soleil à ${b} minutes après le coucher du soleil.`, hBan: (x, y, a, b) => `${x} : pas de pêche entre ${a} h et ${b} h.`,
+      freeH: 'Pêcher sans permis', freeY: 'Depuis la rive, la pêche libre est autorisée avec des restrictions (canne, hameçon, appât par exemple). Les conditions figurent dans le texte officiel.', freeN: 'Pas de pêche libre dans le texte lu : il faut un permis.', freeU: 'Le texte lu ne dit pas clairement si la pêche libre existe (non vérifié).', buy: 'Acheter le permis auprès du canton',
+      appH: (n) => `Quand mordent-ils aujourd’hui ${n} ?`, appB: 'Bisszyt calcule pour ta rive les meilleures heures à partir de la météo, du vent, de la pression et de la température de l’eau, et montre le montage adapté. Essai gratuit, sans compte.', appBtn: 'Ouvrir Bisszyt',
+      faqH: 'Questions fréquentes', q1: (f, n) => `Quelle est la période de protection pour ${f} ${n} ?`, aProt: (f, n) => `${f} : protégé toute l’année ${n}.`, aSeason: (x) => `La période de protection va ${x}.`, aNoSeason: 'Le texte officiel lu ne donne pas de période de protection.', aMin: (x) => ` Taille minimale : ${x} cm.`, aLim: (x) => ` Captures par jour : ${x}.`, aStand: (st) => ` État du texte : ${st}.`,
+      q2: (n) => `Peut-on pêcher sans permis ${n} ?`, a2y: 'Oui, depuis la rive la pêche libre est autorisée avec des restrictions. Les conditions exactes figurent dans le texte officiel (sources ci-dessous).', a2n: 'Non, le texte officiel lu ne prévoit pas de pêche libre : il faut un permis.', q3: (n) => `À quelles heures peut-on pêcher ${n} ?`,
+      srcH: 'Sources', bind: 'Seul le texte officiel actuel du canton fait foi. Cette page résume ce que nous y avons lu et ne le remplace pas. Les cartes des zones de protection et d’interdiction n’y figurent pas.',
+      privacy: 'Protection des données', art: 'Images de poissons : illustrations IA (Artlist).', de: 'Deutsch', lakes: 'Lacs',
+    },
+  },
+  it: {
+    html: 'it-CH', og: 'it_CH', months: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+    day: (d, m, M) => `${d === 1 ? '1º' : d} ${M[m - 1]}`, endFeb: 'fine febbraio', season: (a, b) => `dal ${a} al ${b}`,
+    lake: { lugano: 'Lago di Lugano (Ceresio)', maggiore: 'Lago Maggiore (Verbano)', poschiavo: 'Lago di Poschiavo' },
+    at: (n) => `al ${n}`,
+    canton: { TI: 'Ticino', GR: 'Grigioni' },
+    fish: { Forelle: 'Trota', Seesaibling: 'Salmerino alpino', Felchen: 'Coregone', Hecht: 'Luccio', Egli: 'Pesce persico', Zander: 'Lucioperca', Wels: 'Siluro', Karpfen: 'Carpa', Schleie: 'Tinca', Barbe: 'Barbo', Laube: 'Alborella', 'Äsche': 'Temolo', Aal: 'Anguilla', Regenbogenforelle: 'Trota iridea', Bachsaibling: 'Salmerino di fontana', 'Kanadische Seeforelle': 'Trota di lago canadese', 'Kanadische Seeforelle (Namaycush)': 'Trota di lago canadese (Namaycush)', Agone: 'Agone', Pigo: 'Pigo' },
+    t: {
+      title: (n) => `Pescare ${n}: periodi di protezione, misure minime, patente | Bisszyt`, ogt: (n) => `Pescare ${n}: periodi di protezione e misure minime`,
+      desc: (n, c, st) => `Periodi di protezione, misure minime, catture giornaliere e orari di pesca ${n} (${c}), dal testo ufficiale, con la fonte. Stato: ${st}.`,
+      open: 'Apri l’app', all: 'Tutti i laghi', h1: (n) => `Pescare ${n}`, lead: (c, many) => `Periodi di protezione, misure minime e orari di pesca dal testo ufficiale. Canton${many ? 'i' : 'e'}: ${c}.`,
+      stand: 'Stato del testo letto:', old: '. È una versione meno recente: verifica presso il Cantone prima di pescare.',
+      today: (n) => `Oggi ${n}`, todayC: 'Oggi da non pescare (protezione o specie protetta): ', todayO: 'Secondo la tabella, oggi nessuna delle specie elencate è in periodo di protezione.',
+      h2rules: 'Periodi di protezione, misure minime e catture giornaliere', th: ['Pesce', 'Periodo di protezione', 'Misura minima', 'Catture al giorno'],
+      prot: 'protetto tutto l’anno', none: 'nessun periodo nel testo', now: 'oggi in protezione', pcs: (x) => `${x} al giorno`,
+      dash: '«–» significa: il testo letto non indica una cifra. Non vuol dire che non esista alcuna regola.',
+      norules: 'Per questo lago non abbiamo trovato periodi di protezione né misure minime nel testo letto. Verifica direttamente presso il Cantone (fonti qui sotto).',
+      hoursH: 'Orari di pesca', hoursNone: 'Nel testo letto non abbiamo trovato orari di pesca (non verificato).',
+      hAny: 'Il testo ufficiale non limita gli orari di pesca.', hWin: (a, b, c, d) => `Durante l’ora legale dalle ${a} alle ${b}, nel resto dell’anno dalle ${c} alle ${d}.`,
+      hSun: (a, b) => `Da ${a} minuti prima dell’alba a ${b} minuti dopo il tramonto.`, hBan: (x, y, a, b) => `${x}: nessuna pesca tra le ${a} e le ${b}.`,
+      freeH: 'Pescare senza patente', freeY: 'Dalla riva la pesca libera è permessa con restrizioni (per esempio canna, amo ed esca). Le condizioni sono nel testo ufficiale.', freeN: 'Nel testo letto non c’è pesca libera: serve una patente.', freeU: 'Dal testo letto non è chiaro se esista la pesca libera (non verificato).', buy: 'Acquista la patente presso il Cantone',
+      appH: (n) => `Quando abboccano oggi ${n}?`, appB: 'Bisszyt calcola per la tua riva le ore migliori da meteo, vento, pressione e temperatura dell’acqua e mostra la montatura adatta. Prova gratis, senza account.', appBtn: 'Apri Bisszyt',
+      faqH: 'Domande frequenti', q1: (f, n) => `Qual è il periodo di protezione per ${f} ${n}?`, aProt: (f, n) => `${f}: protetto tutto l’anno ${n}.`, aSeason: (x) => `Il periodo di protezione va ${x}.`, aNoSeason: 'Il testo ufficiale letto non indica un periodo di protezione.', aMin: (x) => ` Misura minima: ${x} cm.`, aLim: (x) => ` Catture al giorno: ${x}.`, aStand: (st) => ` Stato del testo: ${st}.`,
+      q2: (n) => `Si può pescare senza patente ${n}?`, a2y: 'Sì, dalla riva la pesca libera è permessa con restrizioni. Le condizioni esatte sono nel testo ufficiale (fonti qui sotto).', a2n: 'No, il testo ufficiale letto non prevede la pesca libera: serve una patente.', q3: (n) => `In quali orari si può pescare ${n}?`,
+      srcH: 'Fonti', bind: 'Fa stato solo il testo ufficiale attuale del Cantone. Questa pagina riassume ciò che vi abbiamo letto e non lo sostituisce. Le carte delle zone di protezione e di divieto non sono incluse.',
+      privacy: 'Protezione dei dati', art: 'Immagini dei pesci: illustrazioni IA (Artlist).', de: 'Deutsch', lakes: 'Laghi',
+    },
+  },
+};
+const fishL = (r, x) => x.fish[r.label] ?? (x.fish[r.species] ? (r.label !== r.species && !x.fish[r.label] ? `${x.fish[r.species]} (${r.label})` : x.fish[r.species]) : r.label);
+const dayL = (md, x) => { const [m, d] = md.split('-').map(Number); return md === '02-29' ? x.endFeb : x.day(d, m, x.months); };
+const seasonL = (c, x) => x.season(dayL(c.from, x), dayL(c.to, x));
+function hoursL(h, x) {
+  const t = x.t, p = (n) => String(n).padStart(2, '0');
+  if (!h) return null;
+  if (h.kind === 'any') return t.hAny;
+  if (h.kind === 'window') return t.hWin(p(h.summer[0]), p(h.summer[1]), p(h.winter[0]), p(h.winter[1]));
+  if (h.kind === 'sun') return t.hSun(h.before, h.after);
+  if (h.kind === 'ban') return h.periods.map((q) => t.hBan(seasonL(q, x), '', p(q.ban[0]), p(q.ban[1]))).join(' ');
+  return null;
+}
+/** The same page as lakePage(), in French or Italian. Only structured fields; the source titles stay in their original language. */
+export function lakePageL(l, lang) {
+  const x = X[lang], t = x.t, name = x.lake[l.id] ?? l.name, at = x.at(name), url = `${SITE}${pathL(l, lang)}`;
+  const cs = l.cantons.map((c) => x.canton[c] ?? CANTON[c] ?? c).join(', ');
+  const rules = l.rules.filter((r) => r.species !== 'Übrige');
+  const h = hoursL(l.hours, x), desc = t.desc(at, cs, l.stand);
+  const q = [];
+  for (const r of rules.filter((r) => ['Forelle', 'Hecht', 'Egli', 'Felchen', 'Zander'].includes(r.species)).slice(0, 4)) {
+    const f = fishL(r, x);
+    q.push([t.q1(f, at), (r.protectedAllYear ? t.aProt(f, at) : `${r.closed ? t.aSeason(seasonL(r.closed, x)) : t.aNoSeason}${r.minSizeCm != null ? t.aMin(r.minSizeCm) : ''}${r.dailyLimit != null ? t.aLim(r.dailyLimit) : ''}`) + t.aStand(l.stand)]);
+  }
+  if (l.free.allowed != null) q.push([t.q2(at), l.free.allowed ? t.a2y : t.a2n]);
+  if (h) q.push([t.q3(at), h]);
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.lakes, item: `${SITE}/see/` }, { '@type': 'ListItem', position: 2, name, item: url }] },
+    ...(q.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: q.map(([a, b]) => ({ '@type': 'Question', name: a, acceptedAnswer: { '@type': 'Answer', text: b } })) }] : []),
+  ];
+  const trs = rules.map((r) => {
+    const art = FISH_ART[r.species] && existsSync(join(ROOT, 'public/art/fish', FISH_ART[r.species] + '.webp')) ? `<img src="/art/fish/${FISH_ART[r.species]}.webp" alt="" width="64" height="34" loading="lazy">` : '<i class="ph"></i>';
+    const season = r.protectedAllYear ? `<b class="warn">${t.prot}</b>` : r.closed ? esc(seasonL(r.closed, x)) : t.none;
+    return `<tr data-from="${r.closed?.from ?? ''}" data-to="${r.closed?.to ?? ''}" data-prot="${r.protectedAllYear ? 1 : 0}"><th scope="row">${art}<span>${esc(fishL(r, x))}</span></th><td data-l="${t.th[1]}">${season}<em class="now" hidden>${t.now}</em></td><td data-l="${t.th[2]}">${r.minSizeCm != null ? `${r.minSizeCm} cm` : '–'}</td><td data-l="${t.th[3]}">${r.dailyLimit != null && !r.protectedAllYear ? esc(t.pcs(r.dailyLimit)) : '–'}</td></tr>`;
+  }).join('\n');
+  return `<!doctype html>
+<html lang="${x.html}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(t.title(at))}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">${alt(l)}
+<meta property="og:type" content="article"><meta property="og:title" content="${esc(t.ogt(at))}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/icons/icon-512.png"><meta property="og:locale" content="${x.og}">
+<meta name="theme-color" content="#04101c">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/see/see.css">
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="/icons/icon.svg" alt="" width="28" height="28">Bisszyt</a><a class="cta-s" href="/">${t.open}</a></header>
+<main>
+<nav class="crumb"><a href="/see/">${t.all}</a> › ${esc(name)} · <a href="/see/${slug(l)}/" hreflang="de">${t.de}</a></nav>
+<h1>${esc(t.h1(at))}</h1>
+<p class="lead">${esc(t.lead(cs, l.cantons.length > 1))}</p>
+<p class="stand${l.oldText ? ' old' : ''}"><b>${t.stand}</b> ${esc(l.stand)}${l.oldText ? t.old : ''}</p>
+
+<section class="today" id="heute" data-c="${esc(t.todayC)}" data-o="${esc(t.todayO)}" hidden><h2>${esc(t.today(at))}</h2><p id="heute-txt"></p></section>
+
+<section>
+<h2>${t.h2rules}</h2>
+${rules.length ? `<div class="tbl"><table>
+<thead><tr>${t.th.map((c) => `<th>${c}</th>`).join('')}</tr></thead>
+<tbody>
+${trs}
+</tbody></table></div>
+<p class="note">${t.dash}</p>` : `<p class="note">${t.norules}</p>`}
+</section>
+
+<section class="grid">
+<div class="card"><h2>${t.hoursH}</h2><p>${h ? esc(h) : t.hoursNone}</p></div>
+<div class="card"><h2>${t.freeH}</h2><p>${l.free.allowed === true ? t.freeY : l.free.allowed === false ? t.freeN : t.freeU}</p>${l.buyUrl ? `<a class="ext" href="${esc(l.buyUrl)}" rel="noopener">${t.buy}</a>` : ''}</div>
+</section>
+
+<section class="app">
+<img src="/art/rig/koederfisch.webp" alt="" width="640" height="357" loading="lazy">
+<div><h2>${esc(t.appH(at))}</h2><p>${t.appB}</p><a class="cta" href="/">${t.appBtn}</a></div>
+</section>
+
+${q.length ? `<section><h2>${t.faqH}</h2>${q.map(([a, b]) => `<details><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join('')}</section>` : ''}
+
+<section><h2>${t.srcH}</h2><ul class="src">${l.sources.map((s) => (s.url ? `<li><a class="ext" href="${esc(s.url)}" rel="noopener">${esc(srcTitle(s))}</a></li>` : `<li>${esc(srcTitle(s))}</li>`)).join('')}</ul>
+<p class="note">${t.bind}</p></section>
+</main>
+<footer><a href="/see/">${t.all}</a> · <a href="/">Bisszyt App</a> · <a href="/privacy.html">${t.privacy}</a><br>${t.art}</footer>
+<script src="/see/see.js" defer></script>
+</body>
+</html>`;
+}
+
 function rows(l) {
   return l.rules.filter((r) => r.species !== 'Übrige').map((r) => {
     const art = FISH_ART[r.species] && existsSync(join(ROOT, 'public/art/fish', FISH_ART[r.species] + '.webp')) ? `<img src="/art/fish/${FISH_ART[r.species]}.webp" alt="" width="64" height="34" loading="lazy">` : '<i class="ph"></i>';
@@ -65,7 +218,7 @@ export function lakePage(l, presence) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fischen am ${esc(n)}: Schonzeiten, Mindestmasse, Patent | Bisszyt</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${alt(l)}
 <meta property="og:type" content="article"><meta property="og:title" content="Fischen am ${esc(n)}: Schonzeiten und Mindestmasse"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}/icons/icon-512.png"><meta property="og:locale" content="de_CH">
 <meta name="theme-color" content="#04101c">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
@@ -75,7 +228,7 @@ export function lakePage(l, presence) {
 <body>
 <header class="top"><a class="brand" href="/"><img src="/icons/icon.svg" alt="" width="28" height="28">Bisszyt</a><a class="cta-s" href="/">App öffnen</a></header>
 <main>
-<nav class="crumb"><a href="/see/">Alle Seen</a> › ${esc(n)}</nav>
+<nav class="crumb"><a href="/see/">Alle Seen</a> › ${esc(n)}${LANG_OF[l.id] ? ` · <a href="${pathL(l, LANG_OF[l.id])}" hreflang="${LANG_OF[l.id]}">${LANG_OF[l.id] === 'fr' ? 'Français' : 'Italiano'}</a>` : ''}</nav>
 <h1>Fischen am ${esc(n)}</h1>
 <p class="lead">Schonzeiten, Mindestmasse und Angelzeiten aus dem amtlichen Text. Kanton${l.cantons.length > 1 ? 'e' : ''}: ${esc(cantons(l))}.</p>
 <p class="stand${l.oldText ? ' old' : ''}"><b>Stand des gelesenen Textes:</b> ${esc(l.stand)}${l.oldText ? '. Das ist eine ältere Fassung: bitte vor dem Fischen beim Kanton prüfen.' : ''}</p>
@@ -189,7 +342,7 @@ export const JS = `(function(){var d=new Intl.DateTimeFormat('en-CA',{timeZone:'
 var c=[],o=0;document.querySelectorAll('tbody tr').forEach(function(r){var f=r.dataset.from,t=r.dataset.to,p=r.dataset.prot==='1';
 var cl=p||(f&&t&&(f<=t?(d>=f&&d<=t):(d>=f||d<=t)));if(cl){r.classList.add('closed');if(!p){var n=r.querySelector('.now');if(n)n.hidden=false}c.push(r.querySelector('th span').textContent)}else o++});
 var s=document.getElementById('heute'),x=document.getElementById('heute-txt');if(!s||!x||!(c.length+o))return;
-x.textContent=c.length?('Heute nicht befischen (Schonzeit oder geschützt): '+c.join(', ')+'.'):'Heute ist laut Tabelle keine der aufgeführten Arten in der Schonzeit.';s.hidden=false})();`;
+x.textContent=c.length?((s.dataset.c||'Heute nicht befischen (Schonzeit oder geschützt): ')+c.join(', ')+'.'):(s.dataset.o||'Heute ist laut Tabelle keine der aufgeführten Arten in der Schonzeit.');s.hidden=false})();`;
 
 export function build(out = join(ROOT, 'dist')) {
   const db = JSON.parse(readFileSync(join(ROOT, 'src/data/rulesCH.json'), 'utf8'));
@@ -200,7 +353,11 @@ export function build(out = join(ROOT, 'dist')) {
   writeFileSync(join(dir, 'index.html'), indexPage(db.lakes));
   for (const l of db.lakes) { mkdirSync(join(dir, slug(l)), { recursive: true }); writeFileSync(join(dir, slug(l), 'index.html'), lakePage(l, db.presence[l.id])); }
   const today = new Date().toISOString().slice(0, 10);
-  const urls = [`${SITE}/`, `${SITE}/see/`, ...db.lakes.map((l) => `${SITE}/see/${slug(l)}/`)];
+  const loc = db.lakes.filter((l) => LANG_OF[l.id]);
+  for (const l of loc) { const d = join(out, pathL(l, LANG_OF[l.id])); mkdirSync(d, { recursive: true }); writeFileSync(join(d, 'index.html'), lakePageL(l, LANG_OF[l.id])); }
+  const urls = [`${SITE}/`, `${SITE}/see/`, ...db.lakes.map((l) => `${SITE}/see/${slug(l)}/`), ...loc.map((l) => `${SITE}${pathL(l, LANG_OF[l.id])}`)];
+  // llms.txt: a plain map of the site for AI assistants (what Bisszyt is, where the official rules per lake are)
+  writeFileSync(join(out, 'llms.txt'), `# Bisszyt\n\n> Bisszyt ist eine Web-App für das Uferfischen an Schweizer Seen: beste Stunden (Beissindex 0–10 aus Wetter, Wind, Luftdruck, Wassertemperatur), passende Montage und Köder, Fangbuch, Community. Gratis ausprobieren ohne Konto: ${SITE}/\n\nDie Seiten unten fassen die amtlichen Fischereivorschriften pro See zusammen (Schonzeiten, Mindestmasse, Tagesfang, Angelzeiten, Freiangelrecht), jeweils mit Quelle und Stand des gelesenen Textes. Verbindlich ist immer der aktuelle amtliche Text des Kantons.\n\n## Seen (Deutsch)\n${db.lakes.map((l) => `- [${lakeTitle(l)}](${SITE}/see/${slug(l)}/): Schonzeiten und Mindestmasse, Kanton ${cantons(l)}, Stand ${l.stand}`).join('\n')}\n\n## Lacs (français)\n${loc.filter((l) => LANG_OF[l.id] === 'fr').map((l) => `- [${X.fr.lake[l.id] ?? l.name}](${SITE}${pathL(l, 'fr')})`).join('\n')}\n\n## Laghi (italiano)\n${loc.filter((l) => LANG_OF[l.id] === 'it').map((l) => `- [${X.it.lake[l.id] ?? l.name}](${SITE}${pathL(l, 'it')})`).join('\n')}\n`);
   writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
   return db.lakes.length;

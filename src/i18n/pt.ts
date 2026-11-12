@@ -1679,4 +1679,5 @@ export const pt: Record<TKey, string> = {
   'na.t': "Avisamos-te na véspera de um bom dia?",
   'na.b': "Na véspera de um bom dia e quando vem tempestade. Poucas mensagens por semana, sem publicidade.",
   'w.resT': "{day} · {spot}",
+  'j.csv': "Guardar como tabela (CSV para Excel)",
 };

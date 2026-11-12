@@ -1678,4 +1678,5 @@ export const en: Record<TKey, string> = {
   'na.t': "Shall we tell you the evening before a good day?",
   'na.b': "The evening before a good day, and when a storm is coming. A few messages a week, no ads.",
   'w.resT': "{day} · {spot}",
+  'j.csv': "Save as table (CSV for Excel)",
 };

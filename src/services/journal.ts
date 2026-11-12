@@ -126,3 +126,20 @@ export function stats(list: Catch[], dateKey: (t: number) => string): Stats {
     biggest,
   };
 }
+
+/**
+ * The Fangbuch as a table for Excel / Numbers / Google Sheets (semicolon-separated, UTF-8 with BOM so umlauts open correctly).
+ * One row per entry, blank days included. Dates and times in Swiss time. Useful for filling in the canton's own catch statistics by hand.
+ */
+export function catchesCsv(list: Catch[], parts: (ms: number) => { date: string; hour: number; minute?: number }, speciesName: (s: string) => string = (s) => s): string {
+  const head = ['Datum', 'Zeit', 'Ort', 'Fisch', 'Anzahl', 'Laenge_cm', 'Gewicht_g', 'Methode', 'Koeder', 'Farbe', 'Tiefe_m', 'Rute', 'Stunden_gefischt', 'Wind_kmh', 'Windrichtung_Grad', 'Luft_C', 'Wasser_C', 'Luftdruck_hPa', 'Notiz'];
+  // a cell that starts with = + - @ would be run as a formula by spreadsheet programs: neutralised with a leading apostrophe
+  const cell = (v: unknown) => { if (v == null || v === '') return ''; let x = String(v).replace(/\r?\n/g, ' '); if (/^[=+\-@]/.test(x) && typeof v !== 'number') x = "'" + x; return /[";]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x; };
+  const num = (v: number | null | undefined, d = 1) => (v == null || !isFinite(v) ? '' : String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ','));
+  const rows = [...list].sort((a, b) => a.t - b.t).map((c) => {
+    const p = parts(c.t), d = new Date(c.t), none = c.species === NO_CATCH;
+    const mm = p.minute ?? d.getUTCMinutes();
+    return [p.date, `${String(p.hour).padStart(2, '0')}:${String(mm).padStart(2, '0')}`, c.spotName, none ? '' : speciesName(c.species), fishCount(c), c.lengthCm ?? '', c.weightG ?? '', c.technique, c.bait, c.color ?? '', num(c.depthM), c.rod ?? '', num(c.hours), num(c.wind, 0), num(c.windDir, 0), num(c.airTemp), num(c.waterTemp), num(c.pressure, 0), c.note].map((v) => (typeof v === 'string' && /^-?\d+(,\d+)?$/.test(v) ? v : cell(v))).join(';');
+  });
+  return '\ufeff' + [head.join(';'), ...rows].join('\r\n') + '\r\n';
+}

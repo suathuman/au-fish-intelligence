@@ -55,3 +55,8 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 ## Done 12.11.2026 (growth without ads, step 1)
 - Public lake pages `/see/` and `/see/<lake>/` (36 lakes): closed seasons, minimum sizes, daily limits, hours, free angling, fish present, sources and the date of the text; "today" line; FAQ + structured data; sitemap.xml and robots.txt. Built by `scripts/lake-pages.mjs` after `vite build`. German only for now. Only structured fields are printed (research notes are partly English).
 - `ruleOf()`: where a lake has several rules under one fish name (Walensee, Vierwaldstättersee: Felchen), the app now uses the strict side instead of the first row.
+
+## Done 12.11.2026 (free traffic, no ads)
+- Lake pages also in French (7 lakes of western Switzerland) and Italian (Lugano, Maggiore, Poschiavo) at /fr/lac/<id>/ and /it/lago/<id>/, linked both ways (hreflang), in the sitemap. `llms.txt` lists every lake page for AI assistants. Share tags (Open Graph) on the app page.
+- Fangbuch: export as a table (CSV for Excel, Swiss time, blank days included) next to the backup with photos.
+- Open (Suat): own domain (pages.dev subdomain carries a name unrelated to the brand), Google Search Console + Bing Webmaster sign-up and sitemap submission.

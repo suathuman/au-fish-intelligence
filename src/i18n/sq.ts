@@ -1679,4 +1679,5 @@ export const sq: Record<TKey, string> = {
   'na.t': "Të të njoftojmë mbrëmjen para një dite të mirë?",
   'na.b': "Mbrëmjen para një dite të mirë dhe kur vjen stuhi. Pak mesazhe në javë, pa reklama.",
   'w.resT': "{day} · {spot}",
+  'j.csv': "Ruaj si tabelë (CSV për Excel)",
 };
