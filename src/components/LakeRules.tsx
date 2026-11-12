@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useI18n, DICTS } from '../i18n';
+import { useI18n, hasKey } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { inClosedSeason, type LegalRule } from '../fishing/rules';
 import type { Lake } from '../fishing/lakes';
@@ -23,7 +23,7 @@ export function LakeRules({ lake }: { lake: Lake }) {
   const { t } = useI18n();
   const [open, setOpen] = useState<number | null>(null);
   const now = Date.now();
-  const spName = (r: LegalRule) => (`sp.${r.species}` in DICTS.tr ? `${t(`sp.${r.species}` as TKey)}` : r.label ?? r.species);
+  const spName = (r: LegalRule) => (hasKey(`sp.${r.species}`) ? `${t(`sp.${r.species}` as TKey)}` : r.label ?? r.species);
   const status = (r: LegalRule) => (r.conflict ? { c: 'c-dikkat', x: t('lr.conflict') } : r.protectedAllYear ? { c: 'c-kotu', x: t('leg.protected') } : r.closed && inClosedSeason(r, now) ? { c: 'c-kotu', x: t('lr.closedNow') } : { c: 'c-iyi', x: t('leg.open') });
   return (
     <div className="lr">

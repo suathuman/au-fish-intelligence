@@ -464,3 +464,54 @@
 .ta-off .pn-legend{margin:0 0 12px}
 /* wide screens: the top bar lines up with the 720 px content column */
 @media (min-width:760px){.top{padding-left:max(18px,calc((100vw - 720px)/2 + 16px));padding-right:max(18px,calc((100vw - 720px)/2 + 16px))}}
+/* ---- first run: one picture, one title, one tap per screen (onboarding plan 11.11.2026) ---- */
+.w-top{flex-wrap:nowrap;gap:8px}.w-top .lp{margin-left:auto;min-width:0}.w-top .w-brand{flex:none}
+/* brand, language and skip share one row: the language shows its flag only (its name is in the list) */
+.w-top .lp-c .lp-btn .lp-name{display:none}
+.w-skipall{flex:none;font-size:14px;color:var(--mut);padding:8px 2px 8px 8px}
+.w-brand{font-size:19px;min-width:0}
+.w-hero{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:var(--surf)}
+.w-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.w-hero .ch-badge{position:absolute;left:10px;bottom:10px;background:rgba(4,16,28,.72);color:#fff;border-radius:99px;padding:5px 10px;font-size:12.5px;backdrop-filter:blur(6px)}
+.w-icons{list-style:none;margin:4px 0 6px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.w-icons li{display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;font-weight:600;color:var(--fg2);background:var(--surf);border-radius:14px;padding:12px 6px;overflow-wrap:anywhere}
+.w-icons svg{color:var(--acc)}
+.w-lake{width:100%;height:auto;display:block}
+.w-alt{align-self:center;font-size:14.5px;color:var(--fg2);padding:8px}
+.w-closed{font-size:10.5px;font-weight:700;color:var(--warn,#e9a23b);line-height:1.1}
+.w-fishpics button,.w-methods button{min-width:0;overflow-wrap:anywhere}
+.w-permit2{display:grid;gap:10px}.w-permit2 .btn-ghost{padding:18px 14px;font-size:16px;font-weight:700}
+.w-src{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.w-src li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);transition:color .2s}
+.w-src li i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;flex:none}
+.w-src li.ok{color:var(--fg2)}.w-src li.ok i{background:var(--good);border-color:var(--good);color:#04101c}
+.w-res{background:var(--surf);border-radius:20px;padding:14px;display:grid;gap:12px}
+.w-res-top{display:flex;align-items:center;gap:14px;min-width:0}
+.w-res-sc{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1;flex:none}.w-res-sc small{font-size:15px;font-weight:700;opacity:.7}
+.w-res-txt{display:grid;gap:2px;min-width:0}.w-res-txt b{font-size:18px;letter-spacing:-.01em}.w-res-txt span{color:var(--fg2);font-size:14.5px;overflow-wrap:anywhere}
+.w-res-baits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.w-res-baits .bb-tile{min-width:0}
+/* after the tour: the + asks once for the first catch */
+.tab-slot{position:relative}
+.plus-hint{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(-50%);width:max-content;max-width:min(240px,70vw);background:#fff;color:#071020;font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:14px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:5;pointer-events:none}
+.plus-hint::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}
+.tabs .tab-plus.pulse{animation:plus-pulse 1.4s ease-in-out 3}
+@keyframes plus-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}50%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:reduce){.tabs .tab-plus.pulse{animation:none}}
+.qc-name{display:flex;gap:6px;width:100%}.qc-name input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:1px solid rgba(201,255,228,.4);background:rgba(255,255,255,.08);color:inherit}
+.qc-name input::placeholder{color:inherit;opacity:.7}
+/* the spot pill cuts long names with an ellipsis, not mid-letter */
+.spotbar .spotsel select{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.boot-fail{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;font-weight:800;font-size:22px}.pad{padding:24px 16px}
+.w-hero{flex:none;max-height:30vh;width:100%}
+.w-top .w-skipall,.w-top .lp{flex:none}
+.w-methods button,.w-fishpics button{overflow-wrap:break-word;hyphens:auto}
+.qc-toast{grid-template-columns:minmax(0,1fr)}.qc-name{min-width:0}
+@media (max-width:360px){
+  .w-top .w-brand{font-size:0;gap:0}
+  .w-methods{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .w-methods button,.w-fishpics button{font-size:13px}
+  .w-icons li{font-size:12px;padding:10px 4px}
+  .welcome h2{font-size:25px}
+}
+@media (max-width:360px){.w-res-txt b{font-size:16px}.w-res-sc{font-size:38px}}

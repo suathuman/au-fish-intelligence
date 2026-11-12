@@ -28,6 +28,7 @@ import { RegionFacts } from '../components/RegionCard';
 import { usePresenceVerified } from '../components/day';
 import PotentialSpots from '../components/PotentialSpots';
 import TrialInvite from '../components/TrialInvite';
+import NotifAsk from '../components/NotifAsk';
 import { GiftClaim } from '../components/Codes';
 import { TargetRules } from '../components/Angler';
 import { TEMP_PREF } from '../fishing/engine';
@@ -146,6 +147,7 @@ export default function Dashboard({ goFish, onDays }: { goFish: (v?: GuideView, 
       {!custom.hidden.includes('today') && <TodayForYou />}
       <GiftClaim />
       <TrialInvite />
+      <NotifAsk />
       {danger && (
         <div className="pn-alert">
           <IcAlert size={18} />

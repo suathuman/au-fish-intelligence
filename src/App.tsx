@@ -1,5 +1,5 @@
 import { getCustom } from './lib/custom';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { DataCtx, useAppDataProvider } from './hooks/useData';
 import { I18nProvider, useI18n } from './i18n';
@@ -16,7 +16,6 @@ import Forecast from './features/Forecast';
 import Fishing, { setGuideStart } from './features/Fishing';
 import BestBaits from './components/BestBaits';
 import { onOpenSettings } from './lib/ui';
-import MapView from './features/MapView';
 import More from './features/More';
 import Welcome, { welcomed } from './components/Welcome';
 import { markActiveDay } from './lib/profile';
@@ -29,6 +28,8 @@ import Tour from './components/Tour';
 import { tourDone } from './lib/journey';
 import { startAccountSync } from './lib/accountSync';
 
+// the map (Leaflet) is fetched when the map tab is first opened
+const MapView = lazy(() => import('./features/MapView'));
 captureRef();
 /**
  * New versions install by themselves (the service worker takes over at once). The page switches to it without a button:
@@ -93,6 +94,15 @@ function Shell() {
     const stop = setTimeout(() => clearInterval(id), 20000);
     return () => { clearInterval(id); clearTimeout(stop); };
   }, [welcome, tab]);
+  // after the tour one single call to action: the + pulses once ("log your first catch in two taps") until anything is touched
+  const [plusHint, setPlusHint] = useState(false);
+  useEffect(() => {
+    if (!plusHint) return;
+    const off = () => setPlusHint(false);
+    const id = setTimeout(() => window.addEventListener('pointerdown', off, { once: true }), 300);
+    const end = setTimeout(off, 12000);
+    return () => { clearTimeout(id); clearTimeout(end); window.removeEventListener('pointerdown', off); };
+  }, [plusHint]);
   const [settings, setSettings] = useState(false);
   useEffect(() => onOpenSettings(() => setSettings(true)), []);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
@@ -134,7 +144,7 @@ function Shell() {
               <div className="stack">
                 <div className="utabs" role="tablist">
                   {/* forecast (day chips choose the day) · baits (the favourite part, one tap away) · guide */}
-                  {(['heute', 'koeder', 'guide'] as const).map((x) => <button key={x} role="tab" aria-selected={pv === x || (x === 'heute' && pv === 'tage')} className={pv === x || (x === 'heute' && pv === 'tage') ? 'on' : ''} onClick={() => { setPv(x); window.scrollTo({ top: 0 }); }}>{t(`pv.${x}`)}</button>)}
+                  {(['heute', 'koeder', 'guide'] as const).map((x) => <button key={x} data-tour={`pv-${x}`} role="tab" aria-selected={pv === x || (x === 'heute' && pv === 'tage')} className={pv === x || (x === 'heute' && pv === 'tage') ? 'on' : ''} onClick={() => { setPv(x); window.scrollTo({ top: 0 }); }}>{t(`pv.${x}`)}</button>)}
                 </div>
                 {pv === 'heute' && <Dashboard onDays={() => { setPv('tage'); window.scrollTo({ top: 0 }); }} goFish={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); window.scrollTo({ top: 0 }); }} />}
                 {pv === 'tage' && <><button className="pn-link pv-back" onClick={() => setPv('heute')}>‹ {t('pv.heute')}</button><Forecast /></>}
@@ -142,7 +152,7 @@ function Shell() {
                 {pv === 'guide' && <Fishing />}
               </div>
             )}
-            {tab === 'harita' && <MapView guide={wPick} onOpenPost={(id) => { queuePost(id); setTab('diger'); }} onGuide={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); setTab('panel'); window.scrollTo({ top: 0 }); }} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} />}
+            {tab === 'harita' && <Suspense fallback={<p className="muted small pad">{t('app.loading')}</p>}><MapView guide={wPick} onOpenPost={(id) => { queuePost(id); setTab('diger'); }} onGuide={(v, rig) => { setGuideStart(v ?? 'rigs', rig); setPv('guide'); setTab('panel'); window.scrollTo({ top: 0 }); }} onChosen={() => { if (wPick) { setWPick(false); setWStep(2); setWelcome(true); setTab('panel'); } }} /></Suspense>}
             {tab === 'diger' && <More onLog={() => setTab('du')} draft={draft} onDraftUsed={() => setDraft(null)} />}
             {tab === 'du' && <Me onSettings={() => setSettings(true)} onShare={(d) => { setDraft(d); setTab('diger'); }} />}
           </ErrorBoundary>
@@ -150,13 +160,14 @@ function Shell() {
         <HourSheet />
         {settings && <Settings onClose={() => setSettings(false)} />}
         {!welcome && <Gate />}
-        {tour && !welcome && <Tour onDone={() => setTour(false)} />}
+        {tour && !welcome && <Tour onDone={() => { setTour(false); setPlusHint(true); }} />}
         {welcome && <Welcome start={wStep} onMap={() => { setWelcome(false); setWPick(true); setTab('harita'); }} onClose={() => setWelcome(false)} />}
         <QuickCatch fab={false} />
         <nav className="tabs">
           {TABS.map(({ id, key, Icon }, i) => (
             <span key={id} className="tab-slot">
-              {i === 2 && <button className="tab-plus" data-tour="tab-plus" onClick={openQuickCatch} aria-label={t('qc.button')}><IcPlus size={26} /></button>}
+              {i === 2 && plusHint && <span className="plus-hint" role="status">{t('tour.plus')}</span>}
+              {i === 2 && <button className={`tab-plus ${plusHint ? 'pulse' : ''}`} data-tour="tab-plus" onClick={openQuickCatch} aria-label={t('qc.button')}><IcPlus size={26} /></button>}
               <button data-tour={`tab-${id}`} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
                 <Icon size={22} />
                 {id === 'diger' && unseen > 0 && tab !== 'diger' && <i className="tab-dot" aria-label={String(unseen)} />}

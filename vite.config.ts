@@ -17,8 +17,8 @@ export default defineConfig({
       manifest: {
         name: 'Bisszyt',
         short_name: 'Bisszyt',
-        description: 'Au Limanı (Zürichsee) için hava, rüzgar ve balıkçılık karar platformu',
-        lang: 'tr',
+        description: 'Die besten Stunden zum Fischen an Schweizer Seen: Wetter, Wasser, Montage und amtliche Regeln für dein Ufer.',
+        lang: 'de-CH',
         start_url: '/',
         scope: '/',
         display: 'standalone',

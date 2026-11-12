@@ -44,3 +44,10 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 - Weight (kg) on posts; PB badge live.
 - Paywall: no struck-through totals and no "Spare x %" (PBV Art. 16/17 read; safe side). Badge "Tiefster Monatspreis".
 - Small phones (320 px) checked in 9 languages and 5 themes.
+
+## Done 12.11.2026 (onboarding plan, package 1)
+- First run = 6 short screens (promise with picture · place · fish · methods · patent only where free angling exists · result from live data with 3 bait tiles). "Skip" on every screen; no name, no price, no notification question. Location refused → straight to the map. No data → says so, retry.
+- Tour = 5 one-sentence steps (score, hours, rig, Köder tab, Community tab). Afterwards the + pulses once: "log your first catch in two taps".
+- Name is asked after the first saved catch (in the saved toast). Notifications are offered from the 2nd usage day (`NotifAsk`, own sentence first; again after 14 days, then only in settings).
+- Open (Suat decides): anonymous counters (package 3); one-time hints per screen and the "first steps" list (package 2).
+- Speed: one language per download instead of nine, map code loaded with the map tab (first load ≈ 250 kB gzip instead of ≈ 560 kB). Page language/manifest German by default.

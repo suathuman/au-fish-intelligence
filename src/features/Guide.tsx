@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useI18n, DICTS } from '../i18n';
+import { useI18n, hasKey } from '../i18n';
 import type { TKey } from '../i18n/tr';
 import { inClosedSeason, type LegalRule } from '../fishing/rules';
 import { LAKES, lakeById, type LakeId } from '../fishing/lakes';
@@ -33,7 +33,7 @@ export default function Guide({ only, startRig }: { only?: 'fish' | 'rigs' | 'kn
   const pr = PRESENCE[lakeId];
   const sorted = [...LAKES].sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const now = Date.now();
-  const has = (k: string) => k in DICTS.tr;
+  const has = (k: string) => hasKey(k);
 
   const ruleText = (r: LegalRule | undefined) => {
     if (!r) return t('sg.noRule');

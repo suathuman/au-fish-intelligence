@@ -1,5 +1,5 @@
 import ShareApp from './ShareApp';
-import { firstName, useProfile } from '../lib/profile';
+import { firstName, saveProfile, useProfile } from '../lib/profile';
 import { speciesInLake } from '../fishing/species';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../hooks/useData';
@@ -43,6 +43,9 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
   const later = (ms: number) => { if (hideT.current) clearTimeout(hideT.current); hideT.current = setTimeout(() => setToast(''), ms); };
   const [ok, setOk] = useState(false);
   const prof = useProfile();
+  // the name is asked here, after a catch is saved (it now has a reason: the catch log and the greeting), never at first start
+  const [nm, setNm] = useState('');
+  const saveName = () => { const n = nm.trim(); if (!n) return; saveProfile({ name: n, email: '', phone: '', showPhone: false, spot: '', photo: null }); setNm(''); later(5000); };
   const last = (() => { try { return localStorage.getItem(LAST) ?? 'Egli'; } catch { return 'Egli'; } })();
 
   const save = async (species: string) => {
@@ -108,7 +111,7 @@ export default function QuickCatch({ fab = true }: { fab?: boolean } = {}) {
       {fab && <button className={`qc-fab ${hide && !open ? 'qc-hide' : ''}`} onClick={() => setOpen(!open)} aria-label={t('qc.button')}>
         {open ? <IcClose size={20} /> : <IcFish size={20} />}<span>{t('qc.button')}</span>
       </button>}
-      {toast && <div className="toast qc-toast" role="status"><button className="qc-x" onClick={() => setToast('')} aria-label={t('h.close')}><IcClose size={14} /></button><span>{toast}</span>{ok && lastCatch.current && <label className="qc-photo"><input type="file" accept="image/*" capture="environment" onChange={(e) => void addPhoto(e.target.files?.[0])} hidden />📷 {t('qc.photo', { n: PHOTO_PTS })}</label>}{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
+      {toast && <div className="toast qc-toast" role="status"><button className="qc-x" onClick={() => setToast('')} aria-label={t('h.close')}><IcClose size={14} /></button><span>{toast}</span>{ok && lastCatch.current && <label className="qc-photo"><input type="file" accept="image/*" capture="environment" onChange={(e) => void addPhoto(e.target.files?.[0])} hidden />📷 {t('qc.photo', { n: PHOTO_PTS })}</label>}{ok && !firstName(prof) && <form className="qc-name" onSubmit={(e) => { e.preventDefault(); saveName(); }}><input value={nm} onChange={(e) => setNm(e.target.value)} onFocus={() => { if (hideT.current) clearTimeout(hideT.current); }} placeholder={t('w.nameL')} aria-label={t('w.nameL')} autoComplete="given-name" maxLength={40} enterKeyHint="done" /><button className="btn-ghost" type="submit" disabled={!nm.trim()}>OK</button></form>}{ok && <><span className="qc-petri">{firstName(prof) ? t('qc.petri', { name: firstName(prof) }) : t('qc.petri0')}</span><ShareApp compact /></>}</div>}
     </>
   );
 }
