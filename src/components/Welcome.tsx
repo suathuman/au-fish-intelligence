@@ -19,7 +19,7 @@ import { useLakeSpecies, useBestByHour, groupDays, ranges, rangeTxt, spKey, useD
 import { useRigNow } from './RigGuide';
 import { picksFor } from '../lib/baits';
 import { dayScore } from '../fishing/engine';
-import { inClosedSeason } from '../fishing/rules';
+import { inClosedSeason, ruleOf } from '../fishing/rules';
 import { scoreLevel, ten } from '../lib/ratings';
 import { zurichParts } from '../lib/time';
 
@@ -73,7 +73,7 @@ export default function Welcome({ onMap, onClose, start = 0 }: { onMap: () => vo
   // several fish and methods can be chosen (most anglers fish for more than one)
   const [fishes, setFishes] = useState<SpeciesId[]>(app.target && app.target !== 'all' ? [app.target] : []);
   const [methods, setM] = useState<Method[]>(getAngler().methods.length < METHODS.length ? getAngler().methods : []);
-  const closedNow = (f: SpeciesId) => { const r = lake?.rules.find((x) => x.species === SPECIES_TR[f]); return !!r && (r.protectedAllYear || inClosedSeason(r, Date.now())); };
+  const closedNow = (f: SpeciesId) => { const r = ruleOf(lake?.rules, SPECIES_TR[f]); return !!r && (r.protectedAllYear || inClosedSeason(r, Date.now())); };
 
   const useGps = () => {
     if (!navigator.geolocation) { onMap(); return; }

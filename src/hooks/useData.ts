@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { loadSource, readCache, type Loaded } from '../services/fetcher';
 import { buildForecastUrl, parseForecast, type ParsedForecast } from '../services/openmeteo';
@@ -242,7 +243,7 @@ export function useAppDataProvider(): AppData {
     } : undefined;
     // the lake's own closed season / full protection for the species (from the sourced rules)
     const closedFor = (sp: SpeciesId) => {
-      const r = lakeInfo?.rules.find((x) => x.species === SPECIES_TR[sp]);
+      const r = ruleOf(lakeInfo?.rules, SPECIES_TR[sp]);
       if (!r) return undefined;
       return (ms: number) => (r.protectedAllYear ? 'protected' as const : inClosedSeason(r, ms) ? 'closed' as const : null);
     };

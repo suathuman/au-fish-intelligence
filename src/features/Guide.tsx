@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import { useEffect, useState } from 'react';
 import { useI18n, hasKey } from '../i18n';
 import type { TKey } from '../i18n/tr';
@@ -65,7 +66,7 @@ export default function Guide({ only, startRig }: { only?: 'fish' | 'rigs' | 'kn
             : <p className="alert alert-dikkat small">{t('sg.presentNA')}</p>}
           <ul className="pn-list guide">
             {list.map((sp) => {
-              const r = lake.rules.find((x) => x.species === sp.rule);
+              const r = ruleOf(lake.rules, sp.rule);
               const st = status(r);
               const isOpen = open === sp.id;
               const c = credits[sp.id];

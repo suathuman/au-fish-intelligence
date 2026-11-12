@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import { WxIcon, blockCode, isNight } from './WxIcon';
 import { useMemo } from 'react';
 import { useApp } from '../hooks/useData';
@@ -35,7 +36,7 @@ export function usePresenceVerified(): boolean {
 }
 /** May this species be targeted at this lake at that time, by a rule we know (open season, not protected)? */
 export function fishable(lake: { rules: LegalRule[] } | null | undefined, sp: SpeciesId, ms: number): boolean {
-  const r = lake?.rules.find((x) => x.species === SPECIES_TR[sp]);
+  const r = ruleOf(lake?.rules, SPECIES_TR[sp]);
   return !!r && !r.protectedAllYear && !(r.closed && inClosedSeason(r, ms));
 }
 export function useBestByHour(species?: SpeciesId): HourBest[] {

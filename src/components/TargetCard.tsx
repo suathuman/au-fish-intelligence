@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
 import type { TKey } from '../i18n/tr';
@@ -38,7 +39,7 @@ export default function TargetCard({ date, target, onPick }: { date: string; tar
   const dayOf = (sp: SpeciesId): HourBest[] => app.scores[sp]
     .filter((s) => zurichParts(s.t).date === date)
     .map((s) => ({ t: s.t, score: s.score, blocked: s.blocked, species: sp, s }));
-  const rule = (sp: SpeciesId) => lake?.rules.find((r) => r.species === SPECIES_TR[sp]) ?? null;
+  const rule = (sp: SpeciesId) => ruleOf(lake?.rules, SPECIES_TR[sp]) ?? null;
   const legal = (sp: SpeciesId, ms: number): { cls: string; txt: string } => {
     const r = rule(sp);
     if (!r) return { cls: 'c-yok', txt: lake ? t('leg.unknown') : t('leg.lakeNoneCH') };

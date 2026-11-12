@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import { ten } from '../lib/ratings';
 import { useApp } from '../hooks/useData';
 import { useI18n } from '../i18n';
@@ -40,7 +41,7 @@ export default function BiteCard({ t0, species }: { t0: number; species?: Specie
   const top = (a: Rated) => [...a.reasons].filter((x) => x.d > 0).sort((x, y) => y.d - x.d)[0] ?? null;
   const neg = (a: Rated) => [...a.reasons].filter((x) => x.d < 0).sort((x, y) => x.d - y.d)[0] ?? null;
   const fitCls = (n: number) => (n >= 70 ? 'c-iyi' : n >= 50 ? 'c-orta' : 'c-kotu');
-  const legal = legalStatus(t, lake, lake?.rules.find((r) => r.species === SPECIES_TR[cur.species]), t0);
+  const legal = legalStatus(t, lake, ruleOf(lake?.rules, SPECIES_TR[cur.species]), t0);
   const notFree = res.excluded.filter((e) => e.why === 'free'), unver = res.excluded.filter((e) => e.why === 'unverified');
   const head = (
     <div className="pn-h"><h2>{t('bite.tackleFor', { species: t(spKey(cur.species)) })}</h2><span className="pn-meta">{t('bite.at', { time: fmtTime(t0) })}</span></div>

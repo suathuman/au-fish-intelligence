@@ -51,3 +51,7 @@ texts, colours or logo. Their pictures show other people: never use them in the 
 - Name is asked after the first saved catch (in the saved toast). Notifications are offered from the 2nd usage day (`NotifAsk`, own sentence first; again after 14 days, then only in settings).
 - Open (Suat decides): anonymous counters (package 3); one-time hints per screen and the "first steps" list (package 2).
 - Speed: one language per download instead of nine, map code loaded with the map tab (first load ≈ 250 kB gzip instead of ≈ 560 kB). Page language/manifest German by default.
+
+## Done 12.11.2026 (growth without ads, step 1)
+- Public lake pages `/see/` and `/see/<lake>/` (36 lakes): closed seasons, minimum sizes, daily limits, hours, free angling, fish present, sources and the date of the text; "today" line; FAQ + structured data; sitemap.xml and robots.txt. Built by `scripts/lake-pages.mjs` after `vite build`. German only for now. Only structured fields are printed (research notes are partly English).
+- `ruleOf()`: where a lake has several rules under one fish name (Walensee, Vierwaldstättersee: Felchen), the app now uses the strict side instead of the first row.

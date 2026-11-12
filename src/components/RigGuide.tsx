@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import { ten } from '../lib/ratings';
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../hooks/useData';
@@ -59,7 +60,7 @@ export function useRigNow(at?: number | null, opts: { knownRulesOnly?: boolean }
       const s = app.scores[sp]?.find((x) => x.t === h.t);
       if (!s || s.blocked) continue;
       // never suggest a fish that is closed or protected; for the picks only fish whose rule here is known (and open)
-      const rule = lake?.rules.find((r) => r.species === SPECIES_TR[sp]);
+      const rule = ruleOf(lake?.rules, SPECIES_TR[sp]);
       if (rule && (rule.protectedAllYear || inClosedSeason(rule, h.t))) continue;
       if (opts.knownRulesOnly && !rule) continue;
       const res = advise({ species: sp, hour: h, isDark, isTwilight, depthNear: app.geo?.maxDepthNear ?? null, waterTemp: app.waterTempAt(h.t) },
@@ -87,7 +88,7 @@ function SeasonStrip({ rig, species }: { rig: RigId; species: SpeciesId[] }) {
     const mid = Date.UTC(new Date().getUTCFullYear(), k, 15);
     let best = -99, closed = true;
     for (const tq of techs) for (const sp of tq.species.filter((s) => species.includes(s))) {
-      const r = app.lakeInfo?.rules.find((x) => x.species === SPECIES_TR[sp]);
+      const r = ruleOf(app.lakeInfo?.rules, SPECIES_TR[sp]);
       const isClosed = !!r && (r.protectedAllYear || inClosedSeason(r, mid));
       if (!isClosed) closed = false;
       if (isClosed) continue;

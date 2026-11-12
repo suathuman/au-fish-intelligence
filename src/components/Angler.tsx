@@ -1,3 +1,4 @@
+import { ruleOf } from '../fishing/rules';
 import RodPicker from './RodPicker';
 import { useState } from 'react';
 import { useApp } from '../hooks/useData';
@@ -67,7 +68,7 @@ export function TargetRules({ t0, compact }: { t0: number; compact?: boolean }) 
   const a = useAngler();
   const lake = app.lakeInfo;
   if (!lake) return null;
-  const rules = lake.rules.filter((r, i, all) => all.findIndex((x) => x.species === r.species) === i);
+  const rules = [...new Set(lake.rules.map((r) => r.species))].map((sp) => ruleOf(lake.rules, sp)!);
   const mine = rules.filter((r) => a.targets.includes(r.species));
   if (compact && !mine.length) return null;
   const scored = ['Egli', 'Hecht', 'Zander'];
