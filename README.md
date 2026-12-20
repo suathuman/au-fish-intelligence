@@ -21,3 +21,5 @@ npm ci && npm test && npm run dev
 ## Deploy
 
 Netlify builds from the `main` branch (see `netlify.toml`).
+
+<sub>Developed with the support of Claude Code.</sub>
